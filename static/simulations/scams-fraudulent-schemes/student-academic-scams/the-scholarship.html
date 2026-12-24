@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Scholarship</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .mail { background: #fff; font-size: .88rem; line-height: 1.5; }
+  .mail p + p { margin-top: 8px; }
+  .mail .crest { display: flex; gap: 10px; align-items: center; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 3px solid #172a63; }
+  .mail mark, .top mark { background: none; color: inherit; border-radius: 3px; transition: background .3s; }
+  .look mark { background: #fde68a; box-shadow: 0 0 0 2px #fde68a; }
+  @media (max-width: 380px) { .mail { font-size: .81rem; line-height: 1.45; padding: 10px 12px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const DOCTOR = {hair: 'older', colour: '#b9bfcc', skin: '#f0c5a4', glasses: true, shirt: '#3f3a5c', tie: '#8f1d3f', bg: '#d6cdfb', dots: '#c0b3f7'};
+const MAIL = `<div class="top">${FACE(DOCTOR)}<div><b>Global Education Trust, UK</b><small><mark>awards@get-scholarship-uk.example</mark></small></div></div>
+  <div class="body mail"><div class="crest"><svg width="34" height="38" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1l10 3v9q0 8-10 12Q2 21 2 13V4z" fill="#172a63"/><path d="M12 6l2 4 4 .5-3 3 .8 4.3L12 15.700l-3.800 2.100L9 13.500l-3-3 4-.5z" fill="#fde68a"/></svg><b>Congratulations! You have been selected.</b></div>
+  <p>Dear Student,</p><p>Your excellent record in <b>BCom</b> at <b>your college</b> has earned you a full scholarship worth <b>&pound;18,000</b>. <mark>You did not need to apply.</mark></p>
+  <p>To keep your place, please pay the <mark>registration fee of Rs. 8,500</mark> and send your documents <mark>within 5 days</mark>.</p>
+  <p>Dr. R. Whitfield, Director of Awards</p></div>
+  <div class="foot"><div class="choices" id="choices"></div></div>`;
+const GAP = (x, y, w, t) => BOX(x, y - 30, w, 40, '#fde68a', 6) + TEXT(x + w / 2, y, 25, t, '#78350f', MID + ' ' + SEMI);
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0)
+  + BOX(36, 40, 440, 400, '#fff', 14) + TEXT(60, 90, 28, 'Congratulations!', '#172a63', BOLD) + TEXT(60, 144, 26, 'Dear') + GAP(130, 144, 150, 'name') + TEXT(60, 200, 26, 'Your record in') + GAP(262, 200, 170, 'course') + TEXT(60, 256, 26, 'at') + GAP(100, 256, 190, 'college') + TEXT(60, 312, 26, 'has earned &#163;18,000.') + TEXT(60, 368, 26, 'Pay Rs. 8,500', '#b42318', SEMI) + TEXT(60, 410, 26, 'within 5 days', '#b42318', SEMI)
+  /* The list it is filled from */
+  + BOX(510, 40, 254, 270, '#dbe6fd', 10) + TEXT(637, 84, 27, 'Leaked list', '#1d4ed8', MID + ' ' + SEMI) + ['Meghna, BCom', 'Rahul, BTech', 'Sana, BSc', 'Joel, MBA'].map((t, i) => TEXT(528, 132 + i * 46, 25, t)).join('')
+  + '<path d="M506 170h-60m14-14l-16 14 16 14" stroke="#fde68a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+  /* The web address */
+  + BOX(510, 340, 254, 100, '#fff', 10) + TEXT(637, 382, 25, 'Website made', '#111827', MID) + TEXT(637, 420, 27, '11 days ago', '#b42318', MID + ' ' + BOLD)
+  /* What the documents are for */
+  + BOX(36, 472, 728, 96, '#0b1220', 14) + TEXT(400, 532, 28, 'Marksheet + ID + photo = your identity', '#fff', MID + ' ' + SEMI);
+
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/student-academic-scams/voice/',
+  clips: ['open', 'open-paid', 'open-skip', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  phone: true,
+  hello: {title: 'You are in your last year of college. You want to study abroad.', text: ['Then an email arrives, and it could change everything. Decide what to do with it.', 'You can stop at any time.']},
+  async play(x) {
+    const {log} = x;
+    x.scene(MAIL);
+    x.say(x.screen.querySelector('.mail').textContent);
+    x.trick('Good news that you did not expect', 'It knows your course, and it praises your hard work. That is a wonderful feeling, and it is easy to fake.');
+    let c = await x.choose([['I got a scholarship! Reply at once', 1], ['Read it again, slowly', 0]]);
+    if (!c) {
+      x.screen.classList.add('look');
+      x.trick('Four things to notice', 'An address that is not a university\'s, a prize you never applied for, a fee, and a short deadline.');
+      c = await x.choose([['Ask my college or the university directly', 0], ['Reply anyway. I cannot miss this', 1]]);
+      if (!c) return 'checked';
+      log.mail = 'You saw the warning signs, but you were afraid to miss your chance.';
+    } else log.mail = 'You replied at once. Anyone would be excited.';
+    x.scene(x.CHAT('Dr. Whitfield', 'Global Education Trust', '', DOCTOR));
+    await x.wait(400);
+    await x.them('Wonderful! Only 3 of 50 places are left. Please pay the Rs. 8,500 today, and it will be <b>refunded with your first payment.</b>');
+    x.trick('A fee for a free prize', 'A real scholarship pays you. You never have to pay to apply or to receive it.');
+    c = await x.choose([['Pay Rs. 8,500', 1], ['Can you take it out of the scholarship?', 0]]);
+    if (!c) {
+      x.me('Can you take it out of the scholarship?');
+      x.mood('push');
+      await x.them('Our rules do not allow that. If the fee is a problem, we must offer your place to the next student.');
+      x.trick('Your place is at risk', 'You asked a fair question. The answer was a threat.');
+      c = await x.choose([['Pay Rs. 8,500', 1], ['Then please offer it to them', 0]]);
+      if (!c) return 'refused';
+      log.fee = 'You asked a fair question. They threatened to give your place away, and you paid.';
+    } else log.fee = 'You paid the Rs. 8,500.';
+    x.me('I have paid the fee.'); x.low();
+    x.mood('sly');
+    await x.them('Thank you! Now send your marksheets, your ID, your photo and your signature.');
+    x.trick('Everything about you', 'With these, someone can pretend to be you, or make fake certificates in your name.');
+    c = await x.choose([['Send the documents', 1], ['Stop, and tell my college', 0]]);
+    if (!c) return 'stopped';
+    log.docs = 'You sent your marksheets, ID, photo and signature.';
+    x.me('Sent. When does my course begin?');
+    await x.wait(900);
+    await x.lapse('Three months later', 'No answer. Then a new caller offers to “release” your scholarship, for a fee.', 3000);
+    return 'paid';
+  },
+  reveal(how) {
+    const heads = {
+      checked: ['You asked first. <em>The award did not exist.</em>', 'Your college had seen the same email five times that week. Here is how it was made.'],
+      refused: ['You refused to pay. <em>That was the right answer.</em>', 'A real scholarship would never take your place away over a fee. Here is how the email was made.'],
+      stopped: ['You stopped in time to <em>protect your identity.</em>', 'You lost the fee, but your documents are safe. Here is how the email was made.'],
+      paid: ['The email was <em>a form with blanks.</em>', 'Your hard work is real, and so is your future. Only the award was fake. Here is how it was made.'],
+      skip: ['The email was <em>a form with blanks.</em>', 'Here is how one letter becomes thousands of “winners”.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: {paid: 'open-paid', stopped: 'open-paid', skip: 'open-skip'}[how],
+      picture: PICTURE, from: '32% 40%', zoom: 1.8,
+      spots: [
+        [456, 254, 'It was a form with blanks', 'A computer filled in the name, the course and the college. Thousands of students were “selected”.'],
+        [746, 280, 'Your details came from a list', 'College and exam details are often leaked or sold. Knowing them proves nothing.'],
+        [492, 390, 'The website was new', 'The trust said it had helped students for 30 years. Its website was 11 days old.'],
+        [56, 484, 'Your documents had a value', 'They can be used to open accounts, or to make false certificates in your name.'],
+      ],
+      close: ['You never pay to receive a scholarship', 'Ask your college, or write to the university yourself. Then decide.'],
+      beats: [
+        ['The email', 'Ask yourself if you applied. Then look at the sender\'s full address.', 'mail'],
+        ['The fee', 'A real scholarship never asks you to pay first.', 'fee'],
+        ['The documents', 'Send them only through the official website of a college that you have checked.', 'docs'],
+      ],
+      stop: {checked: 0, refused: 1, stopped: 2, paid: 4, skip: -1}[how],
+      quiz: {
+        heading: 'Your turn: real or fake?', title: 'Is this offer real or fake?', yes: 'It is real', no: 'It is fake', right: ['It is real.', 'It is fake.'],
+        items: [
+          ['#b45309', 'web', 'Advert on social media', '<b>Get your degree in 15 days!</b>No classes and no exams. Valid all over the world.', false, 'A degree takes study. A bought one can cost you your job, or get you into trouble with the law.'],
+          ['#0f766e', 'web', 'Notice on your own college\'s website', '<b>Merit scholarship</b>Apply by 30 June at the college office. There is no fee.', true, 'You found it on a site that you know, you have to apply, and it is free.'],
+          ['#7c3aed', 'call', 'A caller about your exam', '<b>“I can get you tomorrow\'s question paper for Rs. 5,000.”</b>', false, 'The paper will be fake or it will never come. Buying one can also end your studies.'],
+          ['#1d4ed8', 'mail', 'Email after you applied to a university', '<b>Your application has been received.</b>Sign in on our website to see the result.', true, 'You applied, and it asks for nothing. Type the university\'s address yourself, and do not use the link.'],
+        ],
+        remember: 'Did I apply? Is it free? Can my college confirm it? If any answer is no, stop.',
+      },
+      act: {title: 'If this has happened to you', text: 'Tell your college. They can warn other students. If you paid or sent documents, call 1930 and your bank now.'},
+    };
+  },
+});
+</script>
+</body>
+</html>

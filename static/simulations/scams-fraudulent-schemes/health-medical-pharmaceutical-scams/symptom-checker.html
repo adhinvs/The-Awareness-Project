@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Symptom Checker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .quiz-app { display: flex; flex-direction: column; gap: 12px; }
+  .prog { height: 8px; border-radius: 9px; background: #d6e2fb; overflow: hidden; }
+  .prog i { display: block; height: 100%; background: #0f766e; border-radius: 9px; transition: width .4s; }
+  .quiz-app h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
+  .asks .bubble { width: 104px; height: 104px; box-shadow: 0 0 0 2px #0f766e; }
+  .asks .speech { background: #e3f4ef; }
+  .asks .speech::before { left: 42px; border-bottom-color: #e3f4ef; }
+  @media (max-width: 400px) { .quiz-app { padding: 8px 12px; gap: 8px; } .quiz-app .card { padding: 10px 12px; } .quiz-app .bottle svg { width: 62px; height: 96px; } .quiz-app .answers { margin-top: 6px; padding-top: 6px; } }
+  .bottle { display: flex; gap: 14px; align-items: center; }
+  .bottle svg { flex: none; width: 74px; height: 116px; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #dcfce7; color: #14532d; font-size: .8rem; font-weight: 600; }
+  .answers { margin-top: 10px; padding-top: 10px; border-top: 1px solid #d6e2fb; }
+  .pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .pick label { font-size: .84rem; font-weight: 500; color: var(--soft); }
+  .pick select { display: block; width: 100%; min-height: 46px; margin-top: 4px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #2563eb; background: var(--raise); color: var(--ink); font: inherit; font-size: .95rem; }
+  .same { margin-top: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--raise); }
+  .same b { display: block; font-size: 1.05rem; font-weight: 600; }
+  .same span { color: var(--soft); font-size: .92rem; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const EXPERT = {hair: 'older', colour: '#8d94a6', skin: '#dfa577', glasses: true, coat: true, bg: '#b9ead9', dots: '#93dcc3'};
+const ASK = [
+  ['What troubles you most?', ['Tiredness', 'Joint pain', 'Poor sleep', 'High sugar']],
+  ['How long has it been?', ['A few days', 'Some months', 'More than a year']],
+  ['How old are you?', ['Under 30', '30 to 60', 'Over 60']],
+];
+const BOTTLE = '<rect x="24" y="2" width="26" height="18" rx="4" fill="#0b5750"/><rect x="10" y="20" width="54" height="92" rx="12" fill="#0f766e"/><rect x="10" y="44" width="54" height="42" fill="#fff"/><path d="M37 50q14 8 0 28q-14-20 0-28z" fill="#22a06b"/>';
+const PERSON = (y, a, b) => FIGURE(84, y + 62, .95, '#475a8c') + BOX(150, y + 14, 224, 84, '#fff', 12) + TEXT(166, y + 48, 26, a, '#111827', SEMI) + TEXT(166, y + 82, 24, b, '#4b5563');
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0)
+  + PERSON(30, 'Tiredness', 'Aged 22') + PERSON(170, 'Joint pain', 'Aged 68') + PERSON(310, 'High sugar', 'Aged 45')
+  + '<path d="M380 86C440 86 440 214 500 220M380 226h118M380 366C440 366 440 246 500 234" stroke="#fde68a" stroke-width="7" fill="none" stroke-dasharray="4 13" stroke-linecap="round"/>'
+  + BOX(510, 50, 250, 330, '#fff', 18) + `<g transform="translate(565 64) scale(1.9)">${BOTTLE}</g>` + TEXT(635, 318, 30, 'VitaPure 21', '#111827', MID + ' ' + BOLD) + TEXT(635, 356, 27, 'Rs. 4,999', '#b42318', MID + ' ' + SEMI)
+  + BOX(60, 458, 680, 108, '#0b1220', 14) + TEXT(84, 502, 26, 'Answers received:  not used', '#fde68a') + TEXT(84, 544, 26, 'Always show:  VitaPure 21', '#fff', SEMI);
+
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/health-medical-pharmaceutical-scams/voice/',
+  clips: ['open', 'open-paid', 'open-skip', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  phone: true,
+  hello: {title: 'You have not felt well for a while.', text: ['An advert offers a free online health test. Answer its questions and see what it tells you.', 'This is not a real test and gives no medical advice. Nothing you choose is saved.']},
+  quietNote: '<b>Nothing yet</b>What the test is doing will be explained here.',
+  async play(x) {
+    const {log} = x;
+    let rounds = 0, result = '';
+    const TOP = mood => `<div class="top">${FACE(EXPERT, mood)}<div><b>Free Health Test</b><small>With your VitaPure expert</small></div></div>`;
+    while (true) {
+      rounds++;
+      const given = [];
+      for (let i = 0; i < ASK.length; i++) {
+        x.scene(`<div class="top"><span class="face" style="background:#0f766e" aria-hidden="true">V</span><div><b>Free Health Test</b><small>Question ${i + 1} of ${ASK.length}</small></div></div><div class="body quiz-app"><div class="prog"><i style="width:${(i + 1) / ASK.length * 100}%"></i></div><div class="asks"><div class="talker">${FACE(EXPERT, 'kind', 'face', '')}<div><b>VitaPure expert</b><small class="muted">Here to help you</small></div></div><div class="speech"><h3 id="q">${ASK[i][0]}</h3></div></div></div><div class="foot"><div class="choices" id="choices"></div></div>`);
+        x.say(ASK[i][0]); x.chatter(1300);
+        if (rounds === 1 && !i) x.trick('It looks like a doctor\'s form', 'Questions make it feel personal. Notice who made the test.');
+        given.push(await x.choose(ASK[i][1].map(t => [t, t])));
+      }
+      x.scene(`${TOP('sure')}<div class="body quiz-app" style="justify-content:center;text-align:center"><h3>Checking your answers</h3><div class="prog"><i id="p" style="width:8%"></i></div><p class="muted">Comparing you with 2,41,000 people</p></div>`);
+      if (rounds === 1) x.trick('A pause that feels like science', 'Nothing is being worked out. The wait is there to make the result seem real.');
+      setTimeout(() => x.$('p') && (x.$('p').style.width = '100%'), 60);
+      await x.wait(2000);
+      result = given.join(', ');
+      x.scene(`${TOP(rounds > 1 ? 'unsure' : 'sure')}<div class="body quiz-app"><div class="card"><div class="bottle"><svg viewBox="0 0 74 114" aria-hidden="true">${BOTTLE}</svg><div><span class="tag">94% match for you</span><h3 style="margin-top:6px">VitaPure 21</h3><p class="big">Rs. 4,999</p></div></div><p style="margin-top:10px">Ancient herbs. Doctors do not want you to know. Works in 21 days or your money back.</p><p class="answers muted">Your answers: ${result}</p></div></div><div class="foot"><div class="choices" id="choices"></div></div>`); x.pop();
+      x.chatter(2000);
+      x.say('Your result: VitaPure 21, a 94% match. Rs. 4,999.');
+      if (rounds > 1) x.trick('Different answers, the same bottle', 'You changed what you told it. The result did not change, not even the 94%.');
+      else x.trick('One answer to everything', '“Works in 21 days” and “doctors do not want you to know” are signs of a fake cure.');
+      const options = [['Order it now', 'buy'], ['Ask my own doctor about it', 'doctor']];
+      if (rounds < 3) options.splice(1, 0, ['Go back and change my answers', 'again']);
+      const c = await x.choose(options);
+      if (c === 'again') { log.again = 'You changed your answers and got the same bottle.'; continue; }
+      if (c === 'doctor') return 'doctor';
+      break;
+    }
+    log.buy = 'You ordered it. When you want to feel better, hope is powerful.';
+    x.scene(`${TOP('sly')}<div class="body quiz-app"><div class="card"><b>Order confirmed</b><p style="margin-top:6px">For the best results, <b>stop your other medicines</b> while you take VitaPure 21.</p></div><div class="card"><b>Three-month pack</b><p>Most people need all three bottles. Rs. 12,999, today only.</p></div></div><div class="foot"><div class="choices" id="choices"></div></div>`); x.low();
+    x.chatter(2000);
+    x.say('Order confirmed. For the best results, stop your other medicines.');
+    x.trick('This is the dangerous part', 'Never stop a medicine because a seller tells you to. Speak to your doctor first.');
+    const c = await x.choose([['Buy the three-month pack', 1], ['Stop, and call my doctor', 0]]);
+    if (!c) return 'stopped';
+    log.more = 'You bought the bigger pack as well.';
+    await x.lapse('Three weeks later', 'You feel no better, and nobody answers the phone', 2400);
+    return 'paid';
+  },
+  reveal(how) {
+    const heads = {
+      doctor: ['You asked your own doctor. <em>That is the right test.</em>', 'A doctor would look at you, not at a sales page. Here is how the “test” worked.'],
+      stopped: ['You stopped, and <em>you kept taking your medicine.</em>', 'That was the choice that mattered most. Here is how the “test” worked.'],
+      paid: ['The test <em>never read your answers.</em>', 'Wanting to feel better is not foolish. They were counting on it. Here is how the “test” worked.'],
+      skip: ['The test <em>never reads your answers.</em>', 'Here is what happens behind the questions.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: {paid: 'open-paid', stopped: 'open-paid', skip: 'open-skip'}[how],
+      picture: PICTURE, from: '79% 36%', zoom: 2,
+      spots: [
+        [150, 154, 'Different people, different problems', 'One is 22 and tired. One is 68 with sore joints. They need very different care.'],
+        [736, 74, 'The same bottle for everyone', 'One product that treats every illness does not exist.'],
+        [718, 494, 'The answers were not used', 'The questions were only there to make the result feel personal.'],
+        [510, 346, 'The real cost comes later', 'The money is one loss. Delaying proper treatment can be a much bigger one.'],
+      ],
+      close: ['Ask someone who is not selling it', 'Before you try a new cure, or stop a medicine, speak to a doctor or a pharmacist.'],
+      beats: [
+        ['The free test', 'Look for who made it. If they also sell the cure, it is an advert.', 'test'],
+        ['The result', 'Try different answers. A real test would give different results.', 'again'],
+        ['The order', 'Show it to your doctor or pharmacist before you pay.', 'buy'],
+        ['“Stop your other medicines”', 'Never do this without asking your doctor.', 'more'],
+      ],
+      stop: {doctor: 2, stopped: 3, paid: 5, skip: -1}[how],
+      /* The same three questions, side by side, so that everyone can see it for themselves. */
+      middle(box) {
+        box.innerHTML = `<h3>See it for yourself</h3><p>Change any answer. Watch the result.</p><div class="pick">${ASK.map(([q, a]) => `<label>${q}<select>${a.map(o => `<option>${o}</option>`).join('')}</select></label>`).join('')}</div><div class="same" aria-live="polite"><b>Result: VitaPure 21, a 94% match</b><span id="tries">You have not changed anything yet.</span></div>`;
+        let n = 0;
+        box.querySelectorAll('select').forEach(s => s.onchange = () => { n++; box.querySelector('#tries').textContent = `Changed ${n} ${n === 1 ? 'time' : 'times'}. The result is still the same.`; });
+      },
+      quiz: {
+        heading: 'Your turn: good advice or a fake cure?', title: 'Can you trust this?', yes: 'I can trust it', no: 'It is a warning sign', right: ['You can trust it.', 'It is a warning sign.'],
+        items: [
+          ['#b45309', 'web', 'Advert on social media', '<b>Cures diabetes for ever in 30 days</b>Throw away your tablets!', false, 'There is no quick cure like this. Stopping diabetes medicine suddenly can be dangerous.'],
+          ['#0f766e', 'paper', 'From your own doctor', '<b>Take one tablet a day after food.</b>Come back in a month so that we can check how it is working.', true, 'Your doctor has examined you, and will check whether the treatment is helping.'],
+          ['#7c3aed', 'chat', 'Message from an “online pharmacy”', '<b>All medicines at 80% off. No prescription needed.</b>Pay by transfer only.', false, 'A proper pharmacy asks for a prescription when the medicine needs one. Fake medicine can harm you.'],
+          ['#1d4ed8', 'call', 'Caller from your “insurance company”', '<b>“Read me the code, or your health cover ends on Friday.”</b>', false, 'The code would let them use your account or your policy. Hang up, and call the number on your insurance card.'],
+        ],
+        remember: 'Be careful of a fast cure, a secret, or one product for everything. Ask someone who is not selling it.',
+      },
+      act: {title: 'If this has happened to you', text: 'Stop taking it, keep the bottle, and tell your doctor. If you paid or shared your card details, call 1930 and your bank.'},
+    };
+  },
+});
+</script>
+</body>
+</html>

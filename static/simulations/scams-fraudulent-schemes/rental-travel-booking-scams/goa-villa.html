@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Villa by the Sea</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .list { padding: 0; }
+  .list > svg { display: block; width: 100%; height: 160px; }
+  .list > div { padding: 12px 14px; }
+  .check { width: 100%; text-align: left; padding: 11px 14px; border: 1.5px solid #2563eb; border-radius: 14px; background: #fff; min-height: 46px; font-size: .9rem; line-height: 1.45; color: #1d4ed8; font-weight: 500; }
+  .check + .check { margin-top: 8px; }
+  .check:hover { background: #eaf0fe; }
+  .check:disabled { cursor: default; background: #fff7e6; border-color: #d97706; color: #111827; font-weight: 400; }
+  .check b { font-weight: 600; color: #111827; display: block; }
+  .check:not(:disabled) b { color: #1d4ed8; }
+  .gate { padding: 0; display: flex; flex-direction: column; }
+  .gate svg { flex: 1; min-height: 0; width: 100%; }
+  .gate p { flex: none; padding: 14px; font-size: .98rem; }
+  .url { display: block; font-size: 1.02rem; font-weight: 600; overflow-wrap: anywhere; }
+  .neighbour { display: flex; align-items: center; gap: 12px; padding: 0 12px; }
+  .gate .bubble svg { flex: none; }
+  .gate .neighbour p { flex: 1; min-width: 0; padding: 12px 0; font-size: .92rem; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+/* The villa, used in the listing and again in the reveal. */
+const VILLA = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0h320v190H0z" fill="#8fd0f5"/><circle cx="270" cy="38" r="20" fill="#fff3c4"/><path d="M0 104h320v30H0z" fill="#2f8fd0"/><path d="M0 128h320v62H0z" fill="#f0d9a8"/><path d="M92 62h136l14 14H78z" fill="#b45f3c"/><path d="M88 76h144v66H88z" fill="#fff"/><path d="M104 90h34v30h-34zM182 90h34v30h-34z" fill="#7fb6e6"/><path d="M150 96h22v46h-22z" fill="#8a5a3a"/><rect x="70" y="150" width="180" height="24" rx="12" fill="#45b3e0"/><path d="M40 142q4-40 0-66M284 146q-4-34 0-58" stroke="#8a5a3a" stroke-width="6" fill="none"/><path d="M40 76q-26-14-36 6M40 76q-8-26-30-22M40 76q22-20 38-2M40 76q14-26 34-20M284 88q-22-14-32 4M284 88q20-16 34 0M284 88q-6-22-24-20M284 88q10-22 28-16" stroke="#2f7d4f" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
+const LISTING = `<div class="top"><span class="face" aria-hidden="true">B</span><div><b>Blue Shore Villa, Goa</b><small>4.8 stars, 62 reviews</small></div></div>
+  <div class="body list"><svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A white villa with a pool beside the sea">${VILLA(0, 0, 1)}</svg>
+  <div><p><b>Five bedrooms, private pool, on the beach</b></p><p class="big" style="margin-top:4px">Rs. 9,500 <span class="muted" style="font-weight:400;letter-spacing:0">a night</span></p><p class="muted" id="near" style="margin-top:4px">Only one week left in December</p></div></div>
+  <div class="foot"><div class="choices" id="choices"></div></div>`;
+const CHECKS = [
+  ['Search for the photo', 'The same photo is on another website, under a different name and a different owner.', 'photo'],
+  ['Look at the address on a map', 'The street view shows a small family house. There is no pool and no beach.', 'map'],
+  ['Find the property\'s own number and call', 'The person who answers says: “We only take bookings on our own website. Who gave you this price?”', 'call'],
+];
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0)
+  + BOX(40, 70, 330, 400, '#fff', 16) + VILLA(52, 84, .955) + TEXT(60, 306, 29, 'Sea Breeze House', '#111827', BOLD) + TEXT(60, 348, 27, 'Rs. 18,000 a night', '#111827') + TEXT(60, 388, 27, 'Pay on the website', '#15803d', SEMI) + TEXT(60, 428, 27, 'Rooms free: none')
+  + BOX(430, 70, 330, 400, '#fff', 16) + VILLA(442, 84, .955) + TEXT(450, 306, 29, 'Blue Shore Villa', '#111827', BOLD) + TEXT(450, 348, 27, 'Rs. 9,500 a night', '#b42318', SEMI) + TEXT(450, 388, 27, 'Pay by transfer', '#b42318', SEMI) + TEXT(450, 428, 27, '62 kind reviews')
+  + TEXT(205, 48, 30, 'The real listing', '#fff', MID + ' ' + SEMI) + TEXT(595, 48, 30, 'The copy', '#fff', MID + ' ' + SEMI)
+  + '<path d="M376 180h44m-14-14l16 14-16 14" stroke="#fde68a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+  + BOX(150, 500, 500, 74, '#fde68a', 8) + TEXT(400, 548, 28, 'Say: "Another family is asking"', '#78350f', MID + ' ' + SEMI);
+
+const OWNER = {hair: 'side', colour: '#4a3326', skin: '#e2a878', shirt: '#e0673c', bg: '#ffe08a', dots: '#fbcf5c'};
+const MAN = {hair: 'older', colour: '#d5d9e2', skin: '#c98d61', shirt: '#4d7c5a', bg: '#cfe3f5', dots: '#b4d2ec'};
+
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/rental-travel-booking-scams/voice/',
+  clips: ['open', 'open-paid', 'open-skip', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  phone: true,
+  hello: {title: 'You have found the perfect villa in Goa.', text: ['It has a pool, a beach and a very good price. Your whole family is excited.', 'Decide how to book it. You can stop at any time.']},
+  async play(x) {
+    const {log} = x;
+    x.scene(LISTING);
+    x.trick('A price you want to believe', 'Similar villas nearby cost about Rs. 18,000 a night. A big bargain should make you look twice.');
+    await x.choose([['Message the owner', 1]]);
+    x.scene(x.CHAT('Mr. Dsouza', 'Owner, Blue Shore Villa', '', OWNER));
+    await x.wait(400);
+    await x.them('Hello! Yes, the villa is free for your dates. Lovely choice for a family.');
+    await x.them('Please book with me directly. The website charges high fees, so I can give you <b>10% off for a bank transfer.</b>');
+    x.trick('Away from the website', 'On the booking website your payment has some protection. A direct transfer has very little.');
+    let c = await x.choose([['That is kind of you. How much is it?', 1], ['I would rather pay on the website', 0]]);
+    if (c) { x.me('That is kind of you. How much is it?'); log.direct = 'You agreed to book directly. The discount seemed like a favour.'; }
+    else { x.me('I would rather pay on the website'); log.direct = 'You asked to pay on the website. He found a reason to say no.'; x.mood('unsure'); await x.them('Sorry, my page there is being updated this week. Many guests pay me directly.'); }
+    x.mood('push');
+    await x.them('It is only Rs. 38,000 to hold the villa. Another family is asking for the same dates, so please pay by 6 pm.');
+    x.trick('Somebody else wants it', 'You cannot see the other family. The deadline is there so that you do not check.');
+    c = await x.choose([['Pay the Rs. 38,000', 1], ['Check a few things first', 0]]);
+    if (!c) {
+      x.scene(`<div class="top"><span class="face" aria-hidden="true">?</span><div><b>Three free checks</b><small>Each one takes a minute or two</small></div></div><div class="body" id="checks"></div><div class="foot" id="cf" hidden><div class="choices" id="choices"></div></div>`);
+      x.trick('Checking is free', 'Use what you can find yourself, not what the owner sends you. Try one or all three.');
+      const pick = CHECKS.map(([title, found], i) => {
+        const b = document.createElement('button');
+        b.className = 'check'; b.innerHTML = `<b>${title}</b>`;
+        b.onclick = () => { b.disabled = true; b.innerHTML = `<b>${title}</b>${found}`; x.pop(); x.say(found); };
+        x.$('checks').append(b);
+        return b;
+      });
+      await x.until(ok => pick.forEach(b => b.addEventListener('click', ok)));
+      x.$('cf').hidden = false;
+      c = await x.choose([['Do not book. Report the listing', 0], ['Pay anyway. It is such a good price', 1]]);
+      if (!c) return 'walked';
+      log.pay = 'You saw a warning sign, but the price and the deadline won.';
+    } else log.pay = 'You paid Rs. 38,000 to hold the villa.';
+    x.low();
+    await x.lapse('Three weeks later', 'You have driven for four hours', 2200);
+    x.scene(`<div class="body gate"><svg viewBox="0 0 320 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A small family house behind a closed gate"><path d="M0 0h320v300H0z" fill="#bcd7ee"/><path d="M0 200h320v100H0z" fill="#8f9b83"/><path d="M96 84l64-42 64 42z" fill="#8a5a3a"/><path d="M106 84h108v110H106z" fill="#e8dcc4"/><path d="M122 104h30v26h-30zM168 104h30v26h-30z" fill="#6d8bb5"/><path d="M0 172h70v90H0zM250 172h70v90h-70z" fill="#a99c86"/><path d="M70 184h180M70 254h180M84 176v86M108 176v86M132 176v86M160 170v92M188 176v86M212 176v86M236 176v86" stroke="#33415f" stroke-width="6"/></svg>
+      <div class="neighbour">${FACE(MAN, 'sad')}<p id="man"><b>A man comes to the gate.</b> “This is my home. We have never rented it out. You are the third family this month.”</p></div></div><div class="foot"><div class="choices" id="choices"></div></div>`);
+    x.say(x.$('man').textContent); x.chatter(3200);
+    x.trick('The villa was never his', 'The photos came from another listing. The address was somebody\'s home.');
+    await x.choose([['Call Mr. Dsouza', 1]]);
+    await x.lapse('This number is switched off', '', 1700);
+    return 'paid';
+  },
+  reveal(how) {
+    const heads = {
+      walked: ['A few minutes of checking <em>saved Rs. 38,000.</em>', 'You found your proof in places the owner could not control. Here is the real villa beside the copy.'],
+      paid: ['The villa is real. <em>He never owned it.</em>', 'It could happen to anyone who is happy about a holiday. Here is the real villa beside the copy.'],
+      skip: ['The villa is real. <em>He never owned it.</em>', 'Here is the real listing beside the copy.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: {paid: 'open-paid', skip: 'open-skip'}[how],
+      picture: PICTURE, from: '74% 32%', zoom: 1.8,
+      spots: [
+        [400, 128, 'The photos were copied', 'Anyone can save a picture and post it again. An image search often shows you the original.'],
+        [754, 292, 'The price was bait', 'It was about half of what the real villa costs. It is meant to make you hurry.'],
+        [754, 404, 'He moved you off the website', 'Once you pay a person directly, the booking website cannot protect you.'],
+        [150, 537, 'There was no other family', 'It was a line he used with everyone. It stops people from checking.'],
+      ],
+      close: ['Check it where he has no control', 'Search for the photo, look at the map, and call a number that you found yourself.'],
+      beats: [
+        ['The listing', 'Compare the price with similar places nearby. Search for the photos.', 'list'],
+        ['“Book with me directly”', 'Stay on the booking website, and pay there.', 'direct'],
+        ['The deposit', 'Before you pay, check the address and speak to the property on a number you found yourself.', 'pay'],
+      ],
+      stop: {walked: 2, paid: 4, skip: -1}[how],
+      quiz: {
+        heading: 'Your turn: the real website or a copy?', title: 'The real site is harbourstays.example. Is this it?', yes: 'It is real', no: 'It is a copy', right: ['It is the real site.', 'It is a copy.'],
+        items: [
+          ['#1d4ed8', 'web', 'Web address', '<span class="url">www.harbourstays.example/goa</span>', true, 'Find the first single slash, then read the words just before it. They say harbourstays.example, and that is the real site.'],
+          ['#7c3aed', 'web', 'Web address', '<span class="url">harbourstays.example.pay-now.example/goa</span>', false, 'Look just before the slash. This one belongs to pay-now.example. The real name was only added at the front.'],
+          ['#b45309', 'web', 'Web address', '<span class="url">harbourstays-offers.example/villa</span>', false, 'An extra word joined with a dash makes it a different website. Anyone could have bought this name.'],
+          ['#0f766e', 'web', 'Web address', '<span class="url">my.harbourstays.example/bookings</span>', true, 'The words just before the slash are still harbourstays.example. A word and a dot in front of it is normal.'],
+        ],
+        remember: 'Read the name just before the first single slash. To be safest, type the address yourself or use the official app.',
+      },
+      act: {title: 'If this has happened to you', text: 'Keep the listing, the chat and the payment details. Call 1930 and your bank now, even if your trip is weeks away.'},
+    };
+  },
+});
+</script>
+</body>
+</html>

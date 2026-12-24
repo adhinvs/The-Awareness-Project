@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Good Morning</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .week { flex: none; padding: 4px 12px; border-radius: 999px; background: #1d4ed8; color: #fff; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const ARJUN = {hair: 'wavy', colour: '#3a2418', skin: '#e8b48a', shirt: '#0f766e', bg: '#ffc2cf', dots: '#ff9fb2'};
+const PHONE = (X, Y, name) => BOX(X, Y, 118, 150, '#0b1220', 14) + BOX(X + 6, Y + 8, 106, 134, '#fff', 8) + BOX(X + 12, Y + 46, 94, 54, '#dbe6fd', 10) + TEXT(X + 59, Y + 34, 24, name, '#111827', MID + ' ' + SEMI) + TEXT(X + 59, Y + 70, 21, 'Good', '#1e3a8a', MID) + TEXT(X + 59, Y + 92, 21, 'morning', '#1e3a8a', MID);
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0) + '<path d="M0 470h800v130H0z" fill="#8a6b45"/>'
+  + PHONE(34, 40, 'Priya') + PHONE(166, 40, 'You') + PHONE(298, 40, 'Sara') + PHONE(34, 206, 'Anil') + PHONE(166, 206, 'Kavya') + PHONE(298, 206, 'John')
+  /* The plan on the wall */
+  + BOX(450, 34, 316, 226, '#fde68a', 6) + ['Weeks 1-5: trust', 'Week 6: go private', 'Week 9: hint at it', 'Week 13: ask'].map((t, i) => TEXT(468, 82 + i * 48, 27, t, '#78350f', i === 3 ? BOLD : '')).join('')
+  /* The writer, holding a face that is not his */
+  + FIGURE(600, 420, 1.9, '#475a8c') + '<path d="M690 372l34 96" stroke="#5a4632" stroke-width="9"/>' + `<g class="bubble-art" data-mood="kind"><clipPath id="mask"><circle cx="706" cy="330" r="62"/></clipPath><g clip-path="url(#mask)"><g transform="translate(644 268) scale(.62)">${COMIC(ARJUN).replace(/<\/?svg[^>]*>/g, '')}</g></g><circle cx="706" cy="330" r="62" fill="none" stroke="#fff" stroke-width="6"/></g>`
+  /* The notes */
+  + BOX(60, 410, 400, 150, '#fff', 8) + TEXT(80, 450, 27, 'Notes about you', '#1d4ed8', SEMI) + TEXT(80, 494, 27, 'Mum: check-up Tuesday') + TEXT(80, 536, 27, 'Lonely on Sundays', '#b42318');
+
+const ROUNDS = [
+  ['Hey, I have met someone online! His name is Sameer. We talk every day, but he is always too busy for a video call.', [
+    ['“I am happy you feel cared for. Tell me about him?”', 1, 'She keeps talking, because she does not feel judged. You also learn more.'],
+    ['“That is obviously a scam. How can you not see it?”', 0, 'You may be right, but she may feel foolish and stop telling you things. Start with a question.']]],
+  ['He is so kind. He just needs Rs. 40,000 for a few days, as his account is frozen. Please don\'t tell anyone.', [
+    ['“Do not talk to him ever again!”', 0, 'An order can push her closer to him. Ask for a small pause instead. It is easier to say yes to.'],
+    ['“Can you wait one day? Let us look up his photo together.”', 1, 'A short pause is easy to agree to. Doing it together means she is not alone with this.']]],
+  ['We found his photo. It belongs to someone else. I already sent him Rs. 10,000. I feel so stupid.', [
+    ['“You are not stupid. He does this for a living. Let us call 1930 now.”', 1, 'You took away the shame and gave her a next step. That is what helps the most.'],
+    ['“I told you so.”', 0, 'She may stop asking for help just when time matters. Comfort first, then call 1930 together.']]],
+];
+/* Practise talking to a friend. Both replies are explained, and none is mocked. */
+function friend(box) {
+  let i = 0;
+  const show = () => {
+    const [text, replies] = ROUNDS[i];
+    box.querySelector('.quiz').innerHTML = `<div class="ask-top"><div class="dots" aria-hidden="true">${ROUNDS.map((_, n) => `<i class="${n < i ? 'good' : n === i ? 'now' : ''}">${n < i ? '&#10003;' : n + 1}</i>`).join('')}</div><b>What would you say to Asha?</b><p>Message ${i + 1} of ${ROUNDS.length}. Choose your reply.</p></div>
+      <div class="ask-body"><div class="talk" aria-live="polite"><div class="msg"><b>Asha:</b> ${text}</div><div class="choices" id="replies"></div></div></div>`;
+    replies.forEach(([label, good, why]) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.onclick = () => {
+        const last = i + 1 === ROUNDS.length;
+        box.querySelector('#replies').outerHTML = `<div class="msg me">${label.slice(1, -1)}</div><div class="result ${good ? '' : 'miss'}"><b>${good ? 'That helps her.' : 'There is a kinder way.'}</b><p>${why}</p>${last ? '<p style="margin-top:10px"><strong>What to remember:</strong> listen first, ask for a small pause, and stay beside them.</p>' : ''}<button class="btn go next">${last ? 'Try this again' : 'Next message'}</button></div>`;
+        const next = box.querySelector('.next');
+        next.onclick = () => { i = last ? 0 : i + 1; show(); box.querySelector('#replies button').focus({preventScroll: true}); };
+        next.focus({preventScroll: true});
+      };
+      box.querySelector('#replies').append(b);
+    });
+  };
+  box.innerHTML = '<h3>Your turn: help a friend</h3><p>Someone who is being fooled often tells a friend first. What you say matters.</p><div class="quiz"></div>';
+  show();
+}
+
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/romance-dating-relationship-scams/voice/',
+  clips: ['open', 'open-friend', 'open-paid', 'open-skip', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  phone: true,
+  hello: {title: 'You match with someone kind.', text: ['Live through thirteen weeks of messages in about three minutes. Reply as you would in real life.', 'If you have been through this, it may bring back feelings. You can stop at any time.']},
+  async play(x) {
+    const {log} = x;
+    x.scene(x.CHAT('Arjun', 'Engineer, abroad', '', ARJUN).replace('</div></div><div class="body', '</div><span class="week end" id="week">Week 1</span></div><div class="body'));
+    const week = async (n, first) => { if (!first) await x.wait(700); x.$('week').textContent = 'Week ' + n; x.when('Week ' + n); await x.wait(500); };
+    let c;
+    const {mood} = x;
+    await week(1, true);
+    await x.them('Good morning! I hope you slept well.');
+    await x.them('I like how you write. Most people here only say “hi”. How was your day?');
+    x.trick('Warm and patient', 'He asks for nothing. Trust is being built slowly, on purpose.');
+    c = await x.choose([['It was busy, but good. How was yours?', 1], ['Shall we have a video call?', 0]]);
+    if (c) { x.me('It was busy, but good. How was yours?'); log.w1 = 'You had a kind conversation. Nothing seemed wrong.'; await x.them('Better now. Talking to you is the best part of it.'); }
+    else { x.me('Shall we have a video call?'); log.w1 = 'You asked for a video call. He had a reason to say no.'; mood('unsure'); await x.them('I would love to! My camera is broken and we are at a remote site. Soon, I promise.'); x.trick('A reason not to be seen', 'There will always be a reason. Remember this one.'); }
+    await week(3); mood('kind');
+    await x.them('Good morning! How did your mother\'s check-up go on Tuesday?');
+    x.trick('He remembers everything', 'Being remembered feels like love. It can also be a note on a list.');
+    c = await x.choose([['You remembered! She is fine, thank you.', 1], ['When can we meet?', 0]]);
+    if (c) { x.me('You remembered! She is fine, thank you.'); log.w3 = 'You were touched that he remembered.'; await x.them('Of course I did. Your family matters to me.'); }
+    else { x.me('When can we meet?'); log.w3 = 'You asked to meet. He gave you a date that kept moving.'; await x.them('My project ends in December. I am counting the days.'); }
+    await week(6); mood('sly');
+    await x.them('I have told my sister about you. Let us leave this dating app and chat privately. And let us keep this between us for now, it is so special.');
+    x.trick('Just the two of you', 'Away from the app, nobody can report him. Away from your friends, nobody can warn you.');
+    c = await x.choose([['All right. Here is my number.', 1], ['I would rather stay here for now', 0]]);
+    if (c) { x.me('All right. Here is my number.'); log.w6 = 'You moved to a private chat and kept it to yourself.'; }
+    else { x.me('I would rather stay here for now'); log.w6 = 'You asked to stay on the app. He made it feel like a lack of trust.'; mood('sad'); await x.them('Oh. I thought we trusted each other. I will wait for you.'); }
+    await week(9); mood('sure');
+    await x.them('Good day here! I made Rs. 40,000 on my uncle\'s trading app. Sorry, I should not bore you with money.');
+    x.trick('He only mentions it', 'He does not ask you to join in. He waits for you to ask him.');
+    c = await x.choose([['How does it work?', 1], ['I would rather not talk about money', 0]]);
+    if (c) { x.me('How does it work?'); log.w9 = 'You were curious, and he was happy to explain.'; await x.them('It is easy. I could show you some time. No pressure!'); }
+    else { x.me('I would rather not talk about money'); log.w9 = 'You set a limit. He agreed, and came back to it two weeks later.'; await x.them('And that is why I like you. Forget I said it.'); }
+    await week(11); mood('kind');
+    await x.them('I keep thinking about our future home. Put in Rs. 15,000, only to try it? For us.');
+    x.trick('“For us”', 'Now saying no to the money feels like saying no to him.');
+    c = await x.choose([['Send Rs. 15,000', 1], ['Talk to a friend first', 0]]);
+    if (!c) return 'friend';
+    x.me('All right. I have sent Rs. 15,000.'); x.low();
+    log.w11 = 'You sent Rs. 15,000, because you believed in a future together.';
+    await x.them('You have made me so happy. It is already growing!');
+    await week(13); mood('sad');
+    await x.them('Something terrible has happened. My bank has blocked my account and I cannot fly to you. I need <b>Rs. 1,80,000 today.</b> Please. You are all I have.');
+    x.trick('A crisis, and only you can help', 'Thirteen weeks of kindness were leading to this message.');
+    c = await x.choose([['Send Rs. 1,80,000', 1], ['Call me on video first', 0]]);
+    if (!c) {
+      x.me('Call me on video first.');
+      mood('push');
+      await x.them('After everything, you do not trust me? I am begging you, and you ask for a call?');
+      x.trick('Guilt instead of an answer', 'You asked for something simple. He made you feel cruel for asking.');
+      c = await x.choose([['I am sorry. I will send it.', 1], ['No. I am ending this chat.', 0]]);
+      if (!c) return 'ended';
+      log.w13 = 'You asked for a video call. He made you feel guilty, and you paid.';
+    } else log.w13 = 'You sent Rs. 1,80,000 to help someone you cared about.';
+    x.me('I have sent it. Please be safe.'); x.low();
+    await x.wait(900);
+    await x.lapse('No reply', 'Arjun\'s profile is gone', 2600);
+    return 'paid';
+  },
+  reveal(how) {
+    const heads = {
+      friend: ['You told a friend. <em>That broke the spell.</em>', 'Your friend looked up his photo and found it under another name. Here is who was writing to you.'],
+      ended: ['You ended it. <em>That took real strength.</em>', 'You asked for one simple thing, and his answer told you everything. Here is who was writing to you.'],
+      paid: ['Your feelings were real. <em>He was not.</em>', 'You were not foolish. You were kind, and someone used it. Here is who was writing to you.'],
+      skip: ['One writer, <em>many “good mornings”.</em>', 'This is what is on the other side of the messages.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: {friend: 'open-friend', paid: 'open-paid', skip: 'open-skip'}[how],
+      picture: PICTURE, from: '28% 18%', zoom: 3,
+      spots: [
+        [159, 198, 'The same message, many people', 'Every “good morning” was copied and sent again. Only the name was changed.'],
+        [450, 418, 'He wrote it down', 'He did not remember your mother\'s check-up. It was in his notes, ready to use.'],
+        [756, 384, 'The face was not his', 'Photos can be stolen from a real person or made by a computer.'],
+        [752, 232, 'The plan came first', 'Trust, then a private chat, then money. It was on the wall before he ever wrote to you.'],
+      ],
+      close: ['Your kindness was not the mistake', 'Meet in person first. Never send money to someone you have not met.'],
+      beats: [
+        ['Week 1: a warm hello', 'Ask for a video call early on, and notice if it never happens.', 'w1'],
+        ['Week 3: he remembers', 'Kindness is lovely. It is not proof of who someone is.', 'w3'],
+        ['Week 6: only the two of you', 'Stay on the app, and tell one friend about him.', 'w6'],
+        ['Week 9: money comes up', 'When an online partner brings up money, slow down.', 'w9'],
+        ['Week 11: a small amount', 'The small amount is a test. Speak to someone before you send anything.', 'w11'],
+        ['Week 13: the crisis', 'Never send money to someone you have not met, however sad the story is.', 'w13'],
+      ],
+      stop: {friend: 4, ended: 5, paid: 7, skip: -1}[how],
+      middle: friend,
+      act: {title: 'If this has happened to you', text: 'You do not have to face it alone. Tell one person you trust. If you sent money, call 1930 and your bank now.'},
+    };
+  },
+});
+</script>
+</body>
+</html>

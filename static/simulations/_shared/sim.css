@@ -1,0 +1,32 @@
+/* Shared by every simulation. Page-specific styles stay in each file. */
+html,
+body {
+  min-height: 0 !important;
+}
+
+:focus-visible {
+  outline: 3px solid #2563eb !important;
+  outline-offset: 2px;
+}
+
+/* Dark mode: flip light pages while keeping hues; undo the flip on pictures. */
+html.sim-dark {
+  background: #fff;
+  filter: invert(0.93) hue-rotate(180deg);
+}
+
+html.sim-dark img,
+html.sim-dark video,
+html.sim-dark canvas {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

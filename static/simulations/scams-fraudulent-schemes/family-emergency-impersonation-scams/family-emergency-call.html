@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family Emergency Call</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* This page has its own light and dark design, so it follows the site's switch directly. */
+(function () {
+  var root = document.documentElement, up;
+  root.setAttribute('data-own-theme', '');
+  try { up = window.parent !== window && window.parent.document.documentElement; } catch (e) { /* embedded elsewhere */ }
+  function apply() { root.setAttribute('data-theme', (up ? up.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'); }
+  apply();
+  if (up) new MutationObserver(apply).observe(up, {attributes: true, attributeFilter: ['data-theme']});
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+  /* Colours, type and shapes follow src/css/custom.css */
+  :root {
+    --page: #ffffff; --card: #f3f7ff; --raise: #ffffff; --line: #d6e2fb;
+    --ink: #111827; --soft: #4b5563; --link: #1d4ed8;
+    --blue: #2563eb; --blue-deep: #1d4ed8; --red: #b42318;
+    --shadow: 0 8px 32px rgba(31, 38, 135, .08);
+    --beat: 1.1s; --heat: 0%;
+    font-family: Poppins, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6; color: var(--ink); background: var(--page);
+    -webkit-font-smoothing: antialiased; color-scheme: light;
+  }
+  :root[data-theme=dark] {
+    --page: #030712; --card: #0c1428; --raise: #15203a; --line: #243456;
+    --ink: #f3f4f6; --soft: #aab6cb; --link: #93c5fd;
+    --shadow: 0 8px 32px rgba(0, 0, 0, .3); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html :focus-visible { outline-color: var(--link) !important; }
+  html { scrollbar-width: none; } /* the frame grows to fit, so a scrollbar would only take up room */
+  body { margin: 0; background: var(--page); }
+  .frame { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  [hidden] { display: none !important; }
+  button, a.btn { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  h2, h3, p { margin: 0; }
+  h2, h3 { letter-spacing: -.02em; }
+  .sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
+  .bar strong { margin-right: auto; font-size: .84rem; font-weight: 600; color: var(--link); }
+  .tools { display: flex; gap: 6px; }
+  .tools button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--raise); font-size: .78rem; font-weight: 500; white-space: nowrap; transition: border-color .2s; }
+  .tools button:hover { border-color: var(--blue); }
+  .tools #restart { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .tools #restart:hover { background: #1d4ed8; }
+
+  .btn, a.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 22px; border: 0; border-radius: 999px; font-weight: 600; font-size: .95rem; text-decoration: none; transition: background .2s, border-color .2s; }
+  .go { background: #2563eb; color: #fff; }
+  .go:hover { background: #1d4ed8; }
+  .end { width: 100%; background: var(--red); color: #fff; }
+  .end:hover { background: #912018; }
+  .ghost { background: transparent; border: 1.5px solid var(--blue); color: var(--link); }
+  .ghost:hover { background: var(--raise); }
+
+  /* ---------- Live call ---------- */
+  .live { display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: center; }
+  .phone { position: relative; height: var(--phone-h, 600px); border-radius: 38px; background: #0b1220; border: 7px solid #0b1220; box-shadow: var(--shadow), 0 0 0 1.5px #3b4f7d; overflow: hidden; isolation: isolate; color: #fff; }
+  .screen { isolation: isolate; position: absolute; inset: 0; border-radius: 31px; overflow: hidden; display: flex; flex-direction: column; padding: 18px 14px 14px; background: linear-gradient(#1d4ed8, #172a63 55%, #0b1433); }
+  .screen .ghost { border-color: #93b4fb; color: #fff; }
+  .screen .ghost:hover { background: rgba(255,255,255,.12); }
+  .screen .go { background: #fff; color: #1d4ed8; }
+  .screen .go:hover { background: #dbe7ff; }
+  .screen :focus-visible { outline-color: #fff !important; }
+  .phone.buzz { animation: buzz .5s linear infinite; }
+  @keyframes buzz { 0%,100% { transform: none } 20% { transform: translateX(-2px) rotate(-.4deg) } 40% { transform: translateX(2px) rotate(.4deg) } 60% { transform: translateX(-2px) } 80% { transform: translateX(2px) } }
+
+  .hello h2 { font-size: 1.6rem; line-height: 1.2; font-weight: 700; margin-bottom: 12px; }
+  .hello p { font-size: .92rem; margin-bottom: 12px; color: #e3ebff; }
+  .hello .btn { width: 100%; margin-top: 8px; }
+
+  .who { text-align: center; }
+  .who b { display: block; font-size: 1.08rem; font-weight: 600; }
+  .who span { font-size: .82rem; color: #dbe5ff; font-variant-numeric: tabular-nums; }
+  .grow { flex: 1; min-height: 0; }
+
+  .ringer { width: 108px; height: 108px; margin: 92px auto 0; border-radius: 50%; background: #2563eb; display: grid; place-items: center; position: relative; }
+  .ringer::before, .ringer::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #bfd3ff; opacity: 0; animation: ripple 2.2s ease-out infinite; }
+  .ringer::after { animation-delay: .7s; }
+  @keyframes ripple { 0% { transform: scale(1); opacity: .8 } 100% { transform: scale(2); opacity: 0 } }
+
+  .caption { font-size: .98rem; line-height: 1.5; font-weight: 500; min-height: 6em; display: flex; align-items: flex-end; margin-bottom: 12px; text-wrap: pretty; }
+  .caption i { font-style: normal; opacity: 0; animation: word .22s ease-out forwards; }
+  @keyframes word { from { opacity: 0; transform: translateY(5px) } to { opacity: 1; transform: none } }
+
+  .choices { display: grid; gap: 8px; margin-bottom: 10px; min-height: 0; }
+  .choices button { min-height: 46px; padding: 9px 14px; border-radius: 14px; border: 1px solid #6f8fdc; background: rgba(19,34,82,.94); color: #fff; text-align: left; font-size: .88rem; line-height: 1.4; animation: rise .35s cubic-bezier(.2,.8,.2,1) both; }
+  .choices button:nth-child(2) { animation-delay: .08s; }
+  .choices button:hover { background: #24408f; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) } }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Things that arrive on the screen */
+  .drop { position: absolute; left: 12px; right: 12px; top: 80px; z-index: 3; border-radius: 16px; padding: 12px 14px; font-size: .84rem; background: #fff; color: #111827; box-shadow: 0 12px 30px rgba(6,14,45,.45); animation: drop .5s cubic-bezier(.2,1.1,.3,1) both; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-70px) } }
+  .pay strong { display: block; font-size: 1.6rem; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pay .clock { display: flex; justify-content: space-between; margin-top: 6px; font-weight: 600; color: var(--red); font-variant-numeric: tabular-nums; }
+
+  .lapse { position: absolute; inset: 0; z-index: 5; background: #0b1433; display: grid; place-content: center; text-align: center; gap: 4px; animation: fade .4s both; padding: 24px; }
+  .lapse b { font-size: 3rem; line-height: 1.1; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .lapse p + p { color: #c3d3fb; }
+  @keyframes fade { from { opacity: 0 } }
+
+  /* The caller's voice, as moving bars */
+  .wave { display: flex; align-items: center; justify-content: center; gap: 6px; height: 110px; margin-top: 26px; }
+  .wave i { width: 7px; height: 84px; border-radius: 9px; background: #a9c2ff; transform: scaleY(.12); }
+  .talk .wave i, .wave.talk i { animation: wave .5s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.13s); }
+  @keyframes wave { from { transform: scaleY(.14) } to { transform: scaleY(var(--h)) } }
+  .ringer.still::before, .ringer.still::after { animation: none; }
+
+  /* Gift cards being spent */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .gift { position: relative; border-radius: 12px; padding: 10px 12px 14px; background: #fff; color: #111827; font-size: .78rem; }
+  .gift b { display: block; white-space: nowrap; font-size: 1.02rem; font-weight: 700; color: #1d4ed8; }
+  .gift em { display: inline-block; margin-top: 6px; font-style: normal; font-weight: 700; font-size: .72rem; color: var(--red); border: 2px solid; border-radius: 4px; padding: 0 6px; animation: stamp .35s calc(.8s + var(--i) * .7s) cubic-bezier(.3,1.6,.6,1) both; }
+  @keyframes stamp { from { opacity: 0; transform: scale(2.6) } }
+
+  /* Side panel. The pulse turns from brand blue to red as the pressure rises. */
+  .side h3 { font-size: 1.12rem; font-weight: 700; }
+  .pulse { width: 100%; height: 60px; display: block; margin: 6px 0 14px; }
+  .pulse path { fill: none; stroke: var(--blue); stroke: color-mix(in oklab, var(--blue), #dc2626 var(--heat)); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 70 230; animation: beat var(--beat) linear infinite; }
+  .pulse .base { stroke: var(--line); stroke-dasharray: none; animation: none; }
+  @keyframes beat { from { stroke-dashoffset: 300 } to { stroke-dashoffset: 0 } }
+  .tactics { list-style: none; margin: 0; padding: 0; min-height: 330px; }
+  .tactics li { position: relative; padding: 0 0 14px 38px; font-size: .86rem; line-height: 1.5; color: var(--soft); animation: rise .4s both; }
+  .tactics li::before { content: attr(data-n); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: #2563eb; color: #fff; font-size: .78rem; font-weight: 600; display: grid; place-items: center; }
+  .tactics li.none { padding-left: 0; }
+  .tactics li.none::before { content: none; }
+  .tactics b { display: block; color: var(--ink); font-weight: 600; font-size: .95rem; }
+
+  /* ---------- Reveal ---------- */
+  .after h2 { font-size: clamp(1.5rem, 5.4vw, 2.1rem); line-height: 1.2; font-weight: 800; text-wrap: balance; }
+  .after h2 em { font-style: normal; color: var(--blue); }
+  :root[data-theme=dark] .after h2 em { color: #60a5fa; }
+  .after h2:focus { outline: none !important; }
+  .lead { color: var(--soft); margin: 8px 0 16px; max-width: 62ch; }
+  .room { position: relative; aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; background: #0b1220; }
+  .room > svg { width: 100%; height: 100%; display: block; animation: pull 3.4s .7s cubic-bezier(.6,0,.15,1) both; transform-origin: 50% 44%; }
+  @keyframes pull { from { transform: scale(3.1) } to { transform: none } }
+  .spot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 0; background: none; padding: 0; display: grid; place-items: center; animation: fade .4s 4s both; }
+  .spot span { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #1d4ed8; font-weight: 700; font-size: .88rem; display: grid; place-items: center; box-shadow: 0 0 0 4px rgba(37,99,235,.4); transition: transform .2s; }
+  .spot[aria-pressed=true] span { background: #2563eb; color: #fff; transform: scale(1.25); box-shadow: 0 0 0 4px #fff; }
+  .note { min-height: 7em; padding: 14px 0 6px; }
+  .note b { display: block; font-weight: 600; font-size: 1.05rem; }
+  .note p { color: var(--soft); max-width: 62ch; }
+
+  .after h3 { font-size: 1.3rem; font-weight: 700; margin: 30px 0 6px; }
+  .replay { list-style: none; margin: 0; padding: 0; position: relative; }
+  .replay::before { content: ''; position: absolute; left: 8px; top: 20px; bottom: 30px; width: 2px; background: var(--line); }
+  .replay li { position: relative; padding: 9px 0 9px 34px; opacity: 0; }
+  .replay.in li { animation: rise .5s both; animation-delay: calc(var(--i) * .14s); opacity: 1; }
+  .replay li::before { content: ''; position: absolute; left: 1px; top: 15px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); border: 3px solid #8ea4d4; }
+  .replay li.stay::before { border-color: #dc2626; background: #dc2626; }
+  .replay li.out::before { border-color: var(--blue); background: var(--blue); }
+  .replay b { font-weight: 600; }
+  .replay p { color: var(--soft); font-size: .92rem; max-width: 64ch; }
+  .replay .you { color: var(--ink); }
+  .act { margin-top: 24px; padding: 22px; border-radius: 16px; background: #1d4ed8; color: #fff; }
+  .after .act h3 { margin: 0 0 6px; }
+  .act p { max-width: 62ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .act .go { background: #fff; color: #1d4ed8; }
+  .act .go:hover { background: #dbe7ff; }
+  .act .ghost { border-color: #fff; color: #fff; }
+  .act .ghost:hover { background: rgba(255,255,255,.14); }
+  .act :focus-visible { outline-color: #fff !important; }
+
+  html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
+  html.calm .caption i, html.calm .replay li { opacity: 1; }
+
+  /* Short screens: laptops with little room, small phones, phones held sideways */
+  .short .drop { top: 62px; padding: 9px 12px; }
+  .short .screen { padding-top: 12px; }
+  .short .ringer { margin-top: 44px; }
+  .short .wave { height: 76px; margin-top: 12px; }
+  .short .wave i { height: 64px; }
+  .short .cards { gap: 8px; margin-top: 10px; }
+  .short .gift { padding: 6px 10px 8px; line-height: 1.4; }
+  .short .gift b { font-size: .92rem; }
+  .short .gift em { margin-top: 3px; }
+  .short .caption { min-height: 0; margin-bottom: 10px; font-size: .92rem; }
+  .short .hello h2 { font-size: 1.4rem; margin-bottom: 8px; }
+  .short .hello p { font-size: .86rem; line-height: 1.5; margin-bottom: 8px; }
+
+  @media (max-width: 580px) {
+    .frame { padding: 12px; }
+    .bar { margin-bottom: 12px; }
+    .bar strong { width: 100%; }
+    .tools { width: 100%; }
+    .wide { display: none; }
+    .tools button { flex: 1 1 auto; min-height: 44px; padding: 0 8px; font-size: .75rem; }
+    .live { grid-template-columns: 1fr; gap: 14px; }
+    .phone { width: 100%; max-width: 340px; margin: 0 auto; height: var(--phone-h, 590px); }
+    .side { max-width: 340px; width: 100%; margin: 0 auto; }
+    .side h3, .pulse { display: none; }
+    .tactics { min-height: 84px; }
+    .tactics li:not(:last-child) { display: none; }
+    .spot span { width: 24px; height: 24px; font-size: .78rem; }
+    .note { min-height: 8.6em; }
+    .act { padding: 18px; }
+  }
+  @media (max-width: 320px) {
+    .tools { gap: 4px; }
+    .short .drop { top: 66px; padding: 6px 10px; line-height: 1.3; }
+    .tools button { padding: 0 4px; font-size: .7rem; }
+  }
+  .tourbar { margin-top: 6px; align-items: center; }
+  .tourbar .count { font-size: .9rem; font-weight: 500; color: var(--soft); font-variant-numeric: tabular-nums; }
+  /* Comic heads, the same as in _shared/experience.css */
+  .talker { display: flex; align-items: center; gap: 14px; }
+  .talker b { display: block; font-size: 1rem; font-weight: 600; }
+  .talker span { font-size: .84rem; color: #dbe5ff; }
+  .bubble { display: block; flex: none; width: 132px; height: 132px; border-radius: 50%; border: 4px solid #fff; overflow: hidden; background: #ffd65c; animation: pop .35s cubic-bezier(.3,1.5,.6,1) both; }
+  .bubble svg { display: block; width: 100%; height: 100%; }
+  .bubble svg * { transform-box: fill-box; transform-origin: center; }
+  .bubble .brow, .bubble .pupils { transition: transform .3s; }
+  .bubble.talk .head { animation: headnod .75s ease-in-out infinite alternate; }
+  .bubble .head { transform-origin: 50% 100%; }
+  @keyframes headnod { from { transform: rotate(-2deg) } to { transform: rotate(2.4deg) translateY(1px) } }
+  .bubble .lid { transform: scaleY(0); transform-origin: 50% 0; animation: blink 4.2s infinite; }
+  @keyframes blink { 0%,94%,100% { transform: scaleY(0) } 97% { transform: scaleY(1) } }
+  .bubble .m-open { opacity: 0; }
+  .bubble.talk .m-open { opacity: 1; animation: chat .19s ease-in-out infinite alternate; }
+  @keyframes chat { from { transform: scaleY(.3) } to { transform: scaleY(1.15) } }
+  .bubble .shut, .bubble .sweat { opacity: 0; }
+  .bubble:not(.talk)[data-mood=kind] .m-kind, .bubble:not(.talk)[data-mood=sure] .m-kind, .bubble:not(.talk)[data-mood=unsure] .m-unsure, .bubble:not(.talk)[data-mood=push] .m-push, .bubble:not(.talk)[data-mood=sly] .m-sly, .bubble:not(.talk)[data-mood=sad] .m-sad { opacity: 1; }
+  [data-mood=sad] .bl { transform: translateY(-2px) rotate(-22deg); } [data-mood=sad] .br { transform: translateY(-2px) rotate(22deg); }
+  [data-mood=kind] .bl { transform: rotate(-14deg); } [data-mood=kind] .br { transform: rotate(14deg); }
+  [data-mood=unsure] .bl { transform: translateY(-8px) rotate(-12deg); } [data-mood=unsure] .br { transform: translateY(1px) rotate(12deg); }
+  [data-mood=unsure] .pupils { transform: translate(5px, -2px); } [data-mood=unsure] .sweat { opacity: 1; }
+  [data-mood=push] .bl { transform: translateY(5px) rotate(17deg); } [data-mood=push] .br { transform: translateY(5px) rotate(-17deg); }
+  [data-mood=sly] .bl { transform: translateY(4px) rotate(9deg); } [data-mood=sly] .br { transform: translateY(-7px) rotate(9deg); }
+  [data-mood=sly] .pupils { transform: translate(-4px, 1px); }
+  .speech { position: relative; margin-top: 8px; padding: 12px 15px; border-radius: 18px; background: #fff; color: #111827; animation: pop .3s both; }
+  .speech::before { content: ''; position: absolute; left: 56px; top: -13px; border: 7px solid transparent; border-bottom-color: #fff; border-top: 0; border-left-width: 4px; border-right-width: 14px; border-bottom-width: 14px; }
+  .speech:has(.caption:empty) { visibility: hidden; }
+  @keyframes pop { from { opacity: 0; transform: scale(.8) } }
+  .talker .bubble { width: 104px; height: 104px; }
+  .speech { flex: none; padding: 10px 14px; }
+  .speech::before { left: 44px; }
+  .speech .caption { display: block; margin: 0; min-height: 4.5em; font-size: .94rem; }
+  .speech + .drop { position: static; flex: none; margin-top: 10px; }
+  .ringer .bubble { width: 100%; height: 100%; }
+  .short .talker .bubble { width: 76px; height: 76px; }
+  .short .speech { padding: 8px 12px; }
+  .short .speech::before { left: 32px; }
+  .short .speech .caption { font-size: .88rem; line-height: 1.42; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<div class="frame">
+<div class="bar">
+  <strong>Practice. Nothing is real.</strong>
+  <div class="tools">
+    <button id="restart" hidden>Restart</button>
+    <button id="sound" aria-pressed="false">Sound: off</button>
+    <button id="calm" aria-pressed="false">Motion: on</button>
+    <button id="skip">Skip<span class="wide">&nbsp;to reveal</span></button>
+  </div>
+</div>
+
+<main>
+  <section class="live" id="live" aria-label="The call">
+    <div class="phone" id="phone"><div class="screen" id="screen"></div></div>
+    <div class="side">
+      <h3>What the caller is doing</h3>
+      <svg class="pulse" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true">
+        <path class="base" d="M0 34H96l8-7 8 7h14l6-26 11 48 9-22h16l9-8 9 8H300"/>
+        <path d="M0 34H96l8-7 8 7h14l6-26 11 48 9-22h16l9-8 9 8H300"/>
+      </svg>
+      <ol class="tactics" id="tactics"></ol>
+    </div>
+  </section>
+  <section class="after" id="after" hidden aria-label="What was really happening"></section>
+</main>
+</div>
+<p class="sr" id="say" aria-live="polite"></p>
+
+<script>
+const ROOM = `
+  <rect width="800" height="600" fill="#dbe6fd"/>
+  <path d="M0 0h800v60H0z" fill="#c7d7f9"/>
+  <rect x="300" y="24" width="200" height="11" rx="5" fill="#ffffff"/>
+  <g><rect x="44" y="82" width="216" height="168" fill="#ffffff" stroke="#33477f" stroke-width="6"/>
+    <g fill="#2b2b2b" font-family="ui-sans-serif,system-ui,sans-serif"><text x="60" y="112" font-size="18" font-weight="700">THE SCRIPT</text>
+    <g font-size="16" font-weight="500"><text x="60" y="140">1. Cry first</text><text x="60" y="164">2. Let them say a name</text><text x="60" y="188">3. Ask for secrecy</text><text x="60" y="212">4. Rush them</text><text x="60" y="236">5. Get the codes</text></g></g></g>
+  <g><rect x="536" y="82" width="224" height="206" fill="#ffffff" stroke="#33477f" stroke-width="6"/>
+    <text x="552" y="112" font-size="18" font-weight="700" fill="#2b2b2b" font-family="ui-sans-serif,system-ui,sans-serif">THE FAMILY</text>
+    <path d="M648 172L590 226M648 172L706 226" stroke="#8ea4d4" stroke-width="3"/>
+    <g fill="#dbe6fd" stroke="#8ea4d4" stroke-width="2"><rect x="622" y="124" width="52" height="52" rx="6"/><rect x="564" y="206" width="52" height="52" rx="6"/><rect x="680" y="206" width="52" height="52" rx="6"/></g>
+    <g fill="#475a8c"><circle cx="648" cy="143" r="9"/><path d="M632 175q0-20 16-20t16 20z"/><circle cx="590" cy="225" r="9"/><path d="M574 257q0-20 16-20t16 20z"/><circle cx="706" cy="225" r="9"/><path d="M690 257q0-20 16-20t16 20z"/></g>
+    <g fill="#2b2b2b" font-size="15" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif"><text x="682" y="156">Leo</text><text x="590" y="277" text-anchor="middle">Mum</text><text x="706" y="277" text-anchor="middle">Dad</text></g></g>
+  <g><path d="M316 420q0-76 50-92l34-8 34 8q50 16 50 92z" fill="#33477f"/>
+    <path d="M372 326q28 26 56 0l-6 26q-22 14-44 0z" fill="#263766"/>
+    <path d="M383 296h34v30q-17 14-34 0z" fill="#95603d"/>
+    <path d="M360 248q0-44 40-44t40 44v18q0 46-40 50-40-4-40-50z" fill="#a9714b"/>
+    <path d="M356 246q-6-54 44-54t44 54q-8-26-24-28-30 6-48-2-12 8-16 30z" fill="#241711"/>
+    <path d="M371 247l19-3M429 247l-19-3" stroke="#241711" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g fill="#fff"><ellipse cx="382" cy="261" rx="8" ry="5"/><ellipse cx="418" cy="261" rx="8" ry="5"/></g>
+    <g fill="#1c120d"><circle cx="380" cy="262" r="3.8"/><circle cx="416" cy="262" r="3.8"/></g>
+    <path d="M400 262l-5 16q5 4 10 0" fill="none" stroke="#7f4f30" stroke-width="3" stroke-linecap="round"/>
+    <path d="M388 295q12 5 24 0" fill="none" stroke="#5b1f1a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M354 254q-2-70 46-70t46 70" fill="none" stroke="#15181a" stroke-width="7"/><rect x="346" y="244" width="15" height="30" rx="7" fill="#15181a"/><rect x="439" y="244" width="15" height="30" rx="7" fill="#15181a"/>
+    <path d="M353 272q2 30 28 32" fill="none" stroke="#15181a" stroke-width="4"/><circle cx="383" cy="304" r="6" fill="#15181a"/></g>
+  <rect y="410" width="800" height="22" fill="#33477f"/><rect y="432" width="800" height="168" fill="#475a8c"/>
+  <path d="M60 432v168M740 432v168" stroke="#33477f" stroke-width="14"/>
+  <g><rect x="70" y="284" width="206" height="122" rx="8" fill="#1b2747"/><rect x="80" y="294" width="186" height="102" rx="3" fill="#0b1433"/>
+    <text x="92" y="318" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif">VOICE COPY</text>
+    <path d="M94 352v10M106 344v26M118 334v46M130 346v22M142 338v38M154 350v14M166 332v50M178 342v30M190 336v42M202 348v18M214 340v34M226 350v14M238 344v26M250 352v10" stroke="#7fa6ff" stroke-width="6" stroke-linecap="round"/>
+    <path d="M52 406h242l8 8H44z" fill="#263766"/></g>
+  <g><g transform="rotate(-9 610 372)"><rect x="560" y="344" width="104" height="62" rx="8" fill="#2563eb"/><path d="M560 362h104" stroke="#ffffff" stroke-width="4"/><path d="M612 344v62" stroke="#ffffff" stroke-width="4"/></g>
+    <g transform="rotate(5 690 372)"><rect x="642" y="346" width="104" height="62" rx="8" fill="#ffffff" stroke="#33477f" stroke-width="3"/><text x="654" y="368" font-size="14" font-weight="700" fill="#1d4ed8" font-family="ui-sans-serif,system-ui,sans-serif">GIFT CARD</text><path d="M654 388h80" stroke="#2b2b2b" stroke-width="8" stroke-dasharray="10 5"/></g></g>`;
+
+const $ = id => document.getElementById(id);
+const phone = $('phone'), screen = $('screen'), root = document.documentElement;
+let run = 0, log = {}, started = 0, soundOn = false, audio, master;
+const calm = () => root.classList.contains('calm');
+
+/* Timing. A finished or skipped scene never fires late. */
+const wait = ms => { const id = run; return new Promise(ok => setTimeout(() => id === run && ok(), calm() ? Math.min(ms, 350) : ms)); };
+
+/* ---------- Sound: off until asked for ---------- */
+function tone(freq, at, len, vol) {
+  if (!soundOn || !audio || document.hidden) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+  o.frequency.value = freq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.linearRampToValueAtTime(0, t + len);
+  o.connect(g).connect(master); o.start(t); o.stop(t + len + .05);
+}
+const ring = () => [0, .5].forEach(d => { tone(440, d, .38, .06); tone(480, d, .38, .06); });
+const blip = () => { tone(880, 0, .09, .06); tone(1180, .1, .12, .06); };
+
+/* Recorded voices. Original characters made in VoiceStudio, not copies of real people. */
+const VOICES = '/simulations/scams-fraudulent-schemes/family-emergency-impersonation-scams/voice/';
+const clips = {};
+let playing;
+function loadVoices() {
+  ['hello', 'leo', 'who', 'crash', 'secret', 'word', 'pay', 'more', 'safe', 'open', 'open-paid', 'open-skip', 'spot1', 'spot2', 'spot3', 'spot4', 'close'].forEach(n => {
+    clips[n] = clips[n] || fetch(VOICES + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => audio.decodeAudioData(b, ok, no))).catch(() => { delete clips[n]; return null; });
+  });
+}
+/* A slow connection never holds up the call: after 1.5 seconds the line runs as captions only. */
+const voice = name => soundOn && clips[name] ? Promise.race([clips[name], new Promise(ok => setTimeout(ok, 1500))]) : Promise.resolve();
+function stopVoice() { try { playing && playing.stop(); } catch (e) { /* already ended */ } playing = null; }
+/* Plays one recording to the end. Gives back false if there was nothing to play. */
+function play(clip) {
+  if (!clip) return false;
+  stopVoice();
+  playing = audio.createBufferSource();
+  playing.buffer = clip; playing.connect(master); playing.start();
+  return true;
+}
+/* A low heartbeat that speeds up with the pressure. */
+let heartTimer, beatEvery = 1.1;
+function heart(on) {
+  clearTimeout(heartTimer);
+  if (!on) return;
+  tone(72, 0, .13, .11); tone(60, .2, .15, .08);
+  heartTimer = setTimeout(heart, Math.max(beatEvery, .5) * 1000, true);
+}
+let loopTimer;
+function loop(fn, ms) { clearInterval(loopTimer); if (fn) { fn(); loopTimer = setInterval(fn, ms); } }
+
+/* ---------- Pieces ---------- */
+const roomSvg = view => `<svg viewBox="${view}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ROOM}</svg>`;
+async function speak(text, name) {
+  const id = run, clip = await voice(name);
+  if (id !== run) return new Promise(() => {});
+  $('say').textContent = clip ? '' : text;
+  const el = $('caption');
+  if (!el) return;
+  const words = text.split(' ');
+  /* Longer words and punctuation take longer to say, so captions follow the voice. */
+  const weight = words.map(w => w.length + 2 + (/[.?!]$/.test(w) ? 6 : /,$/.test(w) ? 3 : 0));
+  const total = weight.reduce((a, b) => a + b, 0), length = clip ? clip.duration * 1000 : words.length * 150 + 250;
+  let at = 0;
+  el.innerHTML = `<span aria-hidden="true">${words.map((w, i) => { const s = `<i style="animation-delay:${Math.round(at / total * length)}ms">${w}</i>`; at += weight[i]; return s; }).join(' ')}</span>`;
+  $('wave')?.classList.add('talk');
+  if (play(clip)) {
+    await new Promise(ok => setTimeout(() => id === run && ok(), length + 150));
+  } else await wait(length);
+  $('wave')?.classList.remove('talk');
+}
+function choose(options) {
+  return new Promise(done => {
+    const id = run, box = $('choices');
+    box.innerHTML = '';
+    options.forEach(([label, value]) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.onclick = () => { if (id !== run) return; box.innerHTML = ''; done(value); };
+      box.append(b);
+    });
+    if (document.activeElement === document.body && started) box.firstChild.focus({preventScroll: true});
+  });
+}
+function tactic(title, text) {
+  const li = document.createElement('li');
+  li.innerHTML = `<b>${title}</b>${text}`;
+  li.dataset.n = $('tactics').children.length + 1;
+  $('tactics').append(li);
+}
+function drop(cls, html) {
+  screen.querySelector('.drop')?.remove();
+  const d = document.createElement('div');
+  d.className = 'drop ' + cls; d.innerHTML = html;
+  const speech = screen.querySelector('.speech');
+  speech ? speech.after(d) : screen.append(d);
+  return d;
+}
+const pace = s => { beatEvery = s; root.style.setProperty('--beat', s + 's'); root.style.setProperty('--heat', Math.max(0, Math.round((1.1 - s) / .68 * 100)) + '%'); };
+let clockTimer, seconds = 0;
+function clock(from) {
+  clearInterval(clockTimer); seconds = from;
+  const show = () => { const el = $('timer'); if (el) el.textContent = [seconds / 3600, seconds / 60 % 60, seconds % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':'); };
+  show(); clockTimer = setInterval(() => { seconds++; show(); }, 1000);
+}
+function hush() { loop(null); stopTour(); heart(false); clearInterval(clockTimer); phone.classList.remove('buzz'); if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(0); }
+const PERSON = '<svg width="46" height="46" viewBox="0 0 24 24" fill="#dfe9ea" aria-hidden="true"><circle cx="12" cy="8" r="4.4"/><path d="M3.5 21q0-7 8.5-7t8.5 7z"/></svg>';
+/* ---------- Comic heads ---------- */
+/* A talking head for someone on a call or in a chat. Moods: kind, sure, unsure, push, sly, sad (set with x.mood).
+   look: {hair: neat | wavy | side | long | older, colour, skin, shirt, bg, dots, glasses, tie, coat, grey} */
+const COMIC = look => {
+  const l = {hair: 'neat', colour: '#2c2a35', skin: '#e0a676', shirt: '#3b64d8', bg: '#ffd65c', dots: '#f5b92e', ...look};
+  const ink = 'stroke="#14203f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+  const hair = {
+    neat: 'M52 92q-8-66 44-70 60-2 54 70-6-4-8-26-28 0-46-20-10 20-36 22-2 18-8 24z',
+    wavy: 'M50 90q-14-20-2-40 2-22 24-24 12-14 32-8 22-6 32 14 20 8 16 32 2 14-4 26-6-6-8-22-12 2-20-8-10 10-24 6-12 8-24 2-10 4-14 0-2 14-8 22z',
+    side: 'M52 92q-8-66 44-70 60-2 54 70-6-4-8-24-46 0-62-22-6 18-20 22-2 18-8 24z',
+    long: 'M54 96q-8-72 46-74 54 2 46 74-6-4-8-20-26-4-38-28-12 24-38 28-2 16-8 20z',
+    older: 'M52 96q-8-30 6-46 16-26 42-26t42 26q14 16 6 46-6-6-8-24-6-16-18-16-22-8-44 0-12 0-18 16-2 18-8 24z',
+  }[l.hair];
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M0 0h200v200H0z" fill="${l.bg}"/>
+    <g fill="${l.dots}">${Array.from({length: 8}, (_, r) => Array.from({length: 9}, (_, c) => `<circle cx="${c * 25 + (r % 2) * 12}" cy="${r * 25 + 8}" r="4.5"/>`).join('')).join('')}</g>
+    <g class="head">${l.hair === 'long' ? `<path d="M46 70q-12 70-6 108h120q6-38-6-108z" fill="${l.colour}" ${ink}/>` : ''}
+      <path d="M42 204q4-30 40-36h36q36 6 40 36z" fill="${l.coat ? '#fff' : l.shirt}" ${ink}/>
+      <path d="M80 150h40v22l-20 16-20-16z" fill="#c98a5c" ${ink}/>
+      <path d="M80 170l20 18-14 14-14-28zM120 170l-20 18 14 14 14-28z" fill="${l.coat ? '#bfe3f7' : '#fff'}" ${ink}/>
+      ${l.tie ? `<path d="M94 188h12l5 18H89z" fill="${l.tie}" ${ink}/>` : ''}
+      <path d="M54 92q-14-4-12 12 2 16 16 15zM146 92q14-4 12 12-2 16-16 15z" fill="#d79a6a" ${ink}/>
+      <path d="M54 82q0-50 46-50t46 50v24q0 54-46 58-46-4-46-58z" fill="${l.skin}" ${ink}/>
+      <path d="${hair}" fill="${l.colour}" ${ink}/>
+      ${l.grey ? '<path d="M57 88q0-9 3-15M143 88q0-9-3-15" fill="none" stroke="#aab3c8" stroke-width="5" stroke-linecap="round"/>' : ''}
+      ${l.hair === 'long' ? '<g fill="#f2c14e" stroke="#14203f" stroke-width="3"><circle cx="49" cy="124" r="5"/><circle cx="151" cy="124" r="5"/></g>' : ''}
+      <g fill="#fff" ${ink}><ellipse cx="80" cy="99" rx="11" ry="10"/><ellipse cx="120" cy="99" rx="11" ry="10"/></g>
+      <g class="pupils" fill="#14203f"><circle cx="80" cy="100" r="5.5"/><circle cx="120" cy="100" r="5.5"/></g>
+      <g fill="${l.skin}"><rect class="lid" x="67" y="87" width="26" height="25" rx="11"/><rect class="lid" x="107" y="87" width="26" height="25" rx="11"/></g>
+      ${l.glasses ? '<g fill="none" stroke="#14203f" stroke-width="4.5"><circle cx="79" cy="100" r="18.5"/><circle cx="121" cy="100" r="18.5"/><path d="M97 97q3-3 6 0"/></g>' : ''}
+      <g fill="none" stroke="${l.colour}" stroke-width="7" stroke-linecap="round"><path class="brow bl" d="M66 ${l.glasses ? 76 : 80}q14-7 27 0"/><path class="brow br" d="M107 ${l.glasses ? 76 : 80}q13-7 27 0"/></g>
+      <path d="M101 104q-9 14-7 18 6 4 12 0" fill="none" ${ink}/>
+      <g fill="none" ${ink}><path class="shut m-kind" d="M82 137q18 14 36 0"/><path class="shut m-unsure" d="M82 141q8-9 15-1t15-1 8-2"/><path class="shut m-push" d="M84 141h32"/><path class="shut m-sly" d="M82 141q22 6 38-9"/><path class="shut m-sad" d="M84 145q16-13 32 0"/></g>
+      <g class="m-open"><ellipse cx="100" cy="140" rx="13" ry="10" fill="#7a1f22" ${ink}/><path d="M91 145q9-6 18 0-9 7-18 0z" fill="#f08a86"/></g>
+      <path class="sweat" d="M152 58q-10 14 0 18 10-4 0-18z" fill="#7cc4ff" stroke="#14203f" stroke-width="3.5"/>
+    </g></svg>`;
+};
+const FACE = (look, mood = 'kind', id = 'face', cls = 'small') => `<span class="bubble ${cls}" id="${id}" data-mood="${mood}" aria-hidden="true">${COMIC(look)}</span>`;
+/* The caller and the real Leo are two different people, so they have two different faces. */
+const STRANGER = {hair: 'neat', colour: '#1f1a1a', skin: '#cf9468', shirt: '#475069', bg: '#c9cfdd', dots: '#b3bbce'};
+const LEO = {hair: 'wavy', colour: '#4a2f20', skin: '#e3ab7d', shirt: '#0f8a7a', bg: '#ffe08a', dots: '#fbcf5c'};
+const mood = m => { const f = $('wave'); if (f) f.dataset.mood = m; };
+const callUi = name => `
+  <div class="talker">${FACE(STRANGER, 'sad', 'wave', '')}<div><b>${name}</b><span id="timer"></span></div></div>
+  <div class="speech"><div class="caption" id="caption"></div></div>
+  <div class="grow"></div>
+  <div class="choices" id="choices"></div>
+  <button class="btn end" id="end">End call</button>`;
+
+/* ---------- The call ---------- */
+function intro() {
+  run++; hush(); log = {}; started = 0; pace(1.1);
+  $('after').hidden = true; $('live').hidden = false; $('skip').hidden = false; $('restart').hidden = true;
+  $('tactics').innerHTML = '<li class="none"><b>Nothing yet</b>Each trick will appear here as the caller uses it.</li>';
+  screen.innerHTML = `<div class="grow"></div><div class="hello">
+    <h2>Your phone is about to ring.</h2>
+    <p>In this practice, someone in your family is called Leo. The caller will be crying and asking for help.</p>
+    <p>You can press the red End call button whenever you like. If this has happened to you or feels too close, skip to the reveal.</p>
+    <button class="btn go" id="start">Start with sound</button>
+    <button class="btn ghost" id="quiet">Start without sound</button></div>`;
+  $('start').onclick = () => { setSound(true); incoming(); };
+  $('quiet').onclick = () => { setSound(false); incoming(); };
+}
+
+function incoming() {
+  run++; hush(); log = {}; started = 1; pace(1.1);
+  $('tactics').innerHTML = ''; $('after').hidden = true; $('live').hidden = false; $('skip').hidden = false; $('restart').hidden = false;
+  screen.innerHTML = `<div class="who" style="margin-top:34px"><b style="font-size:1.35rem">+91 00000 00000</b><span>Unknown number</span></div>
+    <div class="ringer">${PERSON}</div>
+    <div class="grow"></div>
+    <div class="pair"><button class="btn end" id="no">Decline</button><button class="btn go" id="yes">Answer</button></div>`;
+  $('say').textContent = 'Incoming call from an unknown number.';
+  phone.classList.add('buzz'); loop(ring, 2400);
+  if (!calm() && navigator.vibrate) navigator.vibrate([400, 300, 400]);
+  $('yes').focus({preventScroll: true});
+  callLive(true); bringCallIntoView();
+  $('no').onclick = () => finish('decline');
+  $('yes').onclick = hello;
+}
+
+async function hello() {
+  run++; hush(); pace(.95); heart(true);
+  screen.innerHTML = callUi('Unknown number'); $('end').onclick = () => finish('hello'); clock(0);
+  await wait(500);
+  await speak("Hello? It's me. Please, I'm in trouble. I need your help.", 'hello');
+  tactic('"It\'s me"', 'The caller gives no name and waits for you to offer one.');
+  const c = await choose([['Leo? Is that you?', 'leo'], ['Who is this?', 'who']]);
+  if (c === 'leo') {
+    log.name = 'You said the name "Leo". The caller did not know it until then.';
+    await speak("Yes, yes, it's Leo. Thank God you picked up.", 'leo');
+  } else {
+    log.name = 'You asked who it was. The caller never gave a name.';
+    mood('unsure');
+    await speak("It's me. Don't you know my voice? I've been crying. Please, I don't have much time.", 'who');
+  }
+  await wait(500);
+  crash();
+}
+
+async function crash() {
+  run++; pace(.8);
+  $('end').onclick = () => finish('crash');
+  tactic('A crisis', 'Fear makes it hard to think. The lost phone explains the strange number.');
+  mood('sad');
+  await speak("There was an accident. Someone is hurt. I'm at the police station, and they have taken my phone.", 'crash');
+  log.crisis = 'You stayed on the line.';
+  await wait(900);
+  secret();
+}
+
+async function secret() {
+  run++; pace(.62);
+  $('end').onclick = () => finish('secret');
+  tactic('Secrecy', 'You are kept away from the one person who could clear this up.');
+  await speak("Please don't tell Mum or Dad. Please. Promise me you'll keep this between us.", 'secret');
+  const c = await choose([['I promise. I will not tell anyone.', 'promise'], ['What is our family safe word?', 'word'], ['Hang up and call Leo', 'call']]);
+  if (c === 'call') return finish('trust');
+  if (c === 'word') {
+    log.secret = 'You asked for the safe word. The caller did not know it.';
+    mood('unsure');
+    await speak("What? I can't think. I'm so scared. Please, please, just help me.", 'word');
+    await wait(500);
+  } else log.secret = 'You promised to tell nobody.';
+  pay();
+}
+
+async function pay() {
+  run++; pace(.42);
+  $('end').onclick = () => finish('pay-refused');
+  tactic('A deadline and gift cards', 'You are rushed into a payment that is hard to get back.');
+  mood('sad');
+  await speak('The lawyer needs eighty thousand rupees, or they will lock me up! You can pay with gift cards. Please, please, stay on the phone with me!', 'pay');
+  blip();
+  const card = drop('pay', '<span>Gift cards for "the lawyer"</span><strong>Rs. 80,000</strong><span class="clock"><span>Time left to help</span><span id="count">0:20</span></span>');
+  let left = 20;
+  const id = run;
+  const tick = setInterval(() => {
+    if (id !== run) return clearInterval(tick);
+    left--; tone(700, 0, .05, .04);
+    if ($('count')) $('count').textContent = '0:' + String(left).padStart(2, '0');
+    if (left > 0) return;
+    clearInterval(tick);
+    card.querySelector('.clock').innerHTML = '<span>Time is up. Nothing happened.</span>';
+    log.deadline = 'You let the clock run out. Nothing happened.';
+    mood('push');
+    speak("Please, they are coming to take me away. Why won't you help me?", 'more');
+  }, 1000);
+  await choose([['Buy the cards and read out the codes', 1]]);
+  clearInterval(tick);
+  log.pay = 'You read out the codes for Rs. 80,000.';
+  spent();
+}
+
+async function spent() {
+  run++; hush(); pace(1.1);
+  screen.innerHTML = `<div class="who"><b>Your gift cards</b><span>Codes read out: 4 of 4</span></div>
+    <div class="cards" aria-hidden="true">${[0, 1, 2, 3].map(i => `<div class="gift" style="--i:${i}"><span>Gift card</span><b>Rs. 20,000</b><em>SPENT</em></div>`).join('')}</div>
+    <div class="grow"></div>
+    <p id="caption" style="margin-bottom:12px"></p><div id="choices" class="choices"></div>`;
+  $('say').textContent = 'All four gift cards have been spent.';
+  await wait(4200);
+  $('caption').textContent = 'A stranger has spent every code, and the line has gone dead.';
+  await choose([['Call Leo on his own number', 1]]);
+  safeCall('paid');
+}
+
+/* The one call that ends the scam: a number the reader already has. */
+async function safeCall(how) {
+  run++; hush();
+  const id = run;
+  screen.innerHTML = `<div class="who" style="margin-top:34px"><b style="font-size:1.35rem">Leo</b><span id="timer">Saved in your contacts</span></div>
+    <div class="ringer still">${FACE(LEO, 'kind', 'wave', '')}</div>
+    <div class="grow"></div><div class="caption" id="caption"></div><div class="choices" id="choices"></div>`;
+  if (how !== 'paid' && how !== 'trust') {
+    $('caption').textContent = 'Was it really Leo? Call the number you already have for him.';
+    $('say').textContent = $('caption').textContent;
+    await choose([['Call Leo', 1]]);
+    $('caption').textContent = '';
+  }
+  $('timer').textContent = 'Calling...'; $('say').textContent = 'Calling Leo on his saved number.';
+  screen.querySelector('.ringer').classList.remove('still');
+  loop(ring, 2400);
+  await wait(3000);
+  if (id !== run) return;
+  loop(null); clock(0); screen.querySelector('.ringer').classList.add('still');
+  await speak("Hi. I'm at work. No, there was no accident. I'm fine. Is everything all right?", 'safe');
+  await choose([['See who was on the first call', 1]]);
+  reveal(how);
+}
+
+/* ---------- The reveal ---------- */
+const CHECKED = ['You hung up and checked. <em>Leo is safe.</em>', 'Here is who was really crying on the phone.'];
+const HEADS = {
+  decline: ['You did not answer. <em>That is fine.</em>', 'Someone who needs you can leave a message. Here is what was waiting on the other end.'],
+  hello: CHECKED, crash: CHECKED, secret: CHECKED,
+  trust: ['You called Leo. <em>That ended it.</em>', 'Here is who was really crying on the phone.'],
+  'pay-refused': ['You did not pay. <em>Leo is safe.</em>', 'Here is who was really crying on the phone.'],
+  paid: ['Leo was safe <em>the whole time.</em>', 'There is no shame in this. The call is built to work on anyone who loves someone.'],
+  skip: ['The voice is <em>not your family.</em>', 'This is what you cannot see on a family emergency call.'],
+};
+const SPOTS = [
+  [50, 61, 'The caller is a stranger', 'It was never Leo. The crying is part of the act, because fear is hard to question.'],
+  [21, 59, 'The voice can be copied', 'Some tools can copy a voice from a short clip posted online. Tears and a bad line hide the mistakes.'],
+  [94, 15, 'The family details are easy to find', 'Names and photos are often public. Sometimes we say the name ourselves.'],
+  [80, 63, 'Gift cards are hard to get back', 'Once you read out a code, a stranger can spend it. That is why the caller asked for them.'],
+];
+const BEATS = [
+  ['"It\'s me"', 'Do not offer a name. Ask something only your relative would know.', 'name'],
+  ['The accident', 'A shocking story stops you thinking, and a lost phone explains the strange number.', 'crisis'],
+  ['"Don\'t tell Mum or Dad"', 'Secrecy is the clearest sign of a scam. One call to the family ends it.', 'secret'],
+  ['The deadline', 'The clock is there to rush you. A real emergency will still be real after one phone call.', 'deadline'],
+  ['The gift cards', 'Police, lawyers and hospitals do not take gift cards.', 'pay'],
+];
+const STOP = {decline: 0, hello: 0, crash: 1, secret: 2, trust: 2, 'pay-refused': 3, paid: 5, skip: -1};
+
+function finish(how) {
+  run++; hush();
+  if (how === 'skip') return reveal(how);
+  const next = () => how === 'decline' ? reveal(how) : safeCall(how);
+  if (calm()) return next();
+  screen.innerHTML = `<div class="lapse"><p style="font-size:1.3rem;font-weight:600">${how === 'decline' ? 'Call declined' : 'Call ended'}</p><p>It is quiet.</p></div>`;
+  $('say').textContent = 'Call ended.';
+  wait(1500).then(next);
+}
+
+let tourId = 0, touring = false;
+function stopTour(starting) {
+  stopVoice(); touring = !!starting;
+  if ($('tour')) $('tour').textContent = touring ? 'Stop the explanation' : 'Listen to the explanation';
+  return ++tourId;
+}
+
+function reveal(how) {
+  const [head, lead] = HEADS[how], stop = STOP[how];
+  callLive(false);
+  $('live').hidden = true; $('skip').hidden = true; $('restart').hidden = false;
+  const el = $('after'); el.hidden = false;
+  el.innerHTML = `
+    <h2 tabindex="-1" id="head">${head}</h2><p class="lead">${lead}</p>
+    <div class="room">${roomSvg('0 0 800 600')}
+      ${SPOTS.map((s, i) => `<button class="spot" style="left:${s[0]}%;top:${s[1]}%" aria-pressed="false" aria-label="${i + 1}: ${s[2]}"><span>${i + 1}</span></button>`).join('')}
+    </div>
+    <div class="note" id="note" aria-live="polite"><b>Tap a number, or press Next</b><p>Four things you could not see on the call.</p></div>
+    <div class="row tourbar"><button class="btn go" id="forward">Next</button><button class="btn ghost" id="tour"></button><span class="count" id="count"></span></div>
+    <h3>${how === 'skip' ? 'How the call works, step by step' : 'Your call, step by step'}</h3>
+    <ol class="replay" id="replay">${BEATS.map(([t, d, key], i) => {
+      const out = i === stop, you = out ? 'You ended it here.' : stop > i || how === 'paid' ? log[key] : '';
+      return `<li style="--i:${i}" class="${out ? 'out' : you ? 'stay' : ''}"><b>${t}</b>${you ? `<p class="you">${how === 'trust' && out ? 'You called Leo on his own number, and it ended here.' : you}</p>` : ''}<p>${d}</p></li>`;
+    }).join('')}</ol>
+    <div class="act"><h3>If a real call like this comes</h3>
+      <p>Hang up. Call your loved one on the number you already have. If they do not answer, call someone close to them. If you have already paid, call 1930, your bank and the gift card company straight away.</p>
+      <div class="row"><a class="btn go" href="tel:1930" target="_top">Call 1930</a><button class="btn ghost" id="again">${how === 'skip' || how === 'decline' ? 'Try the call' : 'Try a different choice'}</button></div>
+    </div>`;
+  const spots = [...el.querySelectorAll('.spot')];
+  /* Where the reader is: -1 before the first number, then each number, then the closing words. */
+  let at = -1;
+  const place = i => {
+    const last = i === spots.length, had = document.activeElement === $('forward');
+    at = i;
+    $('forward').style.visibility = last ? 'hidden' : '';
+    $('count').textContent = i >= 0 && !last ? `${i + 1} of ${spots.length}` : '';
+    if (last && had) $('tour').focus({preventScroll: true});
+  };
+  const show = i => {
+    place(i);
+    spots.forEach((x, n) => x.setAttribute('aria-pressed', String(n === i)));
+    $('note').innerHTML = `<b>${SPOTS[i][2]}</b><p>${SPOTS[i][3]}</p>`;
+  };
+  const end = () => {
+    place(spots.length);
+    spots.forEach(x => x.setAttribute('aria-pressed', 'false'));
+    $('note').innerHTML = '<b>If a real call like this comes</b><p>Hang up. Call your loved one on the number you already have. Choose a family safe word today.</p>';
+  };
+  const one = async i => {
+    const id = stopTour(); i < spots.length ? show(i) : end();
+    const clip = await voice(i < spots.length ? 'spot' + (i + 1) : 'close');
+    if (id === tourId) play(clip);
+  };
+  spots.forEach((b, i) => b.onclick = () => one(i));
+  /* Next leaves out the rest of this point only. If the narrator was explaining, she carries on from there. */
+  $('forward').onclick = () => at < spots.length && (touring ? tour(at + 1) : one(at + 1));
+  /* The narrator walks through the picture, one clue at a time. */
+  const tour = async (from = -1) => {
+    const id = stopTour(true), live = () => id === tourId;
+    const line = async (name, before) => {
+      const clip = await voice(name);
+      if (!live()) return;
+      before && before();
+      const ms = play(clip) ? clip.duration * 1000 + 450 : 4500;
+      await new Promise(ok => setTimeout(ok, ms));
+    };
+    if (from < 0) { place(-1); await line({paid: 'open-paid', skip: 'open-skip'}[how] || 'open'); }
+    for (let i = Math.max(0, from); i < 4 && live(); i++) await line('spot' + (i + 1), () => show(i));
+    if (live()) await line('close', end);
+    if (live()) stopTour();
+  };
+  $('tour').onclick = () => { if (touring) return stopTour(); if (!soundOn) setSound(true); tour(); };
+  stopTour();
+  if (soundOn) tour();
+  $('again').onclick = restart;
+  new IntersectionObserver((e, o) => e[0].isIntersecting && (e[0].target.classList.add('in'), o.disconnect()), {threshold: .1}).observe($('replay'));
+  $('head').focus({preventScroll: true});
+  toTop();
+}
+/* The call must fit the visitor's screen, below the site header, with End call always in reach. */
+function room() {
+  try {
+    const up = window.parent, nav = up.document.querySelector('.navbar');
+    return {up, top: nav ? nav.offsetHeight : 0, height: up.innerHeight};
+  } catch (e) { return {up: window, top: 0, height: window.innerHeight}; }
+}
+let fittedWidth = 0;
+function fit() {
+  if (fittedWidth === window.innerWidth) return; /* ignore the address bar sliding in and out */
+  fittedWidth = window.innerWidth;
+  const {top, height} = room(), h = Math.max(470, Math.min(600, height - top - 76));
+  root.style.setProperty('--phone-h', h + 'px');
+  root.classList.toggle('short', h < 560);
+}
+window.addEventListener('resize', fit);
+function bringCallIntoView() {
+  const {up, top, height} = room();
+  if (up === window) return;
+  const frame = window.frameElement.getBoundingClientRect().top;
+  const toolbar = frame + document.querySelector('.tools').getBoundingClientRect().top - top - 8;
+  const bottom = frame + phone.getBoundingClientRect().bottom - height + 10;
+  /* Show the buttons above the phone if there is room; the bottom of the phone comes first. */
+  const by = Math.max(toolbar, bottom);
+  if (toolbar < 0 || bottom > 0) up.scrollBy({top: by, behavior: calm() ? 'auto' : 'smooth'});
+}
+/* Keep the site's floating "back to top" button away from End call. */
+function callLive(on) { try { window.parent.document.documentElement.toggleAttribute('data-call-live', on); } catch (e) { /* opened on its own */ } }
+window.addEventListener('pagehide', () => callLive(false));
+
+/* Bring the start of the frame back into view if the reader has scrolled past it. */
+function toTop() {
+  try {
+    const top = window.frameElement.getBoundingClientRect().top;
+    if (top < 70) window.parent.scrollBy({top: top - 84, behavior: calm() ? 'auto' : 'smooth'});
+  } catch (e) { /* opened on its own */ }
+}
+
+$('skip').onclick = () => finish('skip');
+/* Restart stops everything and goes back to the first page, so nothing rings until the visitor is ready. */
+function restart() { callLive(false); intro(); toTop(); $('start').focus({preventScroll: true}); }
+$('restart').onclick = restart;
+$('calm').onclick = e => {
+  const on = root.classList.toggle('calm');
+  e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? 'Motion: off' : 'Motion: on'; if (on && navigator.vibrate && started) navigator.vibrate(0);
+};
+function setSound(on) {
+  soundOn = on;
+  if (on) {
+    if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); master = audio.createGain(); master.connect(audio.destination); }
+    /* Lets the call be heard on an iPhone even when its silent switch is on. */
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    audio.resume(); loadVoices();
+  }
+  if (master) master.gain.value = on ? 1 : 0;
+  if (!on) stopTour();
+  $('sound').setAttribute('aria-pressed', on);
+  $('sound').textContent = on ? 'Sound: on' : 'Sound: off';
+}
+$('sound').onclick = () => { setSound(!soundOn); if (soundOn) blip(); };
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('calm').click();
+document.addEventListener('visibilitychange', () => audio && (document.hidden ? audio.suspend() : soundOn && audio.resume()));
+fit();
+intro();
+</script>
+</body>
+</html>

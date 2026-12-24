@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fake Virus Warning</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* This page has its own light and dark design, so it follows the site's switch directly. */
+(function () {
+  var root = document.documentElement, up;
+  root.setAttribute('data-own-theme', '');
+  try { up = window.parent !== window && window.parent.document.documentElement; } catch (e) { /* embedded elsewhere */ }
+  function apply() { root.setAttribute('data-theme', (up ? up.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'); }
+  apply();
+  if (up) new MutationObserver(apply).observe(up, {attributes: true, attributeFilter: ['data-theme']});
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+  /* Colours, type and shapes follow src/css/custom.css */
+  :root {
+    --page: #ffffff; --card: #f3f7ff; --raise: #ffffff; --line: #d6e2fb;
+    --ink: #111827; --soft: #4b5563; --link: #1d4ed8;
+    --blue: #2563eb; --blue-deep: #1d4ed8; --red: #b42318;
+    --shadow: 0 8px 32px rgba(31, 38, 135, .08);
+    font-family: Poppins, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6; color: var(--ink); background: var(--page);
+    -webkit-font-smoothing: antialiased; color-scheme: light;
+  }
+  :root[data-theme=dark] {
+    --page: #030712; --card: #0c1428; --raise: #15203a; --line: #243456;
+    --ink: #f3f4f6; --soft: #aab6cb; --link: #93c5fd;
+    --shadow: 0 8px 32px rgba(0, 0, 0, .3); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html :focus-visible { outline-color: var(--link) !important; }
+  html { scrollbar-width: none; } /* the frame grows to fit, so a scrollbar would only take up room */
+  body { margin: 0; background: var(--page); }
+  .frame { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  [hidden] { display: none !important; }
+  button, a.btn { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  h2, h3, p { margin: 0; }
+  h2, h3 { letter-spacing: -.02em; }
+  .sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
+  .bar strong { margin-right: auto; font-size: .84rem; font-weight: 600; color: var(--link); }
+  .tools { display: flex; gap: 6px; }
+  .tools button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--raise); font-size: .78rem; font-weight: 500; white-space: nowrap; transition: border-color .2s; }
+  .tools button:hover { border-color: var(--blue); }
+  .tools #restart { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .tools #restart:hover { background: #1d4ed8; }
+
+  .btn, a.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 22px; border: 0; border-radius: 999px; font-weight: 600; font-size: .95rem; text-decoration: none; transition: background .2s, border-color .2s; }
+  .go { background: #2563eb; color: #fff; }
+  .go:hover { background: #1d4ed8; }
+  .end { width: 100%; background: var(--red); color: #fff; }
+  .end:hover { background: #912018; }
+  .ghost { background: transparent; border: 1.5px solid var(--blue); color: var(--link); }
+  .ghost:hover { background: var(--raise); }
+
+  /* ---------- The pretend computer ---------- */
+  .device { position: relative; height: var(--h, 460px); border-radius: 18px; border: 7px solid #0b1220; background: #0b1220; box-shadow: var(--shadow), 0 0 0 1.5px #3b4f7d; overflow: hidden; isolation: isolate; color: #fff; }
+  .screen { position: absolute; inset: 0; border-radius: 11px; overflow: hidden; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); background: linear-gradient(160deg, #1d4ed8, #172a63 60%, #0b1433); }
+  .screen.call { grid-template-columns: minmax(0, 1fr) 256px; }
+  .screen.ask { grid-template-rows: minmax(0, 1fr) auto; }
+  .screen :focus-visible { outline-color: #fff !important; }
+  .web :focus-visible { outline-color: #1d4ed8 !important; }
+
+  .hello { align-self: center; max-width: 440px; margin: 0 auto; padding: 20px; }
+  .hello h2 { font-size: 1.6rem; line-height: 1.2; font-weight: 700; margin-bottom: 12px; }
+  .hello p { font-size: .95rem; margin-bottom: 12px; color: #e3ebff; }
+  .hello .btn { width: 100%; margin-top: 8px; }
+  .screen .go { background: #fff; color: #1d4ed8; }
+  .screen .go:hover { background: #dbe7ff; }
+  .screen .ghost { border-color: #93b4fb; color: #fff; }
+  .screen .ghost:hover { background: rgba(255,255,255,.12); }
+
+  .desk { position: relative; overflow: hidden; }
+  .icons { position: absolute; left: 14px; top: 14px; display: grid; gap: 12px; font-size: .75rem; text-align: center; }
+  .desk:has(.web, .term) .icons { visibility: hidden; }
+  .icons svg { display: block; margin: 0 auto 2px; }
+  .web { position: absolute; inset: 5%; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; background: #fff; color: #111827; box-shadow: 0 16px 40px rgba(6,14,45,.5); transition: inset .6s cubic-bezier(.2,.8,.2,1), border-radius .6s; }
+  .web.full { inset: 0; border-radius: 0; }
+  .web.full .url { display: none; }
+  .web.shut { opacity: 0; transform: scale(.9); transition: opacity .3s, transform .3s; }
+  .url { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #dbe6fd; font-size: .82rem; }
+  .url::before { content: ''; flex: none; width: 38px; height: 10px; background: radial-gradient(circle at 5px 5px, #8ea4d4 5px, transparent 5.5px) 0 0/14px 10px; }
+  .url span { flex: 1; min-width: 0; padding: 4px 12px; border-radius: 999px; background: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .url.look span { box-shadow: 0 0 0 3px #1d4ed8; font-weight: 600; }
+
+  .search { padding: 18px 20px; overflow: hidden; }
+  .search .box { border: 1px solid #b9c9ee; border-radius: 999px; padding: 9px 18px; font-size: .92rem; margin-bottom: 14px; }
+  .search .choices button { background: #fff; border: 1px solid #d6e2fb; color: #111827; }
+  .search .choices button:hover { background: #f3f7ff; border-color: #2563eb; }
+  .search .choices b { display: block; color: #1d4ed8; font-weight: 600; font-size: .98rem; }
+
+  .alarm { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; justify-content: center; gap: 8px; text-align: center; padding: 16px 20px; background: #a51d13; color: #fff; animation: glow 2.4s ease-in-out infinite alternate; }
+  @keyframes glow { from { background: #a51d13 } to { background: #7d150d } }
+  .alarm h2 { font-size: 1.75rem; line-height: 1.15; font-weight: 800; }
+  .alarm p { font-size: .95rem; line-height: 1.45; }
+  .alarm .num { font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
+  .alarm .num small { display: block; font-size: .85rem; font-weight: 500; }
+  .alarm .left { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .alarm .x { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; border: 0; background: none; color: #fff; font-size: 1.5rem; line-height: 1; }
+  .alarm .x:hover { background: rgba(255,255,255,.16); border-radius: 8px; }
+  .alarm :focus-visible { outline-color: #fff !important; }
+  .extra { position: absolute; z-index: 2; width: min(250px, 76%); padding: 10px 14px; border-radius: 10px; background: #fff; color: #111827; text-align: left; font-size: .84rem; line-height: 1.45; box-shadow: 0 12px 30px rgba(20,3,1,.5); animation: pop .25s both; pointer-events: none; }
+  .extra b { display: block; color: #b42318; font-weight: 600; }
+  @keyframes pop { from { opacity: 0; transform: scale(.85) } }
+  .keys { flex: none; padding: 12px 14px 14px; background: #0b1433; color: #fff; }
+  .keys p { font-size: .85rem; margin-bottom: 8px; color: #dbe5ff; }
+  .keys .choices { grid-template-columns: 1fr 1fr; margin: 0; }
+  .keys .choices button:only-child { grid-column: 1 / -1; }
+  .keys .choices button { text-align: center; }
+
+  .choices { display: grid; gap: 8px; }
+  .choices button { min-height: 46px; padding: 9px 14px; border-radius: 14px; border: 1px solid #6f8fdc; background: #132252; color: #fff; text-align: left; font-size: .88rem; line-height: 1.4; animation: rise .35s cubic-bezier(.2,.8,.2,1) both; }
+  .choices button:nth-child(2) { animation-delay: .08s; }
+  .choices button:hover { background: #24408f; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) } }
+
+  /* The support call, beside the screen or under it */
+  .dock { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0b1433; border-left: 1px solid #2c4584; min-height: 0; }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .who div:first-child { margin-right: auto; line-height: 1.35; }
+  .who b { display: block; font-size: .95rem; font-weight: 600; }
+  .who span { font-size: .8rem; color: #dbe5ff; font-variant-numeric: tabular-nums; }
+  .wave { display: flex; align-items: center; gap: 4px; height: 34px; }
+  .wave i { width: 4px; height: 32px; border-radius: 9px; background: #a9c2ff; transform: scaleY(.14); }
+  .wave.talk i { animation: wave .5s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.13s); }
+  @keyframes wave { from { transform: scaleY(.14) } to { transform: scaleY(var(--w)) } }
+  .caption { flex: 1; min-height: 6em; font-size: .95rem; line-height: 1.5; font-weight: 500; text-wrap: pretty; }
+  .caption i { font-style: normal; opacity: 0; animation: word .22s ease-out forwards; }
+  @keyframes word { from { opacity: 0; transform: translateY(5px) } to { opacity: 1; transform: none } }
+
+  .win { position: absolute; border-radius: 10px; overflow: hidden; background: #fff; color: #111827; box-shadow: 0 14px 36px rgba(6,14,45,.5); animation: pop .3s both; font-size: .85rem; line-height: 1.5; }
+  .win > b { display: block; padding: 6px 12px; background: #dbe6fd; font-size: .8rem; font-weight: 600; }
+  .win > div { padding: 12px 14px; }
+  .mid { left: 50%; top: 50%; width: min(260px, 88%); translate: -50% -50%; }
+  .mid strong { display: block; font-size: 1.05rem; line-height: 1.35; font-weight: 600; margin-bottom: 4px; }
+  .mid .price { font-size: 1.6rem; font-weight: 700; }
+  .term { inset: 9% 5% 9% 9%; background: #05080f; color: #d5e2ff; display: flex; flex-direction: column; }
+  .term > b { background: #24304d; color: #fff; }
+  .term > div { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding: 8px 12px; font: 500 .75rem/1.55 ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
+  .files li { padding: 5px 10px; border-radius: 6px; }
+  .files ul { list-style: none; margin: 0; padding: 0; }
+  .files li.on { background: #1d4ed8; color: #fff; }
+  .ptr { position: absolute; z-index: 6; left: 70%; top: 80%; width: 24px; transition: left .9s cubic-bezier(.4,0,.2,1), top .9s cubic-bezier(.4,0,.2,1); filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+  .lapse { position: absolute; inset: 0; z-index: 9; display: grid; place-content: center; gap: 4px; text-align: center; padding: 24px; background: #0b1433; animation: fade .4s both; }
+  .lapse b { font-size: 1.3rem; font-weight: 600; }
+  .lapse p { color: #dbe5ff; }
+  @keyframes fade { from { opacity: 0 } }
+
+  /* The trick being used right now */
+  .trick { min-height: 72px; padding: 14px 2px 0 40px; position: relative; font-size: .92rem; line-height: 1.5; color: var(--soft); }
+  .trick b { display: block; color: var(--ink); font-weight: 600; font-size: 1rem; }
+  .trick::before { content: attr(data-n); position: absolute; left: 0; top: 15px; width: 28px; height: 28px; border-radius: 50%; background: #2563eb; color: #fff; font-size: .82rem; font-weight: 600; display: grid; place-items: center; }
+  .trick.none { padding-left: 2px; }
+  .trick.none::before { content: none; }
+
+  /* ---------- Reveal ---------- */
+  .after h2 { font-size: clamp(1.5rem, 5.4vw, 2.1rem); line-height: 1.2; font-weight: 800; text-wrap: balance; }
+  .after h2 em { font-style: normal; color: var(--blue); }
+  :root[data-theme=dark] .after h2 em { color: #60a5fa; }
+  .after h2:focus { outline: none !important; }
+  .lead { color: var(--soft); margin: 8px 0 16px; max-width: 62ch; }
+  .room { position: relative; aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; background: #0b1220; }
+  .room > svg { width: 100%; height: 100%; display: block; animation: pull 3.4s .7s cubic-bezier(.6,0,.15,1) both; transform-origin: 50% 44%; }
+  @keyframes pull { from { transform: scale(3.1) } to { transform: none } }
+  .spot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 0; background: none; padding: 0; display: grid; place-items: center; animation: fade .4s 4s both; }
+  .spot span { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #1d4ed8; font-weight: 700; font-size: .88rem; display: grid; place-items: center; box-shadow: 0 0 0 4px rgba(37,99,235,.4); transition: transform .2s; }
+  .spot[aria-pressed=true] span { background: #2563eb; color: #fff; transform: scale(1.25); box-shadow: 0 0 0 4px #fff; }
+  .note { min-height: 7em; padding: 14px 0 6px; }
+  .note b { display: block; font-weight: 600; font-size: 1.05rem; }
+  .note p { color: var(--soft); max-width: 62ch; }
+
+  .after h3 { font-size: 1.3rem; font-weight: 700; margin: 30px 0 6px; }
+  .replay { list-style: none; margin: 0; padding: 0; position: relative; }
+  .replay::before { content: ''; position: absolute; left: 8px; top: 20px; bottom: 30px; width: 2px; background: var(--line); }
+  .replay li { position: relative; padding: 9px 0 9px 34px; opacity: 0; }
+  .replay.in li { animation: rise .5s both; animation-delay: calc(var(--i) * .14s); opacity: 1; }
+  .replay li::before { content: ''; position: absolute; left: 1px; top: 15px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); border: 3px solid #8ea4d4; }
+  .replay li.stay::before { border-color: #dc2626; background: #dc2626; }
+  .replay li.out::before { border-color: var(--blue); background: var(--blue); }
+  .replay b { font-weight: 600; }
+  .replay p { color: var(--soft); font-size: .92rem; max-width: 64ch; }
+  .replay .you { color: var(--ink); }
+  .act { margin-top: 24px; padding: 22px; border-radius: 16px; background: var(--raise); border: 1.5px solid var(--blue); }
+  .after .act h3 { margin: 0 0 6px; }
+  .act p { max-width: 62ch; }
+  .act a.go { color: #fff; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+  .room > svg { transform-origin: 34% 40%; }
+
+  /* ---------- Real or fake ---------- */
+  /* Green is right, amber is "not quite". Each also has its own mark and words, so colour is never the only sign. */
+  :root { --yes: #15803d; --yes-soft: #dcfce7; --yes-ink: #14532d; --no: #d97706; --no-soft: #fef0d0; --no-ink: #78350f; }
+  :root[data-theme=dark] { --yes: #4ade80; --yes-soft: #0f3a22; --yes-ink: #dcfce7; --no: #fbbf24; --no-soft: #42300a; --no-ink: #fef3c7; }
+  .quiz { border: 1px solid var(--line); border-radius: 16px; background: var(--raise); overflow: hidden; }
+  .ask-top { padding: 16px 18px; background: linear-gradient(120deg, #2563eb, #1d4ed8); color: #fff; }
+  .ask-top b { display: block; font-size: 1.15rem; line-height: 1.35; font-weight: 600; }
+  .ask-top p { font-size: .9rem; }
+  .dots { display: flex; gap: 8px; margin-bottom: 10px; }
+  .dots i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: .82rem; font-weight: 600; border: 2px solid rgba(255,255,255,.65); }
+  .dots i.now { background: #fff; border-color: #fff; color: #1d4ed8; }
+  .dots i.good { background: #dcfce7; border-color: #dcfce7; color: #166534; }
+  .dots i.miss { background: #fde68a; border-color: #fde68a; color: #78350f; }
+  .ask-body { padding: 18px; }
+  .ask-body > * { max-width: 460px; margin-left: auto; margin-right: auto; }
+  .q { border-radius: 14px; overflow: hidden; margin-bottom: 16px; font-size: .95rem; line-height: 1.5; background: #fff; color: #111827; box-shadow: 0 0 0 1.5px var(--tint), 0 10px 26px rgba(31,38,135,.16); }
+  .q small { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--tint); color: #fff; font-size: .85rem; font-weight: 600; }
+  .q div { padding: 14px; }
+  .q b { display: block; font-size: 1.08rem; font-weight: 600; }
+  .q u { display: inline-block; margin-top: 10px; padding: 5px 14px; border-radius: 999px; background: var(--tint); color: #fff; text-decoration: none; font-size: .85rem; font-weight: 600; }
+  .q.red div { background: #a51d13; color: #fff; }
+  .q.red u { background: #fff; color: #a51d13; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .two .btn { background: #2563eb; color: #fff; padding: 10px 8px; white-space: nowrap; }
+  .two .btn:hover { background: #1d4ed8; }
+  .result { border-radius: 14px; padding: 16px; animation: pop .3s both; background: var(--yes-soft); color: var(--yes-ink); border: 2px solid var(--yes); }
+  .result.miss { background: var(--no-soft); color: var(--no-ink); border-color: var(--no); }
+  .result b { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; line-height: 1.3; font-weight: 600; }
+  .result b::before { content: '\2713'; flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #15803d; color: #fff; font-size: 1.1rem; font-weight: 700; }
+  .result.miss b::before { content: '\2715'; background: #b45309; }
+  .result.sum b::before { content: '\2605'; background: #2563eb; }
+  .result.sum { background: var(--card); color: var(--ink); border-color: #2563eb; }
+  .result p { margin: 8px 0 14px; }
+
+  html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
+  html.calm .caption i, html.calm .replay li { opacity: 1; }
+
+  @media (max-width: 580px) {
+    .frame { padding: 12px; }
+    .bar { margin-bottom: 12px; }
+    .bar strong { width: 100%; }
+    .tools { width: 100%; }
+    .wide { display: none; }
+    .tools button { flex: 1 1 auto; min-height: 44px; padding: 0 8px; font-size: .75rem; }
+    .screen.call { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+    .dock { border-left: 0; border-top: 1px solid #2c4584; padding: 10px 12px 12px; gap: 8px; }
+    .caption { min-height: 6em; font-size: .92rem; }
+    .hello { padding: 14px; }
+    .hello h2 { font-size: 1.4rem; }
+    .hello p { font-size: .9rem; line-height: 1.5; }
+    .search { padding: 14px 12px; }
+    .alarm h2 { font-size: 1.5rem; }
+    .win > div { padding: 9px 12px; }
+    .mid .price { font-size: 1.35rem; line-height: 1.3; }
+    .trick { min-height: 104px; }
+    .term { inset: 5% 4%; }
+    .icons { grid-auto-flow: column; }
+    .desk:has(.win) .icons { visibility: hidden; }
+    .spot span { width: 24px; height: 24px; font-size: .78rem; }
+    .note { min-height: 8.6em; }
+    .act, .ask-body { padding: 14px; }
+  }
+  @media (max-width: 320px) {
+    .tools { gap: 4px; }
+    .term > div { font-size: .66rem; padding: 6px 8px; }
+    .tools button { padding: 0 4px; font-size: .7rem; }
+  }
+  .tourbar { margin-top: 6px; align-items: center; }
+  .tourbar .count { font-size: .9rem; font-weight: 500; color: var(--soft); font-variant-numeric: tabular-nums; }
+  /* Comic heads, the same as in _shared/experience.css */
+  .talker { display: flex; align-items: center; gap: 14px; }
+  .talker b { display: block; font-size: 1rem; font-weight: 600; }
+  .talker span { font-size: .84rem; color: #dbe5ff; }
+  .bubble { display: block; flex: none; width: 132px; height: 132px; border-radius: 50%; border: 4px solid #fff; overflow: hidden; background: #ffd65c; animation: pop .35s cubic-bezier(.3,1.5,.6,1) both; }
+  .bubble svg { display: block; width: 100%; height: 100%; }
+  .bubble svg * { transform-box: fill-box; transform-origin: center; }
+  .bubble .brow, .bubble .pupils { transition: transform .3s; }
+  .bubble.talk .head { animation: headnod .75s ease-in-out infinite alternate; }
+  .bubble .head { transform-origin: 50% 100%; }
+  @keyframes headnod { from { transform: rotate(-2deg) } to { transform: rotate(2.4deg) translateY(1px) } }
+  .bubble .lid { transform: scaleY(0); transform-origin: 50% 0; animation: blink 4.2s infinite; }
+  @keyframes blink { 0%,94%,100% { transform: scaleY(0) } 97% { transform: scaleY(1) } }
+  .bubble .m-open { opacity: 0; }
+  .bubble.talk .m-open { opacity: 1; animation: chat .19s ease-in-out infinite alternate; }
+  @keyframes chat { from { transform: scaleY(.3) } to { transform: scaleY(1.15) } }
+  .bubble .shut, .bubble .sweat { opacity: 0; }
+  .bubble:not(.talk)[data-mood=kind] .m-kind, .bubble:not(.talk)[data-mood=sure] .m-kind, .bubble:not(.talk)[data-mood=unsure] .m-unsure, .bubble:not(.talk)[data-mood=push] .m-push, .bubble:not(.talk)[data-mood=sly] .m-sly, .bubble:not(.talk)[data-mood=sad] .m-sad { opacity: 1; }
+  [data-mood=sad] .bl { transform: translateY(-2px) rotate(-22deg); } [data-mood=sad] .br { transform: translateY(-2px) rotate(22deg); }
+  [data-mood=kind] .bl { transform: rotate(-14deg); } [data-mood=kind] .br { transform: rotate(14deg); }
+  [data-mood=unsure] .bl { transform: translateY(-8px) rotate(-12deg); } [data-mood=unsure] .br { transform: translateY(1px) rotate(12deg); }
+  [data-mood=unsure] .pupils { transform: translate(5px, -2px); } [data-mood=unsure] .sweat { opacity: 1; }
+  [data-mood=push] .bl { transform: translateY(5px) rotate(17deg); } [data-mood=push] .br { transform: translateY(5px) rotate(-17deg); }
+  [data-mood=sly] .bl { transform: translateY(4px) rotate(9deg); } [data-mood=sly] .br { transform: translateY(-7px) rotate(9deg); }
+  [data-mood=sly] .pupils { transform: translate(-4px, 1px); }
+  .speech { position: relative; margin-top: 8px; padding: 12px 15px; border-radius: 18px; background: #fff; color: #111827; animation: pop .3s both; }
+  .speech::before { content: ''; position: absolute; left: 56px; top: -13px; border: 7px solid transparent; border-bottom-color: #fff; border-top: 0; border-left-width: 4px; border-right-width: 14px; border-bottom-width: 14px; }
+  .speech:has(.caption:empty) { visibility: hidden; }
+  @keyframes pop { from { opacity: 0; transform: scale(.8) } }
+  .dock .who { gap: 12px; }
+  .dock .who .bubble { order: -1; width: 84px; height: 84px; border-width: 3px; }
+  .dock .speech { flex: none; margin-top: 0; padding: 9px 13px; }
+  .dock .speech::before { left: 36px; }
+  .dock .speech .caption { min-height: 6em; font-size: .92rem; }
+  .dock .grow { flex: 1; min-height: 0; }
+  @media (max-width: 580px) {
+    .dock .who .bubble { width: 64px; height: 64px; }
+    .dock .speech::before { left: 26px; }
+    .dock .speech .caption { min-height: 4.5em; }
+  }
+  @media (max-width: 340px) {
+    .dock { gap: 6px; padding: 8px 10px 10px; }
+    .dock .who .bubble { width: 50px; height: 50px; }
+    .dock .speech { padding: 7px 11px; }
+    .dock .speech::before { left: 18px; }
+    .dock .speech .caption { font-size: .84rem; line-height: 1.4; }
+  }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<div class="frame">
+<div class="bar">
+  <strong>Practice. Nothing is real.</strong>
+  <div class="tools">
+    <button id="restart" hidden>Restart</button>
+    <button id="sound" aria-pressed="false">Sound: off</button>
+    <button id="calm" aria-pressed="false">Motion: on</button>
+    <button id="skip">Skip<span class="wide">&nbsp;to reveal</span></button>
+  </div>
+</div>
+
+<main>
+  <section id="live" aria-label="The pretend computer">
+    <div class="device" id="device"><div class="screen" id="screen"></div></div>
+    <div class="trick" id="trick"></div>
+  </section>
+  <section class="after" id="after" hidden aria-label="What was really there"></section>
+</main>
+</div>
+<p class="sr" id="say" aria-live="polite"></p>
+
+<script>
+const FONT = 'font-family="Poppins,system-ui,sans-serif"';
+const ROOM = `
+  <rect width="800" height="600" fill="#1f3f9c"/><path d="M0 0h800v330Q400 470 0 260z" fill="#2850c4"/>
+  <g ${FONT}>
+  <rect x="30" y="40" width="500" height="352" rx="14" fill="#a51d13"/>
+  <path d="M30 104V54q0-14 14-14h472q14 0 14 14v50z" fill="#dbe6fd"/>
+  <g fill="#8ea4d4"><circle cx="54" cy="72" r="7"/><circle cx="75" cy="72" r="7"/><circle cx="96" cy="72" r="7"/></g>
+  <rect x="116" y="51" width="336" height="42" rx="21" fill="#fff"/><text x="136" y="81" font-size="27" font-weight="600" fill="#111827">pc-alert.example</text>
+  <g fill="#fff" text-anchor="middle"><text x="280" y="180" font-size="48" font-weight="800">VIRUS FOUND</text><text x="280" y="224" font-size="26">Your computer is locked</text><text x="262" y="292" font-size="34" font-weight="700">Call 000-000-0000</text></g>
+  <rect x="558" y="40" width="214" height="240" rx="14" fill="#fff"/><path d="M558 92V54q0-14 14-14h186q14 0 14 14v38z" fill="#dbe6fd"/><text x="574" y="76" font-size="26" font-weight="600" fill="#111827">Help app</text>
+  <circle cx="665" cy="142" r="26" fill="#475a8c"/><path d="M618 222q0-48 47-48t47 48z" fill="#475a8c"/><path d="M635 144q-2-36 30-36t30 36" fill="none" stroke="#15181a" stroke-width="6"/><rect x="628" y="136" width="12" height="24" rx="6" fill="#15181a"/><rect x="690" y="136" width="12" height="24" rx="6" fill="#15181a"/>
+  <text x="665" y="262" font-size="27" font-weight="600" text-anchor="middle" fill="#b42318">{HIM}</text>
+  <rect x="300" y="330" width="472" height="226" rx="14" fill="#05080f"/><path d="M300 382v-38q0-14 14-14h444q14 0 14 14v38z" fill="#24304d"/><text x="318" y="366" font-size="26" font-weight="600" fill="#fff">Network list</text>
+  <g fill="#d5e2ff" font-size="24" font-family="ui-monospace,Menlo,Consolas,monospace"><text x="320" y="420">browser    connected</text><text x="320" y="456">printer    connected</text><text x="320" y="492">updates    waiting</text><text x="320" y="528">music      connected</text></g>
+  <text x="34" y="450" font-size="27" font-weight="500" fill="#fff">Viruses found</text><text x="34" y="526" font-size="78" font-weight="700" fill="#fff">0</text>
+  </g><path d="M600 288l0 46 12-10 9 20 10-5-9-19 16-2z" fill="#fff" stroke="#111827" stroke-width="3"/>`;
+
+const $ = id => document.getElementById(id);
+const screen = $('screen'), root = document.documentElement;
+let run = 0, log = {}, started = 0, soundOn = false, audio, master;
+const calm = () => root.classList.contains('calm');
+
+/* Timing. A finished or skipped scene never fires late. */
+const wait = ms => { const id = run; return new Promise(ok => setTimeout(() => id === run && ok(), calm() ? Math.min(ms, 350) : ms)); };
+
+/* ---------- Sound: off until asked for ---------- */
+function tone(freq, at, len, vol) {
+  if (!soundOn || !audio || document.hidden) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+  o.frequency.value = freq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.linearRampToValueAtTime(0, t + len);
+  o.connect(g).connect(master); o.start(t); o.stop(t + len + .05);
+}
+const ring = () => [0, .5].forEach(d => { tone(440, d, .38, .06); tone(480, d, .38, .06); });
+/* A soft siren: it alarms without hurting the ears. */
+const siren = () => { tone(620, 0, .8, .035); tone(470, .85, .8, .035); };
+const key = () => tone(1500, 0, .02, .012);
+const click = () => tone(1900, 0, .03, .05);
+const blip = () => { tone(880, 0, .09, .06); tone(1180, .1, .12, .06); };
+
+/* Recorded voices. Original characters made in VoiceStudio, not copies of real people. */
+const VOICES = '/simulations/scams-fraudulent-schemes/techscam/voice/';
+const clips = {};
+let playing;
+function loadVoices() {
+  ['alarm', 'hello', 'fix', 'see', 'install', 'lines', 'trust', 'price', 'rush', 'done', 'open', 'open-paid', 'open-skip', 'spot1', 'spot2', 'spot3', 'spot4', 'close'].forEach(n => {
+    clips[n] = clips[n] || fetch(VOICES + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => audio.decodeAudioData(b, ok, no))).catch(() => { delete clips[n]; return null; });
+  });
+}
+/* A slow connection never holds up the call: after 1.5 seconds the line runs as captions only. */
+const voice = name => soundOn && clips[name] ? Promise.race([clips[name], new Promise(ok => setTimeout(ok, 1500))]) : Promise.resolve();
+function stopVoice() { try { playing && playing.stop(); } catch (e) { /* already ended */ } playing = null; }
+/* Plays one recording to the end. Gives back false if there was nothing to play. */
+function play(clip) {
+  if (!clip) return false;
+  stopVoice();
+  playing = audio.createBufferSource();
+  playing.buffer = clip; playing.connect(master); playing.start();
+  return true;
+}
+let loopTimer;
+function loop(fn, ms) { clearInterval(loopTimer); if (fn) { fn(); loopTimer = setInterval(fn, ms); } }
+
+/* ---------- Pieces ---------- */
+const roomSvg = inside => `<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ROOM.replace('{HIM}', inside ? 'He is in' : 'Wants in')}</svg>`;
+let tricks = 0, tickTimer, lineTimer;
+function tactic(title, text) {
+  const t = $('trick');
+  t.className = 'trick'; t.dataset.n = ++tricks; t.innerHTML = `<b>${title}</b>${text}`;
+}
+function noTrick() { tricks = 0; $('trick').className = 'trick none'; $('trick').innerHTML = '<b>Nothing yet</b>Each trick will be explained here as it is used on you.'; }
+let clockTimer, seconds = 0;
+function clock() {
+  clearInterval(clockTimer); seconds = 0;
+  const show = () => { const el = $('timer'); if (el) el.textContent = [seconds / 60, seconds % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':'); };
+  show(); clockTimer = setInterval(() => { seconds++; show(); }, 1000);
+}
+function hush() { loop(null); stopTour(); clearInterval(clockTimer); clearInterval(tickTimer); clearInterval(lineTimer); }
+
+const FOLDER = '<svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true"><path d="M2 5q0-3 3-3h9l4 4h15q3 0 3 3v16q0 3-3 3H5q-3 0-3-3z" fill="#a9c2ff"/></svg>';
+const DESK = `<div class="icons" aria-hidden="true"><div>${FOLDER}Photos</div><div>${FOLDER}Work</div></div>`;
+const PTR = '<svg class="ptr" id="ptr" viewBox="0 0 24 30" aria-hidden="true"><path d="M2 1v23l6-5 5 10 5-2.5-5-10h8z" fill="#fff" stroke="#111827" stroke-width="1.8"/></svg>';
+const move = (x, y) => { const p = $('ptr'); if (p) { p.style.left = x + '%'; p.style.top = y + '%'; } };
+const page = '<div class="alarm"><h2>VIRUS FOUND</h2><p>Your computer is locked. Do not turn it off.</p><p class="num"><small>Call support now</small>000-000-0000</p><p class="left" id="left">Your files will be deleted in 0:30</p></div>';
+const web = (cls, address, body) => `<div class="web ${cls}" id="web"><div class="url"><span>${address}</span></div>${body}</div>`;
+const keys = '<div class="keys"><p>What do you do?</p><div class="choices" id="choices"></div></div>';
+/* ---------- Comic heads ---------- */
+/* A talking head for someone on a call or in a chat. Moods: kind, sure, unsure, push, sly, sad (set with x.mood).
+   look: {hair: neat | wavy | side | long | older, colour, skin, shirt, bg, dots, glasses, tie, coat, grey} */
+const COMIC = look => {
+  const l = {hair: 'neat', colour: '#2c2a35', skin: '#e0a676', shirt: '#3b64d8', bg: '#ffd65c', dots: '#f5b92e', ...look};
+  const ink = 'stroke="#14203f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+  const hair = {
+    neat: 'M52 92q-8-66 44-70 60-2 54 70-6-4-8-26-28 0-46-20-10 20-36 22-2 18-8 24z',
+    wavy: 'M50 90q-14-20-2-40 2-22 24-24 12-14 32-8 22-6 32 14 20 8 16 32 2 14-4 26-6-6-8-22-12 2-20-8-10 10-24 6-12 8-24 2-10 4-14 0-2 14-8 22z',
+    side: 'M52 92q-8-66 44-70 60-2 54 70-6-4-8-24-46 0-62-22-6 18-20 22-2 18-8 24z',
+    long: 'M54 96q-8-72 46-74 54 2 46 74-6-4-8-20-26-4-38-28-12 24-38 28-2 16-8 20z',
+    older: 'M52 96q-8-30 6-46 16-26 42-26t42 26q14 16 6 46-6-6-8-24-6-16-18-16-22-8-44 0-12 0-18 16-2 18-8 24z',
+  }[l.hair];
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M0 0h200v200H0z" fill="${l.bg}"/>
+    <g fill="${l.dots}">${Array.from({length: 8}, (_, r) => Array.from({length: 9}, (_, c) => `<circle cx="${c * 25 + (r % 2) * 12}" cy="${r * 25 + 8}" r="4.5"/>`).join('')).join('')}</g>
+    <g class="head">${l.hair === 'long' ? `<path d="M46 70q-12 70-6 108h120q6-38-6-108z" fill="${l.colour}" ${ink}/>` : ''}
+      <path d="M42 204q4-30 40-36h36q36 6 40 36z" fill="${l.coat ? '#fff' : l.shirt}" ${ink}/>
+      <path d="M80 150h40v22l-20 16-20-16z" fill="#c98a5c" ${ink}/>
+      <path d="M80 170l20 18-14 14-14-28zM120 170l-20 18 14 14 14-28z" fill="${l.coat ? '#bfe3f7' : '#fff'}" ${ink}/>
+      ${l.tie ? `<path d="M94 188h12l5 18H89z" fill="${l.tie}" ${ink}/>` : ''}
+      <path d="M54 92q-14-4-12 12 2 16 16 15zM146 92q14-4 12 12-2 16-16 15z" fill="#d79a6a" ${ink}/>
+      <path d="M54 82q0-50 46-50t46 50v24q0 54-46 58-46-4-46-58z" fill="${l.skin}" ${ink}/>
+      <path d="${hair}" fill="${l.colour}" ${ink}/>
+      ${l.grey ? '<path d="M57 88q0-9 3-15M143 88q0-9-3-15" fill="none" stroke="#aab3c8" stroke-width="5" stroke-linecap="round"/>' : ''}
+      ${l.hair === 'long' ? '<g fill="#f2c14e" stroke="#14203f" stroke-width="3"><circle cx="49" cy="124" r="5"/><circle cx="151" cy="124" r="5"/></g>' : ''}
+      <g fill="#fff" ${ink}><ellipse cx="80" cy="99" rx="11" ry="10"/><ellipse cx="120" cy="99" rx="11" ry="10"/></g>
+      <g class="pupils" fill="#14203f"><circle cx="80" cy="100" r="5.5"/><circle cx="120" cy="100" r="5.5"/></g>
+      <g fill="${l.skin}"><rect class="lid" x="67" y="87" width="26" height="25" rx="11"/><rect class="lid" x="107" y="87" width="26" height="25" rx="11"/></g>
+      ${l.glasses ? '<g fill="none" stroke="#14203f" stroke-width="4.5"><circle cx="79" cy="100" r="18.5"/><circle cx="121" cy="100" r="18.5"/><path d="M97 97q3-3 6 0"/></g>' : ''}
+      <g fill="none" stroke="${l.colour}" stroke-width="7" stroke-linecap="round"><path class="brow bl" d="M66 ${l.glasses ? 76 : 80}q14-7 27 0"/><path class="brow br" d="M107 ${l.glasses ? 76 : 80}q13-7 27 0"/></g>
+      <path d="M101 104q-9 14-7 18 6 4 12 0" fill="none" ${ink}/>
+      <g fill="none" ${ink}><path class="shut m-kind" d="M82 137q18 14 36 0"/><path class="shut m-unsure" d="M82 141q8-9 15-1t15-1 8-2"/><path class="shut m-push" d="M84 141h32"/><path class="shut m-sly" d="M82 141q22 6 38-9"/><path class="shut m-sad" d="M84 145q16-13 32 0"/></g>
+      <g class="m-open"><ellipse cx="100" cy="140" rx="13" ry="10" fill="#7a1f22" ${ink}/><path d="M91 145q9-6 18 0-9 7-18 0z" fill="#f08a86"/></g>
+      <path class="sweat" d="M152 58q-10 14 0 18 10-4 0-18z" fill="#7cc4ff" stroke="#14203f" stroke-width="3.5"/>
+    </g></svg>`;
+};
+const FACE = (look, mood = 'kind', id = 'face', cls = 'small') => `<span class="bubble ${cls}" id="${id}" data-mood="${mood}" aria-hidden="true">${COMIC(look)}</span>`;
+const TECH = {hair: 'side', colour: '#5a3b26', skin: '#edbd95', glasses: true, shirt: '#1d4ed8', bg: '#c4e8f5', dots: '#a3d8ec'};
+const mood = m => { const f = $('wave'); if (f) f.dataset.mood = m; };
+function scene(html, dock) {
+  screen.className = dock === 'ask' ? 'screen ask' : dock ? 'screen call' : 'screen';
+  screen.innerHTML = `<div class="desk" id="desk">${html}</div>` + (dock === 'ask' ? keys : dock ? `
+    <div class="dock"><div class="who"><div><b>Support technician</b><span id="timer"></span></div>
+      ${FACE(TECH, 'kind', 'wave', '')}</div>
+      <div class="speech"><div class="caption" id="caption"></div></div><div class="grow"></div><div class="choices" id="choices"></div>
+      <button class="btn end" id="end">Hang up</button></div>` : '');
+}
+/* Shows something new on the pretend computer without ending the call. */
+function show(html) { $('desk').innerHTML = DESK + html + PTR; }
+const stopWith = (label, how) => { $('end').textContent = label; $('end').onclick = () => finish(how); };
+
+
+async function speak(text, name) {
+  const id = run, clip = await voice(name);
+  if (id !== run) return new Promise(() => {});
+  $('say').textContent = clip ? '' : text;
+  const el = $('caption');
+  if (!el) return;
+  const words = text.split(' ');
+  /* Longer words and punctuation take longer to say, so captions follow the voice. */
+  const weight = words.map(w => w.length + 2 + (/[.?!]$/.test(w) ? 6 : /,$/.test(w) ? 3 : 0));
+  const total = weight.reduce((a, b) => a + b, 0), length = clip ? clip.duration * 1000 : words.length * 150 + 250;
+  let at = 0;
+  el.innerHTML = `<span aria-hidden="true">${words.map((w, i) => { const s = `<i style="animation-delay:${Math.round(at / total * length)}ms">${w}</i>`; at += weight[i]; return s; }).join(' ')}</span>`;
+  $('wave')?.classList.add('talk');
+  if (play(clip)) {
+    await new Promise(ok => setTimeout(() => id === run && ok(), length + 150));
+  } else await wait(length);
+  $('wave')?.classList.remove('talk');
+}
+function choose(options) {
+  return new Promise(done => {
+    const id = run, box = $('choices');
+    box.innerHTML = '';
+    options.forEach(([label, value]) => {
+      const b = document.createElement('button');
+      b.innerHTML = label;
+      b.onclick = () => { if (id !== run) return; box.innerHTML = ''; done(value); };
+      box.append(b);
+    });
+    if (document.activeElement === document.body && started) box.firstChild.focus({preventScroll: true});
+  });
+}
+
+/* ---------- The story ---------- */
+function intro() {
+  run++; hush(); log = {}; started = 0; noTrick();
+  $('after').hidden = true; $('live').hidden = false; $('skip').hidden = false; $('restart').hidden = true;
+  screen.className = 'screen';
+  screen.innerHTML = `<div class="hello">
+    <h2>A warning is about to fill this screen.</h2>
+    <p>You are finishing a presentation and need a free slide design. The warning and the siren are only practice.</p>
+    <p>You can leave at any time. If this has happened to you or feels too close, skip to the reveal.</p>
+    <button class="btn go" id="start">Start with sound</button>
+    <button class="btn ghost" id="quiet">Start without sound</button></div>`;
+  $('start').onclick = () => { setSound(true); browse(); };
+  $('quiet').onclick = () => { setSound(false); browse(); };
+}
+
+async function browse() {
+  run++; hush(); log = {}; started = 1; noTrick();
+  $('restart').hidden = false;
+  scene(DESK + web('', 'search.example', '<div class="search"><div class="box">free slide design</div><div class="choices" id="choices"></div></div>'));
+  $('say').textContent = 'A list of search results.';
+  callLive(true); bringIntoView();
+  await choose([['<b>Free slide designs</b>Hundreds of designs, ready to download', 1], ['<b>Best slide designs this year</b>No sign-up needed', 1]]);
+  $('web').querySelector('.search').innerHTML = '<p>Opening the page...</p>';
+  await wait(1100);
+  warning();
+}
+
+const EXTRA = [[8, 12, 'Are you sure?', 'If you leave, your files will be lost.'], [20, 34, 'Danger', 'Your passwords are being copied.'], [12, 56, 'Do not close', 'Call support now.']];
+async function warning() {
+  run++;
+  const id = run;
+  scene(web('full', 'pc-alert.example', page), 'ask');
+  $('web').querySelector('.alarm').insertAdjacentHTML('beforeend', '<button class="x" id="x" aria-label="Close this message">&times;</button>');
+  $('say').textContent = 'Virus found. Your computer is locked. Do not turn it off. Call support now.';
+  tactic('A siren and a red page', 'Noise and fear push you to act before you think.');
+  if (!calm() && navigator.vibrate) navigator.vibrate(300);
+  loop(siren, 1900);
+  voice('alarm').then(clip => id === run && play(clip));
+  let left = 30, extra = 0;
+  tickTimer = setInterval(() => {
+    left--;
+    if (left > 0) { $('left').textContent = 'Your files will be deleted in 0:' + String(left).padStart(2, '0'); return; }
+    clearInterval(tickTimer);
+    $('left').textContent = '0:00. Nothing was deleted.'; $('say').textContent = $('left').textContent;
+    log.clock = 1; tactic('A countdown', 'It has reached zero, and nothing happened. It was only there to rush you.');
+  }, 1000);
+  $('x').onclick = () => {
+    if (id !== run) return;
+    log.x = 1; blip();
+    const [x, y, t, d] = EXTRA[extra++ % 3];
+    $('web').querySelectorAll('.extra').forEach((e, i, all) => { if (all.length > 2) e.remove(); });
+    $('web').querySelector('.alarm').insertAdjacentHTML('beforeend', `<div class="extra" style="left:${x}%;top:${y}%"><b>${t}</b>${d}</div>`);
+    $('say').textContent = t + '. ' + d;
+    tactic('The X belongs to the page', 'So it only opens more warnings. Do not trust any button on the page.');
+  };
+  const c = await choose([['Call the number', 'call'], ['Leave full screen', 'esc']]);
+  c === 'esc' ? leave() : call();
+}
+
+async function leave() {
+  run++; hush();
+  $('x').remove(); $('web').querySelectorAll('.extra').forEach(e => e.remove());
+  $('web').classList.remove('full'); $('web').querySelector('.url').classList.add('look');
+  $('left').textContent = 'This is a web page';
+  $('say').textContent = 'The browser is back. The warning is a web page called pc-alert.example.';
+  tactic('It was only a web page', 'Full screen hid the browser and its address. Your computer was never locked.');
+  const c = await choose([['Close the browser', 'close'], ['Call the number anyway', 'call']]);
+  if (c === 'call') return call();
+  $('web').classList.add('shut');
+  await wait(500);
+  finish('closed');
+}
+
+async function call() {
+  run++; hush();
+  log.alarm = log.x ? 'You tried the X, and it opened more warnings. Then you called the number.' : log.clock ? 'The countdown ended and nothing happened. You still called the number.' : 'You called the number on the page.';
+  scene(web('full', '', page.replace('Your files will be deleted in 0:30', 'Calling...')), true);
+  stopWith('Hang up', 'hang'); clock();
+  $('say').textContent = 'Calling the number.';
+  loop(ring, 2400); await wait(2000); loop(null);
+  $('left').textContent = 'Connected to support';
+  await speak("Hello, technical support. Don't worry, you called just in time. I can see the problem from here.", 'hello');
+  tactic('A kind voice', 'He cannot see your computer. Every caller hears the same words.');
+  const c = await choose([['Can you fix it?', 'fix'], ['How can you see my computer?', 'see']]);
+  if (c === 'fix') { log.call = 'You asked him to fix it.'; await speak("Of course I can. I do this every day. You'll be up and running in ten minutes.", 'fix'); }
+  else { log.call = 'You asked how he could see your computer. He had a smooth answer ready.'; mood('unsure'); await speak("That's a good question. Your computer sent us an alert. That's why the warning gave you our number.", 'see'); }
+  await wait(500);
+  install();
+}
+
+async function install() {
+  run++;
+  stopWith('Hang up', 'noapp');
+  show('<div class="win mid"><b>Help app</b><div><strong>Let someone else control this computer?</strong>They will see your screen and use your mouse and keyboard.</div></div>');
+  tactic('A small app', 'It is a remote access tool. It would let a stranger use your computer.');
+  mood('kind');
+  await speak('Now, just install this small app for me. Then I can connect to your computer and fix it for you.', 'install');
+  const c = await choose([['Allow him in', 1], ['No. I will not install it', 0]]);
+  if (!c) return finish('noapp');
+  log.app = 'You let him in.';
+  remote();
+}
+
+const ROWS = ['browser', 'printer', 'updates', 'music', 'clock', 'mail', 'photos', 'speaker'];
+async function remote() {
+  run++;
+  const id = run;
+  stopWith('Turn off the Wi-Fi', 'cut');
+  show('');
+  move(20, 78); await wait(1000); move(50, 40); await wait(1000); click();
+  $('ptr').insertAdjacentHTML('beforebegin', '<div class="win term" aria-hidden="true"><b>Network list</b><div id="rows"></div></div>');
+  let n = 0;
+  const add = () => { const r = $('rows'); if (!r) return; r.textContent = (r.textContent + `\n${('10.0.0.' + (n * 37) % 250).padEnd(12)}${ROWS[n % 8].padEnd(9)}${n % 3 ? 'connected' : 'waiting'}`).split('\n').slice(-24).join('\n'); n++; };
+  if (calm()) for (let i = 0; i < 14; i++) add();
+  else lineTimer = setInterval(() => { if (id !== run || n > 120) return clearInterval(lineTimer); add(); if (n % 3 === 0) key(); }, 110);
+  tactic('A black window', 'He opens an ordinary list and calls it "hackers". Any computer can show this.');
+  mood('sad');
+  await speak("Lovely, I'm in. Now, do you see all these lines? These are hackers. They are inside your network right now.", 'lines');
+  const c = await choose([['What should I do?', 0], ['This looks like an ordinary list', 1]]);
+  log.lines = 'You asked him what to do.';
+  if (c) { log.lines = 'You doubted him. He asked you to trust him.'; mood('sure'); await speak("I understand. But I've been doing this for twenty years. Please, trust me on this one.", 'trust'); }
+  await wait(400);
+  price();
+}
+
+async function price() {
+  run++; clearInterval(lineTimer);
+  stopWith('Turn off the Wi-Fi', 'unpaid');
+  show('<div class="win mid"><b>Secure payment</b><div>Lifetime firewall<strong class="price">Rs. 25,000</strong>One payment. Safe for life.</div></div>');
+  move(80, 82);
+  tactic('A price for the cure', 'He made up the problem, and now he sells you the answer.');
+  mood('kind');
+  await speak("The good news is, I can block them with a lifetime firewall. It's twenty-five thousand rupees, just once, and you're safe for life.", 'price');
+  let c = await choose([['Pay Rs. 25,000', 1], ['I want to ask someone I know first', 0]]);
+  if (!c) {
+    log.asked = 1;
+    tactic('Fear again', 'When you want to check, he rushes you. A real technician would let you ask.');
+    mood('push');
+    await speak("I wouldn't wait, if I were you. If we stop now, you could lose everything on this computer.", 'rush');
+    c = await choose([['Pay Rs. 25,000', 1], ['I will still ask first', 0]]);
+    if (!c) return finish('unpaid');
+  }
+  log.pay = log.asked ? 'You wanted to ask someone. He rushed you, and you paid Rs. 25,000.' : 'You paid Rs. 25,000.';
+  paid();
+}
+
+async function paid() {
+  run++;
+  stopWith('Turn off the Wi-Fi', 'paid'); blip();
+  show('<div class="win mid files"><b>Your files</b><div><ul id="files"><li>Photos</li><li>Bank papers</li><li>Saved passwords</li></ul></div></div>');
+  const id = run, pick = async () => {
+    for (const [i, y] of [[0, 42], [1, 54], [2, 66]]) { move(52, y); await wait(1500); if (id !== run) return; [...$('files').children].forEach((li, n) => li.classList.toggle('on', n === i)); click(); }
+  };
+  pick();
+  tactic('He is still inside', 'You have paid, but he can still open your files. Cut him off now.');
+  mood('sly');
+  await speak("Lovely, that's all done. Just leave the computer on for me. I'll finish a few more things in here.", 'done');
+  $('end').focus({preventScroll: true});
+}
+
+/* ---------- The reveal ---------- */
+const HEADS = {
+  closed: ['You closed it. <em>That was all it took.</em>', 'The siren stopped and your files are all there. Here is what was really on the screen.'],
+  hang: ['You hung up. <em>He never got in.</em>', 'Here is what was really on the screen.'],
+  noapp: ['You kept him out. <em>Your computer is safe.</em>', 'Here is what was really on the screen.'],
+  cut: ['You cut him off. <em>Good move.</em>', 'With no internet, he cannot see or use your computer. Here is what was really on the screen.'],
+  unpaid: ['You did not pay. <em>You cut him off.</em>', 'With no internet, he cannot see or use your computer. Here is what was really on the screen.'],
+  paid: ['There was <em>no virus at all.</em>', 'There is no shame in this. He sounded kind, and that was part of the trick.'],
+  skip: ['The warning is <em>only a web page.</em>', 'This is what you cannot see when it fills your screen.'],
+};
+const SPOTS = [
+  [61.3, 12, 'It was only a web page', 'It filled the whole screen to hide its own address. A web page cannot check your computer for viruses.'],
+  [61.3, 46.5, 'Real warnings give no phone number', 'The number leads to the scammer, not to a real company.'],
+  [92, 59.5, 'The "hackers" were an ordinary list', 'Any computer can show these lines. Scrolling fast makes them look frightening.'],
+  [92, 11, 'The app was the real danger', 'The warning could not hurt you. Letting a stranger in could.'],
+];
+const BEATS = [
+  ['The red warning', 'Leave full screen and close the browser. Do not use any button on the page.', 'alarm'],
+  ['The phone call', 'If you need help, find the number yourself or ask someone you know.', 'call'],
+  ['The small app', 'Never let in someone whose number came from a warning, or who called you first.', 'app'],
+  ['The black window', 'Lines of text prove nothing. Ask someone you trust to look.', 'lines'],
+  ['The payment', 'There was no virus, so there was nothing to fix.', 'pay'],
+];
+const STOP = {closed: 0, hang: 1, noapp: 2, cut: 3, unpaid: 4, paid: 6, skip: -1};
+const ENDED = {closed: ['The siren has stopped', 'Your files are all still there.'], hang: ['Call ended', 'It is quiet.'], noapp: ['Call ended', 'He never got in.'], cut: ['Wi-Fi off', 'He is gone.'], unpaid: ['Wi-Fi off', 'He is gone.'], paid: ['Wi-Fi off', 'He is gone.']};
+
+function finish(how) {
+  run++; hush();
+  if (how === 'skip' || calm()) return reveal(how);
+  screen.className = 'screen';
+  screen.innerHTML = `<div class="lapse"><b>${ENDED[how][0]}</b><p>${ENDED[how][1]}</p></div>`;
+  $('say').textContent = ENDED[how].join('. ');
+  wait(2000).then(() => reveal(how));
+}
+
+const ICON = {
+  shield: '<path d="M12 2l8 3v6q0 8-8 11-8-3-8-11V5z"/>',
+  web: '<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-3a14 14 0 00-1.3-3.6A8 8 0 0118.9 8zM12 4.1Q13.3 6 13.9 8h-3.8Q10.7 6 12 4.1zM4.3 14a8 8 0 010-4h3.4a16 16 0 000 4zm.8 2h3q.5 2 1.3 3.6A8 8 0 015.1 16zm3-8h-3a8 8 0 014.3-3.6Q8.6 6 8.1 8zM12 19.9Q10.7 18 10.1 16h3.8q-.6 2-1.9 3.9zM14.3 14H9.7a14 14 0 010-4h4.6a14 14 0 010 4zm.3 5.6q.8-1.6 1.3-3.6h3a8 8 0 01-4.3 3.6zM16.3 14a16 16 0 000-4h3.4a8 8 0 010 4z"/>',
+  mail: '<path d="M2 5h20v2l-10 6L2 7zM2 9.5l10 6 10-6V19H2z"/>',
+};
+/* [colour, icon, where it appears, message, is it real, why] */
+const QUIZ = [
+  ['#0f766e', 'shield', 'Security app on this computer', '<b>Threat removed</b>One file was blocked. You do not need to do anything.', true, 'It comes from security software already on the device. It gives no number and asks for nothing.'],
+  ['#7c3aed', 'web', 'Pop-up on a web page', '<b>Your phone is 82% damaged</b>Install the cleaner app in 1:59 or lose your contacts.<br><u>Install now</u>', false, 'A web page cannot measure damage. The countdown is there to rush you into installing an app.'],
+  ['#7d150d', 'web', 'Full page in your browser', '<b>Dangerous site ahead</b>This site may try to steal your information.<br><u>Go back</u>', true, 'Browsers do show red pages like this. It tells you to go back. It does not ask you to call, pay or install.'],
+  ['#1d4ed8', 'mail', 'Email', '<b>Your security plan renews today</b>Rs. 24,999 will be charged. To cancel, call 000-000-0000.', false, 'It wants you to panic and call. Do not use that number. Check your bank app or the company\'s own site.'],
+];
+function quiz(i = 0, marks = []) {
+  const box = $('quiz'), all = QUIZ.length;
+  const top = (title, text) => `<div class="ask-top"><div class="dots" aria-hidden="true">${QUIZ.map((_, n) => `<i class="${n < marks.length ? marks[n] ? 'good' : 'miss' : n === i ? 'now' : ''}">${n < marks.length ? marks[n] ? '&#10003;' : '&#10005;' : n + 1}</i>`).join('')}</div><b>${title}</b><p>${text}</p></div>`;
+  if (i === all) {
+    box.innerHTML = top(`You got ${marks.filter(Boolean).length} of ${all} right`, 'Now you know what to look for.') + '<div class="ask-body"><div class="result sum"><b>What to remember</b><p>A number to call, a countdown or an app to install means it is time to close it and check for yourself.</p><button class="btn go" id="next">Try these again</button></div></div>';
+    $('next').onclick = () => { quiz(); $('yes').focus({preventScroll: true}); };
+    return $('next').focus({preventScroll: true});
+  }
+  const [tint, icon, place, html, real, why] = QUIZ[i];
+  box.innerHTML = top('Is this message real or fake?', `Question ${i + 1} of ${all}. Read the message, then choose.`)
+    + `<div class="ask-body"><div class="q ${i === 2 ? 'red' : ''}" style="--tint:${tint}"><small><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[icon]}</svg>${place}</small><div>${html}</div></div><div id="answer" aria-live="polite"><div class="two"><button class="btn" id="yes">It is real</button><button class="btn" id="no">It is fake</button></div></div></div>`;
+  const pick = said => {
+    const right = said === real, word = real ? 'real' : 'fake';
+    marks.push(right);
+    box.querySelector('.ask-top').outerHTML = top('Is this message real or fake?', `Question ${i + 1} of ${all}. You said it is ${said ? 'real' : 'fake'}.`);
+    $('answer').innerHTML = `<div class="result ${right ? '' : 'miss'}"><b>${right ? `Correct! It is ${word}.` : `Not quite. It is ${word}.`}</b><p>${why}</p><button class="btn go" id="next">${i + 1 < all ? 'Next question' : 'See my score'}</button></div>`;
+    $('next').onclick = () => { quiz(i + 1, marks); if ($('yes')) $('yes').focus({preventScroll: true}); };
+    $('next').focus({preventScroll: true});
+  };
+  $('yes').onclick = () => pick(true); $('no').onclick = () => pick(false);
+}
+
+let tourId = 0, touring = false;
+function stopTour(starting) {
+  stopVoice(); touring = !!starting;
+  if ($('tour')) $('tour').textContent = touring ? 'Stop the explanation' : 'Listen to the explanation';
+  return ++tourId;
+}
+
+function reveal(how) {
+  const [head, lead] = HEADS[how], stop = STOP[how];
+  callLive(false);
+  $('live').hidden = true; $('skip').hidden = true; $('restart').hidden = false;
+  const el = $('after'); el.hidden = false;
+  el.innerHTML = `
+    <h2 tabindex="-1" id="head">${head}</h2><p class="lead">${lead}</p>
+    <div class="room">${roomSvg(stop < 0 || stop > 2)}
+      ${SPOTS.map((s, i) => `<button class="spot" style="left:${s[0]}%;top:${s[1]}%" aria-pressed="false" aria-label="${i + 1}: ${s[2]}"><span>${i + 1}</span></button>`).join('')}
+    </div>
+    <div class="note" id="note" aria-live="polite"><b>Tap a number, or press Next</b><p>Four things you could not see at the time.</p></div>
+    <div class="row tourbar"><button class="btn go" id="forward">Next</button><button class="btn ghost" id="tour"></button><span class="count" id="count"></span></div>
+    <h3>${how === 'skip' ? 'How the scam works, step by step' : 'What happened, step by step'}</h3>
+    <ol class="replay" id="replay">${BEATS.map(([t, d, key], i) => {
+      const out = i === stop, you = out ? 'You ended it here.' : stop > i || how === 'paid' ? log[key] : '';
+      return `<li style="--i:${i}" class="${out ? 'out' : you ? 'stay' : ''}"><b>${t}</b>${you ? `<p class="you">${you}</p>` : ''}<p>${d}</p></li>`;
+    }).join('')}</ol>
+    <h3>Your turn: real or fake?</h3>
+    <div class="quiz" id="quiz"></div>
+    <div class="act"><h3>If this happens to you</h3>
+      <p>Do not call. Leave full screen and close the browser, or switch the device off. If you have let someone in, turn off the Wi-Fi first. If you have paid, call 1930 and your bank straight away.</p>
+      <div class="row"><a class="btn go" href="tel:1930" target="_top">Call 1930</a><button class="btn ghost" id="again">${how === 'skip' ? 'Try it yourself' : 'Try a different choice'}</button></div>
+    </div>`;
+  const spots = [...el.querySelectorAll('.spot')];
+  /* Where the reader is: -1 before the first number, then each number, then the closing words. */
+  let at = -1;
+  const place = i => {
+    const last = i === spots.length, had = document.activeElement === $('forward');
+    at = i;
+    $('forward').style.visibility = last ? 'hidden' : '';
+    $('count').textContent = i >= 0 && !last ? `${i + 1} of ${spots.length}` : '';
+    if (last && had) $('tour').focus({preventScroll: true});
+  };
+  const show = i => {
+    place(i);
+    spots.forEach((x, n) => x.setAttribute('aria-pressed', String(n === i)));
+    $('note').innerHTML = `<b>${SPOTS[i][2]}</b><p>${SPOTS[i][3]}</p>`;
+  };
+  const end = () => {
+    place(spots.length);
+    spots.forEach(x => x.setAttribute('aria-pressed', 'false'));
+    $('note').innerHTML = '<b>If a warning gives you a number to call</b><p>Do not call it. Close the browser, and ask someone you trust.</p>';
+  };
+  const one = async i => {
+    const id = stopTour(); i < spots.length ? show(i) : end();
+    const clip = await voice(i < spots.length ? 'spot' + (i + 1) : 'close');
+    if (id === tourId) play(clip);
+  };
+  spots.forEach((b, i) => b.onclick = () => one(i));
+  /* Next leaves out the rest of this point only. If the narrator was explaining, she carries on from there. */
+  $('forward').onclick = () => at < spots.length && (touring ? tour(at + 1) : one(at + 1));
+  /* The narrator walks through the picture, one clue at a time. */
+  const tour = async (from = -1) => {
+    const id = stopTour(true), live = () => id === tourId;
+    const line = async (name, before) => {
+      const clip = await voice(name);
+      if (!live()) return;
+      before && before();
+      const ms = play(clip) ? clip.duration * 1000 + 450 : 4500;
+      await new Promise(ok => setTimeout(ok, ms));
+    };
+    if (from < 0) { place(-1); await line({paid: 'open-paid', skip: 'open-skip'}[how] || 'open'); }
+    for (let i = Math.max(0, from); i < 4 && live(); i++) await line('spot' + (i + 1), () => show(i));
+    if (live()) await line('close', end);
+    if (live()) stopTour();
+  };
+  $('tour').onclick = () => { if (touring) return stopTour(); if (!soundOn) setSound(true); tour(); };
+  stopTour();
+  if (soundOn) tour();
+  quiz();
+  $('again').onclick = restart;
+  new IntersectionObserver((e, o) => e[0].isIntersecting && (e[0].target.classList.add('in'), o.disconnect()), {threshold: .1}).observe($('replay'));
+  $('head').focus({preventScroll: true});
+  toTop();
+}
+/* The computer must fit the visitor's screen, below the site header, with every button in reach. */
+function room() {
+  try {
+    const up = window.parent, nav = up.document.querySelector('.navbar');
+    return {up, top: nav ? nav.offsetHeight : 0, height: up.innerHeight};
+  } catch (e) { return {up: window, top: 0, height: window.innerHeight}; }
+}
+let fittedWidth = 0;
+function fit() {
+  if (fittedWidth === window.innerWidth) return; /* ignore the address bar sliding in and out */
+  fittedWidth = window.innerWidth;
+  const {top, height} = room(), small = window.innerWidth < 581;
+  const h = Math.max(small ? 500 : 430, Math.min(small ? 570 : 480, height - top - 76));
+  root.style.setProperty('--h', h + 'px');
+}
+window.addEventListener('resize', fit);
+function bringIntoView() {
+  const {up, top, height} = room();
+  if (up === window) return;
+  const frame = window.frameElement.getBoundingClientRect().top;
+  const toolbar = frame + document.querySelector('.tools').getBoundingClientRect().top - top - 8;
+  const bottom = frame + $('device').getBoundingClientRect().bottom - height + 10;
+  /* Show the buttons above the computer if there is room; the bottom of the computer comes first. */
+  const by = Math.max(toolbar, bottom);
+  if (toolbar < 0 || bottom > 0) up.scrollBy({top: by, behavior: calm() ? 'auto' : 'smooth'});
+}
+/* Keep the site's floating "back to top" button away from the buttons. */
+function callLive(on) { try { window.parent.document.documentElement.toggleAttribute('data-call-live', on); } catch (e) { /* opened on its own */ } }
+window.addEventListener('pagehide', () => callLive(false));
+
+/* Bring the start of the frame back into view if the reader has scrolled past it. */
+function toTop() {
+  try {
+    const top = window.frameElement.getBoundingClientRect().top;
+    if (top < 70) window.parent.scrollBy({top: top - 84, behavior: calm() ? 'auto' : 'smooth'});
+  } catch (e) { /* opened on its own */ }
+}
+
+$('skip').onclick = () => finish('skip');
+/* Restart stops everything and goes back to the first page, so nothing starts until the visitor is ready. */
+function restart() { callLive(false); intro(); toTop(); $('start').focus({preventScroll: true}); }
+$('restart').onclick = restart;
+$('calm').onclick = e => {
+  const on = root.classList.toggle('calm');
+  e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? 'Motion: off' : 'Motion: on'; if (on && navigator.vibrate && started) navigator.vibrate(0);
+};
+function setSound(on) {
+  soundOn = on;
+  if (on) {
+    if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); master = audio.createGain(); master.connect(audio.destination); }
+    /* Lets the sound be heard on an iPhone even when its silent switch is on. */
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    audio.resume(); loadVoices();
+  }
+  if (master) master.gain.value = on ? 1 : 0;
+  if (!on) stopTour();
+  $('sound').setAttribute('aria-pressed', on);
+  $('sound').textContent = on ? 'Sound: on' : 'Sound: off';
+}
+$('sound').onclick = () => { setSound(!soundOn); if (soundOn) blip(); };
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('calm').click();
+document.addEventListener('visibilitychange', () => audio && (document.hidden ? audio.suspend() : soundOn && audio.resume()));
+fit();
+intro();
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Dream Offer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .tiles { flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr 1fr; gap: 8px; padding: 10px; background: #0b1433; }
+  .tile { position: relative; overflow: hidden; border-radius: 12px; background: linear-gradient(160deg, #35508f, #1b2f6b); }
+  .tile .bubble { position: absolute; left: 50%; top: 46%; width: auto; height: min(82%, 150px); aspect-ratio: 1; translate: -50% -50%; }
+  .tile b { position: absolute; left: 10px; bottom: 8px; padding: 2px 10px; border-radius: 999px; background: rgba(11,20,51,.75); color: #fff; font-size: .8rem; font-weight: 500; }
+  /* Room is kept for two answers, so the faces do not jump when the buttons appear. */
+  .said .caption { min-height: 4.5em; margin-bottom: 8px; font-size: .95rem; }
+  .said .choices { min-height: 100px; align-content: end; }
+  @media (max-width: 380px) { .said .caption { font-size: .9rem; } }
+  .letter { background: #f3f6ff; }
+  .letter .card { font-size: .88rem; line-height: 1.55; }
+  @media (max-width: 380px) { .letter { padding: 10px; } .letter .card { padding: 11px; font-size: .82rem; line-height: 1.5; } }
+  .letter hr { border: 0; border-top: 3px solid #1d4ed8; margin: 6px 0 10px; }
+  .letter mark { background: none; color: inherit; transition: background .3s; border-radius: 4px; }
+  .letter.look mark { background: #fde68a; box-shadow: 0 0 0 3px #fde68a; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const ANKIT = {hair: 'side', glasses: true, shirt: '#334a8c', tie: '#d9482b', bg: '#a7ecd2', dots: '#7fdcba'};
+const PRIYA = {hair: 'long', colour: '#2b1b17', skin: '#d99a6c', shirt: '#8b3f9e', bg: '#d9ccff', dots: '#c0adfb'};
+const LETTER = `<div class="top"><span class="face" aria-hidden="true">T</span><div><b>Offer letter</b><small>From: <mark>talentbridge.hr@freemail.example</mark></small></div></div>
+  <div class="body letter" id="letter"><div class="card"><b>TalentBridge Consulting</b><hr>
+  <p><b>Dear candidate,</b> congratulations! We are delighted to offer you the post of Digital Marketing Coordinator.</p>
+  <p style="margin-top:8px">Salary: <b>Rs. 52,000 a month</b><br>Work from home<br>Start date: Monday</p>
+  <p style="margin-top:8px"><mark>A refundable deposit of Rs. 4,800 is needed for your laptop before you start.</mark></p>
+  <p style="margin-top:8px">Office address: <mark>shared after joining</mark></p></div></div>
+  <div class="foot"><div class="choices" id="choices"></div></div>`;
+const PERSON = (name, look, id) => `<div class="tile">${FACE(look, 'kind', id, '')}<b>${name}</b></div>`;
+
+const LETTERS = [0, 1, 2, 3, 4, 5].map(i => {
+  const X = 468 + (i % 3) * 108, Y = 60 + Math.floor(i / 3) * 150;
+  return BOX(X, Y, 96, 132, '#fff', 6) + BOX(X + 10, Y + 14, 76, 8, '#1d4ed8', 4) + [36, 50, 64].map(d => BOX(X + 10, Y + d, 70, 6, '#c3d2f5', 3)).join('') + TEXT(X + 48, Y + 112, 26, ['Meera', 'Arun', 'Divya', 'Sahil', 'Neha', 'You'][i], '#b42318', MID + SEMI.replace('font', ' font'));
+}).join('');
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0) + '<path d="M0 430h800v170H0z" fill="#0d1838"/>'
+  /* The painted office, propped up in an empty room */
+  + '<path d="M60 408l-34 92M412 408l34 92" stroke="#8a6b45" stroke-width="12"/>'
+  + BOX(40, 60, 392, 350, '#5d7fd6', 6) + BOX(60, 82, 100, 84, '#a9c2ff', 6) + BOX(300, 82, 110, 130, '#3f60b4', 6)
+  + FIGURE(160, 270, 1.7, '#16264f') + FIGURE(312, 270, 1.7, '#1d3a80') + BOX(70, 336, 332, 60, '#c79a63', 6)
+  + TEXT(236, 48, 28, 'The "office"', '#fff', MID + ' ' + SEMI)
+  + LETTERS + TEXT(626, 46, 28, 'The same letter', '#fff', MID + ' ' + SEMI)
+  /* The payment and the papers */
+  + BOX(490, 400, 290, 172, '#fff', 14) + TEXT(510, 442, 28, 'Rs. 4,800 deposit', '#b42318', SEMI) + TEXT(510, 490, 28, 'ID card copy', '#111827', SEMI) + TEXT(510, 538, 28, 'Tax card copy', '#111827', SEMI)
+  + BOX(150, 470, 240, 92, '#fde68a', 6) + TEXT(270, 508, 28, 'Script', '#78350f', MID + ' ' + BOLD) + TEXT(270, 544, 26, 'Praise, then rush', '#78350f', MID);
+
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/job-work-employment-scams/voice/',
+  clips: ['meet', 'next', 'office', 'open', 'open-paid', 'open-skip', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  phone: true,
+  hello: {title: 'You have been job hunting for four months.', text: ['Then a recruiter writes to you. Read, reply and decide as you would in real life.', 'You can leave at any time. If this feels too close, skip to the reveal.']},
+  async play(x) {
+    const {log} = x;
+    x.scene(x.CHAT('Ankit', 'Recruiter, TalentBridge', '', ANKIT));
+    await x.wait(600);
+    await x.them('Hi! I read your profile. Your internship really stood out to me.');
+    await x.them('We need a Digital Marketing Coordinator. It pays <b>Rs. 52,000 a month</b>, from home.');
+    x.trick('Praise and a high salary', 'You hoped for Rs. 32,000. Feeling chosen makes it harder to ask questions.');
+    let c = await x.choose([['That sounds great! Tell me more.', 1], ['Where is this job advertised?', 0]]);
+    if (c) { x.me('That sounds great! Tell me more.'); log.chat = 'You were pleased, as anyone would be.'; await x.them('Wonderful! We are moving fast on this one. Can you do a video interview?'); }
+    else { x.me('Where is this job advertised?'); log.chat = 'You asked where the job was listed. He had an answer ready.'; x.mood('sure'); await x.them('Good question! It is a private opening, so it is not on the website yet. Can you do a video interview?'); }
+    await x.choose([['Yes, I can', 1]]);
+    x.me('Yes, I can');
+    await x.wait(500);
+    await x.lapse('Two days later', 'Your video interview');
+
+    x.scene(`<div class="tiles">${PERSON('Ankit, Recruiter', ANKIT, 'wave')}${PERSON('Priya, Team Lead', PRIYA, 'face2')}</div><div class="foot said"><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`);
+    await x.wait(500);
+    await x.speak('Hi, I\'m Ankit. Thanks for joining us today. You\'re exactly the person we\'ve been looking for.', 'meet');
+    x.trick('A real-looking interview', 'You have now met people and given your time. That makes it harder to walk away.');
+    c = await x.choose([['Thank you! What happens next?', 1], ['Could I visit your office?', 0]]);
+    log.interview = c ? 'You did the interview and felt you had earned the job.' : 'You asked to visit. There was no office to show you.';
+    if (c) await x.speak('I\'m sending your offer letter now. You\'ll have it by tomorrow morning.', 'next');
+    else { x.mood('unsure'); await x.speak('We\'re all working from home this month. Your offer letter is on its way.', 'office'); }
+    await x.choose([[c ? 'Thank you, goodbye' : 'All right, thank you', 1]]);
+    await x.lapse('The next morning', 'An offer letter arrives');
+
+    x.scene(LETTER);
+    x.trick('An official letter', 'A logo and a letter are easy to make. Read what it asks you to do.');
+    c = await x.choose([['Accept the offer', 1], ['Look closely first', 0]]);
+    if (!c) {
+      x.$('screen').querySelectorAll('.body').forEach(b => b.classList.add('look'));
+      x.screen.querySelector('.top').classList.add('look', 'letter');
+      x.trick('Three things to notice', 'A free email address, no office address, and a payment before your first day.');
+      x.say('Three things stand out: a free email address, no office address, and a payment before your first day.');
+      c = await x.choose([['Contact the company yourself', 0], ['Accept it anyway', 1]]);
+      if (!c) return 'checked';
+      log.letter = 'You saw the warning signs, but the job mattered too much.';
+    } else log.letter = 'You accepted. You had already told your family the good news.';
+
+    x.scene(x.CHAT('Ankit', 'TalentBridge, onboarding', '', ANKIT));
+    await x.wait(400);
+    await x.them('Welcome to the team! Please pay the Rs. 4,800 laptop deposit today, so we can set up your account. You will get it back with your first salary.');
+    x.trick('A small, "refundable" payment', 'It is small beside the salary you were promised. Real employers pay you. You do not pay them.');
+    c = await x.choose([['Pay Rs. 4,800', 1], ['Take it from my first salary instead', 0]]);
+    if (!c) {
+      x.me('Please take it from my first salary instead.');
+      x.mood('push');
+      await x.them('Sorry, that is not possible. Two other people are waiting for this post. Can you pay by 5 pm?');
+      x.trick('Fear of losing it', 'A reasonable request was met with a deadline.');
+      c = await x.choose([['Pay Rs. 4,800', 1], ['I will not pay to get a job', 0]]);
+      if (!c) return 'refused';
+      log.fee = 'You asked for a fair option. They rushed you, and you paid.';
+    } else log.fee = 'You paid the Rs. 4,800.';
+    x.me('I have paid the deposit.'); x.low();
+    x.mood('sly');
+    await x.them('Thank you! Last step: send photos of your Aadhaar and PAN cards, and your bank details.');
+    x.trick('Now your identity', 'These papers can be used to open accounts and take loans in your name.');
+    c = await x.choose([['Send the photos', 1], ['Stop here', 0]]);
+    if (!c) return 'stopped';
+    log.papers = 'You sent your identity papers.';
+    x.me('Sent. When does my laptop arrive?');
+    await x.wait(900);
+    await x.lapse('The next day', 'Nobody answers. The profile is gone.', 2400);
+    return 'paid';
+  },
+  reveal(how) {
+    const heads = {
+      checked: ['You checked first. <em>The job did not exist.</em>', 'The real company had never heard of Ankit. Here is what was behind the offer.'],
+      refused: ['You refused to pay. <em>That ended it.</em>', 'A real employer would never have asked. Here is what was behind the offer.'],
+      stopped: ['You stopped in time to <em>protect your identity.</em>', 'You lost the deposit, but they do not have your papers. Here is what was behind the offer.'],
+      paid: ['There was <em>never a job.</em>', 'There is no shame in this. They used your hope and your hard work against you.'],
+      skip: ['The recruiter, the interview and the letter <em>were all props.</em>', 'This is what you cannot see from your side of the screen.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: {paid: 'open-paid', stopped: 'open-paid', skip: 'open-skip'}[how],
+      picture: PICTURE, from: '29% 40%', zoom: 1.9,
+      spots: [
+        [236, 128, 'The office was only a picture', 'The people on the call were playing a part. An interview proves that someone answered a video call, and nothing more.'],
+        [447, 84, 'Everyone got the same letter', 'Only the name changed. The same offer and the same deposit went to many people.'],
+        [128, 500, 'The kindness was written down', 'Praise first, then an interview, then a deadline. Each step made the next one feel normal.'],
+        [752, 512, 'Your papers were worth more than the fee', 'The deposit was small. Your identity papers can be used again and again.'],
+      ],
+      close: ['Real employers pay you', 'If a job asks for money before your first salary, stop and contact the company yourself.'],
+      beats: [
+        ['The message', 'Look for the job on the company\'s own website before you reply.', 'chat'],
+        ['The interview', 'It feels like proof, but it is not. Find the company\'s own number and ask if the job is real.', 'interview'],
+        ['The offer letter', 'Check the email address, the office address and anything you are asked to pay.', 'letter'],
+        ['The deposit', 'Never pay to get a job, even if it is called refundable.', 'fee'],
+        ['Your papers', 'Share identity papers only after you have checked that the employer is real.', 'papers'],
+      ],
+      stop: {checked: 2, refused: 3, stopped: 4, paid: 6, skip: -1}[how],
+      quiz: {
+        heading: 'Your turn: real job or scam?', title: 'Is this a real job step or a scam?', yes: 'It is real', no: 'It is a scam', right: ['It is real.', 'It is a scam.'],
+        items: [
+          ['#0f766e', 'chat', 'Message from a stranger', '<b>Earn Rs. 2,000 a day by rating hotels</b>You have made Rs. 300 already! Pay Rs. 1,000 to unlock the next set of tasks.', false, 'This is a task scam. The first small payment builds trust. After that, you are the one who pays.'],
+          ['#1d4ed8', 'mail', 'Email from the company\'s own address', '<b>Interview on Thursday, 11 am</b>Please come to our office. You can find the address on our website. There is nothing to pay.', true, 'The address matches the company, you can visit, and nobody asks for money. It is still wise to check the website yourself.'],
+          ['#7c3aed', 'money', 'Job advert', '<b>Payments assistant, work from home</b>Receive money in your own bank account, send it on, and keep 10%.', false, 'This is moving stolen money. It is called being a money mule, and your name is on the account the police will find.'],
+          ['#b45309', 'paper', 'On your first day at the office', '<b>Joining form</b>HR asks for your PAN and bank details, so that they can pay your salary.', true, 'You have checked the employer, met them and started work. This is when these details are normally needed.'],
+        ],
+        remember: 'Money should flow from the employer to you. If it flows the other way, or through your account, it is a scam.',
+      },
+      act: {title: 'If this happens to you', text: 'Stop replying and keep the messages. If you have paid or shared bank details, call 1930 and your bank straight away.'},
+    };
+  },
+});
+</script>
+</body>
+</html>

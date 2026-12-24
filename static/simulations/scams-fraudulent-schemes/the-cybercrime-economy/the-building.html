@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Building</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .town { flex: 1; min-height: 0; background: #0b1433; }
+  .town svg { display: block; width: 100%; height: 100%; }
+  .panel { flex: none; padding: 14px 16px 6px; background: #fff; }
+  .panel h3 { font-size: 1.08rem; font-weight: 600; line-height: 1.35; }
+  .panel .caption { min-height: 6em; font-size: .95rem; font-weight: 400; margin-top: 4px; }
+  .floor, .floor * { transition: fill .5s; }
+  @media (min-width: 620px) { .panel .caption { min-height: 3.2em; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+/* Floors are listed from the ground up. */
+const FLOORS = [
+  {name: 'Names', title: 'Ground floor: the list', say: 'It starts with a list. Phone numbers, names and jobs, taken from leaked files. Yours was bought with a million others. Nobody chose you.', f: 'f1',
+    stop: 'Fewer details, fewer calls', how: 'Share less in public, and use a different password for each account. A leak then tells them less.'},
+  {name: 'Scripts', title: 'First floor: the words', say: 'Here, someone writes the script. They test which words frighten people the most, and keep the ones that work.', f: 'f2',
+    stop: 'A script fails when you know it', how: 'Tell people about the calls you get. A script stops working when everyone has heard it.'},
+  {name: 'Calls', title: 'Second floor: the callers', say: 'This door is locked from the outside. Many of these people were promised a good job in another country. Now they must make calls, and they cannot leave.', f: 'f3',
+    stop: 'The call ends when you hang up', how: 'You do not need to argue or be rude. The person on the line may be a prisoner. Just end the call.'},
+  {name: 'Fake sites', title: 'Third floor: the screens', say: 'This team builds the fake websites and fake numbers. When one is closed, they open another.', f: 'f4',
+    stop: 'Reports close the fake pages', how: 'Report the website or number. It is one less trap for the next person.'},
+  {name: 'Money', title: 'Top floor: the money', say: 'The money lands in the bank accounts of ordinary people, who were paid to lend them. Minutes later, it has moved on. This is what the whole building is for.', f: 'f5',
+    stop: 'A quick call can freeze the money', how: 'Call 1930 at once. And never lend your bank account to anyone, for any reason.'},
+];
+/* lit: the floor being visited. broken: the floor that was stopped, so that everything above it goes dark. */
+const HOUSE = (lit, broken) => {
+  const rows = FLOORS.map((f, i) => {
+    const y = 432 - i * 82, dark = broken !== undefined && i > broken, on = i === lit, cut = i === broken;
+    const wall = cut ? '#1d4ed8' : dark ? '#141f3f' : on ? '#3f62bd' : '#24386f', glass = dark ? '#0b1433' : on || cut ? '#fde68a' : '#7f9be0', ink = dark ? '#8a9bc4' : '#fff';
+    const windows = [0, 1, 2].map(n => BOX(440 + n * 74, y + 14, 54, 48, glass, 4) + (i === 2 ? `<path d="M${454 + n * 74} ${y + 14}v48M${467 + n * 74} ${y + 14}v48M${480 + n * 74} ${y + 14}v48" stroke="#0b1433" stroke-width="4"/>` : '')).join('');
+    return `<g class="floor">${BOX(130, y, 540, 76, wall, 4)}${TEXT(156, y + 49, 32, f.name, ink, SEMI)}${windows}</g>`;
+  }).join('');
+  return BOX(0, 0, 800, 600, '#0b1433', 0) + BOX(110, 84, 580, 18, '#33456f', 4) + rows + '<path d="M0 514h800v86H0z" fill="#070d22"/>';
+};
+
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/the-cybercrime-economy/voice/',
+  clips: ['f1', 'f2', 'f3', 'f4', 'f5', 'open', 'spot1', 'spot2', 'spot3', 'close'],
+  hello: {title: 'One scam call. One whole building behind it.', text: ['Walk up through it, floor by floor. Then choose where you would break the chain.', 'One floor shows people who are being held against their will. You can skip at any time.']},
+  quietNote: '<b>Where to look</b>Each floor needs the one below it. Stop one, and everything above it stops.',
+  async play(x) {
+    const {log} = x;
+    const show = i => `<div class="town"><svg viewBox="100 40 600 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A building with five floors. ${i < 0 ? '' : FLOORS[i].name + ' is lit up.'}">${HOUSE(i)}</svg></div>`;
+    for (let i = 0; i < FLOORS.length; i++) {
+      const f = FLOORS[i], last = i === FLOORS.length - 1;
+      x.scene(`${show(i)}<div class="panel"><h3>${f.title}</h3><div class="caption" id="caption"></div></div><div class="foot"><div class="choices" id="choices"></div></div>`);
+      x.pop();
+      await x.speak(f.say, f.f);
+      if (!last) await x.choose([[`Go up to: ${FLOORS[i + 1].name}`, 1]]);
+      else await x.choose([['Choose where to break the chain', 1]]);
+    }
+    x.scene(`${show(-1)}<div class="panel"><h3 id="pick">Where would you break the chain?</h3><p class="muted" style="padding-bottom:6px">There is no wrong answer.</p></div><div class="foot"><div class="choices" id="choices" style="grid-template-columns:1fr 1fr"></div></div>`);
+    x.say('Where would you break the chain? There is no wrong answer.');
+    log.floor = await x.choose(FLOORS.map((f, i) => [f.name, i]));
+    return 'broke';
+  },
+  reveal(how, log) {
+    const i = log.floor, f = FLOORS[i];
+    return {
+      head: how === 'skip' ? 'It was never one person. <em>It was a building.</em>' : `You broke it at “${f.name}”. <em>${f.stop}.</em>`,
+      lead: how === 'skip' ? 'Behind each call are people with different jobs, working in shifts.' : `${f.how}${i < 4 ? ' See how the floors above it go dark.' : ' Without the money, there is no reason for the building.'}`,
+      picture: HOUSE(-1, how === 'skip' ? undefined : i), from: '50% 60%', zoom: 1.5,
+      spots: [
+        [690, 470, 'You were a line in a list', 'They did not study you or choose you. They called thousands of people that day.'],
+        [690, 306, 'Some callers are victims too', 'The United Nations says that many people are held in scam centres and forced to work.'],
+        [690, 142, 'It is a business', 'Teams, shifts and targets. This is why it sounds so practised, and why it can fool anyone.'],
+      ],
+      close: ['This is why it is not your fault', 'You were one person, facing a whole building. And one phone call can still switch off the lights.'],
+      beats: FLOORS.map(f => [`${f.name}: ${f.stop.toLowerCase()}`, f.how, '']),
+      beatsTitle: 'How to break each floor', stop: -1,
+      quiz: {
+        heading: 'Your turn: does it break the chain?', title: 'Does this break the chain, or help the building?', yes: 'It breaks it', no: 'It helps them', right: ['It breaks the chain.', 'It helps the building.'],
+        items: [
+          ['#0f766e', 'call', 'You did not lose any money', '<b>You report the scam number anyway.</b>', true, 'Every report helps to block a number or a page. You may protect someone that you will never meet.'],
+          ['#7c3aed', 'money', 'An offer from a friend of a friend', '<b>“Let us use your bank account for a month. We will pay you Rs. 5,000.”</b>', false, 'This is how stolen money travels. You could face the police, and your account could be frozen.'],
+          ['#b45309', 'chat', 'After losing money', '<b>You tell nobody, because you feel ashamed.</b>', false, 'It is a very natural feeling, and it is the one that they count on. Telling one person is enough to begin.'],
+          ['#1d4ed8', 'shield', 'At dinner', '<b>You tell your family about the strange call you had today.</b>', true, 'Now they know the script. The next caller will find it much harder.'],
+        ],
+        remember: 'Hang up, report it, and talk about it. Each one takes something away from the building.',
+      },
+      act: {title: 'One call can stop the money', text: 'If you have lost money, call 1930 now. If you have not, you can still report the number or the website at cybercrime.gov.in.'},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Growing Number</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .app { background: #f3f6ff; display: flex; flex-direction: column; gap: 10px; }
+  .bal { padding: 13px 16px; border-radius: 16px; background: linear-gradient(140deg, #1d4ed8, #172a63); color: #fff; }
+  .bal small { display: block; font-size: .84rem; color: #dbe5ff; }
+  .bal .big { font-size: 1.9rem; }
+  .bal svg { display: block; width: 100%; height: 50px; margin-top: 4px; }
+  .up { color: #86efac; font-weight: 600; }
+  .bank { border-left: 5px solid #15803d; }
+  .both { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--raise); font-variant-numeric: tabular-nums; width: 100%; border-collapse: collapse; }
+  .both th, .both td { padding: 10px 12px; text-align: right; font-size: .92rem; font-weight: 500; }
+  .both th:first-child { text-align: left; }
+  .both thead th { font-size: .84rem; color: var(--soft); vertical-align: bottom; }
+  .both tr + tr > *, .both tbody tr > * { border-top: 1px solid var(--line); }
+  .both td:last-child { font-weight: 700; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const LINE = 'M0 66 L40 60 L80 62 L120 48 L160 50 L200 34 L240 36 L280 18 L320 6';
+const APP = (bal, note, extra = '') => `<div class="top"><span class="face" aria-hidden="true">V</span><div><b>Vertex Capital</b><small id="day">${note}</small></div></div>
+  <div class="body app"><div class="bal"><small>Your balance</small><div class="big" id="bal">${RS(bal)}</div><small class="up" id="gain">&nbsp;</small>
+  <svg viewBox="0 0 320 74" preserveAspectRatio="none" aria-hidden="true"><path d="${LINE}" fill="none" stroke="#86efac" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div>${extra}</div>
+  <div class="foot"><div class="choices" id="choices"></div></div>`;
+
+/* The number climbs while the days go by. */
+async function grow(x, from, to, days) {
+  const steps = 14;
+  for (let i = 1; i <= steps; i++) {
+    x.$('bal').textContent = RS(from + (to - from) * i / steps);
+    x.$('day').textContent = `Day ${Math.max(1, Math.round(days * i / steps))}`;
+    x.$('gain').textContent = `Up ${Math.round((to / from - 1) * 100 * i / steps)}% since you joined`;
+    await x.wait(130);
+  }
+  x.say(`After ${days} days, your balance shows ${RS(to)}.`);
+}
+
+const picture = (bal, lost) => BOX(0, 0, 800, 600, '#16264f', 0) + '<path d="M0 450h800v150H0z" fill="#0d1838"/>'
+  /* Your phone */
+  + BOX(40, 60, 290, 400, '#0b1220', 26) + BOX(52, 74, 266, 372, '#fff', 16) + BOX(66, 90, 238, 170, '#1d4ed8', 14)
+  + TEXT(185, 130, 26, 'Your balance', '#dbe5ff', MID) + TEXT(185, 178, 34, RS(bal), '#fff', MID + ' ' + BOLD)
+  + '<path d="M84 238l40-12 40 4 44-22 40 4 38-18" stroke="#86efac" stroke-width="6" fill="none"/>' + BOX(76, 290, 218, 52, '#eaf0fe', 26) + TEXT(185, 325, 26, 'Withdraw', '#1d4ed8', MID + ' ' + SEMI) + BOX(76, 360, 218, 52, '#fee4e2', 26) + TEXT(185, 395, 26, 'Locked', '#b42318', MID + ' ' + SEMI)
+  /* The person who types the number */
+  + '<path d="M330 200C390 170 400 210 452 196" stroke="#93b4fb" stroke-width="5" fill="none" stroke-dasharray="4 12" stroke-linecap="round"/>'
+  + FIGURE(660, 180, 1.7, '#475a8c') + BOX(450, 120, 150, 110, '#0b1220', 10) + BOX(460, 130, 130, 90, '#dbe6fd', 4) + TEXT(525, 168, 24, 'Balance:', '#111827', MID) + TEXT(525, 202, 24, 'type here', '#b42318', MID + ' ' + SEMI) + BOX(430, 258, 350, 30, '#8a6b45', 4)
+  /* Where the money went */
+  + BOX(430, 340, 330, 210, '#fff', 14) + TEXT(450, 382, 28, 'Your real money', '#111827', SEMI) + TEXT(450, 428, 32, RS(lost) + ' sent', '#b42318', BOLD) + TEXT(450, 474, 28, 'Moved on day 1', '#111827') + TEXT(450, 520, 28, 'Left: Rs. 0', '#111827', SEMI);
+
+const ROHAN = {hair: 'neat', colour: '#231a17', skin: '#d8a074', shirt: '#1f2937', tie: '#c8961e', bg: '#c9f0b8', dots: '#aee397'};
+
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/investment-lottery-prize-scams/voice/',
+  clips: ['open', 'open-paid', 'open-skip', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  phone: true,
+  hello: {title: 'You have some savings. You would like them to grow.', text: ['A friendly adviser shows you an app that seems to do just that. Decide what you would do with your money.', 'All the amounts are made up. You can stop at any time.']},
+  async play(x) {
+    const {log} = x;
+    log.paid = 10000; log.back = 0;
+    x.scene(x.CHAT('Rohan', 'Portfolio manager, Vertex Capital', '', ROHAN));
+    await x.wait(500);
+    await x.them('Hello! Thank you for your interest in Vertex Capital. Our members earn <b>2.5% every week, guaranteed.</b>');
+    await x.them('Start small, with just Rs. 10,000. See for yourself.');
+    x.trick('A guaranteed return', 'Every real investment can lose money. Nobody can honestly promise you a profit.');
+    let c = await x.choose([['Start with Rs. 10,000', 1], ['Are you registered with SEBI?', 0]]);
+    if (!c) {
+      x.me('Are you registered with SEBI?'); x.mood('unsure');
+      await x.them('Of course! Here is our certificate.<div class="card" style="margin-top:8px"><b>Certificate of Registration</b><br>No. INZ000XXXXXX<br><span class="muted">A picture sent by Rohan</span></div>');
+      x.trick('Proof that he chose', 'A picture of a certificate proves nothing. The register on SEBI\'s own website does.');
+      c = await x.choose([['Check it on SEBI\'s own website', 0], ['That looks fine. Start with Rs. 10,000', 1]]);
+      if (!c) return 'checked';
+      log.start = 'You asked a good question. He answered it with a picture, and you paid Rs. 10,000.';
+    } else log.start = 'You started small, with Rs. 10,000. It felt safe.';
+    await x.lapse('Rs. 10,000 sent', 'Your account is open');
+
+    let bal = 11450;
+    x.scene(APP(10000, 'Day 1'));
+    x.trick('A number that climbs', 'Watching it grow feels like proof. It is only a number on a screen.');
+    await grow(x, 10000, bal, 7);
+    c = await x.choose([['Withdraw Rs. 1,000 to test it', 1], ['Leave it to grow', 0]]);
+    if (c) {
+      log.back = 1000; bal -= 1000;
+      x.scene(APP(bal, 'Day 8', '<div class="card bank"><b>Message from your bank</b><br>Rs. 1,000 received.</div>')); x.blip();
+      x.say('Your bank says Rs. 1,000 has arrived.');
+      x.trick('The small withdrawal that works', 'It is your own money, handed back to win your trust. It cost him very little.');
+      log.test = 'You tested it, and Rs. 1,000 reached your bank. It worked, so you trusted it.';
+      await x.wait(1100);
+    } else log.test = 'You watched the balance climb and felt good about it.';
+    await x.choose([['Read the message from Rohan', 1]]);
+
+    x.scene(x.CHAT('Rohan', 'Portfolio manager, Vertex Capital', '', ROHAN));
+    await x.wait(300);
+    x.mood('sly');
+    await x.them('Congratulations on a great first week! The Premium plan <b>closes tonight.</b> Members who joined last month have doubled their money.');
+    x.trick('Hurry, and look at the others', 'A deadline stops you checking. The other members may not exist.');
+    c = await x.choose([['Add Rs. 2,00,000', 200000], ['Add Rs. 50,000', 50000], ['Take all my money out now', 0]]);
+    if (c) {
+      log.paid += c; log.add = `You added ${RS(c)} before the offer closed.`;
+      x.me(`I have added ${RS(c)}.`); x.pop();
+      await x.wait(700);
+      const start = bal + c;
+      bal = c === 200000 ? 386900 : 112400;
+      x.scene(APP(start, 'Day 9'));
+      await grow(x, start, bal, 30);
+      await x.choose([['Withdraw everything', 1]]);
+    } else log.add = 'You asked for all your money back. That was a good instinct.';
+
+    const tax = Math.round(bal * .18);
+    log.bal = bal;
+    x.scene(APP(bal, 'Withdrawal', `<div class="card" role="alert"><b>Account locked</b><br>Pay ${RS(tax)} in tax to release your money. It will be refunded.</div>`)); x.low();
+    x.say(`Account locked. Pay ${RS(tax)} in tax to release your money.`);
+    x.trick('Pay to get your own money', 'Real tax is never paid to an app before you can withdraw. This is a second theft.');
+    c = await x.choose([[`Pay the ${RS(tax)}`, 1], ['Take it from my balance instead', 0], ['Stop. Pay nothing more', 2]]);
+    if (c === 2) return 'stopped';
+    if (!c) {
+      const card = x.screen.querySelector('.card');
+      card.innerHTML = `<b>Not possible</b><br>By law, tax cannot be taken from the balance. Pay ${RS(tax)} within 24 hours or lose the account.`;
+      x.say(card.textContent);
+      x.trick('A rule that makes no sense', 'If the money were really there, the fee could come out of it. That is the clue.');
+      c = await x.choose([[`Pay the ${RS(tax)}`, 1], ['Stop. Pay nothing more', 2]]);
+      if (c === 2) return 'stopped';
+      log.tax = 'You asked them to take it from the balance. They refused, and you paid.';
+    } else log.tax = `You paid ${RS(tax)} to get your money back.`;
+    log.paid += tax;
+    x.screen.querySelector('.card').innerHTML = `<b>One last step</b><br>Pay a security fee of ${RS(tax / 2)}.`;
+    x.say('One last step. Pay a security fee.'); x.low();
+    x.trick('There is always one more fee', 'Each payment makes the next one feel necessary. It ends only when you stop.');
+    c = await x.choose([[`Pay the ${RS(tax / 2)}`, 1], ['Stop here', 0]]);
+    if (c) { log.paid += Math.round(tax / 2); log.fee = 'You paid the last fee too.'; await x.lapse('The app will not open', 'Rohan\'s number is switched off', 2400); return 'paid'; }
+    return 'stopped';
+  },
+  reveal(how, log) {
+    const early = how === 'checked' || how === 'skip', bal = early ? 386900 : log.bal, lost = early ? 210000 : log.paid - log.back;
+    const heads = {
+      checked: ['You checked first. <em>You lost nothing.</em>', 'Rohan was not on SEBI\'s register. This is what would have happened to your money.'],
+      stopped: ['You stopped. <em>That protected the rest of your money.</em>', `They still have ${RS(lost)}, but the fees end here. This is where the money really was.`],
+      paid: ['The balance <em>was never real.</em>', `You lost ${RS(lost)}. The app was built so that each step made sense at the time.`],
+      skip: ['The balance <em>was never real.</em>', 'This is what the app does not show you.'],
+    };
+    const row = (when, a, b) => `<tr><th scope="row">${when}</th><td>${a}</td><td>${b}</td></tr>`;
+    return {
+      head: heads[how][0], lead: heads[how][1], open: {checked: 'open', skip: 'open-skip'}[how] || 'open-paid',
+      picture: picture(bal, lost), from: '23% 28%', zoom: 2.2,
+      spots: [
+        [185, 230, 'The number was typed in', 'There was no trading. Someone chose a figure that would please you.'],
+        [736, 366, 'Your money left on day one', 'It went to other accounts straight away. It was never invested.'],
+        [62, 316, 'The small withdrawal was bait', 'When it works, it is your own money coming back. Its job is to make you add much more.'],
+        [62, 386, 'The lock was always coming', 'The tax and the fees are new thefts. Paying them never opens the account.'],
+      ],
+      close: ['Check before you pay', 'Look the company up on SEBI\'s own website first. If you must pay to withdraw your money, stop.'],
+      middle(box) {
+        box.innerHTML = `<h3>The screen and the truth</h3><p>The same account, at the same moments.</p><table class="both"><thead><tr><th scope="col">When</th><th scope="col">On the screen</th><th scope="col">Really there</th></tr></thead><tbody>${row('Day 1', RS(10000), 'Rs. 0')}${row('Day 7', RS(11450), 'Rs. 0')}${row('When you withdraw', RS(bal), 'Rs. 0')}</tbody></table>`;
+      },
+      beats: [
+        ['The promise', 'Ask to see the company on SEBI\'s own register, and look it up yourself.', 'start'],
+        ['The first week', 'A growing number and a small withdrawal do not prove that the rest is safe.', 'test'],
+        ['The big payment', 'A deadline is a reason to wait. Talk to someone you trust first.', 'add'],
+        ['The tax', 'Never pay to withdraw your own money.', 'tax'],
+        ['One more fee', 'Stop paying, however much you have already sent.', 'fee'],
+      ],
+      stop: {checked: 0, stopped: log.tax ? 4 : 3, paid: 6, skip: -1}[how],
+      quiz: {
+        heading: 'Your turn: real or scam?', title: 'Is this a real offer or a scam?', yes: 'It is real', no: 'It is a scam', right: ['It is real.', 'It is a scam.'],
+        items: [
+          ['#7c3aed', 'chat', 'Message from an unknown number', '<b>You have won Rs. 25 lakh in a lucky draw!</b>Pay Rs. 5,000 in tax today to claim your prize.', false, 'You cannot win a draw that you never entered. A real prize does not ask you to pay first.'],
+          ['#0f766e', 'paper', 'Leaflet at your own bank branch', '<b>Fixed deposit</b>Interest is paid each year. Ask at the counter for the current rate and terms.', true, 'You went to the bank yourself, the return is modest, and nobody is rushing you.'],
+          ['#b45309', 'web', 'Video on social media', '<b>A famous business leader says: “I guarantee you 10% a month.”</b>Join my private group now.', false, 'Faces and voices can be faked. No honest person can guarantee a profit.'],
+          ['#1d4ed8', 'shield', 'A registered fund\'s own website', '<b>Investments carry risk.</b>You may get back less than you put in. Read all the documents before you invest.', true, 'Real investments tell you that you can lose money. It is still wise to check the name on SEBI\'s website.'],
+        ],
+        remember: 'A guaranteed profit, a prize you did not enter for, or a fee to receive money. Any one of these means it is a scam.',
+      },
+      act: {title: 'If this has happened to you', text: 'Do not pay the fee. Call 1930 and your bank now, even if the app says your money is safe.'},
+    };
+  },
+});
+</script>
+</body>
+</html>

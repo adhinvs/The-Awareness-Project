@@ -141,12 +141,28 @@ function Search() {
   </>;
 }
 
+// Each simulation reports its content height; size its frame to match.
+function SimulationFrames() {
+  useEffect(() => {
+    const onMessage = event => {
+      const height = event.data?.iframeHeight;
+      if (event.origin !== window.location.origin || !(height > 0)) return;
+      const frame = [...document.querySelectorAll('iframe')].find(item => item.contentWindow === event.source);
+      if (frame) frame.style.height = `${height}px`;
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+  return null;
+}
+
 export default function Root({ children }) {
   return (
     <>
       {children}
       <Search />
       <WhatsAppMenuLink />
+      <SimulationFrames />
       <Analytics />
     </>
   );

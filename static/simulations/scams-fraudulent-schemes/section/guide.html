@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Quick Guide to This Section</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* The font is added from here so that a slow font server never holds up the page. The colours follow the site's theme. */
+(function () {
+  var font = document.createElement('link');
+  font.rel = 'stylesheet'; font.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap';
+  document.head.append(font);
+  var root = document.documentElement, up;
+  root.setAttribute('data-own-theme', '');
+  try { up = window.parent !== window && window.parent.document.documentElement; } catch (e) { /* embedded elsewhere */ }
+  function apply() { root.setAttribute('data-theme', (up ? up.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'); }
+  apply();
+  if (up) new MutationObserver(apply).observe(up, {attributes: true, attributeFilter: ['data-theme']});
+})();
+</script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .show { position: relative; height: 372px; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #1d4ed8, #172a63 60%, #0b1433); color: #fff; }
+  .show :focus-visible { outline-color: #fff !important; }
+  .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 20px 18px; animation: fade .5s both; }
+  .slide h3 { font-size: 1.35rem; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
+  .slide > p { text-align: center; color: #e3ebff; font-size: .95rem; text-wrap: balance; }
+  .slide .btn { width: 100%; max-width: 320px; margin: 0 auto; }
+  .show .go { background: #fff; color: #1d4ed8; } .show .go:hover { background: #dbe7ff; }
+  .show .ghost { border-color: #93b4fb; color: #fff; } .show .ghost:hover { background: rgba(255,255,255,.12); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%; max-width: 620px; margin: 0 auto; }
+  .tile { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 11px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 14px; background: rgba(255,255,255,.08); color: #fff; font-weight: 600; font-size: .9rem; line-height: 1.3; text-decoration: none; transition: background .4s, color .4s, border-color .4s, transform .4s; }
+  a.tile:hover { border-color: #fff; }
+  .tile svg, .tile i { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #1d4ed8; color: #fff; padding: 7px; transition: background .4s; }
+  .tile i { padding: 0; display: grid; place-items: center; font-style: normal; font-weight: 700; }
+  .tile.on { background: #fff; color: #14285f; border-color: #fff; }
+  .tile.now { background: #fde68a; border-color: #fde68a; color: #5b2f06; transform: scale(1.03); }
+  .tile.now svg, .tile.now i { background: #92400e; }
+  .words { min-height: 5em; padding: 14px 2px 4px; font-size: 1.05rem; font-weight: 500; line-height: 1.5; text-wrap: pretty; }
+  .player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .player button { min-height: 44px; }
+  .player .main { min-width: 104px; padding: 0 18px; border: 0; border-radius: 999px; background: #2563eb; color: #fff; font-weight: 600; font-size: .92rem; }
+  .player .main:hover { background: #1d4ed8; }
+  .player .side { padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--raise); font-weight: 500; font-size: .84rem; }
+  .player .next { border: 1.5px solid var(--blue); color: var(--link); font-weight: 600; }
+  .step { flex-basis: 100%; font-size: .84rem; color: var(--soft); }
+  .player .side:hover { border-color: var(--blue); }
+  .parts { display: flex; flex: 1 1 210px; margin-left: 4px; }
+  .parts button { flex: 1; min-width: 24px; padding: 0 2px; border: 0; background: none; }
+  .parts span { display: block; height: 7px; border-radius: 9px; background: var(--line); overflow: hidden; }
+  .parts b { display: block; width: 0; height: 100%; background: var(--blue); }
+  .parts button:hover span { box-shadow: 0 0 0 2px var(--link); }
+  .groups { display: grid; gap: 10px; margin-top: 22px; }
+  .group { padding: 14px 16px 8px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--raise); transition: border-color .4s; }
+  .group.now { border-color: var(--link); }
+  .group h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
+  .group p { color: var(--soft); font-size: .92rem; line-height: 1.5; }
+  .group ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  .group a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-top: 1px solid var(--line); color: var(--link); font-size: .94rem; font-weight: 500; line-height: 1.35; text-decoration: none; }
+  .group a::after { content: '\203A'; padding-left: 10px; font-size: 1.3rem; }
+  .group a:hover { text-decoration: underline; }
+  @media (min-width: 620px) {
+    .tiles.many { grid-template-columns: repeat(3, 1fr); }
+    .groups { grid-template-columns: 1fr 1fr; }
+    .slide { gap: 22px; } .slide h3 { font-size: 1.6rem; }
+    .words { min-height: 3.6em; }
+  }
+  @media (max-width: 345px) { .tile { font-size: .82rem; padding: 7px 8px; gap: 7px; } .tile svg, .tile i { width: 28px; height: 28px; } .tile svg { padding: 5px; } }
+  @media (prefers-reduced-motion: reduce) { .show *, .group { animation: none !important; transition: none !important; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<div class="frame">
+  <div class="show" id="show"></div>
+  <p class="words" id="words" hidden></p>
+  <div class="player" id="player" hidden>
+    <button class="main" id="play">Pause</button>
+    <button class="side next" id="next">Skip this part</button>
+    <button class="side" id="again">Restart</button>
+    <button class="side" id="sound">Sound: on</button>
+    <div class="parts" id="parts"></div>
+    <p class="step" id="step"></p>
+  </div>
+  <div class="groups" id="groups"></div>
+</div>
+<script>
+const PAGE = '/docs/scams-fraudulent-schemes/', VOICE = '/simulations/scams-fraudulent-schemes/section/voice/';
+const ICONS = {
+  call: 'M6 2h4l2 6-3 2q2 4 5 5l2-3 6 2v4q0 3-3 3Q9 20 5 13 2 8 3 5q1-3 3-3z',
+  chat: 'M3 4h18q1 0 1 1v11q0 1-1 1h-9l-6 5v-5H3q-1 0-1-1V5q0-1 1-1z',
+  screen: 'M2 3h20v14h-8v2h3v2H7v-2h3v-2H2zm2 2v10h16V5z',
+  voice: 'M12 2q3 0 3 3v6q0 3-3 3t-3-3V5q0-3 3-3zM5 10h2q0 6 5 6t5-6h2q0 7-6 8v4h-2v-4q-6-1-6-8z',
+  badge: 'M12 2l8 3v6q0 8-8 11-8-3-8-11V5z',
+  bank: 'M12 2l10 6v2H2V8zM4 11h3v7H4zm6.5 0h3v7h-3zM17 11h3v7h-3zM2 19h20v3H2z',
+  job: 'M9 3h6q1 0 1 1v2h5q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V7q0-1 1-1h5V4q0-1 1-1zm1 2v1h4V5z',
+  chart: 'M3 20V4h2v14h16v2zM7 15l4-5 3 3 5-7 1.6 1.2-6.4 9-3.2-3.2-2.5 3.2z',
+  cap: 'M12 3l11 6-11 6L1 9zM5 13l7 4 7-4v4q-3 3-7 3t-7-3z',
+  heart: 'M12 21Q2 14 2 8q0-5 5-5 3 0 5 3 2-3 5-3 5 0 5 5 0 6-10 13z',
+  health: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+  family: 'M8 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zm8.5 3a3 3 0 110 6 3 3 0 010-6zM1 20q0-8 7-8t7 8zm15.5 0q0-3.5-1.5-6 8-1 8 6z',
+  gift: 'M2 8h20v4H2zm1 5h8v8H3zm10 0h8v8h-8zM12 7Q5 8 6 4q2-3 6 3 4-6 6-3 1 4-6 3z',
+  home: 'M12 2l11 9h-3v10h-6v-6h-4v6H4V11H1z',
+  event: 'M6 2h2v2h8V2h2v2h4v17H2V4h4zM4 9v10h16V9z',
+  back: 'M12 4a8 8 0 11-8 8h2.5A5.5 5.5 0 1012 6.5V10L6 5.2 12 1z',
+  team: 'M12 3a4 4 0 110 8 4 4 0 010-8zM4 7a2.5 2.5 0 110 5 2.5 2.5 0 010-5zm16 0a2.5 2.5 0 110 5 2.5 2.5 0 010-5zM5 21q0-8 7-8t7 8zM0 19q0-6 5-6-2 2-2 6zm24 0q0-6-5-6 2 2 2 6z',
+};
+/* Every topic, in the group that it is told in. [name in the guide, name in the list, page, icon, when it is said: sentence and how far through] */
+const GROUPS = [
+  {title: 'Someone in authority', text: 'They use fear, so that you obey.', part: 2, topics: [
+    ['Government', 'Government and digital arrest', 'government-impersonation-digital-arrest-scams', 'badge', 2, 0],
+    ['Tech support', 'Tech support and warnings', 'tech-support-warning-scams', 'screen', 2, .34],
+    ['Banking', 'Banking and payment', 'banking-payment-account-takeover-scams', 'bank', 2, .66]]},
+  {title: 'Something you hope for', text: 'They offer it, and then ask you to pay.', part: 3, topics: [
+    ['Jobs', 'Jobs and work', 'job-work-employment-scams', 'job', 1, 0],
+    ['Investment', 'Investment, lottery and prizes', 'investment-lottery-prize-scams', 'chart', 1, .18],
+    ['Scholarships', 'Student and academic', 'student-academic-scams', 'cap', 1, .4],
+    ['Romance', 'Romance and dating', 'romance-dating-relationship-scams', 'heart', 1, .62],
+    ['Health', 'Health and medicine', 'health-medical-pharmaceutical-scams', 'health', 1, .76]]},
+  {title: 'Something you care about', text: 'They use your kindness, and rush you.', part: 4, topics: [
+    ['Family', 'Family emergency', 'family-emergency-impersonation-scams', 'family', 1, 0],
+    ['Charity', 'Charity and donation', 'charity-donation-humanitarian-scams', 'gift', 1, .22],
+    ['Travel', 'Rental, travel and booking', 'rental-travel-booking-scams', 'home', 1, .45],
+    ['Life events', 'Life events', 'life-event-targeting-vulnerability-exploitation', 'event', 1, .62]]},
+  {title: 'What comes after', text: 'A second scam, and the teams behind it all.', part: 5, topics: [
+    ['Recovery scams', 'Recovery scams', 'secondary-exploitation-recovery-scams', 'back', 1, 0],
+    ['The cybercrime economy', 'The cybercrime economy', 'the-cybercrime-economy-understanding-industrial-scale-fraud', 'team', 2, 0]]},
+];
+/* What the narrator says, and the second at which each sentence starts. */
+const PARTS = [
+  {name: 'Welcome', say: ['Welcome. This is a short guide to scams, and to finding what you need here.', 'Scams come in many forms.', 'A call, a message, a website, even a kind voice.', 'Anyone can be caught, and there is no shame in it.']},
+  {name: 'Four moves', say: ['They look very different, but most of them share four moves.', 'First, they look real.', 'Then, they stir a feeling.', 'Next, they hurry you.', 'And then, they ask for something.', 'If you notice two of these together, stop and check.']},
+  {name: 'Someone in authority', say: ['There are fourteen topics here, in four groups.', 'The first group is someone in authority.', 'An officer, a technician, or your bank.', 'They use fear, so that you obey.']},
+  {name: 'Something you hope for', say: ['The second group is something you hope for.', 'A job, an investment, a scholarship, love, or better health.', 'They offer it to you, and then they ask you to pay.']},
+  {name: 'Something you care about', say: ['The third group is something you care about.', 'Your family, a good cause, a holiday, or a big moment in your life.', 'They use your kindness, and they rush you.']},
+  {name: 'What comes after', say: ['The last group is what comes after.', 'Someone offers to get your money back, for a fee.', 'And behind it all, there are whole teams at work.']},
+  {name: 'Where to go next', say: ['Now, choose the topic that is closest to you.', 'If you have just lost money, do not wait.', 'Call 1930 first.', 'And whatever happened, it was not your fault.']},
+];
+const TIMES = /*TIMES*/[[0,6.72,9.32,14.07,17.79],[0,4.26,6.48,9.04,11.25,14.13,17.71],[0,3.55,6.41,9.78,12.36],[0,3.43,7.97,11.45],[0,3.43,9.45,12.07],[0,2.95,7.09,10.66],[0,3.8,7.53,10.37,13.06]]/*END*/;
+
+const $ = id => document.getElementById(id), show = $('show');
+const icon = n => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
+const tile = ([name,, page, pic, at, far]) => `<a class="tile" href="${PAGE}${page}" target="_top" data-at="${at}" data-far="${far}">${icon(pic)}${name}</a>`;
+const plain = (pic, name, at, far) => `<div class="tile" data-at="${at}" data-far="${far}">${ICONS[pic] ? icon(pic) : `<i>${pic}</i>`}${name}</div>`;
+function slide(n) {
+  if (n === 0) return `<h3>Scams come in many forms</h3><div class="tiles">${plain('call', 'A call', 2, 0)}${plain('chat', 'A message', 2, .2)}${plain('screen', 'A website', 2, .42)}${plain('voice', 'A kind voice', 2, .64)}</div>`;
+  if (n === 1) return `<h3>Four moves that they share</h3><div class="tiles">${['Look real', 'Stir a feeling', 'Hurry you', 'Ask for something'].map((t, i) => plain(i + 1, t, i + 1, 0)).join('')}</div>`;
+  if (n === 6) return `<h3>Choose the topic closest to you</h3><p>They are listed below.</p><a class="btn go" href="tel:1930" target="_top">Lost money? Call 1930</a><button class="btn ghost" id="tolist">See the 14 topics</button>`;
+  const g = GROUPS[n - 2];
+  return `<h3>${g.title}</h3><div class="tiles ${g.topics.length > 4 ? 'many' : ''}">${g.topics.map(tile).join('')}</div><p>${g.text}</p>`;
+}
+
+$('groups').innerHTML = GROUPS.map(g => `<section class="group" data-part="${g.part}"><h3>${g.title}</h3><p>${g.text}</p><ul>${g.topics.map(t => `<li><a href="${PAGE}${t[2]}" target="_top">${t[1]}</a></li>`).join('')}</ul></section>`).join('');
+$('parts').innerHTML = PARTS.map((p, i) => `<button aria-label="Part ${i + 1}: ${p.name}" title="${p.name}"><span><b></b></span></button>`).join('');
+
+/* ---------- Playing ---------- */
+/* Each part is one recording. If it cannot load, a clock takes its place, so the captions and pictures still run. */
+const audio = PARTS.map((_, i) => { const a = new Audio(); a.preload = 'none'; a.src = `${VOICE}g${i + 1}.mp3`; return a; });
+const length = i => TIMES[i][TIMES[i].length - 1];
+let now = -1, playing = false, muted = false, clock = 0, last = 0, silent = [], shown = -1, beat;
+const time = () => silent[now] ? clock : audio[now].currentTime;
+function setPlaying(on) {
+  playing = on;
+  $('play').textContent = on ? 'Pause' : now === PARTS.length - 1 && time() >= length(now) - .1 ? 'Play again' : 'Play';
+  clearInterval(beat);
+  if (on) { last = performance.now(); beat = setInterval(tick, 100); }
+}
+function run() {
+  const i = now, a = audio[i];
+  setPlaying(true);
+  if (silent[i]) return;
+  a.muted = muted;
+  const p = a.play();
+  if (p) p.catch(e => { if (i !== now || e.name === 'AbortError') return; e.name === 'NotAllowedError' ? setPlaying(false) : (silent[i] = true); });
+  if (audio[i + 1]) { audio[i + 1].preload = 'auto'; }
+}
+function go(n, start = true) {
+  if (now >= 0) audio[now].pause();
+  now = n; shown = -1; clock = 0;
+  try { audio[n].currentTime = 0; } catch (e) { /* not loaded yet */ }
+  $('words').hidden = $('player').hidden = false;
+  show.innerHTML = `<div class="slide">${slide(n)}</div>`;
+  if ($('tolist')) $('tolist').onclick = () => { $('groups').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); document.querySelector('.group a').focus({preventScroll: true}); };
+  document.querySelectorAll('.group').forEach(g => g.classList.toggle('now', +g.dataset.part === n));
+  [...$('parts').children].forEach((b, i) => { b.firstChild.firstChild.style.width = i < n ? '100%' : 0; i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+  $('step').textContent = `Part ${n + 1} of ${PARTS.length}: ${PARTS[n].name}`;
+  $('next').disabled = n === PARTS.length - 1; $('next').style.visibility = $('next').disabled ? 'hidden' : '';
+  draw();
+  if (start) run();
+}
+/* Shows the sentence being said, and lights up what it is about. */
+function draw() {
+  const t = time(), at = TIMES[now], say = PARTS[now].say;
+  let s = 0; while (s + 1 < say.length && t >= at[s + 1] - .05) s++;
+  if (s !== shown) { shown = s; $('words').textContent = say[s]; }
+  const far = (t - at[s]) / Math.max(.5, at[s + 1] - at[s]);
+  let current;
+  show.querySelectorAll('.tile').forEach(e => {
+    const on = +e.dataset.at < s || (+e.dataset.at === s && far >= +e.dataset.far);
+    e.classList.toggle('on', on); e.classList.remove('now');
+    if (on && +e.dataset.at === s) current = e;
+  });
+  if (current) current.classList.add('now');
+  $('parts').children[now].firstChild.firstChild.style.width = Math.min(100, t / length(now) * 100) + '%';
+}
+function tick() {
+  const p = performance.now();
+  if (silent[now]) clock += (p - last) / 1000;
+  last = p;
+  draw();
+  if (silent[now] ? clock >= length(now) : audio[now].ended) {
+    if (now + 1 < PARTS.length) go(now + 1);
+    else setPlaying(false);
+  }
+}
+audio.forEach((a, i) => a.addEventListener('error', () => { silent[i] = true; }));
+function sound(on) { muted = !on; audio.forEach(a => { a.muted = muted; }); $('sound').textContent = `Sound: ${on ? 'on' : 'off'}`; }
+function first() {
+  if (now >= 0) audio[now].pause();
+  now = -1; clearInterval(beat); playing = false;
+  $('words').hidden = $('player').hidden = true;
+  document.querySelectorAll('.group').forEach(g => g.classList.remove('now'));
+  show.innerHTML = `<div class="slide"><h3>A quick guide, in under two minutes</h3><p>Our narrator will show you what scams have in common, and where to find the help that you need.</p><button class="btn go" id="start">Play the guide</button><button class="btn ghost" id="quiet">Play without sound</button></div>`;
+  $('start').onclick = () => begin(true);
+  $('quiet').onclick = () => begin(false);
+}
+function begin(on) {
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  sound(on); go(0); $('play').focus({preventScroll: true});
+}
+$('play').onclick = () => {
+  if (playing) { audio[now].pause(); setPlaying(false); }
+  else if ($('play').textContent === 'Play again') go(0);
+  else run();
+};
+/* Leaves out the rest of this part only, and carries on from the next one. */
+$('next').onclick = () => { if (now + 1 < PARTS.length) go(now + 1); if ($('next').disabled) $('play').focus({preventScroll: true}); };
+$('again').onclick = () => { first(); $('start').focus({preventScroll: true}); };
+$('sound').onclick = () => sound(muted);
+[...$('parts').children].forEach((b, i) => { b.onclick = () => go(i, true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { audio[now].pause(); setPlaying(false); } });
+first();
+</script>
+</body>
+</html>

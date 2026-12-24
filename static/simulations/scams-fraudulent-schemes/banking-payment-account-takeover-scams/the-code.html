@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Code</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .sms { background: #fff; color: #111827; border-radius: 14px; padding: 12px 14px; font-size: .92rem; line-height: 1.5; animation: rise .35s both; }
+  .sms small { display: block; color: #4b5563; font-size: .78rem; }
+  .sms .code { font-size: 1.35rem; font-weight: 700; letter-spacing: .06em; line-height: 1.3; }
+  .sms mark { background: none; color: inherit; }
+  .sms.look mark { background: #fde68a; box-shadow: 0 0 0 3px #fde68a; border-radius: 3px; font-weight: 600; }
+  .incoming { flex: 1; display: grid; align-content: center; justify-items: center; gap: 6px; text-align: center; color: #fff; padding: 20px; background: linear-gradient(170deg, #1b2f6b, #0b1433); }
+  .incoming .face { width: 84px; height: 84px; font-size: 2rem; margin-bottom: 8px; animation: ringing 1s ease-in-out infinite; }
+  @keyframes ringing { 50% { box-shadow: 0 0 0 16px rgba(147,180,251,.22); } }
+  .incoming b { font-size: 1.3rem; font-weight: 600; }
+  .incoming p { color: #dbe5ff; }
+  .callbox + .foot, .incoming + .foot { background: #0b1433; border-color: #24408f; }
+  .screen.call .choices button { background: #132252; border-color: #6f8fdc; color: #fff; }
+  .screen.call .choices button:hover { background: #24408f; }
+  .screen.call .choices .hang { background: #b42318; border-color: #b42318; }
+  .callbox .bubble { width: 92px; height: 92px; }
+  .callbox .speech { flex: none; margin-top: 2px; padding: 10px 14px; }
+  .callbox .speech::before { left: 38px; }
+  .callbox .speech .caption { min-height: 4.5em; font-size: .95rem; }
+  @media (max-width: 380px) { .callbox { gap: 8px; padding: 12px; } .callbox .bubble { width: 76px; height: 76px; } .callbox .speech .caption { font-size: .9rem; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0) + '<path d="M0 500h800v100H0z" fill="#0d1838"/>'
+  /* Your phone */
+  + BOX(36, 60, 290, 410, '#0b1220', 26) + BOX(48, 74, 266, 382, '#fff', 16) + TEXT(181, 122, 28, 'Your phone', '#4b5563', MID) + BOX(62, 146, 238, 200, '#eaf0fe', 14) + TEXT(78, 192, 40, '482 913', '#111827', BOLD) + TEXT(78, 238, 26, 'is your code to') + TEXT(78, 276, 30, 'PAY Rs. 47,000', '#b42318', BOLD) + TEXT(78, 318, 26, 'to S. Kumar') + TEXT(181, 410, 26, 'Never share it', '#111827', MID + ' ' + SEMI)
+  /* Her screen */
+  + BOX(400, 60, 370, 320, '#0b1220', 18) + BOX(414, 74, 342, 292, '#fff', 8) + TEXT(432, 118, 28, 'Send money', '#1d4ed8', BOLD) + TEXT(432, 162, 26, 'From: your account') + TEXT(432, 202, 26, 'To: S. Kumar') + TEXT(432, 242, 26, 'Rs. 47,000', '#111827', SEMI) + BOX(430, 266, 190, 52, '#dbe6fd', 8) + TEXT(525, 302, 28, '482 913', '#111827', MID + ' ' + BOLD) + BOX(634, 266, 106, 52, '#1d4ed8', 26) + TEXT(687, 301, 26, 'Pay', '#fff', MID + ' ' + SEMI) + BOX(540, 380, 90, 34, '#0b1220', 0) + BOX(480, 412, 210, 16, '#33456f', 6)
+  + '<path d="M302 178C350 120 372 330 428 292" stroke="#fde68a" stroke-width="7" fill="none" stroke-dasharray="4 13" stroke-linecap="round"/>'
+  + BOX(400, 452, 370, 118, '#fff', 8) + TEXT(418, 494, 26, 'Bought list', '#1d4ed8', SEMI) + TEXT(418, 538, 26, 'Name, bank, card 4312');
+
+const KAVITA = {hair: 'long', colour: '#33211c', skin: '#d99a6c', shirt: '#1d4ed8', bg: '#bcd4ff', dots: '#9dbdfb'};
+
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/banking-payment-account-takeover-scams/voice/',
+  clips: ['c1', 'c1b', 'c2', 'c2b', 'c3', 'c4', 'open', 'open-paid', 'open-skip', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  phone: true,
+  hello: {title: 'It is Tuesday morning. Your phone is about to ring.', text: ['Listen to the caller, watch your messages, and decide what to do.', 'You can hang up or stop at any time. If this feels too close, skip to the reveal.']},
+  async play(x) {
+    const {log} = x;
+    x.scene('<div class="incoming"><span class="face" aria-hidden="true">B</span><b>Bank Fraud Team</b><p>is calling you</p></div><div class="foot"><div class="choices" id="choices"></div></div>', 'call');
+    x.ring(); const stopRing = x.every(2600, x.ring);
+    x.trick('A name on the screen', 'The name and number you see can be faked. They do not prove who is calling.');
+    let c = await x.choose([['Answer', 1], ['Decline, and call the bank yourself', 0, 'hang']]);
+    stopRing();
+    if (!c) return 'declined';
+    log.answer = 'You answered. Most people would.';
+    x.scene(`<div class="callbox">${x.CALLER('Kavita', 'Bank Fraud Team', '', KAVITA)}<div id="sms" aria-live="polite"></div></div><div class="foot"><div class="choices" id="choices"></div></div>`, 'call');
+    await x.speak('Good morning. This is the fraud prevention team at your bank. Am I speaking to the owner of the card ending in four three one two?', 'c1');
+    x.trick('She knows something true', 'Card numbers and names are leaked and sold. Knowing them does not make her your bank.');
+    c = await x.choose([['Yes, that is my card', 1], ['How do you know my number?', 0]]);
+    if (!c) { x.mood('sure'); await x.speak('That\'s a very sensible question. I have your account open in front of me. That\'s how I can protect it.', 'c1b'); log.known = 'You asked how she knew. She sounded calm, and praised you for asking.'; }
+    else log.known = 'She had the right card number, so she sounded real.';
+    x.mood('sad');
+    await x.speak('Someone in Bengaluru is trying to take forty-seven thousand rupees from your account, right now. Was that you?', 'c2');
+    x.trick('A fright, then a rescue', 'She gives you the fear, and then she offers to take it away.');
+    c = await x.choose([['No! Please stop it', 1], ['I will hang up and call my bank', 0]]);
+    if (!c) {
+      x.mood('push');
+      await x.speak('Of course you can. But the payment will go through in two minutes, and then I won\'t be able to stop it.', 'c2b');
+      x.trick('A clock starts', 'A real bank never minds if you call back. Only a scammer needs you to stay on the line.');
+      c = await x.choose([['Hang up', 0, 'hang'], ['Stay on the line', 1]]);
+      if (!c) return 'hung';
+      log.stay = 'You wanted to call back. She gave you two minutes, and you stayed.';
+    } else log.stay = 'You stayed on the line, because you wanted it stopped.';
+    x.mood('kind');
+    await x.speak('Don\'t worry, I\'ll block it for you. I\'m sending a code to your phone now. Just read it to me, and I\'ll cancel the payment.', 'c3');
+    x.$('sms').innerHTML = '<div class="sms" id="msg"><small>New message</small><div class="code">482 913</div><mark>is your code to PAY Rs. 47,000 to S. KUMAR.</mark> <mark>Do not share this code with anyone.</mark></div>'; x.blip();
+    x.say(x.$('msg').textContent);
+    x.trick('Look at your phone', 'She says one thing. The message says something else.');
+    c = await x.choose([['Read her the code', 1], ['Read the whole message first', 0]]);
+    if (!c) {
+      x.$('msg').classList.add('look'); x.mood('unsure');
+      x.trick('The code pays. It does not cancel.', 'No code is ever needed to stop a payment. Your bank will never ask you to read one out.');
+      c = await x.choose([['Hang up', 0, 'hang'], ['Read her the code', 1]]);
+      if (!c) return 'read';
+      log.code = 'You saw the warning, but her voice was louder than the message.';
+    } else log.code = 'You read out the code, to stop the payment.';
+    x.mood('sly');
+    await x.speak('Thank you. That\'s been cancelled for you. Your account is safe now. Have a lovely day.', 'c4');
+    x.$('sms').innerHTML = '<div class="sms"><small>New message</small><div class="code">Rs. 47,000 paid</div>to S. KUMAR from your account ending 4312.</div>'; x.low();
+    x.say('New message. Rs. 47,000 paid to S. Kumar.');
+    x.trick('The payment was hers', 'There was no thief in Bengaluru. Your code finished her transfer.');
+    await x.choose([['See what really happened', 1]]);
+    return 'paid';
+  },
+  reveal(how) {
+    const heads = {
+      declined: ['You did not answer. <em>That is always allowed.</em>', 'Calling the bank yourself is the safest choice. This is what she had ready.'],
+      hung: ['You hung up. <em>That ended it.</em>', 'Calling back on the number on your card is always safe. This is what she had ready.'],
+      read: ['You read the whole message. <em>It told you the truth.</em>', 'She said “cancel”. The message said “PAY”. This is what was on her screen.'],
+      paid: ['The code did not stop a payment. <em>It made one.</em>', 'She frightened you, and then she sounded kind. That works on careful people too.'],
+      skip: ['The code does not stop a payment. <em>It makes one.</em>', 'This is what the caller can see while she talks to you.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: {paid: 'open-paid', skip: 'open-skip'}[how],
+      picture: PICTURE, from: '22% 38%', zoom: 2.3,
+      spots: [
+        [742, 158, 'She was already in the payment page', 'She had typed in the amount and the name. Only your code was missing.'],
+        [366, 204, 'Your code finished it', 'The moment you read it out, she could press Pay.'],
+        [290, 314, 'The message was honest', 'It said PAY, the amount and the name. That is why it helps to read the whole message.'],
+        [756, 476, 'She bought your details', 'Your name, your bank and the last four digits came from a list.'],
+      ],
+      close: ['A code is a key', 'No bank needs you to read it out, not even to stop a payment. Hang up and call the number on your card.'],
+      beats: [
+        ['The call', 'You can let it ring, and call your bank yourself.', 'answer'],
+        ['Your card number', 'Do not trust a caller because of what they know about you.', 'known'],
+        ['The fright', 'Say “I will call the bank back”, and hang up. You do not need permission.', 'stay'],
+        ['The code', 'Read the whole message. Never read a code to anyone.', 'code'],
+      ],
+      stop: {declined: 0, hung: 2, read: 3, paid: 5, skip: -1}[how],
+      quiz: {
+        heading: 'Your turn: money in or money out?', title: 'If you do this, which way will the money go?', yes: 'It comes in', no: 'It goes out', right: ['The money comes in.', 'The money goes out.'],
+        items: [
+          ['#7c3aed', 'chat', 'A buyer for your old sofa', '<b>“Scan this QR code to receive Rs. 8,000.”</b>Your payment app opens and asks for your UPI PIN.', false, 'You never scan a code or enter a PIN to receive money. Your PIN does one thing: it sends money.'],
+          ['#0f766e', 'money', 'Someone owes you money', '<b>You give them your UPI ID.</b>They send the money. You do nothing else.', true, 'That is all it takes. You did not need a PIN or a code.'],
+          ['#b45309', 'call', 'A caller from “customer care”', '<b>“For your refund, please enter your PIN.”</b>The screen shows Rs. 2,499.', false, 'A refund arrives by itself. A PIN means that you are paying.'],
+          ['#1d4ed8', 'shield', 'A shop\'s card machine', '<b>You enter your PIN yourself, to pay the shop.</b>', false, 'This one is not a scam, and the rule is still the same. A PIN sends money out.'],
+        ],
+        remember: 'You never need a PIN, a code or a QR scan to receive money.',
+      },
+      act: {title: 'If this has happened to you', text: 'Call 1930 and your bank now, on the number printed on your card. The sooner you call, the better the chance of stopping the money.'},
+    };
+  },
+});
+</script>
+</body>
+</html>
