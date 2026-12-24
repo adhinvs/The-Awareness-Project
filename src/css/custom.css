@@ -464,6 +464,14 @@ h6 {
   padding: 0 0.85rem !important;
   font-size: 0.95rem;
   margin-left: 0.45rem;
+  white-space: nowrap;
+}
+
+/* Make room for the WhatsApp link on narrower desktops; The Blue Signal is also in the footer. */
+@media (min-width: 997px) and (max-width: 1280px) {
+  .navbar__item.nav-company-link {
+    display: none;
+  }
 }
 
 /* Adjust navbar menu items */

@@ -232,6 +232,8 @@
   .time-warning.visible { display: block; }
   .time-warning strong { font-weight: 700; }
 </style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -345,7 +347,7 @@ const ACTIONS = {
     '1to3days': [
       { p: 'p1', time: 'Do Now', title: 'File on cybercrime.gov.in if not already done', detail: 'Official reporting is still fully available and creates the record needed for any further action.', contact: 'cybercrime.gov.in | 1930' },
       { p: 'p2', time: 'Next', title: 'File an FIR at your local police station', detail: 'Bring all transaction evidence and your cybercrime reference number. An FIR supports insurance claims and RBI ombudsman complaints.', contact: 'Your nearest police station' },
-      { p: 'p3', time: 'Within 72 hours', title: 'Contact RBI Ombudsman if your bank is unresponsive', detail: "If your bank refuses to assist or does not respond within 48 hours, escalate to the RBI's Banking Ombudsman.", contact: 'cms.rbi.org.in' },
+      { p: 'p3', time: 'This week', title: 'Complain to your bank in writing', detail: 'Keep the complaint number. If the bank rejects it or does not reply within 30 days, you can go to the RBI Ombudsman for free, within 90 days. Helpline: 14448.', contact: 'cms.rbi.org.in' },
       { p: 'p4', time: 'This week', title: 'Place a fraud alert with CIBIL', detail: 'Protect against follow-on identity theft by placing a fraud alert on your credit file.', contact: 'transunion.com/product/fraud' }
     ],
     over3days: [
@@ -359,23 +361,23 @@ const ACTIONS = {
     under1: [
       { p: 'p1', time: 'Do Now', title: "Call your bank's 24-hour fraud line", detail: 'Ask them to initiate a payment recall immediately. Give the exact amount, recipient account, and time of transfer. Ask for a case reference number.', contact: 'Number on back of your bank card' },
       { p: 'p1', time: 'Do Now', title: 'Request an account freeze on outgoing transfers', detail: 'Ask the bank to temporarily block any further outgoing transfers while the fraud is investigated.', contact: 'Your bank fraud line' },
-      { p: 'p2', time: 'Within 1 hour', title: 'Report to your national cybercrime portal', detail: 'India: 1930 / cybercrime.gov.in | UK: actionfraud.police.uk | US: ic3.gov | Australia: cyber.gov.au', contact: 'See your country portal above' },
+      { p: 'p2', time: 'Within 1 hour', title: 'Report to your national cybercrime portal', detail: 'India: 1930 / cybercrime.gov.in | UK: reportfraud.police.uk | US: ic3.gov | Australia: cyber.gov.au', contact: 'See your country portal above' },
       { p: 'p3', time: 'Within 24 hours', title: 'File a police report', detail: 'Bring bank statements, screenshots of communications, and your cybercrime complaint reference number.', contact: 'Your local police station' }
     ],
     '1to24': [
       { p: 'p1', time: 'Do Now', title: "Call your bank's fraud line now", detail: 'A recall is worth attempting even past the first hour. The bank can contact the receiving institution. Every hour matters.', contact: 'Number on back of your bank card' },
-      { p: 'p2', time: 'Next', title: 'Report to cybercrime portal', detail: 'India: 1930 | UK: 0300 123 2040 / actionfraud.police.uk | US: ic3.gov', contact: 'See your country above' },
+      { p: 'p2', time: 'Next', title: 'Report to cybercrime portal', detail: 'India: 1930 | UK: 0300 123 2040 / reportfraud.police.uk | US: ic3.gov', contact: 'See your country above' },
       { p: 'p3', time: 'Within 24 hours', title: 'File a police report', detail: 'Even if the bank cannot recover the funds, a police report creates the legal record needed for any claim.', contact: 'Your local police station' },
       { p: 'p4', time: 'Within 72 hours', title: 'Place a fraud alert with credit bureaus', detail: 'Scammers who have your bank details may attempt further fraud. A fraud alert protects your credit.', contact: 'CIBIL / Experian / Equifax (by country)' }
     ],
     '1to3days': [
-      { p: 'p1', time: 'Do Now', title: 'Report to cybercrime portal if not done', detail: 'Official reporting is still available and creates your legal record.', contact: 'India: cybercrime.gov.in | UK: actionfraud.police.uk | US: ic3.gov' },
+      { p: 'p1', time: 'Do Now', title: 'Report to cybercrime portal if not done', detail: 'Official reporting is still available and creates your legal record.', contact: 'India: cybercrime.gov.in | UK: reportfraud.police.uk | US: ic3.gov' },
       { p: 'p2', time: 'Do Now', title: 'File a police report', detail: 'Bring all documentation. Request a copy of the report for your records.', contact: 'Your local police station' },
       { p: 'p3', time: 'Within 72 hours', title: 'Place a fraud alert with credit bureaus', detail: 'Prevent follow-on identity theft by alerting credit bureaus to verify identity on new applications.', contact: 'CIBIL / Experian / Equifax' },
-      { p: 'p4', time: 'This week', title: 'Contact bank ombudsman if your bank is not responding', detail: 'UK: Financial Ombudsman. India: RBI Banking Ombudsman. US: CFPB.', contact: 'India: cms.rbi.org.in | UK: financial-ombudsman.org.uk | US: consumerfinance.gov' }
+      { p: 'p4', time: 'This week', title: 'Contact bank ombudsman if your bank is not responding', detail: 'UK: Financial Ombudsman. India: RBI Ombudsman, 30 days after complaining to your bank. US: CFPB.', contact: 'India: cms.rbi.org.in | UK: financial-ombudsman.org.uk | US: consumerfinance.gov' }
     ],
     over3days: [
-      { p: 'p1', time: 'Do Now', title: 'File official reports', detail: 'Report to police and cybercrime portal for legal record. Recovery is unlikely but reporting still matters.', contact: 'India: cybercrime.gov.in | UK: actionfraud.police.uk | US: ic3.gov' },
+      { p: 'p1', time: 'Do Now', title: 'File official reports', detail: 'Report to police and cybercrime portal for legal record. Recovery is unlikely but reporting still matters.', contact: 'India: cybercrime.gov.in | UK: reportfraud.police.uk | US: ic3.gov' },
       { p: 'p2', time: 'This week', title: 'Place a fraud alert with credit bureaus', detail: 'Protect against follow-on identity theft.', contact: 'CIBIL / Experian / Equifax (by country)' },
       { p: 'p3', time: 'This week', title: 'Enable transaction alerts on all accounts', detail: 'Set up immediate SMS or email alerts for all transactions on your accounts.', contact: 'Your bank app' },
       { p: 'p4', time: 'Ongoing', title: 'Access emotional support', detail: 'Financial loss to scams causes real psychological harm. UK: Victim Support. India: iCall. US: AARP Fraud Watch 1-877-908-3360.', contact: 'victimsupport.org.uk | icallhelpline.org' }
@@ -385,24 +387,24 @@ const ACTIONS = {
     under1: [
       { p: 'p1', time: 'Do Now', title: 'Call your card issuer and request a chargeback', detail: "Use the words 'chargeback' and 'fraud' or 'unauthorised transaction'. This routes your request to the right team. Ask for a case reference number.", contact: 'Number on back of your card' },
       { p: 'p1', time: 'Do Now', title: 'Ask for the card to be blocked and a replacement issued', detail: 'If card details were shared with the scammer, block the card immediately to prevent further charges.', contact: 'Your card issuer fraud line' },
-      { p: 'p2', time: 'Within a few hours', title: 'Report to cybercrime portal', detail: 'India: 1930 / cybercrime.gov.in | UK: actionfraud.police.uk | US: ic3.gov', contact: 'See your country above' },
+      { p: 'p2', time: 'Within a few hours', title: 'Report to cybercrime portal', detail: 'India: 1930 / cybercrime.gov.in | UK: reportfraud.police.uk | US: ic3.gov', contact: 'See your country above' },
       { p: 'p3', time: 'Within 24 hours', title: 'Contact card network directly if issuer is unhelpful', detail: 'Visa disputes: 1-800-VISA-911. Mastercard: 1-800-MASTERCARD. These are separate from your bank.', contact: 'Visa or Mastercard dispute line' }
     ],
     '1to24': [
       { p: 'p1', time: 'Do Now', title: 'File a chargeback with your card issuer', detail: "Still within the optimal window. Call and use the words 'chargeback' and 'fraud'. You have rights here.", contact: 'Number on back of your card' },
-      { p: 'p2', time: 'Next', title: 'Report to cybercrime portal', detail: 'India: 1930 | UK: actionfraud.police.uk | US: ic3.gov', contact: 'See your country above' },
+      { p: 'p2', time: 'Next', title: 'Report to cybercrime portal', detail: 'India: 1930 | UK: reportfraud.police.uk | US: ic3.gov', contact: 'See your country above' },
       { p: 'p3', time: 'Within 24 hours', title: 'File a police report', detail: 'Required for many card insurance claims and supports the chargeback if disputed by the merchant.', contact: 'Your local police station' },
       { p: 'p4', time: 'Within 72 hours', title: 'Block card and request replacement', detail: 'If card details were exposed, replace the card to prevent further charges.', contact: 'Your card issuer' }
     ],
     '1to3days': [
       { p: 'p1', time: 'Do Now', title: 'File a chargeback - you are still within the window', detail: 'Chargeback rights typically extend 60-120 days from the transaction. File now and document everything.', contact: 'Number on back of your card' },
-      { p: 'p2', time: 'Do Now', title: 'Report to cybercrime portal', detail: 'India: cybercrime.gov.in | UK: actionfraud.police.uk | US: ic3.gov', contact: 'See your country above' },
+      { p: 'p2', time: 'Do Now', title: 'Report to cybercrime portal', detail: 'India: cybercrime.gov.in | UK: reportfraud.police.uk | US: ic3.gov', contact: 'See your country above' },
       { p: 'p3', time: 'Within 72 hours', title: 'File a police report', detail: 'The report supports your chargeback claim and is required for card insurance.', contact: 'Your local police station' },
       { p: 'p4', time: 'This week', title: 'Escalate to card network if issuer refuses', detail: 'Visa and Mastercard have their own dispute processes. Contact them directly if your card issuer declines the chargeback.', contact: 'Visa: 1-800-VISA-911 | Mastercard: 1-800-MASTERCARD' }
     ],
     over3days: [
       { p: 'p1', time: 'Do Now', title: 'Check if you are still within the chargeback window', detail: 'Most card networks allow 60-120 days from the transaction. Check with your issuer. If still within window, file immediately.', contact: 'Number on back of your card' },
-      { p: 'p2', time: 'Do Now', title: 'File official reports', detail: 'Police report and cybercrime portal submission support any remaining chargeback claims.', contact: 'India: cybercrime.gov.in | UK: actionfraud.police.uk | US: ic3.gov' },
+      { p: 'p2', time: 'Do Now', title: 'File official reports', detail: 'Police report and cybercrime portal submission support any remaining chargeback claims.', contact: 'India: cybercrime.gov.in | UK: reportfraud.police.uk | US: ic3.gov' },
       { p: 'p3', time: 'This week', title: 'Place a fraud alert with credit bureaus', detail: 'Protect against identity theft using your card details.', contact: 'CIBIL / Experian / Equifax (by country)' },
       { p: 'p4', time: 'Ongoing', title: 'Monitor card statements', detail: 'Set up transaction alerts on your card for any further unauthorised charges.', contact: 'Your bank or card app' }
     ]
@@ -411,23 +413,23 @@ const ACTIONS = {
     under1: [
       { p: 'p1', time: 'Do Now', title: 'Check if the transaction is still unconfirmed', detail: 'If the transaction is still pending on the blockchain, contact the exchange immediately. Some exchanges can reverse unconfirmed transactions.', contact: 'Your exchange support line' },
       { p: 'p1', time: 'Do Now', title: 'Contact the exchange if you used one', detail: 'Exchanges like Binance, Coinbase, or WazirX have fraud teams. Report the transaction. They may be able to freeze the destination account if it is on the same exchange.', contact: 'Your exchange support' },
-      { p: 'p2', time: 'Within a few hours', title: 'Report to cybercrime portal', detail: 'India: cybercrime.gov.in | US: ic3.gov | UK: actionfraud.police.uk', contact: 'See your country above' },
+      { p: 'p2', time: 'Within a few hours', title: 'Report to cybercrime portal', detail: 'India: cybercrime.gov.in | US: ic3.gov | UK: reportfraud.police.uk', contact: 'See your country above' },
       { p: 'p3', time: 'Within 24 hours', title: 'File a police report with transaction hash', detail: 'Include the wallet address you sent to and the transaction hash. Law enforcement increasingly works with blockchain analytics to track crypto fraud.', contact: 'Your local police station' }
     ],
     '1to24': [
       { p: 'p1', time: 'Do Now', title: 'Contact the exchange', detail: 'Even if the transaction confirmed, exchanges may freeze associated accounts if the scammer is also using the exchange.', contact: 'Your exchange support' },
-      { p: 'p2', time: 'Do Now', title: 'Report to cybercrime portal', detail: 'India: cybercrime.gov.in | US: ic3.gov | UK: actionfraud.police.uk. Include the wallet address and transaction hash.', contact: 'See your country above' },
+      { p: 'p2', time: 'Do Now', title: 'Report to cybercrime portal', detail: 'India: cybercrime.gov.in | US: ic3.gov | UK: reportfraud.police.uk. Include the wallet address and transaction hash.', contact: 'See your country above' },
       { p: 'p3', time: 'Within 24 hours', title: 'File a police report', detail: 'Bring the transaction hash, wallet addresses involved, and any communications with the scammer.', contact: 'Your local police station' },
       { p: 'p4', time: 'This week', title: 'Report wallet address to blockchain blacklisting services', detail: 'Services like Chainabuse.com allow you to report fraudulent wallet addresses, helping others avoid the same scam.', contact: 'chainabuse.com' }
     ],
     '1to3days': [
-      { p: 'p1', time: 'Do Now', title: 'File official reports', detail: 'Report to cybercrime portal and police. Financial recovery is very unlikely, but official reports support any law enforcement investigation.', contact: 'India: cybercrime.gov.in | US: ic3.gov | UK: actionfraud.police.uk' },
+      { p: 'p1', time: 'Do Now', title: 'File official reports', detail: 'Report to cybercrime portal and police. Financial recovery is very unlikely, but official reports support any law enforcement investigation.', contact: 'India: cybercrime.gov.in | US: ic3.gov | UK: reportfraud.police.uk' },
       { p: 'p2', time: 'This week', title: 'Report the scam wallet address', detail: 'Report the fraudulent wallet to Chainabuse.com to warn others and contribute to blockchain fraud investigations.', contact: 'chainabuse.com' },
       { p: 'p3', time: 'This week', title: 'Secure your remaining crypto assets', detail: 'If you shared any wallet credentials or seed phrases, move any remaining assets to a new wallet immediately.', contact: 'Your crypto wallet provider' },
       { p: 'p4', time: 'Ongoing', title: 'Access support', detail: 'Crypto losses can be significant. Speaking to someone helps. UK: Victim Support. India: iCall.', contact: 'victimsupport.org.uk | icallhelpline.org' }
     ],
     over3days: [
-      { p: 'p1', time: 'Do Now', title: 'File official reports for legal record', detail: 'Even with very low recovery likelihood, official reports are important for investigations and protecting others.', contact: 'India: cybercrime.gov.in | US: ic3.gov | UK: actionfraud.police.uk' },
+      { p: 'p1', time: 'Do Now', title: 'File official reports for legal record', detail: 'Even with very low recovery likelihood, official reports are important for investigations and protecting others.', contact: 'India: cybercrime.gov.in | US: ic3.gov | UK: reportfraud.police.uk' },
       { p: 'p2', time: 'This week', title: 'Secure any remaining crypto assets', detail: 'Move remaining assets to a fresh wallet if any credentials were shared with the scammer.', contact: 'Your crypto wallet' },
       { p: 'p3', time: 'This week', title: 'Report the wallet to Chainabuse', detail: 'Help others avoid the same scam by reporting the fraudulent wallet address.', contact: 'chainabuse.com' },
       { p: 'p4', time: 'Ongoing', title: 'Access financial and emotional support', detail: 'Significant losses affect mental health. Specialist support is available.', contact: 'UK: victimsupport.org.uk | India: icallhelpline.org | US: 1-877-908-3360 (AARP)' }
@@ -437,23 +439,23 @@ const ACTIONS = {
     under1: [
       { p: 'p1', time: 'Do Now', title: 'Call the gift card issuer immediately', detail: 'Call the number on the card or on the packaging. Ask them to place a hold on the card. If it has not been redeemed, they may be able to block it. This window is minutes, not hours.', contact: 'Number on back of the card or packaging' },
       { p: 'p1', time: 'Do Now', title: 'Do not give the card number to anyone else', detail: "Scammers often call back posing as 'recovery agents' who need the card number to help. This is a second scam. Do not share the number with anyone.", contact: 'No further sharing of card details' },
-      { p: 'p2', time: 'Within 1 hour', title: 'Report to cybercrime portal', detail: 'India: cybercrime.gov.in | UK: actionfraud.police.uk | US: FTC at reportfraud.ftc.gov', contact: 'See your country above' },
+      { p: 'p2', time: 'Within 1 hour', title: 'Report to cybercrime portal', detail: 'India: cybercrime.gov.in | UK: reportfraud.police.uk | US: FTC at reportfraud.ftc.gov', contact: 'See your country above' },
       { p: 'p3', time: 'Within 24 hours', title: 'File a police report', detail: 'Bring the card details, receipt, and any communication from the scammer. This creates the legal record.', contact: 'Your local police station' }
     ],
     '1to24': [
       { p: 'p1', time: 'Do Now', title: 'Call the gift card issuer', detail: 'The card is likely already redeemed, but the issuer should be notified. Some have fraud departments that can assist with investigations.', contact: 'Number on back of the card or packaging' },
-      { p: 'p2', time: 'Do Now', title: 'Report to cybercrime portal', detail: 'India: cybercrime.gov.in | UK: actionfraud.police.uk | US: FTC at reportfraud.ftc.gov', contact: 'See your country above' },
+      { p: 'p2', time: 'Do Now', title: 'Report to cybercrime portal', detail: 'India: cybercrime.gov.in | UK: reportfraud.police.uk | US: FTC at reportfraud.ftc.gov', contact: 'See your country above' },
       { p: 'p3', time: 'Within 24 hours', title: 'File a police report', detail: 'Essential for any follow-on legal action. Bring card details and communications.', contact: 'Your local police station' },
       { p: 'p4', time: 'This week', title: 'Report to the retailer', detail: 'Major retailers (Amazon, Google Play, iTunes) have gift card fraud teams. Reporting contributes to pattern detection and may assist investigations.', contact: 'Retailer customer support' }
     ],
     '1to3days': [
-      { p: 'p1', time: 'Do Now', title: 'File official reports', detail: 'Report to cybercrime portal and police. Financial recovery is very unlikely but reporting is still important.', contact: 'India: cybercrime.gov.in | UK: actionfraud.police.uk | US: reportfraud.ftc.gov' },
+      { p: 'p1', time: 'Do Now', title: 'File official reports', detail: 'Report to cybercrime portal and police. Financial recovery is very unlikely but reporting is still important.', contact: 'India: cybercrime.gov.in | UK: reportfraud.police.uk | US: reportfraud.ftc.gov' },
       { p: 'p2', time: 'This week', title: 'Report to the retailer', detail: 'Gift card fraud reports to retailers help them detect and shut down scam operations.', contact: 'Retailer customer support or fraud line' },
       { p: 'p3', time: 'This week', title: 'Place a fraud alert with credit bureaus', detail: 'If you gave any personal or financial information to the scammer, protect your credit file.', contact: 'CIBIL / Experian / Equifax (by country)' },
       { p: 'p4', time: 'Ongoing', title: 'Access support', detail: 'Gift card scams cause real distress. Specialist support is available in every country.', contact: 'UK: victimsupport.org.uk | India: icallhelpline.org | US: 1-877-908-3360' }
     ],
     over3days: [
-      { p: 'p1', time: 'Do Now', title: 'File official reports', detail: 'Report for legal record and to contribute to law enforcement investigations of this scam type.', contact: 'India: cybercrime.gov.in | UK: actionfraud.police.uk | US: reportfraud.ftc.gov' },
+      { p: 'p1', time: 'Do Now', title: 'File official reports', detail: 'Report for legal record and to contribute to law enforcement investigations of this scam type.', contact: 'India: cybercrime.gov.in | UK: reportfraud.police.uk | US: reportfraud.ftc.gov' },
       { p: 'p2', time: 'This week', title: 'Place a fraud alert if personal data was shared', detail: 'Protect your credit file if you gave any personal or financial details to the scammer.', contact: 'CIBIL / Experian / Equifax' },
       { p: 'p3', time: 'This week', title: 'Report to the retailer', detail: 'Reporting helps retailers detect fraud patterns across victims.', contact: 'Retailer customer support' },
       { p: 'p4', time: 'Ongoing', title: 'Access emotional support', detail: 'Gift card scams are designed to cause shame. The shame is not yours. Support is available.', contact: 'UK: victimsupport.org.uk | India: icallhelpline.org | US: 1-877-908-3360' }
