@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Cancellation Call</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .callbox { padding: 12px; gap: 8px; overflow-y: auto; scrollbar-width: none; }
+  .callbox .talker { flex: none; }
+  .callbox .speech { flex: none; margin-top: 4px; padding: 10px 13px; }
+  .callbox .speech .caption { flex: none; min-height: 4.6em; font-size: .95rem; }
+  .art { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+  .art svg { display: block; flex: 1; min-height: 0; width: 100%; }
+  .tags { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-top: 3px; }
+  .tags span { display: none; padding: 3px 10px; border-radius: 8px; border: 2px solid #14203f; background: #fef0d0; color: #78350f; font-size: .8125rem; font-weight: 600; line-height: 1.35; transform: rotate(-3deg); }
+  .tags span.on { display: block; animation: pop .35s both; }
+  .tags span + span { background: #ffe3dc; color: #912018; transform: rotate(3deg); }
+  .plan { flex: none; padding: 8px 12px; border-radius: 14px; background: #fff; color: #111827; line-height: 1.4; }
+  .plan div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .plan b { font-size: .9rem; font-weight: 600; }
+  .plan span { padding: 1px 10px; border-radius: 999px; font-size: .8125rem; font-weight: 600; background: #fee4e2; color: #912018; white-space: nowrap; }
+  .plan span.rest { background: #fef0d0; color: #78350f; }
+  .plan span.end { background: #dcfce7; color: #14532d; }
+  .plan p { font-size: .84rem; color: #374151; }
+  .callbox .choices { flex: none; gap: 6px; }
+  .callbox .choices button { min-height: 44px; padding: 6px 12px; font-size: .88rem; line-height: 1.3; }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (max-width: 380px) { .callbox .bubble { width: 84px; height: 84px; } .callbox .speech .caption { font-size: .88rem; } .callbox .choices button { font-size: .84rem; } .speech::before { left: 34px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const SUSHMA = {hair: 'long', colour: '#2a1a17', skin: '#bd7f52', shirt: '#7c3aed', bg: '#bfe3f7', dots: '#9fd0ee'};
+
+/* The reveal: Kishore's year on a wall calendar, 800 by 600. */
+const INK = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+
+/* The middle of the call screen: each offer as she makes it, above Kishore's mat and dumbbell. */
+const ART = '<div class="tags"><span id="tag-pause">Pause: 1 month</span><span id="tag-half">Half price: 3 months</span></div>'
+  + '<svg viewBox="0 0 300 62" aria-hidden="true"><ellipse cx="150" cy="48" rx="132" ry="12" fill="#08102e"/><g stroke="#14203f" stroke-width="3" stroke-linejoin="round"><path d="M42 42l20-22h176l20 22z" fill="#2f8f7d"/><rect x="110" y="25" width="80" height="11" rx="4" fill="#c9ced8"/><rect x="90" y="8" width="22" height="42" rx="6" fill="#f08a5d"/><rect x="188" y="8" width="22" height="42" rx="6" fill="#f08a5d"/><rect x="76" y="16" width="14" height="26" rx="5" fill="#ffd65c"/><rect x="210" y="16" width="14" height="26" rx="5" fill="#ffd65c"/></g></svg>';
+const W = (x, y, size, t, fill = '#111827') => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const TILES = MONTHS.map((m, i) => {
+  const x = 26 + (i % 4) * 190, y = 96 + Math.floor(i / 4) * 164, mid = x + 89;
+  const paid = [4, 5, 6, 8, 9, 10, 11].includes(i), fill = paid ? '#ffe3dc' : i === 7 ? '#fef0d0' : '#eef1f7';
+  let body = '';
+  if (i === 4) body = BOX(x + 8, y + 50, 162, 44, '#dbe7ff', 8) + W(mid, y + 82, 30, '11th: Rs. 1', '#1e3a8a') + W(mid, y + 134, 28, '18th: 499', '#912018');
+  else if (i === 11) body = W(mid, y + 82, 32, 'Rs. 499', '#912018') + `<g transform="rotate(-4 ${mid} ${y + 124})">` + BOX(x + 14, y + 100, 150, 46, '#dcfce7', 6, INK) + W(mid, y + 133, 28, '19th ✓', '#14532d') + '</g>';
+  else if (paid) body = W(mid, y + 94, 36, 'Rs. 499', '#912018') + W(mid, y + 132, 26, i === 8 ? 'back again' : '18th', '#4b5563');
+  else if (i === 7) body = `<g fill="#b45309"><rect x="${mid - 20}" y="${y + 58}" width="14" height="44" rx="4"/><rect x="${mid + 6}" y="${y + 58}" width="14" height="44" rx="4"/></g>` + W(mid, y + 134, 28, 'paused', '#78350f');
+  return BOX(x, y, 178, 154, fill, 12, 'stroke="#14203f" stroke-width="3"') + TEXT(x + 14, y + 36, 30, m, paid || i === 7 ? '#111827' : '#667085', SEMI) + body;
+}).join('');
+const PICTURE = BOX(0, 0, 800, 600, '#cfa77a', 0) + BOX(10, 14, 780, 580, '#fffaf0', 18, INK)
+  + Array.from({length: 11}, (_, i) => `<path d="M${90 + i * 62} 28v-22" stroke="#475467" stroke-width="9" stroke-linecap="round"/><circle cx="${90 + i * 62}" cy="30" r="7" fill="#14203f"/>`).join('')
+  + TEXT(30, 76, 36, 'Kishore, 2026', '#111827', BOLD) + TEXT(770, 76, 36, 'Paid Rs. 3,494', '#b42318', 'text-anchor="end" ' + BOLD)
+  + TILES;
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/subscription-traps-hidden-charges/voice/',
+  clips: ['hello', 'pause', 'half', 'done', 'stay', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  phone: true,
+  quietNote: '<b>Nothing yet</b>Short notes will appear here during the call.',
+  hello: {title: 'You want to stop paying for a fitness plan.', text: ['You are Kishore. You have paid Rs. 499 a month, and the app says you must call to cancel.', 'You choose what to say. You can restart or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    x.scene('<div class="callbox">' + x.CALLER('Sushma', 'Calling…', '', SUSHMA) + '<div class="art">' + ART + '</div><div class="plan" id="plan"></div><div class="choices" id="choices"></div></div>', 'call');
+    const plan = (chip, cls, text) => { x.$('plan').innerHTML = `<div><b>Fitness plan</b><span class="${cls}">${chip}</span></div><p>${text}</p>`; };
+    plan('Active', '', 'Rs. 499 a month. Next charge: 18 January.');
+    const offer = id => x.$(id).classList.add('on');
+    const sushma = async (mood, clip, text) => { x.mood(mood); await x.speak(text, clip); };
+    x.ring();
+    await x.wait(1300);
+    let secs = 0;
+    x.every(1000, () => { secs++; x.$('line').textContent = 'Cancellation line · ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'); });
+    x.$('line').textContent = 'Cancellation line · 0:00';
+
+    const cancel = n => [['', '', 'Again: ', 'Once more: '][n] + '“Please cancel, and confirm in writing.”', 'cancel'];
+    const end = async how => {
+      if (how === 'cancelled') {
+        await sushma('sure', 'done', 'Right. I am cancelling it now. The written confirmation will reach you today.');
+        plan('Cancelled', 'end', 'No more charges are due. Written confirmation is coming today.');
+        x.trick('The same sentence worked', 'No reason was needed here. A request and a written reply were enough.');
+      } else {
+        await sushma('kind', 'stay', 'Lovely. I have set that up for you. Have a good day.');
+        if (how === 'paused') { plan('Paused', 'rest', 'No charge in January. Rs. 499 starts again on 18 February, by itself.'); x.trick('A pause has an end date', 'The plan is still there. It will charge again unless you cancel.'); }
+        else { plan('Half price', 'rest', 'Rs. 249.50 for three months. Rs. 499 again from 18 April.'); x.trick('A discount has an end date', 'The plan is still there. The full price returns by itself.'); }
+      }
+      await x.choose([['See Kishore’s whole year', 1]]);
+      return how;
+    };
+
+    await sushma('kind', 'hello', 'Hello Kishore, this is Sushma. How lovely to hear from you. How can I help?');
+    let c = await x.choose([cancel(1), ['“I have not opened the app since June.”', 'why']]);
+    log.hello = c === 'why' ? 'You explained why.' : 'You asked her to cancel.';
+    x.trick('A warm welcome', 'A friendly voice can make a plain request feel unkind. It is still a fair request.');
+
+    await sushma('kind', 'pause', 'I understand. Why not pause for a month? You pay nothing in January.');
+    offer('tag-pause');
+    x.trick('An offer comes first', 'A pause sounds like stopping. It only puts the charges off.');
+    c = await x.choose([cancel(2), ['“All right, pause it.”', 'paused'], ['“I meant to go back, but I have not.”', 'why']]);
+    if (c === 'paused') { log.pause = 'You took the pause.'; return end(c); }
+    log.pause = c === 'why' ? 'You explained some more.' : 'You calmly asked again.';
+
+    await sushma('sad', 'half', 'Oh. We would be sorry to lose you. What if I make it half price for three months?');
+    offer('tag-half');
+    x.trick('She sounds let down', 'This can make you want to please her. Wanting to leave is not rude.');
+    c = await x.choose([cancel(3), ['“All right, half price.”', 'half'], ['“I will take the pause instead.”', 'paused']]);
+    if (c !== 'cancel') { log.half = c === 'half' ? 'You took half price.' : 'You took the pause.'; return end(c); }
+    log.half = 'You said it once more.';
+    return end('cancelled');
+  },
+  reveal(how, log) {
+    const heads = {
+      cancelled: ['You kept it simple, <em>and the plan ended.</em>', 'You did not have to win an argument. Now see Kishore’s year on the wall.'],
+      paused: ['The plan is <em>resting, not ended.</em>', 'A pause can suit someone who plans to return. It starts charging again by itself.'],
+      half: ['The plan costs less, <em>and is still running.</em>', 'Half price can suit someone who wants the plan. The full price comes back.'],
+      skip: ['One minute to join. <em>Months to leave.</em>', 'Small monthly charges are easy to miss. Here they are together.'],
+    };
+    const acts = {
+      cancelled: 'Save the written confirmation. Then open your bank or payment app, stop the automatic payment for this plan, and check next month’s statement.',
+      paused: 'Note 18 February now. If you do not want the plan, you can still ask to cancel today and get it in writing.',
+      half: 'Ask for the offer in writing and note when the full price returns. If you do not want the plan, you can still cancel.',
+      skip: 'Open your bank or payment app and look for automatic payments. For one you do not want, cancel with the company, keep proof, and stop the payment too.',
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '14% 45%', zoom: 2.3,
+      spots: [
+        [184, 270, 'The trial’s last night', 'The one rupee week ended on Sunday, 17 May. Rs. 499 left his account the next day.'],
+        [752, 270, 'The pause', 'In July he paused and thought he had stopped. In September the charges started again, by themselves.'],
+        [420, 64, 'The sum', 'Seven charges of Rs. 499 make Rs. 3,493. With the first rupee, Rs. 3,494.'],
+        [752, 434, 'Written confirmation', 'A message with the date the plan ends is proof. Ask for it, and keep it.'],
+      ],
+      close: ['“Please cancel, and confirm in writing.”', 'You do not owe anyone your reasons. Then check your bank or payment app and stop the automatic payment too.'],
+      beats: [
+        ['The welcome', 'A kind voice does not change what you came to ask for.', 'hello'],
+        ['The pause', 'A pause delays the charges. It does not end the plan.', 'pause'],
+        ['Half price', 'A lower price still keeps you paying.', 'half'],
+        ['The confirmation', 'A written reply records what was agreed.', 'end'],
+      ],
+      stop: {cancelled: 3, paused: log.half ? 2 : 1, half: 2, skip: 9}[how],
+      act: {title: 'What to do now', text: acts[how], call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

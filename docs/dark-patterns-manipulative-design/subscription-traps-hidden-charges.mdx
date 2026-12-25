@@ -2,168 +2,138 @@
 sidebar_position: 2
 title: "Subscription Traps & Hidden Charges"
 sidebar_label: "Subscription Traps & Hidden Charges"
-description: "How free trials, roach motel cancellation flows, and billing language are designed to charge you more than you intended to pay."
-tags: [dark-patterns, subscription-traps, hidden-charges, free-trial, roach-motel, cancellation, drip-pricing, billing-deception]
+seo_title: "Subscription Traps: Free Trials and Hidden Charges"
+description: "Kishore joined a fitness plan for one rupee. Practise the cancellation call, and learn how to stop a repeat payment and keep proof."
+tags: [dark-patterns, subscription-traps, free-trial, autopay, e-mandate, cancellation, consumer-rights]
+hide_title: true
 ---
 
+<ModuleHero
+  title="Subscription Traps &"
+  highlight="Hidden Charges"
+  image="/img/dark-patterns-manipulative-design/subscription-traps-hidden-charges/head-in-hand.webp"
+  focus="55% 40%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-# Subscription Traps & Hidden Charges
+Joining can take a minute. Leaving can be made much harder.
 
-The free trial was not designed for you to try the product. It was designed to get your card details before you had decided to pay.
+</ModuleHero>
 
 ## Myth Busters
 
-**A free trial cannot lead to a charge.**
+<Myths>
+<Myth claim="It is only one rupee, so there is little to lose.">
 
-A trial may convert to paid billing unless you cancel under its terms.
+A small first payment may also set up a much larger one that repeats. Read the price after the trial.
 
-**If joining is easy, cancellation will be easy too.**
+</Myth>
+<Myth claim="Pause means I have stopped paying.">
 
-Check the cancellation path before subscribing; it may take more steps than signup.
+A pause may only delay the charges. Check the date when they start again.
+
+</Myth>
+<Myth claim="Deleting the app cancels the plan.">
+
+The plan and the automatic payment can carry on. Cancel the plan and check the payment.
+
+</Myth>
+<Myth claim="I must give a good reason before I can leave.">
+
+You can simply ask them to cancel, and to confirm it in writing.
+
+</Myth>
+</Myths>
 
 ## The Story
 
-James signed up for a 7-day free trial of a project management tool. He set a phone reminder for day 6 to cancel.
+On Monday, 11 May, Kishore saw an offer: one week of a fitness plan for Rs. 1. Joining took one minute. He approved a monthly payment on UPI AutoPay and did his first workout.
 
-On day 6, he opened the cancellation page. It did not have a cancel button. It had an "Upgrade Plan" button.
+The week ended on Sunday night. On Monday, Rs. 499 left his account. He meant to keep going, so he let it run.
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/dark-patterns-manipulative-design/subscription-traps-hidden-charges/subscription-trap.webp"
-    alt="A person trying to cancel a subscription, facing multiple confusing screens and retention popups."
-  />
-</figure>
+By June he had stopped opening the app. In July he looked for a way out, found a button that said **Pause**, and thought he was done. August was free. In September the charges started again.
 
-He found the cancel option under Settings, then Billing, then Manage Plan - where it appeared as a small grey text link below the upgrade button. He clicked it. A popup appeared offering 3 months free. He declined. Another screen listed everything he would lose. He clicked through. A final screen asked him to confirm by clicking "Yes, I want to cancel my account and lose all my data."
+In December he found the line that mattered: “To cancel, call us.” He called on Saturday, 19 December, and got out.
 
-By this point, it was midnight. The trial had expired. He was charged £12.99.
-
-**He completed 11 screens to cancel a free trial. Signing up had taken 2 clicks.**
-
-## Statistical Evidence
-
-**What Is Actually Happening**  
-
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>$47</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>the average monthly gap between what people actually spend on subscriptions vs. what they think they spend.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>Subscription traps are designed to stay invisible in your bank statement until they add up.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: C+R Research Subscription Service Report, 2022</span>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Roach Motel</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Friction Keeps You Paying</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Every extra screen, phone call, or "are you sure?" makes it <b>more likely you will give up on cancelling</b>. If joining took one click and leaving takes ten, that is a design choice.</p>
-      </div>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Free Trials</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>77% Forget to Cancel</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}><b>77% of free trial subscribers</b> who did not intend to pay are charged at least once before they cancel. The trial ending at midnight, not midday, is also not accidental.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: West Monroe Partners Consumer Subscription Study, 2022</span>
-    </div>
-  </div>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #3B82F6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#3B82F6', fontWeight: 'bold' }}>Regulatory Action</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>CMA vs. Amazon Prime</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>The UK's Competition and Markets Authority opened formal proceedings against Amazon in 2023 for <b>roach motel cancellation design.</b> Amazon subsequently simplified its cancellation flow under regulatory pressure.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: UK CMA, Amazon Prime Investigation, 2023</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Hidden Charges</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>3rd-Party Billing Traps</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Some platforms charge through third-party partners whose names appear differently in bank statements. <b>Charges from unfamiliar company names</b> are often subscriptions enrolled via a parent platform's checkout.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: FTC Negative Option Rule, 2023</span>
-    </div>
-  </div>
-</div>
-**The Patterns, Named**  
-
-**Free trial with automatic billing**  
-The card is required before the trial. Billing starts automatically the moment the trial ends - often at midnight, not a convenient daytime hour. No reminder is sent.
-
-**Roach motel**  
-Easy to enter, deliberately hard to exit. Cancel is not in Settings - it is in Settings, then Billing, then Manage Plan. Each step requires a decision that could interrupt the process.
-
-**Drip pricing**  
-The advertised price is shown at sign-up. Fees, taxes, and "service charges" appear only at the final checkout screen. By that point, most users complete the purchase rather than start over.
-
-**Retention popups and pause offers**  
-Before confirming cancellation, users are shown: a discount offer, a pause option, a loss list, and a confirm-shame button. Each step is designed to intercept intent. The retention offer was prepared before you even clicked cancel.
-
-**Billing language obscuring cost**  
-"Just £1.29/day" sounds different from "£470/year." Some subscriptions display per-day costs while billing annually. The number is accurate. The framing is designed to minimise perceived cost.
+<Figures items={[
+  {value: '1 minute', label: 'to join'},
+  {value: '7', label: 'monthly charges of Rs. 499'},
+  {value: 'Rs. 3,494', label: 'paid in all, with the first rupee'},
+]} />
 
 ## Experience It
 
-Try to cancel a fictional streaming subscription. Count your steps.
+Now you make the call. Sushma answers, and you choose what to say. It is only practice.
 
-<iframe
-  id="cancel-iframe"
-  src="/simulations/dark-patterns-manipulative-design/subscription-traps-hidden-charges/cancel-if-you-can.html"
-  width="100%"
-  style={{ height: '600px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="Cancel If You Can"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('cancel-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._cancelHandler);
-    window._cancelHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="dark-patterns-manipulative-design/subscription-traps-hidden-charges/the-cancellation-call.html" title="The Cancellation Call" />
 
-## What the Experience Shows
+<p className="bold-label">What the experience shows</p>
 
-**1. The cancel option was not in the obvious place.**
-It was not in Settings. It was not labelled "Cancel." It was inside Billing, inside Manage Plan, as a small text link beneath two more prominent options.
+Sushma is doing her job. A warm welcome, a pause and a lower price can each make you stay a little longer. A calm, repeated request keeps the call on what you want.
 
-**2. Pause was offered before cancel was reachable.**
-Pause keeps you subscribed. It is placed prominently precisely to intercept users who want to leave. If you paused instead of cancelled, you stayed subscribed.
+## Statistical Evidence
 
-**3. Every retention screen was planned.**
-The 2-month offer, the loss list, the confirm-shame button - all were ready before you clicked cancel. Companies test and optimise these screens for maximum retention rate.
+In 2024, consumer protection authorities reviewed 642 websites and apps that sold subscriptions. They looked for dark patterns, which are designs that can push or mislead people into a choice.
 
-**4. Sign-up took 2 clicks. Cancel took 7-11 steps.**
-That ratio is the dark pattern. It is a business decision measured by its outcome - and the outcome is fewer cancellations.
+<Share
+  title="Nearly 76 in 100 used at least one possible dark pattern"
+  parts={[
+    {label: 'Two or more', value: 67},
+    {label: 'One', value: 9},
+    {label: 'None found', value: 24},
+  ]}
+>
+
+Rounded figures from a worldwide review. It did not decide whether any practice broke the law. Source: [US Federal Trade Commission, 2024](https://www.ftc.gov/news-events/news/press-releases/2024/07/ftc-icpen-gpen-announce-results-review-use-dark-patterns-affecting-subscription-services-privacy)
+
+</Share>
+
+India names the **subscription trap** in its [Guidelines for Prevention and Regulation of Dark Patterns, 2023](https://ccpa.doca.gov.in/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns%2C%202023_1732707717.pdf). It includes making cancellation long or hard, hiding the cancel option, and confusing cancellation instructions. It also includes demanding payment details or an automatic debit approval for a free subscription.
+
+### How the Design Works on You
+
+<Chain steps={[
+  ['A tiny first price', 'Saying yes feels safe.'],
+  ['Automatic payment', 'Later charges need no new decision from you.'],
+  ['A hard way out', 'Cancelling takes searching, or a phone call.'],
+  ['Offers to stay', 'A pause or discount keeps the plan alive.'],
+  ['Quiet months', 'Each small charge is easy to pass over.'],
+]} />
 
 ## Take Control: What Can You Do?
 
-:::tip[Set a reminder before a trial ends]
+### How to Check a Subscription
 
-Record the renewal date when signing up. Keep the confirmation and cancellation details until the final charge is settled.
+Before you join, find the price after the trial, the first charge date and how to cancel.
 
-:::
+The [Reserve Bank of India’s rules of April 2026](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13374) cover repeat payments set up on cards, UPI and prepaid wallets. Your bank or wallet issuer must tell you at least 24 hours before each debit. You can opt out of that payment, or withdraw the whole approval, called an e-mandate. Read those notices.
 
+<RealOrScam
+  real="A clear plan"
+  scam="Watch out"
+  rows={[
+    ["Full price and date shown before you pay","Only the trial price stands out"],
+    ["Cancel button easy to find","Cancel hidden, or only by phone"],
+    ["Pause says when charges restart","Pause sounds like the end"],
+    ["Cancellation confirmed in writing","Only a spoken promise"],
+  ]}
+/>
 
-**1. Never give card details for a free trial unless you are prepared to pay.**
-Assume you will be charged. If the trial requires a card, set a calendar reminder for 2 days before expiry - not the day of.
+### If It Has Already Happened
 
-**2. Review recurring charges monthly.**
-Set 10 minutes each month to scan your bank statement for recurring charges. Subscription creep - small amounts from forgotten services - accumulates faster than most people expect.
+<Steps panel>
 
-**3. Use virtual card numbers for free trials.**
-Many banks and apps (Revolut, privacy.com, Monzo) allow one-time or merchant-locked virtual cards. A virtual card that cannot be recharged stops automatic billing before it starts.
+1. **Cancel with the company,** in the app or in writing. On a call, say: “Please cancel, and confirm in writing.”
+2. **Stop the automatic payment.** UPI apps must let you pause or revoke AutoPay, except for loan and EMI payments ([NPCI rules](https://www.npci.org.in/uploads/UPI_Consolidated_Circular_f9c023a0ef.pdf)). Choose revoke to end it. For a card, ask your bank how to withdraw the e-mandate.
+3. **Keep proof.** Save the offer, the charges, your request and the reply. Stopping the payment may not by itself end the contract.
+4. **Ask for a refund** in writing. Say what you were charged, when, and why you disagree.
+5. **Get help if it is not put right.** Call the [National Consumer Helpline](https://consumerhelpline.gov.in/public/) on [1915](tel:1915).
+
+</Steps>
+
+<OneRule
+  rule="Before you join, find the way out."
+  subtitle="When you leave, get it in writing."
+  message="Before you join a trial, find the price after it and the way to cancel. When you leave, get it in writing and check the automatic payment."
+/>
