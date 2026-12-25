@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who Told Mum?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .room2 { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #fbe3bd; display: flex; flex-direction: column; justify-content: flex-end; }
+  .room2 > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .people { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: clamp(20px, 12vw, 170px); }
+  .person { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .person .bubble { position: relative; z-index: 1; width: 104px; height: 104px; }
+  .person .torso { display: block; width: 130px; height: 50px; margin-top: -10px; }
+  .person.bro .bubble { width: 68px; height: 68px; }
+  .person.bro .torso { width: 86px; height: 36px; margin-top: -7px; }
+  .person b { position: absolute; bottom: 3px; z-index: 2; padding: 0 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; white-space: nowrap; }
+  .table { position: relative; background: linear-gradient(#b97c46, #9a6134); border-top: 6px solid #d29a62; padding: 8px 8px 10px; display: flex; justify-content: center; align-items: center; gap: 12px; }
+  .prop { flex: none; width: 56px; }
+  .tab { width: min(400px, 100%); height: 158px; min-width: 0; background: #16203a; border-radius: 14px; padding: 7px; box-shadow: 0 8px 14px rgba(60,30,10,.4); }
+  .glass { height: 100%; border-radius: 8px; background: #fff; overflow: hidden; padding: 6px 10px; display: flex; flex-direction: column; justify-content: center; gap: 5px; color: #111827; font-size: .82rem; line-height: 1.3; animation: rise .35s both; }
+  .glass h4 { margin: 0; font-size: .86rem; font-weight: 600; }
+  .glass ul { margin: 0; padding-left: 16px; }
+  .glass small { font-size: .8125rem; color: #4b5563; }
+  .advert { display: flex; align-items: center; gap: 10px; border: 2px solid #f0b429; background: #fff8e6; border-radius: 8px; padding: 5px 8px; }
+  .advert svg { flex: none; width: 62px; height: 54px; }
+  .advert b { display: block; font-weight: 600; }
+  .lines i { display: block; height: 6px; border-radius: 4px; background: #e3e8f2; margin-top: 4px; }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; }
+  .said .caption { flex: none; min-height: 4.6em; margin-bottom: 8px; font-size: .94rem; overflow-wrap: break-word; }
+  .said .choices { min-height: 100px; align-content: end; }
+  .said .choices:has(> :nth-child(3)) button { min-height: 44px; padding-block: 5px; }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (min-width: 620px) { .said .choices { grid-template-columns: 1fr 1fr; min-height: 66px; } .said .choices:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr 1fr; } .said .caption { min-height: 3em; font-size: 1.02rem; } .person .bubble { width: 130px; height: 130px; } .person .torso { width: 170px; height: 62px; } .person.bro .bubble { width: 86px; height: 86px; } .person.bro .torso { width: 108px; height: 44px; } .prop { width: 84px; } .tab { height: 170px; } .glass { font-size: .9rem; } }
+  @media (max-width: 480px) { .prop { display: none; } }
+  @media (max-width: 380px) { .person .bubble { width: 84px; height: 84px; } .person .torso { width: 106px; height: 40px; } .person.bro .bubble { width: 58px; height: 58px; } .person.bro .torso { width: 74px; height: 30px; } .tab { height: 146px; } .advert svg { width: 46px; } .said .caption { font-size: .9rem; } .said .choices button { font-size: .85rem; line-height: 1.3; min-height: 44px; padding-block: 6px; } .said .choices { min-height: 0; } }
+  @media (max-width: 619px) and (max-height: 640px) { .person .bubble { width: 80px; height: 80px; } .person .torso { width: 104px; height: 34px; } .person.bro .bubble { width: 58px; height: 58px; } .person.bro .torso { width: 72px; height: 26px; } .tab { height: 138px; } .table { padding-block: 5px; } .said .caption { min-height: 3.4em; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const MUM = {hair: 'long', colour: '#6f6a75', skin: '#c2855a', shirt: '#8a2f6b', bg: '#ffd9a0', dots: '#f7c272', glasses: true, grey: true};
+const BRO = {hair: 'side', colour: '#231c1b', skin: '#c2855a', shirt: '#2f7d5b', bg: '#c6e6ff', dots: '#a4d3fb'};
+/* A small red bindi for Mum. */
+const MUMFACE = () => FACE(MUM, 'unsure', 'wave', '').replace('<g fill="#fff" stroke', '<circle cx="100" cy="77" r="4.5" fill="#b4232f"/><g fill="#fff" stroke');
+const TORSO = (c, edge) => `<svg class="torso" viewBox="0 0 138 56" preserveAspectRatio="none" aria-hidden="true"><path d="M8 56q2-54 61-54t61 54z" fill="${c}" stroke="#14203f" stroke-width="3"/><path d="M26 56Q50 20 104 12" fill="none" stroke="${edge}" stroke-width="9"/></svg>`;
+const ART = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><g stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+const SAREE = ART(70, 60, '<path d="M8 40h54v14H8z" fill="#1f8a5f"/><path d="M8 26h54v14H8z" fill="#c2385a"/><path d="M8 12h54v14H8z" fill="#2c9c72"/><path d="M8 17h54M8 45h54" stroke="#f2c14e" stroke-width="4" fill="none"/>');
+const TUMBLER = ART(70, 80, '<path d="M18 20h34l-4 52H22z" fill="#d9dee8"/><ellipse cx="35" cy="20" rx="17" ry="5" fill="#8a5a33"/><path d="M28 12q-6-6 0-10M42 12q-6-6 0-10" fill="none" stroke="#fff"/>');
+const PLATE = ART(80, 80, '<ellipse cx="40" cy="60" rx="36" ry="14" fill="#fff"/><path d="M16 56q24-30 48 0q-24 12-48 0z" fill="#f2c14e"/><g fill="#2f8f5b" stroke="none"><circle cx="32" cy="50" r="3"/><circle cx="48" cy="53" r="3"/></g>');
+
+/* The kitchen, 1000 by 340. Morning sun sits low in the window. */
+const ROOM = `<svg viewBox="0 0 1000 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="1000" height="340" fill="#fbe3bd"/>
+  <g stroke="#7a5330" stroke-width="4" stroke-linejoin="round">
+    <rect x="40" y="40" width="190" height="150" rx="8" fill="#bfe6fb"/><circle cx="90" cy="150" r="24" fill="#ffc94d" stroke="none"/><path d="M40 164q50-30 100-6t90-8v40H40z" fill="#8cc084"/><path d="M135 40v150" fill="none"/>
+    <path d="M760 70h200" fill="none"/><rect x="778" y="28" width="40" height="42" rx="8" fill="#e4772f"/><rect x="836" y="36" width="34" height="34" rx="8" fill="#2f8f8a"/><rect x="890" y="22" width="44" height="48" rx="8" fill="#d9573b"/>
+    <path d="M780 130h160v110H780z" fill="#d9a45f"/><path d="M860 130v110" fill="none"/>
+  </g>
+  <g stroke="#7a5330" stroke-width="3"><path d="M500 -4v44" fill="none"/><path d="M470 66q4-28 30-28t30 28z" fill="#2f8f8a"/><circle cx="500" cy="70" r="7" fill="#ffd65c"/></g>
+  <g fill="#f5d39c"><rect y="240" width="1000" height="100"/></g></svg>`;
+const SCENE = `<div class="room2">${ROOM}<div class="people"><div class="person">${MUMFACE()}${TORSO('#8a2f6b', '#f2c14e')}<b>Mum</b></div><div class="person bro">${FACE(BRO, 'kind', 'bro', '')}${TORSO('#2f7d5b', '#cdeedd')}<b>Brother</b></div></div>
+  <div class="table"><span class="prop">${PLATE}</span><div class="tab"><div class="glass" id="glass"></div></div><span class="prop">${TUMBLER}</span></div></div>
+  <div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+const ADVERT = (title, sub) => `<div class="advert">${SAREE}<div><b>${title}</b><small>${sub}</small></div></div>`;
+const RECIPE = advert => `<h4>Poha for breakfast</h4><div class="lines"><i style="width:90%"></i><i style="width:65%"></i></div>${advert}`;
+
+/* The reveal: an auction hall in the blink before the page opens. */
+const INK = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const WORD = (x, y, t, s = 28, f = '#111827') => TEXT(x, y, s, t, f, MID + ' ' + SEMI);
+const PADDLE = (x, a, b, c) => FIGURE(x, 548, 1.25, c) + `<path d="M${x} 505V440" ${INK}/>` + BOX(x - 92, 350, 184, 100, '#fff8e6', 16, INK) + WORD(x, 392, a) + WORD(x, 428, b);
+const PICTURE = BOX(0, 0, 800, 600, '#4a2540', 0) + BOX(0, 540, 800, 60, '#8a5a33', 0)
+  + '<path d="M0 0h70q-10 180-70 260zM800 0h-70q10 180 70 260z" fill="#8f2f3f"/>'
+  /* The lot: a page with one empty space */
+  + BOX(230, 24, 340, 250, '#16203a', 22, INK) + BOX(244, 38, 312, 222, '#ffffff', 10)
+  + '<path d="M266 62h180M266 82h120" stroke="#d5dced" stroke-width="10" stroke-linecap="round"/>'
+  + BOX(264, 104, 272, 140, '#fff8e6', 12, 'stroke="#c98a1d" stroke-width="5" stroke-dasharray="14 10"')
+  + WORD(400, 162, 'For sale:', 28) + WORD(400, 206, 'her next glance', 30)
+  + `<path d="M400 274v24M340 300h120" ${INK}/>`
+  /* The auctioneer's gavel */
+  + BOX(40, 250, 160, 30, '#b97c46', 8, INK) + `<g transform="rotate(-35 120 190)">` + BOX(78, 150, 96, 48, '#d29a62', 10, INK) + BOX(116, 196, 20, 66, '#b97c46', 8, INK) + '</g>'
+  + WORD(120, 318, 'Auction', 28, '#fff')
+  /* The shared tablet at home */
+  + BOX(612, 140, 160, 110, '#16203a', 14, INK) + BOX(622, 150, 140, 90, '#cfe6f5', 6) + FIGURE(660, 214, .55, '#8a2f6b') + FIGURE(724, 214, .55, '#2f7d5b')
+  + WORD(692, 284, 'One tablet', 28, '#fff')
+  + PADDLE(140, 'looked at', 'sarees', '#2f8f8a') + PADDLE(400, 'same', 'city', '#c9643a') + PADDLE(660, 'this', 'week', '#5a6fb5');
+
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/how-advertising-targeting-really-works/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as breakfast goes on.',
+  hello: {title: 'The saree is a surprise.', text: ['You are Tara. Mum turns 60 next week. You have been looking for her saree on the family tablet.', 'Now it is breakfast, and Mum has the tablet in front of her. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const face = (id, mood) => { x.$(id).dataset.mood = mood; };
+    const note = text => { x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+    const line = async (who, mood, text) => { face(who === 'Mum' ? 'wave' : 'bro', mood); x.$('name').textContent = who; await x.speak(text); };
+    const glass = html => { x.$('glass').innerHTML = html; x.blip(); };
+    const next = label => x.choose([[label, 1]]);
+    const why = () => glass('<h4>Why this advert?</h4><ul><li>Searches on this tablet: sarees</li><li>Pages visited: saree shops</li><li>Your general location</li></ul><small>A practice screen. Real ones may be incomplete.</small>');
+
+    x.scene(SCENE);
+    x.$('glass').innerHTML = RECIPE(ADVERT('Silk sarees for her', 'Advert'));
+    await line('Mum', 'unsure', 'Look, sarees again. All week it has been sarees. I wonder why.');
+    await x.wait(600);
+    note('Your surprise is showing. Who told?');
+    const first = await x.choose([['Blame the microphone', 'mic'], ['Blame your brother', 'bro'], ['Open “Why this advert?”', 'why']]);
+    if (first === 'mic') {
+      log.first = 'You wondered about the microphone.';
+      note('You say, “Maybe the tablet was listening to us!”');
+      x.trick('A simpler reason', 'A search on a shared tablet can be enough to explain adverts like these.');
+      await next('Carry on');
+      await line('Mum', 'unsure', 'Listening? Then it has very particular taste.');
+    } else if (first === 'bro') {
+      log.first = 'You asked your brother.';
+      note('You whisper, “Did you tell her?”');
+      x.trick('Nobody had to tell', 'An advert can follow what was done on the tablet, with no person passing it on.');
+      await next('Carry on');
+      await line('Brother', 'sad', 'Me? I did not say a word!');
+    } else log.first = 'You opened “Why this advert?”.';
+    if (first !== 'why') {
+      note('The advert has a small link: “Why this advert?”');
+      await next('Open it');
+    }
+    why();
+    log.why = 'You read the reasons on the tablet.';
+    face('bro', 'kind');
+    note('The reasons point to the tablet itself. Your searches are part of its history.');
+    x.trick('Look at the reasons', 'This screen gives some of the reasons. It may not show them all.');
+    await next('Carry on');
+
+    glass(RECIPE(ADVERT('Silk sarees for her', 'Advert')));
+    await line('Mum', 'sly', 'Hmm. Somebody has been shopping. Is there a birthday coming?');
+    note('She is guessing. What will you change?');
+    const c = await x.choose([['Hide it, and see fewer sarees', 'hide'], ['Clear the saree searches', 'clear'], ['Use your own profile', 'profile']]);
+    if (c === 'hide') {
+      log.end = 'You hid the advert and asked for fewer sarees.';
+      glass(RECIPE('<div class="advert"><div><b>Steel tiffin boxes</b><small>Advert. Sarees may still slip through.</small></div></div>'));
+      note('Another advert fills the space. Fewer sarees does not mean fewer adverts.');
+    } else if (c === 'clear') {
+      log.end = 'You cleared the saree searches.';
+      glass('<h4>History</h4><div>Saree searches removed.</div><small>Other sites and apps may still remember a visit.</small>');
+      note('That removes one clue. Some saree adverts may still appear for a while.');
+    } else {
+      log.end = 'You moved your shopping to your own profile.';
+      glass('<h4>Who is using the tablet?</h4><div>Family &nbsp;|&nbsp; <b>Tara</b></div><small>Old searches stay in the family profile until cleared.</small>');
+      note('Your next searches stay in your own space. The old ones are still in the family profile.');
+    }
+    await next('Carry on');
+    await line('Mum', 'kind', 'All right, I did not see a thing. But I do like green.');
+    face('bro', 'kind');
+    await next('See what was really going on');
+    return c;
+  },
+  reveal(how) {
+    const heads = {
+      hide: ['You told the tablet <em>what to show less.</em>', 'That is a real control. It changes which adverts you see, and some may still slip through.'],
+      clear: ['You took away <em>one clue.</em>', 'Clearing searches helps. Other signals can remain for a while.'],
+      profile: ['You gave the surprise <em>a space of its own.</em>', 'It works best before the shopping starts. It can still help from now on.'],
+      skip: ['An advert can <em>give a surprise away.</em>', 'Nobody did anything wrong. A shared tablet can carry one person’s search to another.'],
+    };
+    const acts = {
+      hide: 'For the next surprise, search from a guest or separate profile. Open “Why this advert?” when something feels odd.',
+      clear: 'Next time, use a guest or separate profile before you search. Then there is less to clear.',
+      profile: 'Also clear the earlier searches from the family profile, and hide the saree advert if it comes back.',
+      skip: 'Before your next surprise on a shared device, switch to a guest or separate profile. Then search.',
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 24%', zoom: 1.9,
+      spots: [
+        [236, 40, 'The space', 'A page can have an empty space for an advert. As the page opens, an automatic auction can run for it.'],
+        [308, 350, 'The reasons', 'Advertisers set in advance whom they want to reach: a search, a place, a recent visit.'],
+        [62, 160, 'The winner', 'The space goes to an advert that suits. The price counts, and so does how well it fits.'],
+        [752, 138, 'The shared tablet', 'The auction may not know who is holding the tablet. So Mum can see what follows from your search.'],
+      ],
+      close: ['It was an auction, working from clues', 'Adverts are often useful. When one gives too much away, you can look at why, and change what it learns from.'],
+      beats: [
+        ['The first guess', 'A search or a visit can be enough to explain an advert.', 'first'],
+        ['Why this advert?', 'It gives some of the reasons, and they may be incomplete or wrong.', 'why'],
+        ['What to change', 'Hide, clear or separate. Each helps in a different way.', 'end'],
+      ],
+      act: {title: 'Keep the next surprise', text: acts[how], call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

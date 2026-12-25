@@ -2,169 +2,144 @@
 sidebar_position: 1
 title: "How Advertising Targeting Really Works"
 sidebar_label: "Advertising Targeting"
-description: "The data pipeline behind every targeted ad you see - from browsing to profile to precision delivery."
-tags: [advertising-targeting, data-brokers, retargeting, lookalike-audiences, ad-profile, behavioural-data, privacy]
+seo_title: "How Do Targeted Ads Work and Follow You?"
+description: "Saree adverts give a birthday surprise away. See how an advert is chosen, how to read why you see it, and what you can change."
+tags: [advertising-targeting, targeted-ads, ad-settings, shared-devices, privacy]
+hide_title: true
 ---
 
+<ModuleHero
+  title="How Advertising"
+  highlight="Targeting Really Works"
+  image="/img/marketing-advertising-manipulation/how-advertising-targeting-really-works/hand-on-keyboard.webp"
+  focus="50% 50%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-# How Advertising Targeting Really Works
+What you look at on a screen can help decide which adverts appear there next.
 
-Every targeted ad you see is the output of a data pipeline that started long before the ad was made. Understanding it changes how you move online.
+</ModuleHero>
 
 ## Myth Busters
 
-**An ad appears only because of my last search.**
+<Myths>
+<Myth claim="An advert that fits so well must mean the phone was listening.">
 
-Targeting can combine browsing, account, location, and inferred interests.
+A search, a visit to a shop's page or a shared device can be enough to explain an advert like that.
 
-**Turning off one ad means my profile disappears.**
+</Myth>
+<Myth claim="Private browsing hides what I look for.">
 
-Review the platform's data and ad settings; other sources of profiling may remain.
+It mainly keeps history off your own device. Websites and your internet provider may still see activity.
+
+</Myth>
+<Myth claim="Turning off personalised adverts turns adverts off.">
+
+You still see adverts. They are chosen with less information about you, for example by the page you are on.
+
+</Myth>
+<Myth claim="The reasons shown for an advert are the whole story.">
+
+They can be a helpful start, but they may be incomplete or wrong.
+
+</Myth>
+</Myths>
 
 ## The Story
 
-Arjun visited a travel site. He searched for flights to Bangkok, browsed two hotels, and closed the tab.
+Tara had a plan for her mother Jaya's sixtieth birthday: a new saree, kept secret until the day.
 
-He did not book anything.
+One evening she searched for sarees on the family tablet and looked through two shops. Then she put it back on the kitchen table.
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/marketing-advertising-manipulation/how-advertising-targeting-really-works/targeting-pipeline.webp"
-    alt="A diagram showing data flowing from a person's device through ad exchanges to multiple platforms."
-  />
-</figure>
+All week, sarees followed. They sat beside Jaya's recipes and between her news stories. “Why does it keep showing me sarees?” Jaya asked at breakfast.
 
-Within **200 milliseconds** - faster than a blink - the following happened:
+Tara tapped the advert and looked at why it was there. The searches were on the list. Nobody had told Jaya anything. The tablet was shared, and it had carried Tara's shopping to her mother.
 
-A tracking pixel sent Arjun's device ID, IP address, and the pages he visited to an ad exchange. His profile was matched against records held by three data brokers. An algorithm scored him as a **"high-intent travel buyer, 25-34, mid-income."** Eight advertisers bid in a real-time auction for his next page impression. The winner paid $0.003 to show him a hotel ad.
+Jaya smiled and turned the screen face down. “I saw nothing,” she said. “But if anyone is asking, I like green.”
 
-He saw the ad before the page had finished loading.
-
-For the next two weeks, Bangkok hotels followed him across every app he opened.
-
-## Statistical Evidence
-
-**What Is Actually Happening**  
-
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>200ms</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>The time it takes for a real-time ad auction to complete after you load a webpage.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>Profile matched. Bid placed. Ad delivered. Before you finish reading the headline.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: Internet Advertising Bureau, Programmatic Advertising Guide, 2024</span>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #3B82F6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#3B82F6', fontWeight: 'bold' }}>Data Signals</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>5,000+ Data Points Per Person</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Major data brokers hold an average of <b>5,000 data points per individual</b> - including purchase history, location patterns, browsing behaviour, health interests, and inferred political views.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Federal Trade Commission Data Broker Report, 2024</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Retargeting</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>70% Higher Conversion</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Retargeted ads convert <b>70% more effectively</b> than standard display ads. Products that "follow" you are not a coincidence - they are a deliberate high-ROI commercial strategy.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Criteo Retargeting Performance Report, 2024</span>
-    </div>
-  </div>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Lookalike Audiences</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Your Data Targets Strangers</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Platforms let advertisers upload a customer list and <b>find millions of similar users</b>. Your behavioural profile can be used to target people you have never met, without your knowledge or consent.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Meta Ads Help Center; documented practice across all major platforms</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Inferred Attributes</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Beliefs Inferred Without Asking</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Ad platforms infer political views, health conditions, pregnancy, and relationship status from <b>browsing patterns alone</b>. No survey. No disclosure. Just algorithmic inference from what you click.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: ProPublica, "Facebook's Secret Ad Categories", 2024</span>
-    </div>
-  </div>
-</div>
-**The Pipeline in Four Steps**  
-
-**Step 1: Collection**  
-
-Every click, scroll, pause, and purchase generates a signal. Tracking pixels, cookies, app SDKs, and loyalty cards capture behaviour across thousands of sites and services. You do not need to be logged in - device fingerprinting identifies you anyway.
-
-**Step 2: Profile Construction**  
-
-Data brokers aggregate signals from hundreds of sources into a single profile. They assign segment labels: "new parent," "financially distressed," "health-anxious," "politically right-leaning." These segments are for sale.
-
-**Step 3: Auction**  
-
-When you visit any ad-supported page, your profile enters a real-time bidding auction. Dozens of advertisers bid within milliseconds for the right to show you one ad. The auction completes before the page finishes loading.
-
-**Step 4: The Ad**  
-
-The winning ad appears. It looks like a relevant recommendation. It is the output of a multi-layer commercial system built around your behaviour.
-**How to See Your Own Profile**  
-
-You can view partial versions of your ad profile directly:
-
-- **Google:** [myaccount.google.com/data-and-privacy](https://myaccount.google.com/data-and-privacy) - Ad Center shows your interest categories
-- **Meta:** Settings > Ads > Ad Preferences - shows your interest segments
-- **TikTok:** Settings > Privacy > Ads Preferences
-- **Apple:** Settings > Privacy & Security > Apple Advertising
-
-You cannot see what data brokers hold. You can request deletion from some via opt-out directories, but it is not comprehensive.
+Tara bought the green one, from her own phone.
 
 ## Experience It
 
-Answer 10 quick questions about your recent online behaviour to see the inferred profile that gets bought and sold on your behalf.
+It is breakfast, the tablet is in front of Mum, and your surprise is showing. Decide who told, then choose what to change. It is only practice.
 
-<iframe
-  id="ad-profile-iframe"
-  src="/simulations/marketing-advertising-manipulation/how-advertising-targeting-really-works/ad-profile-builder.html"
-  width="100%"
-  style={{ height: '620px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="Your Ad Profile Builder"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('ad-profile-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._adProfileHandler);
-    window._adProfileHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="marketing-advertising-manipulation/how-advertising-targeting-really-works/who-told-mum.html" title="Who Told Mum?" />
 
-## What the Experience Shows
+<p className="bold-label">What the experience shows</p>
 
-**Your browsing behaviour is the input. Your inferred identity is the product.**
+No person had to pass the secret on. An advert can follow what was done on a device, and the next person to pick it up sees it. The settings help, though each one does a different job.
 
-A few clicks is enough to assign you to segments covering income, health, politics, and emotional state. None of these inferences require your confirmation - they are sold as-is to advertisers who bid for your attention.
+## Statistical Evidence
 
-**The same data profile is used for commercial ads, political messaging, and insurance pricing.** What segment you fall into affects not just what you see, but what you pay and what opportunities are offered to you.
+Companies keep guesses about what interests you, and you can often look at them. In a 2018 survey of 963 Facebook users in the United States, about three in four had not known that Facebook kept such a list until the survey showed them.
+
+<Share
+  title="How well did the list describe them?"
+  parts={[
+    {label: 'Very or somewhat well', value: 59},
+    {label: 'Not very well or not at all', value: 27},
+    {label: 'No list, or no answer', value: 14},
+  ]}
+>
+
+Facebook users in the United States, 2018. Settings have changed since. Source: [Pew Research Center, 2019](https://www.pewresearch.org/internet/2019/01/16/facebook-algorithms-and-personal-data/)
+
+</Share>
+
+And the microphone? Researchers at Northeastern University and elsewhere [studied 17,260 Android apps](https://petsymposium.org/popets/2018/popets-2018-0030.pdf) in 2018. In their tests of about 9,100 of them, they found no app sending out audio. Some did send pictures or recordings of the screen. The tests covered Android only and could have missed things, so this does not prove that no app ever listens.
+
+### How the Advert Works on You
+
+<Chain steps={[
+  ['You look', 'You search, read or shop, and some of that is noted.'],
+  ['A page has a space', 'You open a page or an app with room for an advert.'],
+  ['An auction runs', 'Automatically and very quickly, advertisers compete for the space.'],
+  ['One advert is chosen', 'The price counts, and so does how well it fits.'],
+  ['You see it', 'It may feel as if someone knows what you were thinking.'],
+]} />
+
+Google describes [this auction for pages that carry adverts](https://support.google.com/adsense/answer/6242051?hl=en). The clues can include your searches, your activity, your rough location and the page you are reading. Tracking across sites is a bigger subject, covered in [Tracking Technologies](../surveillance-privacy-theft/tracking-technologies-data-collection.mdx).
+
+Advertising is legal and often useful. It pays for many free pages. It helps to know why one reached you.
 
 ## Take Control: What Can You Do?
 
-**1. Use a browser with tracking protection.**
-Firefox with uBlock Origin or Brave blocks most third-party tracking pixels. This reduces the signals entering your profile without requiring you to change your behaviour.
+### How to Check an Advert
 
-**2. Check your ad settings on platforms you use.**
-Reviewing what Google and Meta believe about you takes under five minutes and often reveals inferences that are surprisingly accurate - or surprisingly wrong.
+**Ask why you are seeing it.** On a Google advert, look for “More”, “Info” or “Why this ad?” to reach [My Ad Center](https://support.google.com/My-Ad-Center-Help/answer/12155764?hl=en). On Facebook, open the three dots and choose [“Why am I seeing this ad?”](https://www.facebook.com/help/562973647153813).
 
-**3. Use incognito mode for sensitive searches.**
-Health symptoms, financial problems, relationship issues - searching these while logged into a platform links the search to your identity profile. Incognito plus a private DNS reduces this.
+**Choose what to change.** Google lets you block an advert or see fewer like it, and [switch personalised adverts off](https://support.google.com/My-Ad-Center-Help/answer/12155656?hl=en). Meta's [ad preferences](https://www.facebook.com/help/247395082112892) let you see less of a topic. You will still see adverts.
+
+**Plan before a surprise.** Use your own profile or a guest profile. Many Android tablets let you [add another user](https://support.google.com/android/answer/2865483?hl=en). On a computer, Chrome has [a guest mode](https://support.google.com/chrome/answer/6130773?hl=en).
+
+<RealOrScam
+  real="Clear advert"
+  scam="Look twice"
+  rows={[
+    ["Marked as an advert","Dressed up as news or advice"],
+    ["Says who is selling","Seller is hard to find"],
+    ["Price and terms can be checked","Big promise with no details"],
+    ["Gives you time to compare","Pushes you to pay now"],
+  ]}
+/>
+
+### If an Advert Has Already Revealed Something
+
+An advert can show a surprise, a health worry or something else you wanted to keep private. You did nothing wrong by searching.
+
+<Steps panel>
+
+1. **Say as much as you want to.** If someone saw it, a simple “That was from something I looked up” is enough. You do not owe more.
+2. **Hide the advert and its topic.** Use the menu on the advert to block it or see fewer like it. Some may still slip through.
+3. **Clear the activity behind it.** Delete the searches from your browser history, and from [Google's My Activity](https://myactivity.google.com/) if you were signed in.
+4. **Separate your space.** Use your own profile on shared devices, and sign out of your accounts on family screens.
+5. **Report an advert that is false or harmful.** Use “Report” on the advert. In India you can also [complain to the Advertising Standards Council](https://www.ascionline.in/complaint-process/). For a problem with something you bought, call the National Consumer Helpline on [1915](tel:1915).
+
+</Steps>
+
+<OneRule
+  rule="Before a surprise, search in your own space."
+  subtitle="And when an advert seems to know too much, ask why you are seeing it."
+  message="Planning a surprise? Search in your own profile, not the shared one. When an advert seems to know too much, open why you are seeing it."
+/>
