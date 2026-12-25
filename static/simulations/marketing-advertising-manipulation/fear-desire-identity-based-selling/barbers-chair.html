@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Barber's Chair</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .shop { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 8px 0; background: #cfe3df; }
+  .shop > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bill { position: relative; flex: none; padding: 2px 14px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .mirror { position: relative; flex: 1; min-height: 0; width: min(460px, 100%); margin-bottom: 12px; border: 9px solid #8a5a32; border-radius: 26px 26px 12px 12px; background: #e2f3f5; box-shadow: 0 8px 18px rgba(40,25,10,.35), inset 0 0 0 3px #c99a62; overflow: hidden; }
+  .mirror .chair { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .me { position: absolute; bottom: 0; left: 18%; width: 64%; height: 94%; }
+  .me svg { display: block; width: 100%; height: 100%; }
+  .me svg * { transform-box: fill-box; transform-origin: center; }
+  .me .sweat { display: none; }
+  .me[data-mood=unsure] .m-kind, .me[data-mood=sad] .m-kind { opacity: 0; }
+  .me[data-mood=unsure] .m-unsure, .me[data-mood=sad] .m-sad { opacity: 1; }
+  .me[data-mood=unsure] .bl { transform: translateY(-6px) rotate(-12deg); } .me[data-mood=unsure] .br { transform: rotate(12deg); }
+  .me[data-mood=sad] .bl { transform: rotate(-22deg); } .me[data-mood=sad] .br { transform: rotate(22deg); }
+  .row2.quiet .bubble { visibility: hidden; position: absolute; }
+  .shop { container-type: size; }
+  @container (max-height: 270px) { .advert svg { display: none; } .advert { gap: 4px; padding: 8px; } .advert b { font-size: 1.15rem; } }
+  .tag { position: absolute; z-index: 2; width: max-content; max-width: 26%; padding: 7px 8px 6px; border-radius: 4px; background: #ffe680; color: #111827; font-size: .84rem; font-weight: 600; line-height: 1.25; text-align: center; box-shadow: 0 3px 7px rgba(60,40,0,.3); animation: stick .45s cubic-bezier(.3,1.6,.6,1) both; }
+  .tag small { display: block; margin-top: 3px; font-size: .8125rem; font-weight: 500; color: #3f3a10; }
+  .tag.t1 { left: 2.5%; top: 26%; rotate: -5deg; }
+  .tag.t2 { right: 2.5%; top: 42%; rotate: 4deg; }
+  .tag.t3 { left: 2.5%; top: 66%; rotate: 3deg; }
+  .tag.asked { background: #fff8cf; outline: 2px dashed #8a6d00; outline-offset: -4px; }
+  @keyframes stick { from { opacity: 0; transform: scale(1.7) } }
+  .advert { position: relative; flex: 1; min-height: 0; margin: 4px 0 14px; width: min(230px, 86%); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 14px; border: 8px solid #111827; border-radius: 30px; background: #fff; text-align: center; box-shadow: 0 10px 24px rgba(20,20,40,.35); animation: pop .35s both; }
+  .advert small { font-size: .8125rem; color: #4b5563; font-weight: 500; }
+  .advert b { font-size: 1.35rem; line-height: 1.25; font-weight: 700; }
+  .advert svg { width: 110px; height: auto; flex: none; }
+  .said .row2 { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+  .said .row2 > div { flex: 1; min-width: 0; }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; line-height: 1.3; }
+  .said .caption { flex: none; min-height: 4.6em; font-size: .92rem; line-height: 1.45; overflow-wrap: break-word; }
+  .said .bubble.small { width: 62px; height: 62px; }
+  .said .choices { min-height: 154px; align-content: end; gap: 6px; }
+  .said .choices button { min-height: 44px; padding-block: 6px; }
+  /* Choices already made are marked in blue. None of them is dangerous. */
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (min-width: 620px) { .said .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 62px; align-content: stretch; } .said .choices > :only-child { grid-column: 1 / -1; text-align: center; } .said .caption { min-height: 3em; font-size: 1.02rem; } .said .bubble.small { width: 78px; height: 78px; } .tag { font-size: .95rem; padding: 9px 14px 8px; } }
+  @media (max-width: 380px) { .said .caption { font-size: .86rem; } .said .bubble.small { width: 52px; height: 52px; } .said .choices button { font-size: .84rem; line-height: 1.3; } .tag { padding-inline: 6px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const SALIM = {hair: 'older', colour: '#3a3340', grey: true, skin: '#b9784c', shirt: '#0f766e', bg: '#ffd9a0', dots: '#f8c470'};
+const YOU = {hair: 'neat', colour: '#241c1a', skin: '#d89a6c', shirt: '#dfe8fb', bg: '#e2f3f5', dots: '#e2f3f5'};
+const NOSE = '<path d="M101 104';
+const BARBER = () => FACE(SALIM, 'kind', 'wave', 'small').replace(NOSE, '<path d="M76 130q12-9 24 0 12-9 24 0-12 10-24 3-12 7-24-3z" fill="#3a3340"/>' + NOSE);
+/* The reader in the mirror: the same face from start to end. Only the expression moves a little. */
+const REFLECTION = (() => {
+  const beard = '<path d="M56 116q2 49 44 52 42-3 44-52-10 16-22 11-10-6-22-4-12-2-22 4-12 5-22-11z" fill="#241c1a" opacity=".3"/>';
+  return COMIC(YOU).replace(/^<svg viewBox="0 0 200 200"/, '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet"')
+    .replace(/<path d="M0 0h200v200H0z"[\s\S]*?<\/g>/, '').replace(NOSE, beard + NOSE);
+})();
+
+const INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const BOTTLE = (x, y, c, h = 46) => `<g transform="translate(${x} ${y})" ${INK}><rect x="-12" y="${-h}" width="24" height="${h}" rx="6" fill="${c}"/><rect x="-6" y="${-h - 12}" width="12" height="12" fill="#f8fafc"/></g>`;
+/* The shop wall, 1000 by 360. */
+const WALL = `<svg viewBox="0 0 1000 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="1000" height="360" fill="#cfe3df"/>
+  <path d="M0 70h1000M0 140h1000M0 210h1000M0 280h1000M90 0v360M190 0v360M810 0v360M910 0v360" stroke="#bcd6d1" stroke-width="3" fill="none"/>
+  <path d="M40 180h190M770 180h190" stroke="#8a5a32" stroke-width="10"/>
+  ${BOTTLE(75, 175, '#f08a5d')}${BOTTLE(112, 175, '#7cc4ff', 62)}${BOTTLE(150, 175, '#ffd65c', 38)}${BOTTLE(810, 175, '#86c98a', 56)}${BOTTLE(850, 175, '#e7a1c4', 40)}
+  <g ${INK} fill="none"><circle cx="905" cy="255" r="13"/><circle cx="940" cy="255" r="13"/><path d="M912 244l26-50M933 244l-26-50"/></g>
+  <g ${INK}><rect x="208" y="30" width="26" height="110" rx="13" fill="#fff"/><path d="M210 56l22-16M210 84l22-16M210 112l22-16" stroke="#d94f3d" stroke-width="8" fill="none"/></g>
+  <rect y="300" width="1000" height="60" fill="#a8693c"/><rect y="300" width="1000" height="10" fill="#c99a62"/></svg>`;
+const CHAIR = '<svg class="chair" viewBox="0 0 200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M14 0h34l-48 70V36zM176 0h16l-40 58h-16z" fill="#fff" opacity=".55"/><rect x="38" y="152" width="124" height="70" rx="26" fill="#a23b32" stroke="#14203f" stroke-width="3"/></svg>';
+const PHONEFACE = '<svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" rx="12" fill="#ffe3c2"/><g fill="none" stroke="#14203f" stroke-width="3" stroke-linecap="round"><path d="M26 32q12-12 24 0q-12 12-24 0zM70 32q12-12 24 0q-12 12-24 0z" fill="#fff"/><path d="M28 48q10 7 20 0M72 48q10 7 20 0"/></g><g fill="#14203f"><circle cx="38" cy="32" r="4"/><circle cx="82" cy="32" r="4"/></g></svg>';
+
+const SCENE = `<div class="shop">${WALL}<span class="bill" id="bill">Haircut Rs. 150</span><div class="advert" id="advert"><small>Advert on your phone, this morning</small>${PHONEFACE}<b>Tired eyes?<br>People notice.</b><small>Sponsored</small></div><div class="mirror" id="mirror" role="img" aria-label="Your reflection in the barber’s mirror" hidden>${CHAIR}<div class="me bubble-art" id="me">${REFLECTION}</div></div></div>
+  <div class="foot said"><div class="row2 quiet" id="row2">${BARBER()}<div><b class="who2" id="name"></b><div class="caption" id="caption"></div></div></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: each note turned over. */
+const W = (x, y, size, t, fill = '#111827', extra = SEMI) => TEXT(x, y, size, t, fill, extra);
+const LINE = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const BACK = (y, name, price, worry, jar) => BOX(352, y, 430, 138, '#fff3a6', 10, 'stroke="#c9a227" stroke-width="3"') + jar(468, y + 112) + W(530, y + 48, 34, name, '#111827', BOLD) + W(530, y + 88, 32, price) + W(530, y + 122, 26, 'for “' + worry + '”', '#5f5410', '');
+const PICTURE = BOX(0, 0, 800, 600, '#cfe3df', 0)
+  + BOX(18, 18, 314, 434, '#e2f3f5', 26, 'stroke="#8a5a32" stroke-width="14"')
+  + BOX(66, 368, 218, 76, '#a23b32', 30, LINE)
+  + `<g class="bubble-art" transform="translate(25 145) scale(1.5)">${REFLECTION.replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/<path class="sweat"[^>]*\/>/, '')}</g>`
+  + W(175, 72, 30, 'Same face', '#111827', MID + ' ' + BOLD)
+  + BACK(18, 'Eye gel', 'Rs. 1,250', 'tired eyes', (x, y) => `<g ${LINE}><rect x="${x - 26}" y="${y - 84}" width="52" height="84" rx="14" fill="#7cc4ff"/><rect x="${x - 12}" y="${y - 100}" width="24" height="18" fill="#fff"/></g>`)
+  + BACK(166, 'Glow cream', 'Rs. 1,450', 'dull skin', (x, y) => `<g ${LINE}><rect x="${x - 40}" y="${y - 58}" width="80" height="58" rx="14" fill="#f6b26b"/><rect x="${x - 40}" y="${y - 78}" width="80" height="22" rx="6" fill="#fff"/></g>`)
+  + BACK(314, 'Beard serum', 'Rs. 1,200', 'dry beard', (x, y) => `<g ${LINE}><rect x="${x - 24}" y="${y - 66}" width="48" height="66" rx="10" fill="#86c98a"/><path d="M${x - 8} ${y - 66}v-14h16v14" fill="#fff"/><circle cx="${x}" cy="${y - 90}" r="12" fill="#2563eb"/></g>`)
+  + BOX(18, 472, 764, 112, '#fff', 14, 'stroke="#2563eb" stroke-width="4"')
+  + W(420, 518, 30, 'The company’s sales card', '#1d4ed8', MID + ' ' + BOLD)
+  + W(420, 562, 30, '1. Worry   2. Dream   3. Group', '#111827', MID + ' ' + SEMI);
+
+const ROUNDS = [
+  {key: 'r1', price: 1250, tag: 'Tired eyes', mood: 'unsure', line: 'Tired eyes, sir. At a wedding, people notice. This eye gel is Rs. 1,250.',
+    answer: 'Before? Well, you did not mention it. I just saw it and said.', tip: ['Fear', 'A problem you had not noticed now seems to need an answer.'], what: 'the eye gel'},
+  {key: 'r2', price: 1450, tag: 'Dull skin', mood: 'unsure', line: 'Your skin is a little dull. With this cream, Rs. 1,450, you will shine in the photos like the groom.',
+    answer: 'You never complained, no. It is a nice cream, if you want one.', tip: ['Desire', 'You are shown a happy life, and the product seems to be the way in.'], what: 'the glow cream'},
+  {key: 'r3', price: 1200, tag: 'Dry beard', mood: 'sad', line: 'Dry beard. Smart men around here all use this serum now. Rs. 1,200.',
+    answer: 'Was it bothering you? Maybe not. Many customers take it, that is all.', tip: ['Identity', '“People like us buy this” makes a product feel like part of belonging.'], what: 'the beard serum'},
+];
+
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/fear-desire-identity-based-selling/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as the chat goes on.',
+  hello: {title: 'A haircut before the wedding.', text: ['Your cousin gets married this week. You have come for a Rs. 150 haircut with Salim, your friendly barber.', 'You will choose how to answer. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    let spent = 0, bought = 0;
+    const next = label => x.choose([[label, 1]]);
+    const face = m => { x.$('me').dataset.mood = m; };
+    const you = text => { x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+    const salim = async text => { x.$('row2').classList.remove('quiet'); x.$('name').textContent = 'Salim'; await x.speak(text); };
+    x.scene(SCENE); face('kind');
+    you('While you wait, an advert comes up on your phone.');
+    await next('Put the phone away and sit');
+    x.$('advert').remove(); x.$('mirror').hidden = false;
+    await salim('Sit, sit! A wedding haircut. I will make you look very smart.');
+    await next('Look in the mirror');
+    for (let i = 0; i < ROUNDS.length; i++) {
+      const r = ROUNDS[i];
+      await salim(r.line);
+      x.$('mirror').insertAdjacentHTML('beforeend', `<span class="tag t${i + 1}" id="tag${i + 1}">${r.tag}</span>`);
+      x.pop(); face(r.mood); x.trick(...r.tip);
+      const c = await x.choose([[`Buy it, ${RS(r.price)}`, 'buy'], ['Was this a problem before I sat down?', 'ask'], ['Only the haircut, please', 'keep']]);
+      const tag = x.$('tag' + (i + 1));
+      if (c === 'buy') {
+        spent += r.price; bought++;
+        x.$('bill').textContent = `Haircut Rs. 150 + creams ${RS(spent)}`;
+        tag.insertAdjacentHTML('beforeend', '<small>bought</small>');
+        log[r.key] = `You bought ${r.what}.`;
+        await salim('Good choice. I will keep it at the counter for you.');
+      } else if (c === 'ask') {
+        tag.classList.add('asked'); tag.insertAdjacentHTML('beforeend', '<small>new?</small>');
+        log[r.key] = 'You asked if it was a problem before.';
+        face('kind');
+        await salim(r.answer);
+      } else {
+        log[r.key] = 'You kept to the haircut.';
+        await salim('No problem at all. Haircut it is.');
+      }
+      await next('Carry on');
+    }
+    x.$('name').textContent = '';
+    you(spent ? `Haircut done. You pay ${RS(150 + spent)}. The three notes are still on the mirror.` : 'Haircut done. You pay Rs. 150. The three notes are still on the mirror.');
+    await next('See what was really going on');
+    return bought === 3 ? 'all' : bought ? 'some' : 'none';
+  },
+  reveal(how) {
+    const heads = {
+      none: ['You kept to the haircut, <em>and the face is the same.</em>', 'The notes can stay on your mind even when you buy nothing. Here they come off.'],
+      some: ['The notes came off. <em>The face is the same.</em>', 'A product you like is a fair thing to buy. It helps to know what made you want it.'],
+      all: ['Three worries, <em>and three creams to match.</em>', 'This is easy to do with a wedding close and a friendly person talking. Your face is just as it was.'],
+      skip: ['Three worries, <em>and three products to match.</em>', 'A Rs. 150 haircut can grow when each remark brings a new worry.'],
+    };
+    const acts = {
+      none: 'Next time too, you can say “only the haircut, please”. If a worry stays with you, look again tomorrow.',
+      some: 'Keep the bill and the packs. If a product causes a reaction, stop using it and see a doctor or pharmacist.',
+      all: 'Keep the bill. Ask politely if unopened packs can be returned. If a product causes a reaction, stop using it and see a doctor or pharmacist.',
+      skip: 'Before you pay for a new worry, ask: was this a problem before I heard about it? Then give it a day.',
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '22% 44%', zoom: 1.9,
+      spots: [
+        [372, 40, 'Fear', 'The advert said “Tired eyes? People notice.” So did the barber. You are shown a problem you may not have noticed.'],
+        [372, 188, 'Desire', 'The glow cream came with wedding photos where you shine. You are shown the life that seems to come with the product.'],
+        [372, 336, 'Identity', '“Smart men here all use it.” It says that people like you buy this.'],
+        [62, 528, 'The sales card', 'Salim is friendly, and he is following a company’s card. Some creams do help, and wanting to look good is fine.'],
+      ],
+      close: ['Ask one thing before you pay', 'Was this a problem before I heard about it? You can take the haircut and decide the rest tomorrow.'],
+      beats: [
+        ['The advert', 'It raised “tired eyes” before anyone in the shop did.'],
+        ['The first note', 'A worry arrived with a product ready for it.', 'r1'],
+        ['The second note', 'A happy picture was tied to a cream.', 'r2'],
+        ['The third note', 'Belonging was tied to a serum.', 'r3'],
+      ],
+      stop: 9,
+      act: {title: 'At the counter', text: acts[how], call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>
