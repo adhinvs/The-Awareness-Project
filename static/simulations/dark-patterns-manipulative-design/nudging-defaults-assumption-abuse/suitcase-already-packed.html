@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Suitcase That Came Half Packed</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .screen .foot { order: 2; }
+  .foot .total { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; font-size: .9rem; font-weight: 600; margin-bottom: 7px; line-height: 1.35; }
+  .foot .choices { min-height: 46px; }
+  .foot .choices button { text-align: center; }
+  .foot .choices button:first-child { background: #2563eb; color: #fff; }
+  .foot .choices:has(> :nth-child(2)) { grid-template-columns: 1fr 1fr; }
+  .foot .choices button { min-height: 50px; padding: 6px 8px; line-height: 1.3; }
+  .air { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 8px; background: #cfe9fb; }
+  .air > .hall { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .air > :not(.hall) { position: relative; }
+  .clerk { display: flex; align-items: center; gap: 10px; width: min(560px, 100%); margin: 0 auto; }
+  .clerk .bubble { width: 76px; height: 76px; }
+  .say { position: relative; flex: 1; min-width: 0; background: #fff; border-radius: 14px; padding: 7px 11px; box-shadow: 0 3px 10px rgba(20,40,90,.2); }
+  .say::before { content: ''; position: absolute; left: -7px; top: 50%; margin-top: -7px; border: 7px solid transparent; border-left: 0; border-right-color: #fff; }
+  .say b { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; }
+  .say .caption { flex: none; min-height: 4.2em; font-size: .9rem; line-height: 1.4; }
+  .bagarea { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  .handle { width: 90px; height: 18px; flex: none; border: 7px solid #5b3417; border-bottom: 0; border-radius: 16px 16px 0 0; }
+  .case { width: min(560px, 100%); background: #9a5b2c; border: 4px solid #5b3417; border-radius: 20px; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; animation: pop .35s both; }
+  .item { display: grid; justify-items: center; align-content: center; gap: 0; min-height: 96px; padding: 4px 3px; border-radius: 12px; border: 2px solid #e7c392; background: #fff6e6; color: #111827; line-height: 1.25; text-align: center; }
+  .item svg { width: 40px; height: 40px; transition: transform .25s; }
+  .item b { font-size: .84rem; font-weight: 600; }
+  .item small { font-size: .8125rem; color: #4b5563; }
+  .item u { font-size: .8125rem; color: #6b7280; }
+  .item.out { border-style: dashed; background: #e9edf5; border-color: #8b95aa; }
+  .item.out svg { opacity: .35; transform: translateY(-4px) rotate(-12deg); }
+  .item.out u { color: #1d4ed8; font-weight: 600; }
+  .shut { opacity: 1; }
+  .bagart { display: block; width: min(330px, 100%); max-height: 100%; min-height: 0; animation: rise .4s both; }
+  .book { width: min(420px, 100%); margin: auto; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(20,40,90,.28); color: #111827; }
+  .book h4 { margin: 0; padding: 9px 14px; background: #1d4ed8; color: #fff; font-size: .92rem; font-weight: 600; }
+  .book div { padding: 10px 14px; }
+  .book p { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; line-height: 1.5; }
+  .book p.tick { font-size: .8125rem; color: #6b7280; }
+  .book p.sum { border-top: 1px solid #d6e2fb; margin-top: 6px; padding-top: 6px; font-weight: 600; font-size: 1.05rem; }
+  #middle .book { margin: 0 0 4px; border: 1px solid #d6e2fb; }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (min-width: 620px) {
+    .case { grid-template-columns: repeat(4, 1fr); width: min(720px, 100%); }
+    .item { min-height: 150px; }
+    .item svg { width: 66px; height: 66px; }
+    .clerk .bubble { width: 108px; height: 108px; }
+    .say .caption { font-size: 1.02rem; min-height: 3em; }
+    .bagart { width: 420px; }
+  }
+  @media (max-width: 380px) {
+    .item { min-height: 92px; }
+    .item svg { width: 32px; height: 32px; }
+    .clerk .bubble { width: 62px; height: 62px; }
+    .clerk { gap: 9px; }
+  }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const CLERK = {hair: 'side', colour: '#2a1d18', skin: '#c98d60', shirt: '#1f4e8c', tie: '#e4772f', bg: '#ffd65c', dots: '#f5b92e'};
+const FARE = 8600;
+const INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+/* Drawn things, 80 by 80. */
+const DRAW = {
+  ins: `<g ${INK}><path d="M8 40q4-32 32-32t32 32q-8-8-16 0-8-8-16 0-8-8-16 0-8-8-16 0z" fill="#2563eb"/><path d="M40 40v24q0 10-10 8" fill="none"/></g>`,
+  seat: `<g ${INK} fill="#7b4fb8"><path d="M10 14q10-6 14 2l6 32h8v12H18z"/><path d="M42 14q10-6 14 2l6 32h8v12H50z"/><path d="M20 60v12M34 60v12M52 60v12M66 60v12" fill="none"/></g>`,
+  gift: `<g ${INK}><rect x="18" y="20" width="44" height="52" rx="8" fill="#e4772f"/><rect x="14" y="14" width="52" height="10" rx="4" fill="#ffd27a"/><path d="M33 8h14" fill="none"/><path d="M40 62q-22-13-12-24 7-6 12 3 5-9 12-3 10 11-12 24z" fill="#fff"/></g>`,
+  num: `<g ${INK}><path d="M40 4q-12 6-8 18" fill="none"/><path d="M22 28l18-10 18 10v44q0 4-4 4H26q-4 0-4-4z" fill="#ffd65c"/><circle cx="40" cy="31" r="4" fill="#fff"/><path d="M32 44q2 18 18 22l4-7-8-5-3 3q-5-2-6-7l3-3-3-8z" fill="#15803d"/></g>`,
+};
+const ART = k => `<svg viewBox="0 0 80 80" aria-hidden="true">${DRAW[k]}</svg>`;
+const EXTRAS = [['ins', 'Insurance', 640], ['seat', 'Seats', 450], ['gift', 'Donation', 50], ['num', 'Your number', 0]];
+const price = p => p ? RS(p) : 'Share for offers';
+
+/* The airport hall, in the morning. */
+const HALL = `<svg class="hall" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="1000" height="440" fill="#dbeefd"/><rect x="40" y="30" width="920" height="230" rx="14" fill="#a9dbfb" stroke="#5b7ba6" stroke-width="8"/>
+  <circle cx="880" cy="92" r="30" fill="#ffd65c"/><path d="M270 30v230M500 30v230M730 30v230" stroke="#5b7ba6" stroke-width="6"/>
+  <path d="M560 190h220q34 0 40-14t-30-18l-60-2-60-58h-28l30 58-80 2-28-34h-20l18 48z" fill="#fff" stroke="#5b7ba6" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M90 100q30-30 62-6 34-10 40 16H90z" fill="#fff"/><rect y="260" width="1000" height="180" fill="#e8d3b4"/>
+  <path d="M0 330h1000M0 392h1000" stroke="#d3b98f" stroke-width="3"/><rect y="404" width="1000" height="36" fill="#1f4e8c"/></svg>`;
+/* The suitcase from outside: half packed, or zipped. */
+const BAG = zipped => `<svg class="bagart" viewBox="0 0 330 200" role="img" aria-label="${zipped ? 'A zipped suitcase' : 'A suitcase, already half packed'}">
+  <g ${INK}><path d="M128 ${zipped ? 58 : 80}V${zipped ? 30 : 52}q0-12 12-12h50q12 0 12 12v28" fill="none" stroke-width="10"/>
+  ${zipped ? '' : '<path d="M40 100L58 30h214l18 70z" fill="#7a4420"/><path d="M70 96q-6-34 22-34 8 16 34 20l-6 18z" fill="#d94f70"/><path d="M150 100l6-30h52l8 30z" fill="#2563eb"/><path d="M228 98q0-28 24-26t20 28z" fill="#15803d"/>'}
+  <rect x="24" y="${zipped ? 56 : 92}" width="282" height="${zipped ? 132 : 96}" rx="20" fill="#a8642f"/>
+  <path d="M84 ${zipped ? 56 : 92}v${zipped ? 132 : 96}M246 ${zipped ? 56 : 92}v${zipped ? 132 : 96}" stroke="#6d3d1a" stroke-width="12"/>
+  <path d="M36 ${zipped ? 122 : 118}h258" fill="none" stroke="#ffd27a" stroke-dasharray="6 6"/>
+  ${zipped ? '<path d="M270 122v18" fill="none"/><rect x="262" y="140" width="16" height="22" rx="4" fill="#ffd65c"/>' : ''}</g></svg>`;
+
+const BOOKING = (gone = {}) => {
+  const total = FARE + EXTRAS.reduce((a, [k, , p]) => a + (gone[k] ? 0 : p), 0);
+  const row = ([k, name, p]) => `<p class="tick"><span>${gone[k] ? '&#9744;' : '&#9745;'} ${k === 'ins' ? 'Travel insurance' : k === 'seat' ? 'Chosen seats' : k === 'num' ? 'Share my number for offers' : name}</span><span>${p ? RS(gone[k] ? 0 : p) : 'free'}</span></p>`;
+  return `<div class="book"><h4>Flights for two. Practice booking</h4><div><p><span>Fare, two tickets</span><span>${RS(FARE)}</span></p>${EXTRAS.map(row).join('')}<p class="sum"><span>To pay</span><span>${RS(total)}</span></p></div></div>`;
+};
+
+/* The reveal: the suitcase opened flat. */
+const WORD = (x, y, t, size = 28, fill = '#111827') => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+function PICTURE(tags) {
+  const part = (x, y, k, name) => {
+    const t = tags[k], fill = t === 'You packed' ? '#bbf7d0' : t === 'Taken out' ? '#e5e7eb' : '#fde68a';
+    return BOX(x, y, 338, 222, '#fff6e6', 16) + `<g transform="translate(${x + 112} ${y + 6}) scale(1.45)"${t === 'Taken out' ? ' opacity=".35"' : ''}>${DRAW[k]}</g>`
+      + WORD(x + 169, y + 155, name) + BOX(x + 58, y + 168, 222, 42, fill, 21, t === 'Taken out' ? 'stroke="#6b7280" stroke-width="3" stroke-dasharray="7 6"' : '') + WORD(x + 169, y + 198, t, 26);
+  };
+  return BOX(0, 0, 800, 600, '#9fd4f5', 0)
+    + BOX(120, 14, 560, 66, '#fff', 14, 'stroke="#14203f" stroke-width="3"') + WORD(400, 57, 'Tickets: You packed')
+    + BOX(26, 98, 370, 486, '#9a5b2c', 24, 'stroke="#5b3417" stroke-width="6"') + BOX(404, 98, 370, 486, '#9a5b2c', 24, 'stroke="#5b3417" stroke-width="6"')
+    + part(42, 112, 'ins', 'Insurance ' + RS(640)) + part(420, 112, 'gift', 'Donation ' + RS(50))
+    + part(42, 346, 'seat', 'Seats ' + RS(450)) + part(420, 346, 'num', 'Your number')
+    + `<path d="M400 296v26" stroke="#14203f" stroke-width="3"/>` + BOX(341, 320, 118, 36, '#fff', 6, 'stroke="#14203f" stroke-width="3"') + TEXT(400, 345, 24, 'remove', '#6b7280', MID + ' text-decoration="underline"');
+}
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/nudging-defaults-assumption-abuse/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Two flight tickets for your parents.', text: ['You are Bhavna. You are about to book, and the booking will turn into a suitcase at a check-in desk.', 'You can take things out until you hand it over. It is only practice, and you can skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const gone = {}, packed = {};
+    let opened = false, first = true;
+    const out = () => EXTRAS.filter(([k]) => gone[k]);
+    const total = () => FARE + EXTRAS.reduce((a, [k, , p]) => a + (gone[k] ? 0 : p), 0);
+    const clerk = (mood, text) => { x.mood(mood); return x.speak(text); };
+
+    x.scene(`<div class="foot"><div class="choices" id="choices"></div></div><div class="air">${HALL}${BOOKING()}</div>`);
+    x.say('The booking screen. Fare ' + RS(FARE) + '. To pay ' + RS(total()) + '.');
+    await x.choose([['Continue', 1]]);
+    log.book = 'You tapped Continue.';
+    await x.lapse('Your booking is now a suitcase', 'It arrives half packed.');
+
+    x.scene(`<div class="foot"><div class="total"><span>Tickets and extras</span><span id="total"></span></div><div class="choices" id="choices"></div></div>
+      <div class="air">${HALL}<div class="clerk">${FACE(CLERK, 'kind', 'wave', '')}<div class="say"><b>Check-in clerk</b><div class="caption" id="caption"></div></div></div><div class="bagarea" id="bag"></div></div>`);
+    const sum = () => { x.$('total').textContent = 'To pay ' + RS(total()); };
+    const tell = () => { log.take = out().length ? `You took out ${out().length} of 4.` : 'You left all four in.'; };
+    const closed = zipped => { x.$('bag').innerHTML = BAG(zipped); };
+    const inside = () => {
+      x.$('bag').innerHTML = `<div class="handle" aria-hidden="true"></div><div class="case">${EXTRAS.map(([k]) => `<button class="item" data-k="${k}"></button>`).join('')}</div>`;
+      x.$('bag').querySelectorAll('.item').forEach(b => {
+        const [k, name, p] = EXTRAS.find(e => e[0] === b.dataset.k);
+        const paint = () => { b.className = 'item' + (gone[k] ? ' out' : ''); b.innerHTML = `${ART(k)}<b>${name}</b><small>${gone[k] ? 'Taken out' : price(p)}</small><u>${gone[k] ? 'put back' : 'remove'}</u>`; };
+        b.paint = paint; paint();
+        b.onclick = () => {
+          gone[k] = !gone[k]; if (!gone[k]) packed[k] = true;
+          paint(); sum(); tell(); x.pop();
+          if (gone[k]) { x.trick('Taking it out', 'The way out is often small. Look for “remove” next to each extra.'); clerk('unsure', first ? 'Oh. You found the little word. Yes, you can take that out.' : 'Out it comes.'); first = false; }
+          else clerk('kind', 'Back in it goes. That is your choice.');
+        };
+      });
+    };
+
+    sum(); closed(false);
+    x.trick('Already packed', 'A ticked box puts a thing in your bag before you say anything.');
+    await clerk('kind', 'Good morning. Your bag is ready. Shall I take it?');
+    let c = await x.choose([['Zip it and go', 'zip'], ['Open it and look', 'open']]);
+    for (;;) {
+      if (c === 'open') {
+        inside();
+        if (!opened) { opened = true; log.open = 'You opened it and looked.'; tell(); clerk('unsure', 'Oh! You are looking inside? Of course. Please take your time.'); }
+        else clerk('kind', 'Of course. Have another look.');
+        x.trick('Who chose this?', 'Tap a thing to take it out, or to put it back.');
+        do {
+          c = await x.choose(out().length < 4 ? [['Zip it and go', 'zip'], ['Take all four out', 'all']] : [['Zip it and go', 'zip']]);
+          if (c === 'all') {
+            EXTRAS.forEach(([k]) => { gone[k] = true; });
+            x.$('bag').querySelectorAll('.item').forEach(b => b.paint()); sum(); tell(); x.pop();
+            clerk('unsure', 'All four? Very well. They are out.');
+          }
+        } while (c !== 'zip');
+      }
+      closed(true);
+      x.trick('Still your bag', 'You can open it again until you hand it over.');
+      await clerk('kind', 'All zipped. You can still open it before I take it.');
+      c = await x.choose([['Hand it over', 'give'], ['Open it again', 'open']]);
+      if (c === 'give') break;
+    }
+    log.end = 'You handed it over. To pay: ' + RS(total()) + '.';
+    await clerk('kind', opened ? 'Thank you. Have a good flight.' : 'Thank you. I will take it just as it is.');
+    await x.choose([['See inside the suitcase', 1]]);
+    this.state = {gone: {...gone}, packed: {...packed}, total: total()};
+    return !opened ? 'zipped' : !out().length ? 'looked' : out().length === 4 ? 'none' : 'some';
+  },
+  reveal(how) {
+    const {gone, packed, total} = how === 'skip' ? {gone: {}, packed: {}, total: FARE + 1140} : this.state;
+    const tags = {}, state = {};
+    EXTRAS.forEach(([k]) => {
+      tags[k] = gone[k] ? 'Taken out' : packed[k] ? 'You packed' : 'Packed for you';
+      state[k] = gone[k] ? 'You took it out.' : packed[k] ? 'You took it out, then chose to put it back.' : how === 'skip' ? 'It arrives ticked.' : 'It stayed in.';
+    });
+    const heads = {
+      zipped: ['Your bag left <em>with things you did not pick.</em>', `You would pay ${RS(total)}. Zipping up a ready bag is easy, and it is how a ticked box works.`],
+      looked: ['You looked, <em>and left them in.</em>', `You would pay ${RS(total)}. Some extras may be worth having. Now you have seen that they were packed before you chose.`],
+      some: ['You chose <em>what stays in your bag.</em>', `You would pay ${RS(total)}. Keeping one thing and dropping another is a fair choice.`],
+      none: ['You took out <em>everything packed for you.</em>', `You would pay ${RS(total)}, the fare alone. You can still add anything you want yourself.`],
+      skip: ['Part of this bag <em>was packed for you.</em>', `The fare is ${RS(FARE)}. With ticked extras left in, the total becomes ${RS(total)}.`],
+    };
+    const acts = {
+      zipped: 'On your next booking, stop at the summary. Read each line and untick what you did not mean to choose.',
+      looked: 'Ask of each extra: would I have added this myself? Keep it if the answer is yes.',
+      some: 'Read the summary once more before paying. The total should match what you chose.',
+      none: 'Check the total on the payment screen too. It should still be the fare alone.',
+      skip: 'Before you pay for anything, read the summary line by line. Keep only what you want.',
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE(tags), from: '50% 57%', zoom: 2,
+      spots: [
+        [66, 136, 'The insurance', 'Travel insurance can be a good thing to have. But the box was ticked before anyone asked you. ' + state.ins],
+        [736, 136, 'The donation tin', 'Giving is kind. It is still your money, so the choice to give should be yours. ' + state.gift],
+        [736, 370, 'The tag with your number', 'A ticked box let the site share it with partners for offers. It added no rupees, so it was easy to miss. ' + state.num],
+        [400, 282, 'The tiny “remove”', 'The way out was there. It was just much smaller than the button to continue.'],
+      ],
+      close: ['Who chose it?', 'Not every default is bad. Some help you, like a lock that switches on by itself. The question is who chose. Before you pay, read each line of the booking summary.'],
+      middle: el => { el.innerHTML = `<h3>Back on the booking screen</h3><p>The same things, as lines with ticks.</p>${BOOKING(gone)}`; },
+      beats: [
+        ['The booking', 'Extras sat below the fare, already ticked.', 'book'],
+        ['The open suitcase', 'Each extra can be read and judged on its own.', 'open'],
+        ['Taking things out', 'A small “remove” undoes a default.', 'take'],
+        ['The check-in desk', 'Once it is paid, changing it can take more work.', 'end'],
+      ],
+      stop: 9,
+      act: {title: 'Check the summary first', text: acts[how], call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>
