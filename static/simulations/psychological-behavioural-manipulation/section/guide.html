@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Quick Guide to This Section</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .show { position: relative; height: 392px; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #1d4ed8, #172a63 60%, #0b1433); color: #fff; }
+  .show :focus-visible { outline-color: #fff !important; }
+  .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 16px 14px; animation: fade .5s both; }
+  .slide h3 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
+  .slide > p { text-align: center; color: #e3ebff; font-size: .95rem; text-wrap: balance; }
+  .slide .btn { width: 100%; max-width: 320px; margin: 0 auto; }
+  .show .go { background: #fff; color: #1d4ed8; } .show .go:hover { background: #dbe7ff; }
+  .show .ghost { border-color: #93b4fb; color: #fff; } .show .ghost:hover { background: rgba(255,255,255,.12); }
+
+  /* Sneha's day: one drawn moment on each slide, with her comic head standing in it. */
+  .slide { gap: 10px; padding: 12px; }
+  .slide h3 { font-size: 1.12rem; }
+  .scene { position: relative; width: 100%; max-width: 420px; aspect-ratio: 360 / 200; margin: 0 auto; flex: none; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+  .scene.arc { max-width: 300px; }
+  .scene > svg { display: block; width: 100%; height: 100%; }
+  .scene .bubble { position: absolute; height: auto; aspect-ratio: 1; border-width: 3px; }
+  .scene .add { opacity: 0; transition: opacity .4s; }
+  .scene .add.on { opacity: 1; }
+  .drift { animation: drift 7s ease-in-out infinite alternate; }
+  .rise { animation: rise 2.6s ease-in-out infinite; }
+  .fall { animation: fall .7s linear infinite; }
+  .buzz { transform-box: fill-box; transform-origin: center; animation: buzz 2.2s ease-in-out infinite; }
+  .glow { animation: glow 2.4s ease-in-out infinite; }
+  @keyframes drift { to { transform: translateX(16px); } }
+  @keyframes rise { from { transform: translateY(3px); opacity: .2; } 50% { opacity: .9; } to { transform: translateY(-7px); opacity: 0; } }
+  @keyframes fall { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
+  @keyframes buzz { 0%, 70%, 100% { transform: none; } 75%, 85% { transform: rotate(-9deg); } 80%, 90% { transform: rotate(9deg); } }
+  @keyframes glow { 50% { opacity: .55; } }
+
+  .tiles { width: 100%; max-width: 420px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .tile { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 14px; background: rgba(255,255,255,.08); color: #fff; font-weight: 600; font-size: .9rem; line-height: 1.25; text-decoration: none; transition: background .4s, color .4s, border-color .4s; }
+  a.tile:hover { border-color: #fff; color: #fff; }
+  .tile small { display: block; font-size: .84rem; font-weight: 500; opacity: .85; }
+  .tile::after { content: '\203A'; margin-left: auto; font-size: 1.4rem; }
+  .tile.on, a.tile.on:hover { background: #fde68a; border-color: #fde68a; color: #5b2f06; }
+
+  .words { min-height: 5.8em; padding: 14px 2px 4px; font-size: 1.05rem; font-weight: 500; line-height: 1.5; text-wrap: pretty; }
+  .player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .player button { min-height: 44px; }
+  .player .main { min-width: 104px; padding: 0 18px; border: 0; border-radius: 999px; background: #2563eb; color: #fff; font-weight: 600; font-size: .92rem; }
+  .player .main:hover { background: #1d4ed8; }
+  .player .side { padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--raise); font-weight: 500; font-size: .84rem; }
+  .player .next { border: 1.5px solid var(--blue); color: var(--link); font-weight: 600; }
+  .step { flex-basis: 100%; font-size: .84rem; color: var(--soft); }
+  .player .side:hover { border-color: var(--blue); }
+  .parts { display: flex; flex: 1 1 100%; }
+  .parts button { flex: 1; min-width: 0; min-height: 44px; padding: 0 2px; border: 0; background: none; }
+  .parts span { display: block; height: 7px; border-radius: 9px; background: var(--line); overflow: hidden; }
+  .parts b { display: block; width: 0; height: 100%; background: var(--blue); }
+  .parts button:hover span { box-shadow: 0 0 0 2px var(--link); }
+  .groups { display: grid; gap: 10px; margin-top: 22px; }
+  .group { padding: 14px 16px 8px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--raise); transition: border-color .4s; }
+  .group.now { border-color: var(--link); }
+  .group h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
+  .group p { color: var(--soft); font-size: .92rem; line-height: 1.5; }
+  .group ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  .group a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-top: 1px solid var(--line); color: var(--link); font-size: .94rem; font-weight: 500; line-height: 1.35; text-decoration: none; }
+  .group a::after { content: '\203A'; padding-left: 10px; font-size: 1.3rem; }
+  .group a:hover { text-decoration: underline; }
+  .group li.now a { font-weight: 700; background: color-mix(in srgb, var(--blue) 12%, transparent); padding: 0 8px; border-radius: 8px; }
+  @media (min-width: 620px) {
+    .groups { grid-template-columns: 1fr 1fr; }
+    .slide h3 { font-size: 1.35rem; }
+    .words { min-height: 3.6em; }
+    .parts { flex: 1 1 240px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .show *, .group { animation: none !important; transition: none !important; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<div class="frame">
+  <div class="show" id="show"></div>
+  <p class="words" id="words" hidden></p>
+  <div class="player" id="player" hidden>
+    <button class="main" id="play">Pause</button>
+    <button class="side next" id="next">Skip this part</button>
+    <button class="side" id="again">Restart</button>
+    <button class="side" id="sound">Sound: on</button>
+    <div class="parts" id="parts"></div>
+    <p class="step" id="step"></p>
+  </div>
+  <div class="groups" id="groups"></div>
+</div>
+<script>
+const PAGE = '/docs/psychological-behavioural-manipulation/', VOICE = '/simulations/psychological-behavioural-manipulation/section/voice/';
+const SNEHA = {hair: 'long', colour: '#2b1b17', skin: '#d29562', shirt: '#0f766e', bg: '#ffd9a0', dots: '#f7c06a'};
+const NIKHIL = {hair: 'wavy', colour: '#241a16', skin: '#c2855a', shirt: '#5b6478', bg: '#cfe0ff', dots: '#a9c4ff', glasses: true};
+const FARAH = {hair: 'long', colour: '#3a2418', skin: '#e0a676', shirt: '#c2456b', bg: '#bfe7e0', dots: '#9ad6cc'};
+const SHOPMAN = {hair: 'side', colour: '#3b3340', skin: '#b97f55', shirt: '#b7791f', bg: '#d9ccff', dots: '#c0adfb'};
+
+/* ---------- The drawings, each 360 by 200 ---------- */
+const R = (x, y, w, h, fill, r = 0, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${more}/>`;
+const C = (cx, cy, r, fill, more = '') => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${more}/>`;
+const P = (d, fill = 'none', more = '') => `<path d="${d}" fill="${fill}" ${more}/>`;
+const T = (x, y, text, size = 19, fill = '#14203f') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" text-anchor="middle" fill="${fill}">${text}</text>`;
+const INK = 'stroke="#14203f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+/* Shown from sentence number "at" (counted from 0). */
+const ADD = (at, art) => `<g class="add" data-at="${at}">${art}</g>`;
+const ROOM = (wall, floor, y = 160) => R(0, 0, 360, 200, wall) + R(0, y, 360, 200 - y, floor) + P(`M0 ${y}h360`, 'none', 'stroke="#000" stroke-opacity=".18" stroke-width="3"');
+/* A wall clock that always shows the time in the heading. */
+const CLOCK = (x, y, h, m) => { const at = (turn, len) => `M${x} ${y}L${(x + len * Math.sin(turn * 2 * Math.PI)).toFixed(1)} ${(y - len * Math.cos(turn * 2 * Math.PI)).toFixed(1)}`;
+  return C(x, y, 17, '#fff', INK) + [0, .25, .5, .75].map(t => C((x + 13 * Math.sin(t * 2 * Math.PI)).toFixed(1), (y - 13 * Math.cos(t * 2 * Math.PI)).toFixed(1), 1.4, '#14203f')).join('') + P(at((h % 12 + m / 60) / 12, 8), 'none', INK.replace('2.5', '3.5')) + P(at(m / 60, 12), 'none', INK) + C(x, y, 2, '#d9482b'); };
+const CLOUD = (x, y, fill, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="drift" fill="${fill}"><circle cx="0" cy="6" r="11"/><circle cx="17" cy="0" r="15"/><circle cx="35" cy="7" r="10"/><rect x="0" y="6" width="35" height="11"/></g></g>`;
+const WIN = (x, y, w, h, sky, inside = '') => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${R(0, 0, w, h, sky)}${inside}</svg>` + R(x, y, w, h, 'none', 3, 'stroke="#fff" stroke-width="6"') + P(`M${x + w / 2} ${y}v${h}`, 'none', 'stroke="#fff" stroke-width="3"');
+const RAIN = (w, h) => `<g class="fall" stroke="#bfe0ff" stroke-width="2" stroke-linecap="round">${Array.from({length: 34}, (_, i) => `<path d="M${(i * 37) % w} ${(i * 23) % h}l-4 11"/>`).join('')}</g>`;
+const SAY = (x, y, w, text, tail = 0, fill = '#fff') => R(x, y, w, 30, fill, 15, INK) + (tail ? P(`M${x + w / 2 - 8} ${y + 29}l${tail * 10} 13 ${-tail * 10 + 16} -13`, fill, INK) : '') + T(x + w / 2, y + 21, text, 18);
+const STEAM = (x, y) => `<g class="rise" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"><path d="M${x} ${y}q-6-7 0-14t0-13M${x + 10} ${y}q-6-7 0-14t0-13"/></g>`;
+const UMBRELLA = P('M76 76q-30 4-36 34 18-10 36 0 18-10 36 0-6-30-36-34z', '#d9482b', INK) + P('M76 72v80q0 12-13 8', 'none', INK.replace('2.5', '4'));
+const JAR = x => R(x, 82, 46, 12, '#d9482b', 4, INK) + R(x - 4, 92, 54, 62, '#f8c24e', 10, INK) + R(x + 3, 108, 40, 26, '#fff', 4) + C(x + 23, 121, 8, '#5f9e3b');
+const PHOTO = (x, y, turn) => `<g transform="rotate(${turn} ${x + 27} ${y + 25})">${R(x, y, 56, 52, '#fff', 3, INK)}${R(x + 5, y + 5, 46, 22, '#8fd3ff')}${R(x + 5, y + 26, 46, 8, '#2b7fc4')}${R(x + 5, y + 34, 46, 9, '#f5d08a')}${C(x + 40, y + 13, 5, '#ffd34d')}</g>`;
+const MATE = (x, y, skin, shirt) => P(`M${x - 19} ${y + 42}q0-28 19-28t19 28z`, shirt) + C(x, y, 13, skin) + P(`M${x - 13} ${y - 3}q2-15 13-13t13 13q-13-7-26 0z`, '#231f2b') + C(x - 4, y + 1, 1.6, '#14203f') + C(x + 4, y + 1, 1.6, '#14203f') + P(`M${x - 4} ${y + 7}q4 3 8 0`, 'none', 'stroke="#14203f" stroke-width="1.5"');
+const FILE = (i, colour) => R(198 + (i % 2) * 6, 140 - i * 17, 82, 16, colour, 3, INK) + R(212 + (i % 2) * 6, 145 - i * 17, 30, 6, '#fff', 2);
+
+/* The ten moments, in the order of her day. art: the drawing. faces: [look, x, y, size, mood at each sentence]. */
+const DAY = [
+  {at: '6:30', head: 'Just one reply', group: 2, page: 'digital-wellbeing-human-cost-always-on-life', topic: 'Digital wellbeing',
+    alt: 'Dawn. Sneha is in bed, already answering a work message on her phone while her tea waits.',
+    faces: [[SNEHA, 46, 56, 82, ['kind', 'unsure', 'kind', 'unsure']]],
+    art: () => ROOM('#7d6aa8', '#5b4a7a') + WIN(228, 20, 108, 84, '#ffb59a', C(70, 84, 22, '#ffe08a') + R(0, 66, 108, 20, '#6b4f7a')) + CLOCK(190, 34, 6, 30)
+      + R(14, 70, 24, 102, '#8a5a3b', 8, INK) + R(30, 112, 82, 30, '#fff', 14, INK) + P('M36 140q60-20 120 4t74 2v34H36z', '#e8622c', INK) + P('M60 158q50-12 90 2', 'none', 'stroke="#ffb38a" stroke-width="5"')
+      + R(262, 142, 64, 40, '#8a5a3b', 5, INK) + R(280, 122, 24, 21, '#fff', 4, INK) + ADD(3, STEAM(286, 118))
+      + `<g class="buzz">${R(146, 104, 32, 52, '#14203f', 7)}${R(150, 110, 24, 38, '#9fe0ff', 3)}</g>` + ADD(1, SAY(132, 56, 108, 'Quick one?')) },
+  {at: '8:10', head: 'It cannot rain again', group: 0, page: 'broken-logic-you-use-on-yourself', topic: 'Broken logic',
+    alt: 'A cloudy morning. Sneha steps out of her door and leaves the umbrella behind.',
+    faces: [[SNEHA, 176, 62, 84, ['unsure', 'sure', 'kind', 'kind']]],
+    art: () => ROOM('#e9c79a', '#a98560') + R(24, 26, 126, 146, '#6b4a34', 4) + R(30, 32, 114, 140, '#5c3b2a') + CLOCK(322, 34, 8, 10)
+      + WIN(186, 14, 102, 46, '#8d9bb3', CLOUD(6, 8, '#cfd6e4', .9) + CLOUD(58, 14, '#b9c2d4', .9)) + P('M188 200q8-56 30-56h0q28 0 34 56z', '#0f766e')
+      + ADD(2, C(77, 114, 52, '#ffe58a', 'class="glow" opacity=".7"')) + UMBRELLA + ADD(1, SAY(258, 76, 88, '4 days!'))
+      + ADD(3, CLOUD(252, 130, '#5d6b85', 1.4) + P('M268 160l-4 11M284 162l-4 11M300 160l-4 11', 'none', 'stroke="#2b7fc4" stroke-width="3" stroke-linecap="round"')) },
+  {at: '8:45', head: 'The dearer jar', group: 0, page: 'mental-shortcuts-that-backfire', topic: 'Mental shortcuts',
+    alt: 'At a small shop, two jars of pickle look alike. One has a higher price.',
+    faces: [[SNEHA, 14, 68, 86, ['kind', 'unsure', 'sure', 'kind']]],
+    art: () => ROOM('#cfe3d2', '#8b6b4d', 168) + [0, 1, 2, 3, 4, 5, 6, 7].map(i => P(`M${i * 45} 0h45v20q-22 16-45 0z`, i % 2 ? '#fff' : '#d9482b')).join('') + CLOCK(52, 46, 8, 45)
+      + R(116, 154, 230, 12, '#8a5a3b', 3, INK) + R(126, 166, 10, 34, '#8a5a3b') + R(326, 166, 10, 34, '#8a5a3b') + JAR(152) + JAR(262)
+      + ADD(1, R(137, 36, 76, 30, '#fff', 8, INK) + T(175, 58, '₹ 90') + R(247, 36, 76, 30, '#fff', 8, INK) + T(285, 58, '₹ 120'))
+      + ADD(2, R(250, 76, 70, 84, 'none', 14, 'stroke="#1d4ed8" stroke-width="4" stroke-dasharray="8 6"') + C(322, 80, 14, '#1d4ed8') + P('M315 80l5 5 9-10', 'none', 'stroke="#fff" stroke-width="4"')) },
+  {at: '10:00', head: 'No hello', group: 0, page: 'cognitive-biases-decision-making-exploitation', topic: 'Cognitive biases',
+    alt: 'At the office, a new colleague wearing headphones works without looking up. Sneha decides he is rude.',
+    faces: [[SNEHA, 20, 70, 84, ['kind', 'push', 'unsure']], [NIKHIL, 252, 64, 82, ['unsure']]],
+    art: () => ROOM('#dbe6f4', '#8d99ae', 166) + WIN(130, 18, 92, 66, '#b7c6dc', CLOUD(12, 18, '#eef2f8') + CLOUD(58, 34, '#dde4ef', .7)) + CLOCK(324, 32, 10, 0)
+      + R(6, 150, 150, 10, '#a87b50', 3, INK) + R(204, 150, 150, 10, '#a87b50', 3, INK) + R(20, 160, 9, 40, '#6d4f36') + R(330, 160, 9, 40, '#6d4f36')
+      + P('M262 104q-4-52 31-52t31 52', 'none', 'stroke="#14203f" stroke-width="7"') + R(96, 116, 50, 34, '#475a8c', 4, INK) + R(210, 116, 50, 34, '#475a8c', 4, INK)
+      + ADD(1, SAY(72, 38, 68, 'Rude!', -1)) + ADD(2, T(180, 116, 'Why?', 18, '#1d4ed8')) },
+  {at: '11:30', head: 'Is that clear?', group: 3, page: 'manipulation-that-only-works-in-crowds', topic: 'Crowds',
+    alt: 'In a meeting, everyone looks calm. Sneha has a question but nods with the rest.',
+    faces: [[SNEHA, 140, 106, 78, ['kind', 'kind', 'unsure', 'kind']]],
+    art: () => ROOM('#efe4d3', '#9b7a5b', 168) + R(112, 12, 136, 66, '#fff', 6, INK) + P('M128 62l26-18 24 8 24-24 28 10', 'none', 'stroke="#2563eb" stroke-width="5"') + CLOCK(330, 30, 11, 30)
+      + MATE(32, 104, '#d99a6c', '#7a4bb0') + MATE(78, 92, '#b97f55', '#2f6fb0') + MATE(122, 84, '#e0a676', '#b4456f') + MATE(238, 84, '#c48a5f', '#3f7d4a') + MATE(282, 92, '#d29a6c', '#8c5a2b') + MATE(328, 104, '#c68a5a', '#475a8c')
+      + P('M-10 148q190-44 380 0v24q-190-30-380 0z', '#a87b50', INK) + ADD(1, SAY(20, 22, 80, 'Clear?'))
+      + ADD(2, C(242, 126, 17, '#ffe58a', INK) + T(242, 134, '?', 24))
+      + ADD(3, [[78, 58], [282, 58], [328, 70]].map(([x, y]) => C(x, y, 13, '#fff', INK) + T(x, y + 7, '?', 20)).join('')) },
+  {at: '1:15', head: 'Beach photos', group: 1, page: 'fomo-status-anxiety-social-comparison', topic: 'FOMO and status',
+    alt: 'At lunch, Farah shows holiday photos. Sneha’s curd rice suddenly seems dull and she looks up train fares.',
+    faces: [[SNEHA, 22, 54, 86, ['kind', 'kind', 'sad']], [FARAH, 262, 48, 78, ['kind', 'kind', 'kind']]],
+    art: () => ROOM('#ffe8c2', '#c99b6b', 140) + WIN(128, 14, 100, 60, '#cfe6f7', CLOUD(14, 14, '#fff') + CLOUD(66, 26, '#fff', .7)) + CLOCK(338, 26, 1, 15)
+      + `<ellipse cx="78" cy="166" rx="40" ry="17" fill="#c3ccd9" ${INK}/><ellipse cx="78" cy="160" rx="34" ry="12" fill="#fffdf4" ${INK}/>` + [62, 78, 90, 72].map((x, i) => C(x, 157 + i % 2 * 5, 2, '#3f7d4a')).join('')
+      + PHOTO(206, 112, -9) + PHOTO(256, 134, 7) + ADD(2, R(132, 90, 74, 92, '#14203f', 10) + R(137, 97, 64, 76, '#e8f0ff', 5) + T(169, 122, 'Trains') + T(169, 146, 'to the', 18) + T(169, 167, 'sea', 18)) },
+  {at: '3:45', head: 'One more file', group: 2, page: 'normalised-behaviour-gradual-boundary-erosion', topic: 'Gradual boundary erosion',
+    alt: 'Files that others asked Sneha to keep have grown into a tall pile on her desk.',
+    faces: [[SNEHA, 68, 66, 88, ['kind', 'unsure', 'unsure']]],
+    art: () => ROOM('#cdd9e8', '#8d99ae', 164) + WIN(32, 14, 90, 46, '#8b9ab5', CLOUD(8, 6, '#c3ccdd') + CLOUD(50, 12, '#aab5ca', .9)) + CLOCK(328, 34, 3, 45)
+      + R(20, 156, 320, 12, '#a87b50', 3, INK) + R(40, 168, 10, 32, '#6d4f36') + R(310, 168, 10, 32, '#6d4f36') + FILE(0, '#f2c14e')
+      + ADD(0, SAY(152, 8, 120, 'Just one?', 1))
+      + ADD(1, FILE(1, '#e8735a') + FILE(2, '#7fb069') + FILE(3, '#6aa9e0') + FILE(4, '#c99adf') + FILE(5, '#f2c14e') + FILE(6, '#e8735a')) },
+  {at: '6:45', head: 'Yes, fine', group: 1, page: 'stress-decision-fatigue-vulnerability', topic: 'Stress and decision fatigue',
+    alt: 'A rainy evening. Sneha, wet and tired at a shop counter, says yes to a member card.',
+    faces: [[SNEHA, 36, 66, 86, ['sad', 'sad', 'unsure']], [SHOPMAN, 254, 58, 80, ['kind', 'kind', 'kind']]],
+    art: () => ROOM('#f3d9a4', '#7a5a40', 170) + WIN(132, 16, 92, 78, '#2b3a5f', RAIN(92, 78)) + CLOCK(336, 30, 6, 45)
+      + R(0, 148, 360, 52, '#9c6b44', 0, INK) + R(146, 126, 62, 38, '#fff', 6, INK) + R(146, 134, 62, 8, '#1d4ed8') + C(196, 154, 5, '#f2c14e')
+      + P('M34 84q-6 9 0 11t0-11zM126 76q-6 9 0 11t0-11zM132 122q-6 9 0 11t0-11z', '#7cc4ff', INK.replace('2.5', '1.5'))
+      + ADD(1, SAY(230, 14, 90, 'Card?', 1)) + ADD(2, SAY(18, 22, 108, 'Yes, fine.', 1)) },
+  {at: '8:30', head: 'It is on the way', group: 3, page: 'how-your-mind-protects-the-scammer', topic: 'How your mind protects the scammer',
+    alt: 'At dinner, Sneha tells her mother on the phone that the sari is coming, though the seller has stopped replying.',
+    faces: [[SNEHA, 90, 58, 90, ['kind', 'sad', 'unsure']]],
+    art: () => ROOM('#4a4f7d', '#33365a') + WIN(264, 22, 74, 68, '#101a3a', C(52, 18, 9, '#f6f1c9') + C(18, 40, 1.6, '#fff') + C(34, 16, 1.6, '#fff')) + CLOCK(34, 36, 8, 30)
+      + P('M168 0v24', 'none', INK) + P('M146 46q2-24 22-24t22 24z', '#f2c14e', INK) + P('M146 47l-34 110h112l-34-110z', '#ffe9a8', 'opacity=".22"')
+      + R(30, 148, 300, 14, '#a87b50', 6, INK) + R(52, 162, 10, 38, '#6d4f36') + R(298, 162, 10, 38, '#6d4f36') + `<ellipse cx="62" cy="148" rx="28" ry="8" fill="#fff" ${INK}/>` + C(55, 144, 8, '#f2c14e') + C(70, 145, 7, '#5f9e3b')
+      + R(190, 94, 66, 58, '#14203f', 8) + C(223, 113, 11, '#d99a6c') + T(223, 143, 'Amma', 18, '#fff')
+      + ADD(1, R(262, 114, 56, 34, 'none', 4, 'stroke="#fff" stroke-width="3" stroke-dasharray="6 5"') + T(290, 139, '?', 22, '#fff')) + ADD(2, SAY(180, 52, 84, 'Soon!', -1)) },
+  {at: '10:45', head: 'One more look', group: 2, page: 'addiction-compulsive-behaviour', topic: 'Addiction and compulsive behaviour',
+    alt: 'Night. The lamp is off and Sneha is looking once more at her phone for likes.',
+    faces: [[SNEHA, 46, 60, 82, ['kind', 'unsure', 'sad']]],
+    art: () => ROOM('#232a52', '#181d3b') + WIN(248, 22, 90, 74, '#0b1433', C(62, 24, 12, '#f6f1c9') + C(68, 20, 11, '#0b1433') + C(18, 20, 1.6, '#fff') + C(30, 52, 1.6, '#fff')) + CLOCK(212, 34, 10, 45)
+      + R(14, 72, 24, 100, '#4a3650', 8, INK) + R(30, 116, 82, 28, '#aab3d6', 13, INK) + P('M36 142q60-20 120 4t80 2v34H36z', '#3b4a8c', INK) + P('M276 182v-44', 'none', INK) + P('M262 140q2-20 14-20t14 20z', '#6b6f86', INK)
+      + C(173, 122, 44, '#9fe0ff', 'class="glow" opacity=".25"') + R(152, 92, 44, 68, '#14203f', 8) + R(156, 99, 36, 52, '#e8f0ff', 4)
+      + P('M162 118q6 14 13 8t-2-12q-8-6-11 4zM178 124q6 14 11 6t-4-12', '#b7791f') + ADD(1, T(174, 146, '♡ 0', 18))
+      + ADD(2, C(216, 82, 17, '#fff', INK) + P('M208 80a9 9 0 0115-5v-5M224 84a9 9 0 01-15 5v5', 'none', INK)) },
+];
+/* The four groups, in the order of the list. */
+const GROUPS = [
+  ['How you judge', 'The quick answers we trust.', ['cognitive-biases-decision-making-exploitation', 'mental-shortcuts-that-backfire', 'broken-logic-you-use-on-yourself']],
+  ['How you feel', 'Envy, hurry and tiredness.', ['fomo-status-anxiety-social-comparison', 'stress-decision-fatigue-vulnerability']],
+  ['What slowly becomes normal', 'Small steps that add up.', ['addiction-compulsive-behaviour', 'digital-wellbeing-human-cost-always-on-life', 'normalised-behaviour-gradual-boundary-erosion']],
+  ['What keeps you quiet', 'Other people, and our own pride.', ['manipulation-that-only-works-in-crowds', 'how-your-mind-protects-the-scammer']],
+];
+const NAMES = {
+  'cognitive-biases-decision-making-exploitation': 'Cognitive Biases and Decision-Making Exploitation',
+  'mental-shortcuts-that-backfire': 'Mental Shortcuts That Backfire',
+  'broken-logic-you-use-on-yourself': 'Broken Logic You Use on Yourself',
+  'fomo-status-anxiety-social-comparison': 'FOMO, Status Anxiety and Social Comparison',
+  'stress-decision-fatigue-vulnerability': 'Stress, Decision Fatigue and Vulnerability',
+  'addiction-compulsive-behaviour': 'Addiction and Compulsive Behaviour',
+  'digital-wellbeing-human-cost-always-on-life': 'Digital Wellbeing and the Human Cost of Always-On Life',
+  'normalised-behaviour-gradual-boundary-erosion': 'Normalised Behaviour and Gradual Boundary Erosion',
+  'manipulation-that-only-works-in-crowds': 'Manipulation That Only Works in Crowds',
+  'how-your-mind-protects-the-scammer': 'How Your Mind Protects the Scammer',
+};
+/* What the narrator says. */
+const PARTS = [
+  {"name":"Welcome","say":["Welcome. Meet Sneha, on a perfectly ordinary Tuesday.","Ten times today, her mind will choose before she does.","See if any of them sound familiar."]},
+  {"name":"6:30, just one reply","say":["At half past six, the sky is turning pink.","A work message arrives before Sneha has left her bed.","It will only take a minute, she thinks.","Her tea waits."]},
+  {"name":"8:10, the umbrella","say":["At ten past eight, the sky is grey.","It has rained four days running, so surely not a fifth.","She leaves the umbrella by the door.","Nobody has told the clouds."]},
+  {"name":"8:45, the dearer jar","say":["On the way, she stops for a jar of mango pickle.","Two jars look alike, and one costs thirty rupees more.","It must be better, says a quick voice, and she takes it.","She has read neither label."]},
+  {"name":"10:00, no hello","say":["At ten, the new colleague does not look up to say hello.","Rude, she decides, and his headphones seem to prove it.","She does not ask what else it could be."]},
+  {"name":"11:30, is that clear?","say":["At half past eleven, the manager explains a new plan.","“Is that clear to everyone?” Every face looks calm.","Sneha has a question, but she nods like the rest.","Later, three people ask her what it meant."]},
+  {"name":"1:15, beach photos","say":["At lunch, Farah passes round photos of a beach holiday.","Sneha’s curd rice was lovely a minute ago.","Now it looks dull, and she is checking trains to the sea."]},
+  {"name":"3:45, one more file","say":["At quarter to four: “Could you keep just one file for me?”","Last month it was one file. Today it is a tower.","Each favour was small, so each yes felt easy."]},
+  {"name":"6:45, yes, fine","say":["At quarter to seven, she is wet, tired and at a shop counter.","“Shall I add the yearly member card?”","“Yes, fine,” she says, before she has heard the price."]},
+  {"name":"8:30, on the way","say":["Over dinner, Amma phones about the sari Sneha ordered online.","The seller stopped replying last week.","“Coming soon,” says Sneha, and changes the subject."]},
+  {"name":"10:45, one more look","say":["At quarter to eleven, she posts a photo of her soggy sandals.","She looks for a like. Then she looks again.","The alarm is set, the lamp is off, and she is still looking."]},
+  {"name":"Goodnight","say":["Ten small moments, and none of them makes Sneha foolish.","Quick minds help us through the day. Sometimes they rush.","Knowing this will not catch every one. A pause can help.","If money has gone to a scam, call 1930 and tell someone.","Now pick the moment that sounded most like you."]},
+];
+/* The second at which each sentence starts, then the length. Paste the recorder's timings here. */
+const TIMES = /*TIMES*/[[0,4.58,8.76,11.34],[0,3.88,8.02,11.44,12.82],[0,3.59,8.08,11.41,13.15],[0,4.45,8.62,13.47,15.23],[0,4.66,8.74,11.55],[0,4.29,7.97,12.16,15.17],[0,4.28,7.61,11.81],[0,4.87,9.77,12.78],[0,5.38,7.82,11.3],[0,4.52,7.11,10.4],[0,4.99,9.27,13.91],[0,4.35,9.66,14.57,20.45,23.65]]/*END*/;
+
+const $ = id => document.getElementById(id), show = $('show');
+const tile = d => `<a class="tile" href="${PAGE}${d.page}" target="_top" data-at="${PARTS[DAY.indexOf(d) + 1].say.length - 1}"><span><small>${GROUPS[d.group][0]}</small>${d.topic}</span></a>`;
+const spot = ([look, x, y, size], i) => FACE(look, 'kind', 'who' + i, '').replace('<span', `<span style="left:${x / 3.6}%;top:${y / 2}%;width:${size / 3.6}%"`);
+const scene = d => `<div class="scene" role="img" aria-label="${d.alt}"><svg viewBox="0 0 360 200" aria-hidden="true">${d.art()}</svg>${d.faces.map(spot).join('')}</div>`;
+/* The whole day as one arc, from sunrise to the moon, with a dot for each moment. */
+function arc(cls, label) {
+  const dots = DAY.map((d, i) => { const a = Math.PI * (1 - (i + .5) / 10); return C((180 + 148 * Math.cos(a)).toFixed(1), (178 - 148 * Math.sin(a)).toFixed(1), 9, cls, INK) ; }).join('');
+  return `<div class="scene arc" role="img" aria-label="${label}"><svg viewBox="0 0 360 200" aria-hidden="true"><defs><linearGradient id="sky" x1="0" x2="1"><stop offset="0" stop-color="#e08a6d"/><stop offset=".45" stop-color="#4f6fb5"/><stop offset="1" stop-color="#1b2657"/></linearGradient></defs>${R(0, 0, 360, 200, 'url(#sky)')}${P('M32 178a148 148 0 01296 0', 'none', 'stroke="#fff" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"')}${C(30, 180, 17, '#ffd34d')}${C(330, 176, 14, '#f6f1c9')}${C(337, 171, 13, '#1d2a5c')}${dots}${T(74, 192, '6:30', 18, '#fff')}${T(284, 192, '10:45', 18, '#fff')}</svg>${spot([SNEHA, 132, 84, 96], 0)}</div>`;
+}
+function slide(n) {
+  if (n === 0) return `<h3>One ordinary Tuesday</h3>${arc('#fff', 'The path of one day from sunrise to night, with ten dots for ten moments. Sneha stands under it.')}<p>Ten small moments.</p>`;
+  if (n === PARTS.length - 1) return `<h3>Goodnight, Sneha</h3>${arc('#fde68a', 'The day’s path with all ten moments lit.')}<a class="btn go" href="tel:1930" target="_top">Lost money? Call 1930</a><button class="btn ghost" id="tolist">See the 10 topics</button>`;
+  const d = DAY[n - 1];
+  return `<h3>${d.at} · ${d.head}</h3>${scene(d)}<div class="tiles">${tile(d)}</div>`;
+}
+
+$('groups').innerHTML = GROUPS.map(([title, text, pages], g) => `<section class="group" data-group="${g}"><h3>${title}</h3><p>${text}</p><ul>${pages.map(p => `<li data-page="${p}"><a href="${PAGE}${p}" target="_top">${NAMES[p]}</a></li>`).join('')}</ul></section>`).join('');
+$('parts').innerHTML = PARTS.map((p, i) => `<button aria-label="Part ${i + 1}: ${p.name}" title="${p.name}"><span><b></b></span></button>`).join('');
+
+/* ---------- Playing ---------- */
+/* Each part is one recording. If it cannot load, a clock takes its place, so the captions and pictures still run. */
+const audio = PARTS.map((_, i) => { const a = new Audio(); a.preload = 'none'; a.src = `${VOICE}g${i + 1}.mp3`; return a; });
+const length = i => TIMES[i][TIMES[i].length - 1];
+let now = -1, playing = false, muted = false, clock = 0, last = 0, silent = [], shown = -1, beat;
+/* Seconds into the part, on the same scale as TIMES even if a recording is a little longer or shorter. */
+const time = () => silent[now] ? clock : audio[now].currentTime * (audio[now].duration > 0 && isFinite(audio[now].duration) ? length(now) / audio[now].duration : 1);
+function setPlaying(on) {
+  playing = on;
+  $('play').textContent = on ? 'Pause' : now === PARTS.length - 1 && time() >= length(now) - .1 ? 'Play again' : 'Play';
+  clearInterval(beat);
+  if (on) { last = performance.now(); beat = setInterval(tick, 100); }
+}
+function run() {
+  const i = now, a = audio[i];
+  setPlaying(true);
+  if (silent[i]) return;
+  a.muted = muted;
+  const p = a.play();
+  if (p) p.catch(e => { if (i !== now || e.name === 'AbortError') return; e.name === 'NotAllowedError' ? setPlaying(false) : (silent[i] = true); });
+  if (audio[i + 1]) audio[i + 1].preload = 'auto';
+}
+function go(n, start = true) {
+  if (now >= 0) audio[now].pause();
+  now = n; shown = -1; clock = 0;
+  try { audio[n].currentTime = 0; } catch (e) { /* not loaded yet */ }
+  $('words').hidden = $('player').hidden = false;
+  show.innerHTML = `<div class="slide">${slide(n)}</div>`;
+  if ($('tolist')) $('tolist').onclick = () => { $('groups').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); document.querySelector('.group a').focus({preventScroll: true}); };
+  const moment = DAY[n - 1];
+  document.querySelectorAll('.group').forEach(g => g.classList.toggle('now', !!moment && +g.dataset.group === moment.group));
+  document.querySelectorAll('.group li').forEach(l => l.classList.toggle('now', !!moment && l.dataset.page === moment.page));
+  [...$('parts').children].forEach((b, i) => { b.firstChild.firstChild.style.width = i < n ? '100%' : 0; i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+  $('step').textContent = `Part ${n + 1} of ${PARTS.length}: ${PARTS[n].name}`;
+  $('next').disabled = n === PARTS.length - 1; $('next').style.visibility = $('next').disabled ? 'hidden' : '';
+  draw();
+  if (start) run();
+}
+/* Shows the sentence being said, and lights up what it is about. */
+function draw() {
+  const t = time(), at = TIMES[now], say = PARTS[now].say;
+  let s = 0; while (s + 1 < say.length && t >= at[s + 1] - .05) s++;
+  if (s !== shown) { shown = s; $('words').textContent = say[s]; }
+  /* Things in the drawing and the topic link appear as their sentence is reached. */
+  show.querySelectorAll('[data-at]').forEach(e => e.classList.toggle('on', +e.dataset.at <= s));
+  /* The faces follow the story. */
+  if (DAY[now - 1]) DAY[now - 1].faces.forEach((f, i) => { $('who' + i).dataset.mood = f[4][Math.min(s, f[4].length - 1)]; });
+  $('parts').children[now].firstChild.firstChild.style.width = Math.min(100, t / length(now) * 100) + '%';
+}
+function tick() {
+  const p = performance.now();
+  if (silent[now]) clock += (p - last) / 1000;
+  last = p;
+  draw();
+  if (silent[now] ? clock >= length(now) : audio[now].ended) {
+    if (now + 1 < PARTS.length) go(now + 1);
+    else setPlaying(false);
+  }
+}
+audio.forEach((a, i) => a.addEventListener('error', () => { silent[i] = true; }));
+function sound(on) { muted = !on; audio.forEach(a => { a.muted = muted; }); $('sound').textContent = `Sound: ${on ? 'on' : 'off'}`; }
+function first() {
+  if (now >= 0) audio[now].pause();
+  now = -1; clearInterval(beat); playing = false;
+  $('words').hidden = $('player').hidden = true;
+  document.querySelectorAll('.group, .group li').forEach(g => g.classList.remove('now'));
+  show.innerHTML = `<div class="slide"><h3>One day, ten small moments</h3>${arc('#fff', 'The path of one day from sunrise to night, with ten dots. Sneha stands under it.')}<p>Ten topics in four groups.</p><button class="btn go" id="start">Play the guide</button><button class="btn ghost" id="quiet">Play without sound</button></div>`;
+  $('start').onclick = () => begin(true);
+  $('quiet').onclick = () => begin(false);
+}
+function begin(on) {
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  sound(on); go(0); $('play').focus({preventScroll: true});
+}
+$('play').onclick = () => {
+  if (playing) { audio[now].pause(); setPlaying(false); }
+  else if ($('play').textContent === 'Play again') go(0);
+  else run();
+};
+/* Leaves out the rest of this part only, and carries on from the next one. */
+$('next').onclick = () => { if (now + 1 < PARTS.length) go(now + 1); if ($('next').disabled) $('play').focus({preventScroll: true}); };
+$('again').onclick = () => { first(); $('start').focus({preventScroll: true}); };
+$('sound').onclick = () => sound(muted);
+[...$('parts').children].forEach((b, i) => { b.onclick = () => go(i, true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { audio[now].pause(); setPlaying(false); } });
+first();
+</script>
+</body>
+</html>
