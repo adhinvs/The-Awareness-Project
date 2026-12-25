@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Night Before the Sale</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .shop { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #e9d2b4; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .shop > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .board { position: relative; width: min(560px, calc(100% - 16px)); margin: 8px auto 0; padding: 7px 8px 8px; border-radius: 12px; background: #27406e; border: 3px solid #14203f; }
+  .board > b { display: block; font-size: .82rem; font-weight: 600; color: #fff; text-align: center; line-height: 1.3; margin-bottom: 6px; }
+  .pins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .pin { min-height: 66px; display: grid; place-content: center; text-align: center; padding: 5px 3px; border-radius: 8px; font-size: .8125rem; font-weight: 500; line-height: 1.28; color: #dbe5ff; border: 1.5px dashed rgba(255,255,255,.55); }
+  .pin.full { background: #fffaf0; color: #111827; border: 1.5px solid #14203f; animation: pop .35s both; }
+  .pin s { color: #4b5563; }
+  .floor { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 7vw, 90px); }
+  .person { display: flex; flex-direction: column; align-items: center; position: relative; }
+  .person .bubble { position: relative; z-index: 1; width: 108px; height: 108px; }
+  .person .torso { display: block; width: 138px; height: 66px; margin-top: -12px; }
+  .person b { position: absolute; bottom: 6px; z-index: 2; padding: 1px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; white-space: nowrap; }
+  .cooler { width: 112px; margin-bottom: 6px; }
+  .cooler svg { display: block; width: 100%; height: auto; }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; }
+  .said .caption { flex: none; min-height: 4.6em; margin-bottom: 8px; font-size: .94rem; overflow-wrap: break-word; }
+  .said .choices { min-height: 154px; align-content: end; }
+  .said .choices button { min-height: 44px; padding-block: 6px; }
+  .page { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; gap: clamp(12px, 5vw, 56px); background: #f3f6ff; padding: 10px; }
+  .page .pic { width: min(230px, 38%); }
+  .page .pic svg { display: block; width: 100%; height: auto; }
+  .page .info { display: grid; gap: 4px; justify-items: start; }
+  .page .off { background: #b42318; color: #fff; border-radius: 6px; padding: 1px 9px; font-weight: 600; font-size: .9rem; }
+  .page h3 { font-size: 1.05rem; font-weight: 600; }
+  .page .buy { margin-top: 6px; background: #1d4ed8; color: #fff; border-radius: 999px; padding: 7px 22px; font-weight: 600; font-size: .9rem; }
+  .appbar { flex: none; background: #1d3fb8; color: #fff; font-size: .9rem; font-weight: 600; padding: 9px 14px; }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (min-width: 620px) { .said .choices { grid-template-columns: 1fr 1fr; min-height: 66px; } .said .choices:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr 1fr; } .said .choices:has(> :only-child) { grid-template-columns: 1fr; } .said .caption { min-height: 3em; font-size: 1.02rem; } .person .bubble { width: 126px; height: 126px; } .person .torso { width: 160px; height: 80px; } .cooler { width: 160px; } }
+  @media (max-width: 380px) { .person .bubble { width: 84px; height: 84px; } .person .torso { width: 108px; height: 52px; } .cooler { width: 84px; } .said .caption { font-size: .9rem; } .said .choices { min-height: 148px; } .said .choices button { font-size: .84rem; line-height: 1.3; } .pin { min-height: 60px; } }
+  /* A short scene: a smaller manager, so his name is never cut off */
+  .shop { container-type: size; }
+  @container (max-height: 235px) { .person .bubble { width: 72px; height: 72px; } .person .torso { width: 96px; height: 46px; } .cooler { width: 62px; margin-bottom: 2px; } .board { margin-top: 4px; padding-block: 4px 6px; } .board > b { margin-bottom: 3px; } .pin { min-height: 44px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const PILLAI = {hair: 'older', colour: '#8d93a6', grey: true, glasses: true, skin: '#b9784c', shirt: '#7c3f98', bg: '#ffd65c', dots: '#f5b92e'};
+const TORSO = '<svg class="torso" viewBox="0 0 138 72" preserveAspectRatio="none" aria-hidden="true"><path d="M10 72q2-66 59-66t59 66z" fill="#7c3f98" stroke="#14203f" stroke-width="3"/><path d="M52 8l17 22 17-22" fill="#fff" stroke="#14203f" stroke-width="3" stroke-linejoin="round"/><path d="M69 34v36" stroke="#14203f" stroke-width="3"/></svg>';
+const INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+/* An air cooler, 130 by 190. */
+const COOLER = `<g ${INK}><rect x="12" y="10" width="106" height="162" rx="14" fill="#eef2fa"/><rect x="24" y="24" width="82" height="22" rx="5" fill="#2563eb"/><rect x="24" y="56" width="82" height="70" rx="6" fill="#bfd0f2"/><path d="M28 68h74M28 80h74M28 92h74M28 104h74M28 116h74" fill="none"/><rect x="24" y="136" width="82" height="26" rx="5" fill="#d5def0"/><circle cx="32" cy="177" r="8" fill="#475467"/><circle cx="98" cy="177" r="8" fill="#475467"/></g>`;
+const COOL = `<svg viewBox="0 0 130 190" aria-hidden="true">${COOLER}</svg>`;
+
+/* The shop at night, 1000 by 340. */
+const ROOM = `<svg viewBox="0 0 1000 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="1000" height="340" fill="#e9d2b4"/><rect width="1000" height="14" fill="#cfae87"/>
+  <g ${INK}>
+    <rect x="40" y="46" width="180" height="150" rx="6" fill="#14265a"/><path d="M130 46v150M40 121h180" fill="none"/><circle cx="180" cy="82" r="17" fill="#fff3b8"/>
+    <path d="M790 70h180M790 150h180M790 230h180" fill="none" stroke-width="7"/>
+    <g fill="#c98b52"><rect x="806" y="30" width="56" height="40"/><rect x="884" y="36" width="70" height="34"/><rect x="800" y="104" width="80" height="46"/><rect x="900" y="110" width="50" height="40"/><rect x="820" y="186" width="60" height="44"/><rect x="896" y="180" width="62" height="50"/></g>
+    <path d="M246 40q254 40 508 0" fill="none"/>
+    <path d="M300 49l12 26 14-22zM380 57l12 26 14-23zM460 60l12 26 14-25zM540 60l12 26 14-26zM620 56l12 26 14-28zM690 49l12 26 14-28z" fill="#d9482b"/>
+  </g>
+  <rect y="288" width="1000" height="52" fill="#9a6b47"/><path d="M0 288h1000" stroke="#14203f" stroke-width="3"/></svg>`;
+const APP = `<div class="appbar">Shopping app · Home cooling</div><div class="page"><div class="pic">${COOL}</div><div class="info"><h3>Air cooler</h3><span class="off">46% off</span><s class="muted">Rs. 11,999</s><span class="big">Rs. 6,499</span><span class="buy">Buy now</span></div></div>
+  <div class="foot said"><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+const SCENE = `<div class="shop">${ROOM}<div class="board"><b>Tomorrow’s sale page</b><div class="pins" id="pins"><span class="pin">Price tag</span><span class="pin">Front shelf</span><span class="pin">Fees</span></div></div>
+  <div class="floor"><div class="person">${FACE(PILLAI, 'kind', 'wave', '')}${TORSO}<b>Mr Pillai</b></div><div class="cooler">${COOL}</div></div></div>
+  <div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: a landscape made of prices. */
+const T = (x, y, t, fill = '#111827', size = 26) => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+const PICTURE = BOX(0, 0, 800, 600, '#cfe6fb', 0)
+  /* The land: flat, one peak, flat, three steps, the till's ground. */
+  + `<path d="M0 420H300L385 130L470 420H515V370H585V320H655V270H800V600H0Z" fill="#74b56b" ${INK}/>`
+  + `<path d="M515 420V370H585V320H655V270H800V420Z" fill="#f3b54a" ${INK}/>`
+  + `<path d="M357 226l28-96 28 96-14-10-14 14-14-14z" fill="#fff" ${INK}/>`
+  /* The shopper's page */
+  + BOX(24, 22, 216, 190, '#fff', 14) + `<g transform="translate(40 56) scale(.62)">${COOLER}</g>`
+  + BOX(128, 44, 96, 38, '#b42318', 8) + T(176, 72, '46% off', '#fff', 24) + T(176, 124, 'Rs. 6,499', '#111827', 24) + T(132, 196, 'The app page')
+  /* Labels */
+  + BOX(440, 108, 160, 44, '#fff', 10) + T(520, 139, 'Rs. 11,999')
+  + BOX(40, 462, 280, 80, '#fff', 12) + T(180, 495, 'Since January') + T(180, 528, 'Rs. 6,499')
+  + T(550, 405, '+799', '#111827', 24) + T(620, 355, '+250', '#111827', 24) + T(690, 305, '+200', '#111827', 24)
+  /* The till */
+  + `<g ${INK}><rect x="704" y="222" width="82" height="48" rx="6" fill="#475467"/><rect x="716" y="190" width="58" height="32" rx="5" fill="#bfe3f7"/><path d="M714 238h62M714 254h62" stroke="#fff" fill="none"/></g>`
+  + BOX(616, 46, 164, 84, '#0b1433', 12) + T(698, 80, 'At the till', '#fff', 24) + T(698, 114, 'Rs. 7,748', '#fff');
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/e-commerce-marketplace-deception/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as the page is built.',
+  hello: {title: 'A sale starts tomorrow.', text: ['First you will see a product page. Then you step behind it, as the new assistant in a closed shop.', 'You will make three choices with the manager, Mr Pillai. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const note = text => { x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+    const pillai = async (mood, text) => { x.mood(mood); x.$('name').textContent = 'Mr Pillai'; await x.speak(text); };
+    const pin = (i, html) => { const p = x.$('pins').children[i]; p.innerHTML = html; p.className = 'pin full'; x.blip(); };
+    let clear = 0;
+
+    x.scene(APP);
+    x.$('caption').textContent = 'This is the page a shopper sees. It seems a big saving.';
+    x.say(x.$('caption').textContent);
+    await x.choose([['See how a page like this is made', 1]]);
+
+    x.scene(SCENE);
+    await pillai('kind', 'Welcome, welcome! Sale tomorrow! This cooler has been Rs. 6,499 since January. The box says MRP Rs. 11,999. Cross that out on the tag!');
+    let c = await x.choose([['Cross out Rs. 11,999', 'cut'], ['Ask, “Was it ever that price?”', 'ask'], ['Write only Rs. 6,499', 'plain']]);
+    if (c === 'ask') {
+      await pillai('push', 'Ever? It is printed on the box! Who said we sold it at that? Come, come, it is late.');
+      c = await x.choose([['All right, cross it out', 'cut'], ['Write only Rs. 6,499', 'plain']]);
+      log.price = c === 'cut' ? 'You asked about the old price, then crossed it out.' : 'You asked about the old price, and left it off.';
+    } else log.price = c === 'cut' ? 'You crossed out Rs. 11,999.' : 'You wrote only Rs. 6,499.';
+    if (c === 'plain') clear++;
+    pin(0, c === 'cut' ? '<s>Rs. 11,999</s>Rs. 6,499<br>46% off' : 'Rs. 6,499');
+    x.trick('The crossed-out price', c === 'cut' ? 'The eye compares two numbers. Here the higher one has not been charged this year.' : 'The shopper sees what the cooler has really cost this year.');
+
+    await pillai(c === 'cut' ? 'kind' : 'unsure', 'Now the front shelf. Another cooler maker has paid us for it. Call theirs “Our top pick”!');
+    c = await x.choose([['Call it “Our top pick”', 'pick'], ['Show it with the word “Sponsored”', 'spon']]);
+    if (c === 'spon') clear++;
+    log.shelf = c === 'pick' ? 'You called the paid cooler “Our top pick”.' : 'You marked the paid cooler “Sponsored”.';
+    pin(1, c === 'pick' ? '★ Our top pick' : 'Another cooler<br>Sponsored');
+    x.trick('The best place', c === 'pick' ? 'A paid place now looks like the shop’s own advice.' : 'The shopper can tell that the place was paid for.');
+
+    await pillai(c === 'pick' ? 'kind' : 'unsure', 'Last thing. Delivery 799, installation 250, handling 200. Keep those for the till, yes?');
+    c = await x.choose([['Show them just before payment', 'late'], ['Show the full total on the tag', 'early']]);
+    if (c === 'early') clear++;
+    log.fees = c === 'late' ? 'You left the fees for the till.' : 'You put the full total on the tag.';
+    pin(2, c === 'late' ? 'Shown at the till' : 'Total Rs. 7,748<br>shown now');
+    x.trick('The fees', c === 'late' ? 'By the till the shopper has spent time choosing. Turning back feels like more work.' : 'The shopper can compare the true total before choosing.');
+
+    const how = clear === 3 ? 'clear' : clear ? 'mixed' : 'sale';
+    log.till = 'The cooler with its fees comes to Rs. 7,748.';
+    await pillai(how === 'clear' ? 'unsure' : 'kind', how === 'clear' ? 'Hmm. A very quiet tag for a sale. But nobody can say we hid anything.' : how === 'sale' ? 'Lovely! What a sale! Lock up and go home.' : 'Good, good. That will do. Lock up and go home.');
+    await x.choose([['See what was really going on', 1]]);
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      clear: ['You showed <em>the real price.</em>', 'An honest page was possible at each step, even on a busy night.'],
+      mixed: ['Some of the page <em>stayed clear.</em>', 'Each part of a page can be honest or hazy on its own. A shopper sees them all at once.'],
+      sale: ['The sale looked <em>bigger than it was.</em>', 'Each request sounded like ordinary shop work, with a manager waiting.'],
+      skip: ['A big cut, <em>at the same price as before.</em>', 'The page looks simple. The prices behind it have a shape.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '14% 16%', zoom: 2.4,
+      spots: [
+        [165, 380, 'The flat plain', 'The cooler has cost Rs. 6,499 since January.'],
+        [385, 270, 'The sudden peak', 'Rs. 11,999 is the printed maximum price. On the app page it looks like the old price.'],
+        [620, 470, 'The three steps', 'Delivery Rs. 799, installation Rs. 250 and handling Rs. 200 add Rs. 1,249.'],
+        [752, 374, 'The till', 'Balaji pays Rs. 7,748. That is more than the Rs. 6,499 on the page.'],
+      ],
+      close: ['Compare the final amount', 'A large cut says little on its own. Look at what you will pay in all.'],
+      beats: [
+        ['The crossed-out price', 'A printed maximum price is a ceiling. It may never have been the selling price.', 'price'],
+        ['The front shelf', 'A top place may be paid for. Look for “Sponsored” or “Ad”.', 'shelf'],
+        ['The fees', 'Delivery and other charges belong beside the price from the start.', 'fees'],
+        ['At the till', 'Read the total and its breakup before you pay.', 'till'],
+      ],
+      stop: 9,
+      act: {title: 'The next time you see a big cut', text: 'Go as far as the payment page without paying. Compare that total with another shop’s total, then decide.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>
