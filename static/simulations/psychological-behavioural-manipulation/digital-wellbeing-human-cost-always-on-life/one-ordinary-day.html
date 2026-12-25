@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Ordinary Day</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .clock { flex: none; padding: 12px 14px; background: #eaf0fe; border-bottom: 1px solid #d6e2fb; }
+  .clock p { display: flex; justify-content: space-between; gap: 10px; font-size: .92rem; font-weight: 600; }
+  .line { position: relative; height: 30px; margin-top: 8px; border-radius: 9px; background: #cfdcf8; overflow: hidden; }
+  .line .on { position: absolute; inset: 0 auto 0 0; background: #2563eb; transition: width .6s; }
+  .line i { position: absolute; top: 0; bottom: 0; width: 10px; margin-left: -5px; background: #ffb02e; border: solid #fff; border-width: 0 2px; }
+  .line i.plan { background: #0f2f86; } .line i.must { background: #15803d; }
+  .marks { display: flex; justify-content: space-between; font-size: .78rem; color: #4b5563; margin-top: 3px; }
+  .doing { display: flex; align-items: center; gap: 12px; }
+  .doing svg { flex: none; width: 62px; height: 62px; }
+  .doing b { display: block; font-size: 1.1rem; line-height: 1.35; font-weight: 600; }
+  .note1 { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #fff; box-shadow: 0 6px 22px rgba(31,38,135,.2); animation: rise .35s both; }
+  .note1 b { display: block; font-weight: 600; } .note1 div { font-size: .95rem; line-height: 1.45; }
+  .key { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .84rem; }
+  .key span { display: inline-flex; align-items: center; gap: 6px; } .key span::before { content: ''; width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
+  .rows { display: grid; gap: 6px; list-style: none; padding: 0; }
+  .rows li { display: grid; grid-template-columns: 4.7rem 1fr; gap: 8px; padding: 8px 12px; border-radius: 12px; background: #fff; font-size: .92rem; line-height: 1.4; }
+  @media (max-width: 380px) { .rows { gap: 4px; } .rows li { grid-template-columns: 4.3rem 1fr; padding: 5px 9px; font-size: .86rem; } }
+  .rows b { font-weight: 600; } .rows li.must { box-shadow: inset 0 0 0 2px #15803d; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const THING = {
+  cup: `<path d="M14 24h30v16q0 12-15 12T14 40z" fill="#fff" ${INK}/><path d="M44 28q10 0 8 8-2 7-9 7M22 17q-3-5 0-9M33 17q-3-5 0-9" fill="none" ${INK}/>`,
+  page: `<path d="M14 6h26l10 10v40H14z" fill="#fff" ${INK}/><path d="M22 24h20M22 33h20M22 42h12" fill="none" ${INK}/>`,
+  plate: `<circle cx="32" cy="34" r="21" fill="#fff" ${INK}/><circle cx="32" cy="34" r="12" fill="#ffb02e" ${INK}/>`,
+  bag: `<path d="M12 24h40v30H12z" fill="#7cc4ff" ${INK}/><path d="M23 24v-9h18v9M12 36h40" fill="none" ${INK}/>`,
+  table: `<path d="M6 30h52v8H6zM13 38v18M51 38v18" fill="#e0a15a" ${INK}/><circle cx="22" cy="23" r="7" fill="#fff" ${INK}/><circle cx="42" cy="23" r="7" fill="#fff" ${INK}/>`,
+  bed: `<path d="M6 16v38M6 44h52v10M58 44V34q0-6-8-6H22v16" fill="#a7b8ee" ${INK}/><circle cx="14" cy="34" r="6" fill="#fff" ${INK}/>`,
+};
+const HEMA = {hair: 'long', colour: '#2b2118', skin: '#d79a6a', shirt: '#0f766e', bg: '#ffd65c'};
+const MARK = {hair: 'neat', colour: '#6b4a2b', skin: '#f0c39c', shirt: '#334a8c', bg: '#c9d8ff', dots: '#a9c0fb', glasses: true};
+const SCHOOL = {hair: 'older', colour: '#5b5566', skin: '#b97f52', shirt: '#7c3aed', bg: '#a7ecd2', dots: '#7fdcba'};
+const LEO = {hair: 'wavy', colour: '#1d1a24', skin: '#8f5a37', shirt: '#d9482b', bg: '#ffc9a8', dots: '#f7ae85'};
+const NEWS = '<svg width="52" height="52" viewBox="0 0 24 24" fill="#1d4ed8" aria-hidden="true">' + ICON.web + '</svg>';
+/* [hour, what you are doing, picture, who, their face, message, answer, leave, type, told if answered, told if left, what happens on the second day] */
+const DAY = [
+  [7.25, 'Breakfast', 'cup', 'News app', NEWS, '<b>Breaking</b>Three more stories you should not miss.', 'Read them', 'Leave it', 'News overload', 'Three stories became a few more. Breakfast went cold.', 'The news will still be there later. It may nag a little.', 'The news waits for reply time.'],
+  [9.75, 'Deep in a report', 'page', 'Hema, colleague', HEMA, 'Quick question about the list. No hurry!', 'Reply now', 'Finish the page first', 'Broken attention', 'Two lines, sent. Now, which part were you on?', 'She said no hurry. The page got finished.', 'Hema waits. She knows when you reply.'],
+  [13, 'Lunch with a friend', 'plate', 'Mark, manager', MARK, 'Can you look at this when you have a moment?', 'Look at it now', 'Look after lunch', 'Being present but elsewhere', 'Your friend stopped talking until you looked up.', 'You heard the whole story your friend was telling.', 'Mark’s message waits for reply time.'],
+  [15.5, 'Back at work', 'bag', 'School office', SCHOOL, 'Your son has a fever. Please come and collect him.', 'Go now', 'Leave it for later', 'The one that matters', 'This one could not wait. It sounded like all the others.', 'You could not have known. When everything buzzes the same way, the one that matters sounds like the rest.', 'The school calls. The phone rings, and you go.'],
+  [19.5, 'Dinner at home', 'table', 'Mark, manager', MARK, 'Sorry, one last thing for tomorrow!', 'Answer at the table', 'Leave it till morning', 'No end to work', 'One last thing became two. Work came to dinner.', 'It was for tomorrow, and tomorrow is when it got done.', 'Mark’s message waits until morning.'],
+  [22.75, 'In bed', 'bed', 'Leo, friend', LEO, 'You have to see this one. 😂', 'Watch it', 'Put the phone down', 'Late screens', 'It was funny. So was the next one, and it is now later than you planned.', 'Leo’s joke will be just as funny tomorrow.', 'The phone is asleep. So are you.'],
+];
+const MEANS = {
+  'News overload': 'More news than you can use. It fills the time and settles nothing.',
+  'Broken attention': 'After each stop, you have to find your place again.',
+  'Being present but elsewhere': 'You are in the room, and part of you is in the phone.',
+  'The one that matters': 'It came the same way as the rest, so you could not tell.',
+  'No end to work': 'If any hour can be a working hour, the day has no finish.',
+  'Late screens': 'The next one is always ready. Sleep has to wait for it.',
+};
+const at = h => (h - 7) / 16 * 100;
+const LINE = (marks, now = 23) => `<div class="line"><div class="on" style="width:${at(now)}%"></div>${marks.map(([h, c]) => `<i class="${c || ''}" style="left:${at(h)}%"></i>`).join('')}</div><div class="marks"><span>7 am</span><span>3 pm</span><span>11 pm</span></div>`;
+const TIME = h => { const H = Math.floor(h), m = Math.round((h - H) * 60); return `${H > 12 ? H - 12 : H}:${String(m).padStart(2, '0')} ${H < 12 ? 'am' : 'pm'}`; };
+
+/* The two days, one above the other */
+const X = h => 60 + (h - 7) / 16 * 680;
+const BAR = (y, marks) => BOX(60, y, 680, 84, '#2563eb', 16) + marks.map(([h, c]) => BOX(X(h) - 11, y - 8, 22, 100, c, 6, 'stroke="#fff" stroke-width="4"')).join('');
+const SMALL = (name, x, y) => `<g transform="translate(${x} ${y}) scale(1.05)">${THING[name]}</g>`;
+const PICTURE = BOX(0, 0, 800, 600, '#eaf0fe', 0) + TEXT(60, 62, 30, 'The first day', '#111827', BOLD)
+  + ['cup', 'page', 'plate', 'bag', 'table', 'bed'].map((n, i) => SMALL(n, X(DAY[i][0]) - 34, 78)).join('')
+  + BAR(166, DAY.map(d => [d[0], '#ffb02e'])) + TEXT(60, 292, 24, '7 am', '#374151') + TEXT(740, 292, 24, '11 pm', '#374151', 'text-anchor="end"')
+  + '<path d="M60 326h680" stroke="#c3d2f5" stroke-width="3"/>'
+  + TEXT(60, 380, 30, 'The same day, with three agreements', '#111827', BOLD) + BAR(412, [[11, '#0f2f86'], [15.5, '#15803d'], [17, '#0f2f86']])
+  + BOX(60, 540, 24, 24, '#0f2f86', 5) + TEXT(94, 561, 24, 'reply time', '#111827') + BOX(300, 540, 24, 24, '#15803d', 5) + TEXT(334, 561, 24, 'the school’s call', '#111827');
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/digital-wellbeing-human-cost-always-on-life/voice/',
+  clips: ['day-open', 'day-1', 'day-2', 'day-3', 'day-4', 'day-close'],
+  quietNote: '<b>The day begins</b>Each kind of interruption will be named here.',
+  hello: {title: 'Always being reachable has a cost.', text: ['It can take attention, sleep, rest and time with others. It is easy to miss, because each interruption is small.', 'Here is one ordinary day. Six alerts will come. Answer them or leave them. Then live the same day again with three agreements.']},
+  async play(x) {
+    const {log} = x, FOOT = '<div class="foot"><div class="choices" id="choices"></div></div>', broke = [];
+    for (const [h, doing, thing, who, face, text, yes, no, type, ifYes, ifNo] of DAY) {
+      const i = DAY.findIndex(d => d[0] === h);
+      const pic = typeof face === 'string' ? face : FACE(face);
+      const top = () => `<div class="clock"><p><span>${doing}</span><span>${TIME(h)}</span></p>${LINE(broke.map(b => [b]), h)}</div>`;
+      x.scene(`${top()}<div class="leaf"><div class="doing"><svg viewBox="0 0 64 64" aria-hidden="true">${THING[thing]}</svg><b>${doing}</b></div><div class="note1">${pic}<div><b>${who}</b>${text}</div></div></div>${FOOT}`);
+      x.blip(); x.say(`${TIME(h)}. ${doing}. ${who}: ${text.replace(/<[^>]*>/g, ' ')}`);
+      const said = await x.choose([[yes, 1], [no, 0]]);
+      if (said) broke.push(h);
+      log['d' + i] = said ? 'You answered.' : 'You left it.';
+      x.trick(type, MEANS[type]);
+      x.scene(`${top()}<div class="leaf"><h3>${said ? yes : no}</h3><p>${said ? ifYes : ifNo}</p></div>${FOOT}`);
+      await x.choose([[i < 5 ? 'Go on with the day' : 'Look back at the day', 1]]);
+    }
+    const n = broke.length;
+    x.scene(`<div class="clock"><p><span>Your day, as one line</span></p>${LINE(broke.map(b => [b]))}</div><div class="leaf"><h3>Six times, the phone asked you to decide.</h3><div class="key"><span style="--c:#2563eb">your day</span><span style="--c:#ffb02e">where you stopped</span></div><p>${n ? `You stopped for ${n} of them.` : 'You stopped for none, and each one still asked for a choice.'} One of the six could not wait. Nothing in the sound told you which.</p><p>Now make three agreements, once. Then live the same day again.</p></div>${FOOT}`);
+    x.trick('Many small choices', 'Deciding each time is tiring. An agreement decides once.');
+    await x.choose([['Make the agreements', 1]]);
+    const ask = async (n, q, sub, options) => { x.scene(`<div class="leaf"><p class="muted">Agreement ${n} of 3</p><h3>${q}</h3><p>${sub}</p></div>${FOOT}`); x.say(q); return x.choose(options); };
+    const when = await ask(1, 'When will you reply to messages?', 'Tell the people who write to you most.', [['At 11 in the morning and 5 in the evening', [11, 17]], ['At 12 noon and 4 in the afternoon', [12, 16]]]);
+    x.trick('Set reply times', 'People wait more easily when they know when you will answer.');
+    const route = await ask(2, 'How can people reach you if it is urgent?', 'Choose one way, so that nothing else has to be watched.', [['Call me. Do not write.', 'a call'], ['Call me twice in a row', 'two calls in a row']]);
+    x.trick('One route for what is urgent', 'Now a ring means something. Everything else can stay quiet.');
+    const night = await ask(3, 'Where does the phone sleep?', 'If you need it for calls or an alarm, it can still ring.', [['Outside the bedroom', 'outside the bedroom'], ['Across the room', 'across the room']]);
+    x.trick('An end to the day', 'The phone has a place at night, and so do you.');
+    log.deal = `You agreed: reply times, ${route} if it is urgent, and the phone ${night}.`;
+    x.scene(`<div class="clock"><p><span>The same day again</span></p>${LINE([[when[0], 'plan'], [15.5, 'must'], [when[1], 'plan']])}</div><div class="leaf"><ul class="rows">${DAY.map(d => `<li class="${d[8] === 'The one that matters' ? 'must' : ''}"><b>${TIME(d[0])}</b><span>${d[11]}</span></li>`).join('')}</ul></div>${FOOT}`);
+    x.say('The same day again. ' + DAY.map(d => d[11]).join(' '));
+    x.trick('The same six messages', 'They all still came. The phone asked you to decide once, for the school.');
+    await x.choose([['See the two days together', 1]]);
+    return n > 3 ? 'many' : 'few';
+  },
+  reveal(how) {
+    return {
+      head: how === 'skip' ? 'The same day, <em>in fewer pieces.</em>' : how === 'many' ? 'A day in pieces, <em>then a day.</em>' : 'You held on to it. <em>It took effort.</em>',
+      lead: 'The messages were mostly kind, and mostly short. The cost came from never knowing which one could wait.',
+      picture: PICTURE, from: '22% 34%', zoom: 2.3, open: 'day-open', count: 'Three costs, and one change.',
+      spots: [
+        [225, 208, 'Broken attention', 'Each answer was short. But after each one, you had to find your place again.', 'day-1'],
+        [530, 208, 'Here, but somewhere else', 'You were at the table, and part of you was at work.', 'day-2'],
+        [660, 208, 'No end to work', 'When every hour can be a working hour, the day has no finish.', 'day-3'],
+        [610, 454, 'The same day, with three agreements', 'The messages still came. They waited, and the one that mattered got through.', 'day-4'],
+      ],
+      close: ['Agree it once', 'Say when you will reply, and how people can reach you if it is urgent. Begin with one quiet half hour.', 'day-close'],
+      beatsTitle: how === 'skip' ? 'The six alerts' : 'Your two days',
+      beats: DAY.map((d, i) => [`${TIME(d[0])}, ${d[8].toLowerCase()}`, 'The second time: ' + d[11][0].toLowerCase().replace('h', d[11].startsWith('Hema') ? 'H' : 'h').replace('m', 'M') + d[11].slice(1), 'd' + i]),
+      gentle: true, stop: how === 'skip' ? -1 : 6,
+      quiz: {
+        heading: 'Can it wait?', title: 'Does this need you now?', yes: 'Yes, now', no: 'It can wait',
+        right: ['This one needs you now.', 'This one can wait.'],
+        items: [
+          ['#1d4ed8', 'chat', 'Work chat, Monday 9 pm', '<b>Mark: Thoughts on the slides?</b>The meeting is on Thursday.', false, 'It is Monday. Answer in your reply time.'],
+          ['#15803d', 'call', 'Two calls in a row', '<b>Your mother’s neighbour</b>She never calls this late.', true, 'A call is the route for urgent things. Pick up.'],
+          ['#7c3aed', 'web', 'News alert', '<b>Live: updates every minute</b>', false, 'If it does not change what you will do today, read it once, later.'],
+          ['#0f766e', 'mail', 'Email marked urgent', '<b>Please approve the new logo colours</b>', false, 'A label does not make it urgent. Ask what happens if it waits until morning.'],
+        ],
+        remember: 'Urgent means that something bad happens if it waits. Agree one way to reach you for that, and let the rest be quiet.',
+      },
+      act: {title: 'Send this today', text: '“I reply to messages at 11 and 5. If it is urgent, please call me.” Change the times to fit your life and your job.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

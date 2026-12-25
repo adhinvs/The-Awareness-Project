@@ -21,42 +21,15 @@ One button is big and bright. The other way takes a little finding.
 
 </ModuleHero>
 
-## Myth Busters
-
-<Myths>
-<Myth claim="I have to tap Accept all to read the page.">
-
-Often there is another way, such as Reject all or Manage. It can be smaller or one screen further in.
-
-</Myth>
-<Myth claim="Cookies are only there to make the site work.">
-
-Some are. Others can be used to measure visits or to shape the adverts you see.
-
-</Myth>
-<Myth claim="Once I accept, it cannot be undone.">
-
-You can clear cookies in your browser, and many sites let you change your choice later.
-
-</Myth>
-<Myth claim="Only careless people tap the big button.">
-
-The button is designed to be the easy one. Tapping it while you want to read is very ordinary.
-
-</Myth>
-</Myths>
-
-## The Story
-
 Rukmini wanted to read one health article on a news site.
 
-A banner covered the page. It had a large blue button that said “Accept all” and a small grey word, “Manage”. There was a long paragraph about cookies and partners.
+A banner covered the page. It had **a large blue button that said “Accept all”** and a small grey word, “Manage”. There was a long paragraph about cookies and partners.
 
-She only wanted the article, so she tapped the blue button. The banner vanished, and she began to read.
+She only wanted the article, so **she tapped the blue button**. The banner vanished, and she began to read.
 
-A few days later, an advert about the same illness appeared in another app. Then another appeared on a shopping site. They kept coming.
+A few days later, **an advert about the same illness appeared** in another app. Then another appeared on a shopping site. They kept coming.
 
-She had read about it once. Now it seemed to be everywhere, in places where other people could see the screen too.
+She had read about it once. Now it seemed to be everywhere, **in places where other people could see the screen** too.
 
 The banner had offered a choice. One side of it was simply much easier to take than the other.
 
@@ -70,12 +43,63 @@ Here the banner becomes the entrance to a reading room. Choose how you get in. I
 
 Both doors reach the same article. The wide one is easier to see and quicker to use, and it lets more cookies in along the way. Looking for the other way takes a few more seconds.
 
+## The Science Behind It
+
+A cookie is a small file that a site saves in your browser. A consent banner asks what you allow. Its design can lean towards one answer.
+
+<Chain steps={[
+  ['Your mind is elsewhere', 'You came for a recipe, a train time or the news. The banner stands in the way.'],
+  ['One choice stands out', 'It is large and bright. The other is faint, or a screen further in.'],
+  ['The cost is out of sight', 'The banner goes as soon as you tap. You do not see what you allowed, so it feels finished.'],
+]} />
+
+Experiments suggest that the design of a choice can change what people pick. They cannot tell us why any one person tapped. Related tricks include [boxes and defaults chosen for you](/docs/dark-patterns-manipulative-design/nudging-defaults-assumption-abuse). You can also read [how tracking works](/docs/surveillance-privacy-theft/tracking-technologies-data-collection).
+
+<RealOrScam
+  calm
+  real="A fair choice"
+  scam="A tilted choice"
+  rows={[
+    ["Yes and no look equally clear","Yes is big, no is faint"],
+    ["No takes one tap","No takes several screens"],
+    ["Optional boxes start empty","Optional boxes start ticked"],
+    ["Plain words","Double negatives"],
+  ]}
+/>
+
+Laws differ from country to country. In India, the [rules on dark patterns, 2023](https://ccpa.doca.gov.in/guidelines.php) ban designs that highlight some information and hide other information to steer you. They also ban confusing wording made to mislead. They cover platforms that regularly offer goods or services in India, and also advertisers and sellers.
+
+India’s [Digital Personal Data Protection Act, 2023](https://prsindia.org/files/bills_acts/bills_parliament/2023/Digital_Personal_Data_Protection_Act,_2023.pdf) says that where your data is used with your consent, you can withdraw it, about as easily as you gave it. This was still [being phased in](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf) at the end of 2026.
+
+<Myths title="Myth Busters">
+<Myth claim="I have to tap Accept all to read the page.">
+
+Often there is another way. It may be smaller, or behind a word such as Manage.
+
+</Myth>
+<Myth claim="Cookies are only there to make the site work.">
+
+Some are. Others can be used to measure visits or to shape the adverts you see.
+
+</Myth>
+<Myth claim="Once I accept, it cannot be undone.">
+
+You can often change your choice later.
+
+</Myth>
+<Myth claim="Only careless people tap the big button.">
+
+The button is designed to be the easy one. Tapping it when you want to read is very ordinary.
+
+</Myth>
+</Myths>
+
 ## Statistical Evidence
 
-Researchers in the United States offered 1,963 adults a made-up identity protection plan that charged a monthly fee after a free period. Some saw a plain yes or no. Others saw designs that pushed them towards yes.
+In one experiment, 1,963 adults in the United States were offered a made-up identity protection plan with a monthly fee after a free period. Some saw a plain yes or no. Others saw designs that pushed them towards yes.
 
 <Growth
-  title="Share who signed up, by the design they saw"
+  title="A push in the design raised the share who signed up"
   bars={[
     {label: 'Plain choice', value: 11.3, text: '11.3%'},
     {label: 'Mild push', value: 25.8, text: '25.8%'},
@@ -83,61 +107,68 @@ Researchers in the United States offered 1,963 adults a made-up identity protect
   ]}
 >
 
-This tested a sign-up screen, not a cookie banner. Source: [Luguri and Strahilevitz, Journal of Legal Analysis, 2021](https://academic.oup.com/jla/article/13/1/43/6180579)
+This tested a sign-up screen, not a cookie banner. The strong push left people annoyed, while the mild one caused no clear backlash. Source: [Luguri and Strahilevitz, Journal of Legal Analysis, 2021](https://academic.oup.com/jla/article/13/1/43/6180579)
 
 </Growth>
 
-A mild push more than doubled sign-ups. The strong designs also left people annoyed, while the mild ones did not. A gentle tilt can work without being noticed.
+Researchers have also looked at cookie banners themselves, in a [study published in 2020](https://arxiv.org/abs/2001.02479).
 
-In India, the [Guidelines for Prevention and Regulation of Dark Patterns, 2023](https://ccpa.doca.gov.in/guidelines.php) apply to platforms that offer goods or services here. They describe “interface interference”, a design that highlights some information and obscures other information to steer you. They also cover “trick questions”, such as confusing wording or double negatives.
+<Stats>
+<Stat value="11.8%">
 
-India’s [Digital Personal Data Protection Act, 2023](https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf) says that where your data is used with your consent, you have the right to withdraw it, as easily as you gave it. This part of the law was still being phased in at the end of 2026. The [2025 Rules](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf) on consent notices start eighteen months after their publication in November 2025.
+Of the banners they checked, made by five popular consent tools on leading UK websites, only this share met their minimum tests based on European law.
 
-### How the Design Works on You
+</Stat>
+<Stat value="22–23">
 
-<Chain steps={[
-  ['You want one thing', 'An article, a recipe or a train time.'],
-  ['A banner is in the way', 'It asks for a decision before you can carry on.'],
-  ['One choice stands out', 'It is large and bright. The other is small or further in.'],
-  ['The quick tap', 'You choose the button that gets you back to reading.'],
-  ['It feels finished', 'The banner goes. What you allowed stays out of sight.'],
-]} />
+In a small test with 40 people, taking the refuse button off the first screen raised consent by this many percentage points.
+
+</Stat>
+</Stats>
 
 ## Take Control: What Can You Do?
 
-### How to Check a Consent Screen
-
-**Look for the other way first.** Find “Reject all”, “Only necessary” or “Manage” before you touch the big button. In Manage, switch off what you do not want.
-
-<RealOrScam
-  real="A fair choice"
-  scam="A tilted choice"
-  rows={[
-    ["Yes and no look equally clear","Yes is big, no is faint"],
-    ["Saying no takes one tap","Saying no takes several screens"],
-    ["Optional boxes start empty","Optional boxes start ticked"],
-    ["Plain words","Double negatives"],
+<InduceDecode
+  theirs="The banner’s move"
+  induce={[
+    ['Intent', 'Get your yes.', 'To collect and use data.'],
+    ['Normalize', 'Everyone clicks through.', 'Banners are on many sites.'],
+    ['Diminish', '“Just to improve your visit.”', 'The wording sounds small.'],
+    ['Urge', 'The page is blocked.', 'You must answer to read.'],
+    ['Commit', 'One tap on Accept.', 'The quickest way through.'],
+    ['Extract', 'Your data and permission.', 'What you allowed may be shared.'],
   ]}
-/>
+  decode={[
+    ['Detect', 'This box wants a yes.', 'Notice which button stands out.'],
+    ['Examine', 'Where is the no?', 'Look for Reject, Only necessary or Manage.'],
+    ['Challenge', 'Who else gets it?', 'Open the list of partners.'],
+    ['Opt-Out', 'Refuse what is optional.', 'The necessary part can stay on.'],
+    ['Delay', 'Read before the first tap.', 'A few seconds is often enough.'],
+    ['Emerge', 'Choose again when you like.', 'And spot the next banner sooner.'],
+  ]}
+  loops={['What you allow can shape what you are shown and asked next.', 'Each banner you check makes the next one easier to judge.']}
+>
 
-**Set your browser once.** In its privacy settings you can block third-party cookies, the ones set by companies other than the site you are visiting. [Chrome explains how](https://support.google.com/chrome/answer/95647), and other browsers have similar settings.
+The page can wait while you look at both buttons.
 
-### If You Have Already Tapped Accept
+</InduceDecode>
 
-You can still take back a good part of it.
+### Action Items
 
 <Steps panel>
 
-1. **Change your choice on the site.** Look for “Cookie settings” or “Privacy choices”, often at the bottom of the page.
-2. **Clear the saved data.** In your browser, delete cookies and site data for that site. You may be signed out.
-3. **Block third-party cookies.** Turn this on in your browser’s privacy settings.
-4. **Check your adverts.** Where an app lets you hide an advert or a topic, use it, and look at its advert settings.
-5. **Ask the company.** Use its privacy contact to withdraw your consent. Keep a copy of what you sent.
-6. **Get help with a company.** If a shop or service will not put things right, contact the [National Consumer Helpline](https://consumerhelpline.gov.in/public/) on [1915](tel:1915).
+1. **Set your browser once.** In its privacy settings, block third-party cookies, the ones set by companies other than the site you are visiting. [Chrome explains how](https://support.google.com/chrome/answer/95647), and many other browsers have a similar setting. Some sites may then work differently.
+2. **Check inside Manage.** Switch off anything optional that you do not want, including boxes already ticked. Then save your choice.
+3. **Already accepted? Change your choice on the site.** Look for “Cookie settings” or “Privacy choices”, often at the bottom of the page.
+4. **Clear the saved data.** In your browser, delete cookies and site data. You may be signed out. This does not erase what a company has already collected.
+5. **Check your adverts.** Where an app lets you hide an advert or a topic, use it, and look at its advert settings.
+6. **Ask the company.** Use its privacy contact to withdraw your consent. Keep a copy of what you sent.
+7. **If a company will not put things right,** ask a consumer or data protection body. In India, you can use the [National Consumer Helpline](https://consumerhelpline.gov.in/public/). Elsewhere, [find help in your country](/docs/get-help-in-your-country).
 
 </Steps>
 
 <OneRule
+  help
   rule="Before you tap Accept all, look for the other way."
   subtitle="A few seconds can keep your reading to yourself."
   message="Before you tap Accept all, look for Reject all or Manage. A few seconds can keep more of your reading to yourself."

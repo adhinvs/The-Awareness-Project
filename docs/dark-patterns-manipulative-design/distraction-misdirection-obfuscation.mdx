@@ -21,38 +21,11 @@ The setting you want may be there, under a name you would not think to open.
 
 </ModuleHero>
 
-## Myth Busters
+Jatin wanted a shopping app to **stop following his location**. He opened its settings and saw Account, Orders, Payments, Language and App experience. Nothing mentioned location, so he gave up.
 
-<Myths>
-<Myth claim="If an option matters, it will be easy to find.">
+A few days later he tried again. Under App experience he found a long row of switches, such as “Smart picks” and “Stay in the loop”. **He could not tell which one mattered**, and he gave up a second time.
 
-It may sit two or three screens down, under a name that does not mention it.
-
-</Myth>
-<Myth claim="A switch with a pleasant name must be harmless.">
-
-A name like “Better experience” can cover the use of your location. Read the line under it.
-
-</Myth>
-<Myth claim="The big bright button is the one that does what I asked.">
-
-Sometimes it keeps things as they were. Read both choices first.
-
-</Myth>
-<Myth claim="If I cannot find it, I am bad with phones.">
-
-Some menus confuse almost anyone. Some are designed that way, and some are just badly made.
-
-</Myth>
-</Myths>
-
-## The Story
-
-Jatin wanted a shopping app to stop following his location. He opened its settings and saw Account, Orders, Payments, Language and App experience. Nothing mentioned location, so he gave up.
-
-A few days later he tried again. Under App experience he found a long row of switches, such as “Smart picks” and “Stay in the loop”. He could not tell which one mattered, and he gave up a second time.
-
-At the weekend he read the small print. One switch used his location, even when the app was closed. That could mean his home, his office, his tea stall and his parents’ flat.
+At the weekend he read the small print. **One switch used his location, even when the app was closed.** That could mean his home, his office, his tea stall and his parents’ flat.
 
 He tapped it off. A box asked, “Are you sure you want a worse experience?” The large button said “Keep it better”. He pressed it out of habit and had to start again.
 
@@ -68,70 +41,132 @@ Now you help Jatin. Guess a switch, read the small print or ask for the list. A 
 
 The choice was never missing. It was hard to recognise, because the name spoke of a benefit and the last question made saying no sound like a loss. Reading the small print or searching for a plain word made it easier to find.
 
-## Statistical Evidence
+## The Science Behind It
 
-Confusing location settings have led to real action. In November 2022, 40 US states announced a settlement with Google.
-
-<Figures items={[
-  {value: '40', label: 'US states in the settlement'},
-  {value: '$391.5m', label: 'What Google agreed to pay'},
-  {value: '2014', label: 'The practices dated back to at least'},
-]} />
-
-The states' attorneys general said Google had misled users about its Location History setting. Another account setting, Web & App Activity, also collected location information and was on by default for new accounts. Google also had to make its location information and controls clearer. Source: [Connecticut Attorney General, 2022](https://portal.ct.gov/AG/Press-Releases/2022-Press-Releases/Attorney-General-Tong-Announces-Historic-Google-Settlement-Over-Location-Tracking-Practices)
-
-India has names for these designs. The Central Consumer Protection Authority's [Guidelines for Prevention and Regulation of Dark Patterns, 2023](https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf) list **interface interference**, where a design highlights some information and hides other information to steer you away from what you want to do. They also list the **trick question**, which uses confusing or vague wording to misdirect you. The guidelines say no person or platform shall use a dark pattern.
-
-### How the Design Works on You
+These designs do not remove your choice. They make it harder to see. This is often called obfuscation: making something unclear.
 
 <Chain steps={[
-  ['You want one thing', 'You open settings to switch something off.'],
-  ['The menu does not name it', 'The choice sits under words such as “experience”.'],
-  ['Too many look alike', 'Several switches with vague names make you guess.'],
-  ['The question turns round', 'Saying no is worded as losing something good.'],
-  ['You leave it for later', 'The setting stays as it was.'],
+  ['Names', 'A label talks about what you get, and says little about what you give.'],
+  ['Crowding', 'Many switches that sound alike use up your time and patience.'],
+  ['The easy way', 'When one answer is easier to see or press, a tired person may take it.'],
 ]} />
 
-Not every confusing menu is planned. Either way, you can check what a switch does.
+Confusing wording can change what people agree to. In [online experiments with adults in the United States](https://academic.oup.com/jla/article/13/1/43/6180579), people were offered a paid identity protection plan. In one group, the share who accepted rose from 19% to 33% after a confusingly worded question. In another test, about 30% accepted when key details were harder to see, compared with 15% when they were not. The study was about buying a plan, not about settings, and it was done in one country.
 
-## Take Control: What Can You Do?
+India’s [dark pattern guidelines of 2023](https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf) ban such designs. They name the **trick question** (confusing or vague words, such as a double negative) and **interface interference** (showing some things clearly and hiding others). Making privacy settings hard to understand and change is one of their examples.
 
-### How to Check What an App Can Use
-
-**Start with your phone's own settings.** They list what each app may use, in plainer words than many apps do. Menu names differ a little between phones.
-
-- **Android:** open Settings, then Apps, choose the app, then Permissions and Location. Choose “Don't allow”, or allow it only while you use the app. [Google's help page](https://support.google.com/android/answer/9431959?hl=en-IN)
-- **iPhone:** open Settings, then Privacy & Security, then Location Services, and choose the app. Pick “Never” or “While Using the App”. [Apple's help page](https://support.apple.com/en-in/102647)
-
-**Inside the app, read the line under each switch.** If the app has a search box for settings, type “location”.
+Related: [consent and privacy tricks](/docs/dark-patterns-manipulative-design/consent-manipulation-privacy-tricks) and [how defaults choose for you](/docs/dark-patterns-manipulative-design/nudging-defaults-assumption-abuse).
 
 <RealOrScam
+  calm
   real="A clear choice"
   scam="Look twice"
   rows={[
     ["“Use my location”", "“Better experience”"],
-    ["Two buttons that look equally easy to press", "One large button and one faint word"],
-    ["“Turn off” and “Cancel”", "“Are you sure you want less?”"],
+    ["“Send me offers: Yes or No”", "“Untick if you do not wish to stop offers”"],
+    ["Two buttons that are equally easy to see", "One large button and one faint word"],
   ]}
 />
 
-**Read both buttons before you press.** Ask which one does what you came to do.
+<Myths title="Myth Busters">
+<Myth claim="If an option matters, it will be easy to find.">
 
-### If It Has Already Happened
+It may sit two or three screens down, under a name that does not mention it.
 
-An app may have used your location for a while without you knowing. You can still limit it from today.
+</Myth>
+<Myth claim="One switch turns off all collection.">
+
+Not always. An app or account may have a second setting that also saves where you have been.
+
+</Myth>
+<Myth claim="If I get lost in a menu, I am bad with phones.">
+
+Some menus can confuse almost anyone. Getting lost in one is not your fault.
+
+</Myth>
+<Myth claim="Every confusing menu is a trick.">
+
+Some are designed to steer you, and some are just badly made. In both cases, check what a switch does.
+
+</Myth>
+</Myths>
+
+## Statistical Evidence
+
+In 2024, privacy authorities from many countries checked websites and apps. One task was to find how to delete an account.
+
+<Share
+  title="Often, the checkers could not find how to delete an account"
+  parts={[
+    {label: 'Could not find the option', value: 55},
+    {label: 'Found it in 3 or more actions', value: 27},
+    {label: 'Found it in 1 or 2 actions', value: 18},
+  ]}
+>
+
+Shares of the websites and apps checked for account deletion, rounded. The whole check covered 899 websites and 111 apps, some possibly more than once. Source: [Global Privacy Enforcement Network, 2024](https://www.privacyenforcement.net/system/files/2024-07/GPEN%20Sweep%202024%20-%20'Deceptive%20Design%20Patterns'_0.pdf)
+
+</Share>
+
+<Stats>
+<Stat value="57%">
+
+When websites and apps asked for a privacy choice, this share made the less private answer easier to select. It comes from the same check, which did not decide whether any law was broken.
+
+</Stat>
+<Stat value="$391.5m">
+
+What Google agreed to pay in a 2022 settlement with 40 US states. The states said it had misled users about location tracking since at least 2014. One setting was Location History. Another, Web & App Activity, also collected location and was on by default. Source: [Connecticut Attorney General](https://portal.ct.gov/AG/Press-Releases/2022-Press-Releases/Attorney-General-Tong-Announces-Historic-Google-Settlement-Over-Location-Tracking-Practices)
+
+</Stat>
+</Stats>
+
+## Take Control: What Can You Do?
+
+<InduceDecode
+  theirs="The design’s move"
+  induce={[
+    ['Intent', 'Keep this switch on.', 'Your data is useful to the app.'],
+    ['Normalize', 'It is just a settings page.', 'Nothing looks unusual.'],
+    ['Diminish', 'It is only a “better experience”.', 'The cost is not in the name.'],
+    ['Urge', 'Press the bright button.', 'It is the easiest thing to tap.'],
+    ['Commit', 'You have looked long enough.', 'Giving up leaves it on.'],
+    ['Extract', 'Your location keeps flowing.', 'The app goes on collecting.'],
+  ]}
+  decode={[
+    ['Detect', 'I want this switch off.', 'Say what you came to do.'],
+    ['Examine', 'What does this page really say?', 'Read the line under the name.'],
+    ['Challenge', 'Better in return for what?', 'Look for what you are giving.'],
+    ['Opt-Out', 'Press the choice that stops it.', 'It may be small or faint.'],
+    ['Delay', 'I can finish this with more time.', 'Come back when you are not in a hurry.'],
+    ['Emerge', 'I know where to close it.', 'Your phone has its own controls.'],
+  ]}
+  loops={['While the setting stays on, the app keeps getting what it wants.', 'Each switch you check makes the next one easier to spot.']}
+>
+
+Before you tap the bright button, pause and read both choices.
+
+</InduceDecode>
+
+### Action Items
+
+You can limit an app’s use of your location today, even if it has been on for a long time.
 
 <Steps panel>
 
-1. **Turn off location for the app** in your phone's settings, or allow it only while you use it.
-2. **Check your account in the app** for location history or saved places, and delete what you can.
-3. **Ask the company in writing** to delete the location data it holds about you. Keep a copy and any reply.
-4. **Call the National Consumer Helpline on [1915](tel:1915)** if the company does not put things right. You can also [register a complaint online](https://consumerhelpline.gov.in/public/).
+1. **Change it in your phone’s settings.** Menu names differ a little between phones.
+   - **Android:** open Settings, then Apps, choose the app, then Permissions and Location. Choose “Don't allow”, or allow it only while you use the app. [Google’s help page](https://support.google.com/android/answer/9431959?hl=en-IN)
+   - **iPhone:** open Settings, then Privacy & Security, then Location Services, and choose the app. Pick “Never” or “While Using the App”. [Apple’s help page](https://support.apple.com/en-in/102647)
+2. **Check inside the app too.** If its settings have a search box, type “location” or “privacy”.
+3. **Look for what is already saved.** Check your account for location history or saved places, and delete what you can.
+4. **Ask the company in writing** to delete the location data it holds about you. Keep a copy and any reply.
+5. **Complain if the company does not put things right.** [Find help in your country](/docs/get-help-in-your-country). In India, you can [register a consumer complaint online](https://consumerhelpline.gov.in/public/).
 
 </Steps>
 
 <OneRule
-  rule="If the app hides the switch, look in your phone's settings."
+  help
+  rule="If the app hides the switch, look in your phone’s settings."
   subtitle="Plain words are easier to trust than pleasant ones."
   message="Cannot find the location switch in an app? Look in your phone's own settings. You can turn location off there for that app."
 />

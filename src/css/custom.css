@@ -1088,3 +1088,14 @@ h6 {
 html[data-theme='light'] {
   background-color: #fff;
 }
+
+
+/* The Welcome group's icon */
+.theme-doc-sidebar-menu .icon-welcome > .menu__list-item-collapsible > .menu__link::before,
+.theme-doc-sidebar-menu .icon-welcome > .menu__link::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'/%3E%3C/svg%3E");
+}
+
+/* No "Last updated on" line on any page */
+.theme-last-updated { display: none; }

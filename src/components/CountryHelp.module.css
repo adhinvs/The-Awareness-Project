@@ -1,0 +1,34 @@
+/* Get Help in Your Country. Colours as in Module.module.css; red only for the emergency line. */
+.help { --link: #1d4ed8; --wash: #f3f6ff; --line: #d9e3fb; --ink: #111827; --soft: #4b5563; --surface: #fff; --red: #b42318; --redwash: #fff6f5; --redline: #f3cfcb; margin: 2rem 0 2.5rem; }
+[data-theme='dark'] .help { --link: #93c5fd; --wash: #0d1428; --line: #243250; --ink: #f3f6ff; --soft: #b4bfd3; --surface: #0a1020; --red: #fda29b; --redwash: #24141a; --redline: #5b2a2a; }
+.choose { padding: 1.25rem; border-radius: 16px; background: var(--wash); }
+.help .choose p { margin: 0 0 .85rem; font-weight: 600; color: var(--ink); }
+.choose > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choose button { flex: 1 1 auto; min-height: 44px; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--ink); font: 500 .95rem/1.3 var(--ifm-font-family-base); cursor: pointer; touch-action: manipulation; }
+.choose button:hover { border-color: #2563eb; }
+.choose button[aria-pressed='true'] { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
+.choose button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.country { margin-top: 2rem; }
+.help .name { margin: 0; font-size: var(--content-h2-size); font-weight: 700; line-height: 1.3; color: var(--ink); }
+.help .for { margin: 1.25rem 0 .75rem; font-weight: 600; color: var(--link); }
+.country ul { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.country li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem 1rem; align-items: start; margin: 0; padding: 1.15rem; border: 1px solid var(--line); border-radius: 16px; }
+.icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--wash); color: var(--link); }
+.text small, .text span { display: block; font-size: .9rem; line-height: 1.5; color: var(--soft); }
+.text strong { display: block; font-weight: 600 !important; line-height: 1.4; color: var(--ink); }
+.country li.urgent { border-color: var(--redline); background: var(--redwash); }
+.urgent .icon { background: var(--surface); color: var(--red); }
+.do { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.country .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem 1.25rem; border-radius: 22px; background: #1d4ed8; color: #fff; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.country .button:hover { background: #1e40af; color: #fff; }
+.country .urgent .button { background: #b42318; }
+.source { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; }
+.help .first { margin: 0 0 .75rem; font-size: 1rem; line-height: 1.6; }
+.help .checked { margin: 1rem 0 0; font-size: .9rem; line-height: 1.6; color: var(--soft); }
+.country .plain { gap: 0; margin-top: 1rem; }
+.country .plain li { display: list-item; margin-left: 1.25rem; padding: .35rem 0; border: 0; border-radius: 0; list-style: disc; line-height: 1.6; }
+@media (min-width: 620px) {
+  .country li { grid-template-columns: auto minmax(0, 1fr) 16.5rem; align-items: center; }
+  .do { grid-column: auto; }
+  .country .plain li { display: list-item; }
+}

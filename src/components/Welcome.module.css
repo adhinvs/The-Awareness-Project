@@ -1,0 +1,11 @@
+.paths { display: grid; gap: 1rem; margin: 1.5rem 0 2.5rem; padding: 0; list-style: none; }
+.paths li { margin: 0; }
+.paths a { display: block; height: 100%; padding: 1.25rem; border: 1px solid #d9e3fb; border-radius: 16px; background: #f3f6ff; color: #111827; text-decoration: none; }
+.paths a:hover { border-color: #2563eb; color: #111827; }
+.paths strong { display: block; font-weight: 600 !important; line-height: 1.4; color: #1d4ed8; }
+.paths span { font-size: 1rem; line-height: 1.55; }
+[data-theme='dark'] .paths a { border-color: #243250; background: #0d1428; color: #f3f6ff; }
+[data-theme='dark'] .paths a:hover { border-color: #3b82f6; }
+[data-theme='dark'] .paths strong { color: #93c5fd; }
+.paths span { display: block; margin-top: .25rem; }
+@media (min-width: 620px) { .paths { grid-template-columns: 1fr 1fr; } .paths li:last-child:nth-child(odd) { grid-column: 1 / -1; } }

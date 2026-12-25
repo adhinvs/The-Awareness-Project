@@ -21,46 +21,15 @@ Everyone in the building greets him. Does anyone know who he is?
 
 </ModuleHero>
 
-<HelpBox title="Gave someone money or a key?" actions={[["Call 1930","tel:1930"],["Call 112","tel:112"]]}>
+<NeedHelp money />
 
-If you paid online, call 1930 and your bank now. If someone is at your door or has your key and you feel unsafe, call 112.
+Kavya had just moved into a new building. On her first day, **a cheerful man carried her heaviest box upstairs**. He said he looked after the water filters.
 
-</HelpBox>
+She kept seeing him. He watered the plant in the lobby. He asked if her mother had reached home safely. **Her neighbours greeted him warmly**, and one called him a lovely boy.
 
-## Myth Busters
+After nine days he showed her a list of flats that had joined his yearly service. Only hers was missing. Two weeks after they met, he asked for Rs. 6,000 and a spare key, so he could work while she was at her office. **Kavya paid and handed over the key.** It felt rude to ask for proof.
 
-<Myths>
-<Myth claim="I see him every week, so I know him.">
-
-Seeing someone often makes them feel familiar. It does not tell you their name, job or employer.
-
-</Myth>
-<Myth claim="My neighbours greet him, so someone must have checked.">
-
-Each neighbour may be thinking the same about you. Ask what they really know.
-
-</Myth>
-<Myth claim="Most of the building has signed up, so it is safe.">
-
-A list shows who said yes. It does not show that anyone checked first.
-
-</Myth>
-<Myth claim="He is kind and helpful, so he means well.">
-
-Many helpful people are honest. Kindness still cannot prove who someone works for.
-
-</Myth>
-</Myths>
-
-## The Story
-
-Kavya had just moved into a new building. On her first day, a cheerful man carried her heaviest box upstairs. He said he looked after the water filters.
-
-She kept seeing him. He watered the plant in the lobby. He asked if her mother had reached home safely. Her neighbours greeted him warmly, and one called him a lovely boy.
-
-After nine days he showed her a list of flats that had joined his yearly service. Only hers was missing. Two weeks after they met, he asked for Rs. 6,000 and a spare key, so he could work while she was at her office. Kavya paid and handed over the key. It felt rude to ask for proof.
-
-A week later, nobody had seen him. When Kavya asked around, every neighbour said the same thing. “I thought you knew him.”
+A week later, nobody had seen him. When Kavya asked around, every neighbour said the same thing. **“I thought you knew him.”**
 
 <Figures items={[
   {value: 'Rs. 6,000', label: 'Kavya paid for a service that never happened'},
@@ -77,6 +46,54 @@ Now you are Kavya. Spend two weeks in the lobby, meet the friendly man, and deci
 
 No single moment felt risky. Help with a box, a greeting and a list each seemed normal. Together they made a stranger feel like part of the building, so that asking for proof felt unkind.
 
+## The Science Behind It
+
+A face we see often can start to feel safe. But being known is not the same as being checked.
+
+<Chain steps={[
+  ['Familiar', 'Someone who turns up again and again stops feeling new.'],
+  ['Kind', 'Small favours and remembered details make questions feel rude.'],
+  ['Trusted by others', 'When others greet them, or join a list, it is easy to think somebody has checked.'],
+]} />
+
+In a [university course study](https://doi.org/10.1016/0022-1031(92)90055-O), four women sat in class 0, 5, 10 or 15 times without talking to the students. At the end, students who saw their pictures tended to like those who had come more often. It was one small test with four women, and it measured liking, not whether people would hand over money.
+
+The same pull can come through a phone, such as a copied profile that shows friends you share. Some use a uniform or a title, which leans on [authority](/docs/social-engineering-manipulation-tactics/authority-obedience). Online, the crowd can be [fake reviews](/docs/dark-patterns-manipulative-design/social-proof-fake-reviews-manufactured-credibility). UK government advice also warns that some [doorstep callers say they work for your neighbours](https://stopthinkfraud.campaign.gov.uk/how-to-spot-fraud/how-to-spot-doorstep-fraud), to win your trust.
+
+<RealOrScam
+  real="A checked person"
+  scam="Only a familiar face"
+  rows={[
+    ["Works for a company that knows them","Says others can speak for them"],
+    ["Takes payment to the company, with a receipt","Asks you to pay a personal account"],
+    ["Is happy to wait while you check","Says you are the only one left"],
+    ["Accepts “no” politely","Acts hurt that you asked"],
+  ]}
+/>
+
+<Myths title="Myth Busters">
+<Myth claim="I see them every week, so I know them.">
+
+Seeing someone often does not tell you their full name, their job or who sent them.
+
+</Myth>
+<Myth claim="Other people greet them, so someone must have checked.">
+
+Each person may be thinking the same about the others. Ask what they really know.
+
+</Myth>
+<Myth claim="We have friends in common, so the profile is real.">
+
+Profiles can be copied, and people accept requests without checking. Ask a friend how they know this person.
+
+</Myth>
+<Myth claim="They are kind and helpful, so they mean well.">
+
+Many helpful people are honest. Kindness still cannot prove who someone works for.
+
+</Myth>
+</Myths>
+
 ## Statistical Evidence
 
 <Growth
@@ -87,88 +104,76 @@ No single moment felt risky. Help with a box, a greeting and a list each seemed 
   ]}
 >
 
-People were asked which of three lines matched another line. The rest of the group had been told to give the wrong answer. With one person who answered correctly beside them, people made the mistake only about a quarter as often.
+Students matched the lengths of lines, while others in the room had been told to answer wrongly. One honest partner greatly reduced the group’s pull. This was a 1950s test of 123 college students, mostly young men, and no money was involved.
 
 Source: [Solomon Asch, “Opinions and Social Pressure”, Scientific American, 1955](https://doi.org/10.1038/scientificamerican1155-31)
 
 </Growth>
 
 <Stats>
-<Stat value="15 classes">
+<Stat value="$3.5 billion">
 
-Four women sat in a university class zero, five, ten or fifteen times without talking to students. Students later liked those who had come more often.
+Money people in the United States reported losing in 2025 to scammers posing as someone trusted, such as a bank, a business or a government office.
 
-Source: [Moreland and Beach, Journal of Experimental Social Psychology, 1992](https://doi.org/10.1016/0022-1031(92)90055-O)
-
-</Stat>
-<Stat value="A list">
-
-In field experiments, people shown a list of others who had already agreed were more willing to give.
-
-Source: [Reingen, Journal of Applied Psychology, 1982](https://doi.org/10.1037/0021-9010.67.1.110)
+Source: [US Federal Trade Commission, 2026](https://www.ftc.gov/news-events/news/press-releases/2026/06/ftc-data-show-people-reported-losing-3-point-5-billion-imposter-scams-2025)
 
 </Stat>
 <Stat value="Rs. 18,032">
 
-Money a former water purifier technician is accused of taking from three customers in Pune by selling false service plans.
+Money a former water purifier technician is accused of taking from three customers in Pune, India, by posing as a company worker and selling service plans.
 
 Source: [The Bridge Chronicle, January 2025](https://www.thebridgechronicle.com/amp/story/news/pune-ex-technician-impersonates-eureka-forbes-employee-cheats-customers)
 
 </Stat>
 </Stats>
 
-### How the Manipulation Is Built
-
-**Trust is borrowed from the people around you.** Each small step makes the next one feel ordinary.
-
-<Chain steps={[
-  ['Be seen', 'He turns up often, until his face feels normal.'],
-  ['Be useful', 'He carries a box, remembers a detail and waters a plant.'],
-  ['Be greeted', 'Neighbours say hello, and others take it as a sign he is known.'],
-  ['Show the crowd', 'A list suggests everyone else has already said yes.'],
-  ['Ask', 'Money or a key, at a moment when saying no feels rude.'],
-]} />
-
-The way out is small. Ask one person, “How do you know him?” Then check with someone who does not depend on his answer, such as the company itself.
-
 ## Take Control: What Can You Do?
 
-### How to Check a Friendly Face
-
-**Ask before you give money or a key.** A worker who is honest will not mind waiting while you check.
-
-<RealOrScam
-  real="A real service visit"
-  scam="A familiar stranger"
-  rows={[
-    ["The company confirms the visit on its own number","Says neighbours can vouch for him"],
-    ["Asks you to pay the company, with a receipt","Asks you to pay a personal account"],
-    ["Comes while someone is home","Asks for a spare key"],
-    ["Gives you time to think","Says only your flat is left"],
+<InduceDecode
+  theirs="Their move"
+  induce={[
+    ['Intent', 'Get trusted, then ask.', 'The goal is money, access or details.'],
+    ['Normalize', 'I am always around.', 'Friendly hellos, day after day.'],
+    ['Diminish', 'Everyone has said yes.', 'So your doubt feels small.'],
+    ['Urge', 'I am waiting for you.', 'A pause now feels rude.'],
+    ['Commit', 'Just one small yes.', 'A chat, a favour, a name on a list.'],
+    ['Extract', 'Now give me something.', 'A payment, a key or a code.'],
   ]}
-/>
+  decode={[
+    ['Detect', 'A friendly face wants something.', 'Money or access is being asked for.'],
+    ['Examine', 'Who do they work for?', 'Look for a full name and a company.'],
+    ['Challenge', 'I will ask the company myself.', 'Use a number you found.'],
+    ['Opt-Out', 'I can say no kindly.', 'Keep your money and your key.'],
+    ['Delay', 'Not today.', '“I will tell you tomorrow.”'],
+    ['Emerge', 'Ask who really checked.', 'Not only who knows them.'],
+  ]}
+  loops={['Your trust can become their proof for the next person.', 'What you check can protect the next person too.']}
+>
 
-**Find the number yourself.** Use the number on your appliance bill or the company’s official website. Do not use a number he gives you.
+A genuine person can wait until tomorrow.
 
-**Ask your neighbour what they know.** “Who called him here? Have you seen his company card?” If nobody can say, nobody has checked. Tell them, so that they can check too.
+</InduceDecode>
 
-### If You Have Already Paid or Given a Key
+### Action Items
 
-**If money has gone by phone or online, do not wait. [Call 1930](tel:1930) now.**
+**Already paid? Call your bank first. Use the number on your card.** Then [find who else to contact where you live](/docs/get-help-in-your-country).
 
 <Steps panel>
 
-1. **Stop paying.** Do not send anything more, even for a “refund”.
-2. **Call 1930 and your bank.** You can also file a complaint at [cybercrime.gov.in](https://cybercrime.gov.in). If you paid in cash, go to the police.
-3. **Change the lock.** Tell your landlord if you rent.
-4. **If he comes back, keep the door shut.** Call [112](tel:112) if you feel unsafe.
-5. **Keep the proof.** Save the payment record, his number, any messages and the list.
-6. **Tell your neighbours.** Others may have paid too. It is not your fault that he was friendly.
+1. **Find the number yourself.** Use a bill or the official website, not a number the person gives you. Ask the company to confirm their name and visit.
+2. **Check online requests too.** Contact your real friend another way before you trust a profile that uses their name or lists them.
+3. **Stop paying.** Send nothing more, even for a “refund”.
+4. **Report it.** Tell your bank or payment app, and the police or the fraud reporting service where you live.
+5. **Lock things again.** If you gave a key, change the lock, and tell your landlord if you rent. If you shared a password or code, change the password.
+6. **Keep the door shut if they come back.** If you feel unsafe, call your local emergency number.
+7. **Save the proof.** Keep payment records, phone numbers, messages and any papers.
+8. **Tell others around you.** They may have been asked too. Trusting a friendly person is not your fault.
 
 </Steps>
 
 <OneRule
-  rule="Before you give money or a key, ask: how do we know him?"
-  subtitle="Share this with a neighbour."
-  message="A friendly face that everyone greets can still be a stranger. Before you give money or a key, ask how people know them, and check with the company yourself."
+  help
+  rule="Before you give money or a key, check for yourself."
+  subtitle="A friendly face is a good start, not proof."
+  message="A friendly face that everyone greets can still be a stranger. Before you give money or a key, check for yourself."
 />

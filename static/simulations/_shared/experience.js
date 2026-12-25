@@ -8,8 +8,16 @@
    A spot is [x, y, title, text, its recording if it is not spot1, spot2 and so on].
    reveal   (how, log) => {head, lead, open, picture, from, zoom, spots, close, beats, stop, middle, quiz, act}
             how is 'skip' when the reader skipped to the reveal. log holds what the reader did, for the beats.
-            spots: one to four. stop: the number of the beat where the reader ended it.
+            spots: one to four, or up to six with your own words in count. stop: the number of the beat where the reader ended it.
+            gentle: true when no choice was a danger, so the beats have blue dots and not red ones.
+            beats can be left out. A beat whose second text is empty shows only what the reader did.
             act: {title, text, call}. It shows a "Call 1930" button for scams in India. Anywhere else, set call: false.
+
+   Watch, Try, Look back. Give the page a watch function and it gets the newer first page:
+     hello    {title: 'One short question?', art: a moving picture from the scene}
+     watch    async x => {...}  plays the scene by itself and stops at the tense moment, before the answer.
+              Build the scene, call x.controls() once for Pause and Skip, then await x.tell('Words of the recording.', 'clip') for each step.
+     ask      the last words of Watch, such as 'What would you do?'
 
    Showing a person. Every communication needs a face. Describe it once, with its own hair, colours and background:
      const ANKIT = {hair: 'side', glasses: true, shirt: '#334a8c', tie: '#d9482b', bg: '#a7ecd2', dots: '#7fdcba'};
@@ -56,12 +64,27 @@ function experience(cfg) {
 
   const $ = id => document.getElementById(id);
   const screen = $('screen');
-  let run = 0, log = {}, started = 0, soundOn = false, audio, master;
+  let run = 0, log = {}, started = 0, soundOn = false, audio, master, watching = false, paused = false;
   const calm = () => root.classList.contains('calm');
   const never = () => new Promise(() => {});
 
   /* Timing. A finished or skipped scene never fires late. */
-  const wait = ms => { const id = run; return new Promise(ok => setTimeout(() => id === run && ok(), calm() ? Math.min(ms, 350) : ms)); };
+  const wait = ms => { const id = run; if (watching) return hold(ms, id); return new Promise(ok => setTimeout(() => id === run && ok(), calm() ? Math.min(ms, 350) : ms)); };
+  /* The same for Watch. It stops while the visitor has paused it or is looking at another tab, and Motion: off does not hurry it. */
+  const hold = (ms, id) => new Promise(ok => {
+    let left = ms, last = performance.now();
+    const t = setInterval(() => {
+      const now = performance.now();
+      if (!paused && !document.hidden) left -= now - last;
+      last = now;
+      if (id !== run) clearInterval(t); else if (left <= 0) { clearInterval(t); ok(); }
+    }, 40);
+  });
+  function pause(on) {
+    paused = on; root.classList.toggle('paused', on);
+    if (audio && soundOn && !document.hidden) on ? audio.suspend() : audio.resume();
+    if ($('pause')) $('pause').textContent = on ? 'Carry on' : 'Pause';
+  }
   const timers = new Set();
   const every = (ms, fn) => { const t = setInterval(fn, ms); timers.add(t); return () => clearInterval(t); };
 
@@ -95,7 +118,7 @@ function experience(cfg) {
     playing.buffer = clip; playing.connect(master); playing.start();
     return true;
   }
-  function hush() { stopTour(); timers.forEach(clearInterval); timers.clear(); }
+  function hush() { watching = false; pause(false); stopTour(); timers.forEach(clearInterval); timers.clear(); }
 
   /* ---------- What a scene can use ---------- */
   let tricks = 0;
@@ -185,7 +208,22 @@ function experience(cfg) {
   const mood = m => { const h = heads(); if (h) h.dataset.mood = m; };
   function chatter(ms) { const h = heads(); if (!h) return; h.classList.add('talk'); setTimeout(() => h.classList.remove('talk'), ms); }
 
-  const x = {$, screen, mood, chatter, wait, every, choose, scene, trick, say, them, me, when, sheet, lapse, speak, ring, blip, pop, low, calm, CHAT, CALLER,
+  /* One step of Watch: the narrator's words stay beside the scene until she has said them. */
+  async function tell(text, name) {
+    const id = run, clip = await voice(name);
+    if (id !== run) return never();
+    $('trick').className = 'trick none tell'; $('trick').textContent = text;
+    say(clip ? '' : text);
+    await wait(playClip(clip) ? clip.duration * 1000 + 500 : text.split(' ').length * 330 + 700);
+  }
+  /* The buttons shown while Watch plays. */
+  function controls() {
+    $('choices').innerHTML = '<button id="pause">Pause</button><button id="jump">Skip to your turn</button>';
+    $('pause').onclick = () => pause(!paused);
+    $('jump').onclick = () => begin();
+  }
+
+  const x = {$, screen, tell, controls, mood, chatter, wait, every, choose, scene, trick, say, them, me, when, sheet, lapse, speak, ring, blip, pop, low, calm, CHAT, CALLER,
     get log() { return log; }, get run() { return run; },
     /* A promise the scene can settle from its own buttons, such as "Hang up". */
     until(set) { const id = run; return new Promise(ok => set(v => id === run && ok(v))); }};
@@ -195,14 +233,37 @@ function experience(cfg) {
     run++; hush(); log = {}; started = 0; noTrick();
     $('after').hidden = true; $('after').innerHTML = ''; $('live').hidden = false; $('skip').hidden = false; $('restart').hidden = true;
     const h = cfg.hello;
+    if (cfg.watch) return hello(h);
     scene(`<div class="hello"><h2>${h.title}</h2>${h.text.map(t => `<p>${t}</p>`).join('')}
       <button class="btn go" id="start">Start with sound</button><button class="btn ghost" id="quiet">Start without sound</button></div>`, 'start');
     $('start').onclick = () => { setSound(true); begin(); };
     $('quiet').onclick = () => { setSound(false); begin(); };
   }
+  /* The first page with Watch: a moving picture, one question, a sound switch and one button. Skipping is offered inside. The bar's own Sound and Skip wait until it starts. */
+  function hello(h) {
+    $('skip').hidden = $('sound').hidden = true; $('trick').innerHTML = '';
+    scene(`<div class="open-art" aria-hidden="true">${h.art}</div><div class="open-say"><h2>${h.title}</h2>
+      <button class="hear" id="hear" role="switch"><i aria-hidden="true"></i><span>Sound</span><b></b></button>
+      <button class="btn go" id="start">Watch how it works</button></div>`, 'open');
+    const show = () => { $('hear').setAttribute('aria-checked', soundOn); $('hear').lastElementChild.textContent = soundOn ? 'On' : 'Off'; };
+    show();
+    $('hear').onclick = () => { setSound(!soundOn); if (soundOn) blip(); show(); };
+    $('start').onclick = watch;
+  }
+  async function watch() {
+    const id = ++run; hush(); log = {}; started = 1; watching = true; noTrick();
+    $('restart').hidden = $('skip').hidden = $('sound').hidden = false; callLive(true);
+    scene(''); bringIntoView();
+    setTimeout(() => $('pause') && $('pause').focus({preventScroll: true}));
+    await cfg.watch(x);
+    if (id !== run) return;
+    watching = false;
+    $('trick').className = 'trick none tell'; $('trick').innerHTML = `<b>${cfg.ask}</b>`;
+    await choose([['Now you try', 1, 'main'], ['Watch again', 0]]) ? begin() : watch();
+  }
   async function begin() {
     const id = ++run; hush(); log = {}; started = 1; noTrick();
-    $('restart').hidden = false; callLive(true);
+    $('restart').hidden = $('skip').hidden = $('sound').hidden = false; callLive(true);
     scene(''); bringIntoView();
     const how = await cfg.play(x);
     if (id === run) finish(how);
@@ -243,21 +304,21 @@ function experience(cfg) {
   function reveal(how) {
     const r = cfg.reveal(how, log), spots = r.spots || [];
     callLive(false);
-    $('live').hidden = true; $('skip').hidden = true; $('restart').hidden = false;
+    $('live').hidden = true; $('skip').hidden = true; $('restart').hidden = $('sound').hidden = false;
     const el = $('after'); el.hidden = false;
     el.innerHTML = `<h2 tabindex="-1" id="head">${r.head}</h2><p class="lead">${r.lead}</p>
       <div class="room" style="--from:${r.from || '50% 44%'};--zoom:${r.zoom || 2.4}"><svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" font-family="Poppins,system-ui,sans-serif">${r.picture}</svg>
         ${spots.map((s, i) => `<button class="spot" style="left:${s[0] / 8}%;top:${s[1] / 6}%" aria-pressed="false" aria-label="${i + 1}: ${s[2]}"><span>${i + 1}</span></button>`).join('')}</div>
-      <div class="note" id="note" aria-live="polite"><b>Tap a number, or press Next</b><p>${['', 'One thing', 'Two things', 'Three things', 'Four things'][spots.length]} you could not see at the time.</p></div>
+      <div class="note" id="note" aria-live="polite"><b>Tap a number, or press Next</b><p>${r.count || ['', 'One thing', 'Two things', 'Three things', 'Four things'][spots.length] + ' you could not see at the time.'}</p></div>
       <div class="row tourbar"><button class="btn go" id="forward">Next</button><button class="btn ghost" id="tour"></button><span class="count" id="count"></span></div>
-      <h3>${r.beatsTitle || (how === 'skip' ? 'How it works, step by step' : 'What happened, step by step')}</h3>
+      ${r.beats ? `<h3>${r.beatsTitle || (how === 'skip' ? 'How it works, step by step' : 'What happened, step by step')}</h3>
       <ol class="replay" id="replay">${r.beats.map(([title, text, key], i) => {
         const out = i === r.stop, you = out ? 'You ended it here.' : r.stop > i ? log[key] : '';
-        return `<li style="--i:${i}" class="${out ? 'out' : you ? 'stay' : ''}"><b>${title}</b>${you ? `<p class="you">${you}</p>` : ''}<p>${text}</p></li>`;
-      }).join('')}</ol>
+        return `<li style="--i:${i}" class="${out || (you && r.gentle) ? 'out' : you ? 'stay' : ''}"><b>${title}</b>${you ? `<p class="you">${you}</p>` : ''}${text ? `<p>${text}</p>` : ''}</li>`;
+      }).join('')}</ol>` : ''}
       <div id="middle"></div>
       ${r.quiz ? `<h3>${r.quiz.heading}</h3><div class="quiz" id="quiz"></div>` : ''}
-      <div class="act"><h3>${r.act.title}</h3><p>${r.act.text}</p><div class="row">${r.act.call === false ? '' : '<a class="btn go" href="tel:1930" target="_top">Call 1930</a>'}<button class="btn ghost" id="again">${how === 'skip' ? 'Try it yourself' : 'Try a different choice'}</button></div></div>`;
+      <div class="act"><h3>${r.act.title}</h3><p>${r.act.text}</p><div class="row">${r.act.call === false ? '' : '<a class="btn go" href="tel:1930" target="_top">Call 1930</a>'}<button class="btn ghost" id="again">${cfg.watch ? 'Restart' : how === 'skip' ? 'Try it yourself' : 'Try a different choice'}</button></div></div>`;
     const buttons = [...el.querySelectorAll('.spot')];
     /* Where the reader is: -1 before the first number, then each number, then the closing words. */
     let at = -1;
@@ -280,7 +341,7 @@ function experience(cfg) {
     };
     const one = async i => {
       const id = stopTour(); i < spots.length ? show(i) : end();
-      const clip = await voice(i < spots.length ? spots[i][4] || 'spot' + (i + 1) : 'close');
+      const clip = await voice(i < spots.length ? spots[i][4] || 'spot' + (i + 1) : r.close[2] || 'close');
       if (id === tourId) playClip(clip);
     };
     buttons.forEach((b, i) => b.onclick = () => one(i));
@@ -298,7 +359,7 @@ function experience(cfg) {
       };
       if (from < 0) { place(-1); await line(r.open || 'open'); }
       for (let i = Math.max(0, from); i < spots.length && live(); i++) await line(spots[i][4] || 'spot' + (i + 1), () => show(i));
-      if (live()) await line('close', end);
+      if (live()) await line(r.close[2] || 'close', end);
       if (live()) stopTour();
     };
     $('tour').onclick = () => { if (touring) return stopTour(); if (!soundOn) setSound(true); tour(); };
@@ -307,7 +368,7 @@ function experience(cfg) {
     if (r.middle) r.middle($('middle'), x);
     if (r.quiz) quiz($('quiz'), r.quiz);
     $('again').onclick = restart;
-    new IntersectionObserver((e, o) => e[0].isIntersecting && (e[0].target.classList.add('in'), o.disconnect()), {threshold: .1}).observe($('replay'));
+    if (r.beats) new IntersectionObserver((e, o) => e[0].isIntersecting && (e[0].target.classList.add('in'), o.disconnect()), {threshold: .1}).observe($('replay'));
     $('head').focus({preventScroll: true});
     toTop();
   }
@@ -359,7 +420,8 @@ function experience(cfg) {
       if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); master = audio.createGain(); master.connect(audio.destination); }
       /* Lets the sound be heard on an iPhone even when its silent switch is on. */
       if (navigator.audioSession) navigator.audioSession.type = 'playback';
-      audio.resume(); loadVoices();
+      if (!paused) audio.resume();
+      loadVoices();
     }
     if (master) master.gain.value = on ? 1 : 0;
     if (!on) stopTour();
@@ -368,7 +430,7 @@ function experience(cfg) {
   }
   $('sound').onclick = () => { setSound(!soundOn); if (soundOn) blip(); };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('calm').click();
-  document.addEventListener('visibilitychange', () => audio && (document.hidden ? audio.suspend() : soundOn && audio.resume()));
+  document.addEventListener('visibilitychange', () => audio && (document.hidden ? audio.suspend() : soundOn && !paused && audio.resume()));
   fit();
   intro();
 }
@@ -417,3 +479,6 @@ const TEXT = (x, y, size, text, fill = '#111827', extra = '') => `<text x="${x}"
 const BOX = (x, y, w, h, fill, r = 14, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`;
 const MID = 'text-anchor="middle"', BOLD = 'font-weight="700"', SEMI = 'font-weight="600"';
 const RS = n => 'Rs.\u00a0' + Math.round(n).toLocaleString("en-IN");
+
+/* The Human Vulnerability Framework in four short lines, for middle: el => el.innerHTML = WHY([...], 'her'). */
+const WHY = (answers, who = 'you', title = 'Why it happened, without blame') => `<h3>${title}</h3><dl class="why4">${[['How did it begin?', 'Vector'], ['What was open?', 'Door'], ['What opened it wider?', 'Catalyst'], [`What moved ${who}?`, 'Lever']].map(([q, n], i) => `<div><dt>${q}<small>${n}</small></dt><dd>${answers[i]}</dd></div>`).join('')}</dl>`;

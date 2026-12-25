@@ -142,7 +142,7 @@ experience({
   voices: '/simulations/deceptive-communication/phishing-smishing-vishing/voice/',
   clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close', 'call'],
   quietNote: '<b>Nothing yet</b>Short notes will appear here as your day goes on.',
-  hello: {title: 'You are Zeenat, a school office clerk.', text: ['It is salary day, and the office is busy. You sit down at your work computer.', 'Choose what you would really do. You can leave or skip to the reveal at any time.']},
+  hello: {title: 'You are Zeenat, a school office clerk.', text: ['Phishing is a message that tricks you into signing in, paying or sharing a code. It is called smishing by text and vishing by phone.', 'It is salary day, and the office is busy.', 'Choose what you would really do. You can leave or skip to the reveal at any time.']},
   async play(x) {
     const {log} = x;
     const el = q => x.screen.querySelector(q);
@@ -182,6 +182,7 @@ experience({
     view(MAIL('kind'));
     x.blip();
     note('A new email has come in.');
+    x.trick('By email', 'If an email tries to trick you into acting, it is called phishing.');
     let c = await x.choose([['Open the sender’s details', 'details'], ['Click the link in the email', 'link'], ['Walk to payroll and ask', 'ask']]);
     let looked = false;
     if (c === 'details') {
@@ -210,7 +211,7 @@ experience({
     overlay(TEXTMSG);
     x.blip();
     note('A text says the same thing as the email.');
-    x.trick('A second message', 'Two messages that agree can feel true. One person may have sent both.');
+    x.trick('By text: smishing', 'Two messages that agree can feel true. One person may have sent both.');
     c = await x.choose([['Tap the link in the text', 1], [asked ? 'Leave it. Kiran sent nothing' : 'Leave it and ask payroll', 0]]);
     if (c) {
       drop();
@@ -229,7 +230,7 @@ experience({
     await x.wait(1100);
     x.$('name').textContent = 'Recorded voice';
     await x.speak('Your salary account closes tonight. Press one to keep it open.', 'call');
-    x.trick('A deadline by phone', 'A recorded voice gives you until tonight, so that you act before you ask.');
+    x.trick('By phone: vishing', 'A recorded voice gives you until tonight, so that you act before you ask.');
     c = await x.choose([['Press one', 1], ['Hang up', 0]]);
     if (c) {
       pressed = true;
@@ -267,11 +268,11 @@ experience({
       ],
       close: ['The same page on every hook', 'Do not sign in through a message. Ask the person another way, at their desk or on a number you already have.'],
       beats: [
-        ['An email on salary day', 'It carries a name you know.', 'one'],
-        ['A link to a copied page', 'It asks for your sign-in.', 'two'],
-        ['A text that says the same', 'It makes the email seem true.', 'three'],
-        ['A call with a deadline', 'A recorded voice pushes you to act tonight.', 'four'],
-        ['Asking another way', 'One visit to the payroll desk answers all three.', 'none'],
+        ['An email on salary day', 'INDUCE begins: a goal, and a name that makes it look normal.', 'one'],
+        ['A link to a copied page', 'Commit, then Extract: one click first, then your sign-in.', 'two'],
+        ['A text that says the same', 'Normalize again: it makes the email seem true.', 'three'],
+        ['A call with a deadline', 'Urge: a recorded voice pushes you to act tonight.', 'four'],
+        ['Asking another way', 'DECODE: you detect, delay and challenge. One visit to the payroll desk answers all three.', 'none'],
       ],
       stop: how === 'skip' ? -1 : 4,
       quiz: {
@@ -285,7 +286,7 @@ experience({
         ],
         remember: 'Ask the person another way before you sign in, pay or share a code.',
       },
-      act: {title: 'If you have signed in or paid', text: 'Change the password from the app or address you always use. Tell your office and your bank. If money has gone, call <a href="tel:1930" target="_top">1930</a> and report at cybercrime.gov.in.', call: false},
+      act: {title: 'If you have signed in or paid', text: 'Change the password from the app or address you always use. Tell your office and your bank. If money has gone, call your bank first, then <a href="/docs/get-help-in-your-country" target="_top">find who to contact in your country</a>.', call: false},
     };
   },
 });

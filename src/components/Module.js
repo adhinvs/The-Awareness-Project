@@ -1,5 +1,6 @@
 // Building blocks for a module page. Registered in src/theme/MDXComponents.js, so any .mdx file can use them.
 import React, {useEffect, useRef, useState} from 'react';
+import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useLocation} from '@docusaurus/router';
 import s from './Module.module.css';
@@ -37,8 +38,18 @@ export function ModuleHero({title, highlight, image, focus, action, href, childr
   );
 }
 
-export function Myths({children}) {
-  return <div className={s.myths}>{children}</div>;
+// title: shows a light "Myth Busters" label above the cards, for pages where the myths sit inside another section without a heading.
+export function Myths({title, children}) {
+  if (!title) return <div className={s.myths}>{children}</div>;
+  return (
+    <div className={`${s.myths} ${s.busters}`} role="group" aria-label={title}>
+      <p className={s.bustersTitle}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z" /></svg>
+        <span><strong>{title}</strong> Common beliefs, checked</span>
+      </p>
+      {children}
+    </div>
+  );
 }
 
 export function Myth({claim, children}) {
@@ -133,28 +144,49 @@ export function Stat({value, children}) {
 
 // The INDUCE–DECODE framework by Adhin V S. Each list has six [move, mirrored line, example] entries.
 // Write each pair so that the DECODE line answers the INDUCE line. Children go in the closing Delay panel.
-export function InduceDecode({induce, decode, theirs = 'The scammer’s move', children}) {
-  const cell = ([move, line, example]) => (
-    <div><b aria-hidden="true">{move[0]}</b><p><small>{move}</small><strong>{line}</strong><span>{example}</span></p></div>
+// loops: [how Extract feeds the next Intent, how Emerge feeds the next Detect]. With it, the newer design shows: a card for each
+// pair and one takeaway. Every page should have it; the pages without it are waiting for their update.
+// In the newer design the examples show beside DECODE only, so it stays short. full: show them on both sides.
+// children: one short line that explains Delay for this topic. It is the only takeaway in Take Control.
+export function InduceDecode({induce, decode, loops, full, theirs = 'The scammer’s move', children}) {
+  const cell = ([move, line, example], show = true) => (
+    <div><b aria-hidden="true">{move[0]}</b><p><small>{move}</small><strong>{line}</strong>{show && <span>{example}</span>}</p></div>
   );
+  const again = (move, line) => <div><b aria-hidden="true">↻</b><p><small>Then back to {move}</small>{line}</p></div>;
   return (
-    <div className={s.induce}>
+    <div className={`${s.induce} ${loops ? s.mirror : ''}`}>
+      {loops && <p className={s.intro}><strong>INDUCE</strong> is how the pressure builds. <strong>DECODE</strong> is how you take your choice back. Use any answer, at any time.</p>}
       <table>
         <thead>
           <tr><th scope="col">INDUCE<small>{theirs}</small></th><th scope="col">DECODE<small>Your move</small></th></tr>
         </thead>
         <tbody>
-          {induce.map((move, i) => <tr key={move[0]}><td>{cell(move)}</td><td>{cell(decode[i])}</td></tr>)}
+          {induce.map((move, i) => <tr key={move[0]}><td>{cell(move, !loops || !!full)}</td><td>{cell(decode[i])}</td></tr>)}
         </tbody>
+        {loops && <tfoot><tr><td>{again('Intent', loops[0])}</td><td>{again('Detect', loops[1])}</td></tr></tfoot>}
       </table>
       <div className={s.delay}>
-        <p>Too much to remember? Keep one word.</p>
+        <p>{loops ? 'If you remember one word' : 'Too much to remember? Keep one word.'}</p>
         <p className={s.delayWord}>Delay.</p>
         {children}
       </div>
       <p className={s.induceNote}>
         <a href="https://adhinvs.com/aicr-framework/#/frameworks/induce" target="_blank" rel="noopener noreferrer">Learn more about INDUCE–DECODE</a>, a framework by Adhin V S.
       </p>
+    </div>
+  );
+}
+
+// The Human Vulnerability Framework by Adhin V S, in short. answers: four short lines, for Vector, Door, Catalyst and Lever.
+// who: "her", "him", "them" or a name, for the last question. Children: one line on what to change next time.
+export function Vulnerability({answers, who = 'them', children}) {
+  const questions = [['How did it begin?', 'Vector'], ['What was open?', 'Door'], ['What opened it wider?', 'Catalyst'], [`What moved ${who}?`, 'Lever']];
+  return (
+    <div className={s.why}>
+      <p>Sometimes a choice goes wrong and nobody tricked us. The <strong>Human Vulnerability Framework</strong> helps us see why, without blame, by asking four short questions.</p>
+      <dl>{questions.map(([question, name], i) => <div key={name}><dt>{question}<small>{name}</small></dt><dd>{answers[i]}</dd></div>)}</dl>
+      {children}
+      <p className={s.whyNote}><Link to="/docs/understand-the-frameworks#human-vulnerability-framework">More about this framework</Link>, by Adhin V S.</p>
     </div>
   );
 }
@@ -173,9 +205,10 @@ export function Tactic({title, hint, open, children}) {
 }
 
 // rows: [[real, scam]]
-export function RealOrScam({rows, real: realTitle = 'Real government contact', scam: scamTitle = 'Scam contact'}) {
+// calm: the right side is a habit or a feeling, not a danger, so its heading is navy and not red.
+export function RealOrScam({rows, calm, real: realTitle = 'Real government contact', scam: scamTitle = 'Scam contact'}) {
   return (
-    <table className={s.compare}>
+    <table className={`${s.compare} ${calm ? s.calm : ''}`}>
       <thead><tr><th scope="col">{realTitle}</th><th scope="col">{scamTitle}</th></tr></thead>
       <tbody>{rows.map(([real, scam]) => <tr key={real}><td>{real}</td><td>{scam}</td></tr>)}</tbody>
     </table>
@@ -186,7 +219,9 @@ export function Steps({panel, children}) {
   return <div className={`${s.steps} ${panel ? s.panel : ''}`}>{children}</div>;
 }
 
-export function OneRule({rule, subtitle, message}) {
+// help: adds the "If you feel unsafe" line and the way to the workplace guide. Every page should have it; the pages without it are waiting for their update.
+// work={false}: leaves out the workplace line, for the workplace guides themselves.
+export function OneRule({rule, subtitle, message, help, work = true}) {
   const {siteConfig} = useDocusaurusContext();
   const {pathname} = useLocation();
   const [status, setStatus] = useState('');
@@ -217,6 +252,8 @@ export function OneRule({rule, subtitle, message}) {
         Share this with your friends and family
       </button>
       <p className={s.shared} role="status">{status}</p>
+      {help && <p className={s.unsafe}>If you feel unsafe, <Link to="/docs/get-help-in-your-country">get help in your country</Link>.</p>}
+      {help && work && <p className={s.unsafe}>Reading this for work? See the <Link to="/docs/workplace-guide-for-employees">workplace guide</Link>.</p>}
     </div>
   );
 }

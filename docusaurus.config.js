@@ -94,6 +94,7 @@ const config = {
           title: 'Explore',
           items: [
             {label: 'Explore Modules', to: '/docs/intro'},
+            {label: 'Get Help in Your Country', to: '/docs/get-help-in-your-country'},
             {label: 'Get Daily Byte-Sized Insights', href: 'https://whatsapp.com/channel/0029Vb7GLFI3AzNVHlcg903x'},
           ],
         },

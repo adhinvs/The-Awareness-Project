@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Just One Message</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .appbar { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: #172a63; color: #fff; font-size: .95rem; font-weight: 600; }
+  .appbar span { margin-left: auto; font-size: .7rem; font-weight: 400; color: #8fa3d6; }
+  .appbar.clock span { padding: 3px 12px; border-radius: 999px; background: #ffd65c; color: #14203f; font-size: .84rem; font-weight: 600; }
+  .feed { padding: 10px 12px; background: #e6edfb; display: flex; flex-direction: column; gap: 12px; position: relative; }
+  .post { flex: none; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px rgba(31,38,135,.14); }
+  .post .art { position: relative; height: 190px; }
+  .post .art > svg { display: block; width: 100%; height: 100%; }
+  .post > b { display: block; padding: 10px 14px 0; font-weight: 600; line-height: 1.4; }
+  .post > small { display: block; padding: 0 14px 12px; font-size: .84rem; color: #4b5563; }
+  .play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: rgba(11,20,51,.8); }
+  .play::before { content: ''; margin-left: 5px; border-left: 20px solid #fff; border-block: 13px solid transparent; }
+  .next { position: absolute; right: 10px; bottom: 10px; padding: 4px 12px; border-radius: 999px; background: rgba(11,20,51,.88); color: #fff; font-size: .84rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .note1 { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(31,38,135,.14); }
+  .note1 b { display: block; font-weight: 600; } .note1 p { font-size: .92rem; line-height: 1.45; }
+  .home { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 18px; background: linear-gradient(170deg, #35508f, #172a63); color: #fff; text-align: center; }
+  .home > b { font-size: 2.4rem; font-weight: 600; line-height: 1.1; } .home > p { color: #dbe5ff; font-size: .95rem; }
+  .home .note1 { color: #111827; text-align: left; }
+  .done { flex: none; padding: 26px 18px; border-radius: 16px; background: #dcfce7; border: 2px solid #15803d; color: #14532d; text-align: center; }
+  .done b { display: block; font-size: 1.15rem; font-weight: 700; }
+  .sum { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 12px; padding: 18px; background: #f3f6ff; }
+  .sum h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+  .sum p { font-size: .95rem; line-height: 1.5; }
+  .tally { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tally div { padding: 12px 8px; border-radius: 14px; background: #fff; border: 1px solid #c9d6f2; text-align: center; font-size: .84rem; line-height: 1.35; color: #4b5563; }
+  .tally b { display: block; font-size: 1.9rem; font-weight: 700; line-height: 1.2; color: #1d4ed8; }
+  .stops { display: grid; gap: 8px; }
+  .stops div { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: #fff; border: 1px solid #c9d6f2; font-size: .92rem; font-weight: 500; line-height: 1.35; }
+  .stops i { flex: none; margin-left: auto; padding: 2px 12px; border-radius: 999px; background: #e5e7eb; color: #374151; font-style: normal; font-size: .82rem; font-weight: 600; }
+  .stops .on { border-color: #15803d; } .stops .on i { background: #15803d; color: #fff; }
+  @media (max-width: 380px) { .post .art { height: 150px; } .sum { padding: 12px; gap: 9px; } .home > b { font-size: 2rem; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const MEERA = {hair: 'long', colour: '#2a1d18', skin: '#cf9366', shirt: '#1d7a6b', bg: '#ffd65c', dots: '#f5b92e'};
+const ART = (bg, inner) => `<svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${bg}" d="M0 0h360v200H0z"/>${inner}</svg>`;
+const I = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+/* Two dogs, on purpose: the second is there because the first was watched. */
+const DOG = c => `<g ${I}><path d="M120 200q-6-70 60-70t60 70z" fill="${c}"/><path d="M130 66q-34 0-28 54 22 6 32-22zM230 66q34 0 28 54-22 6-32-22z" fill="#7b4a2e"/><path d="M128 100q0-56 52-56t52 56-52 52-52-52z" fill="${c}"/><circle cx="162" cy="92" r="5" fill="#14203f"/><circle cx="198" cy="92" r="5" fill="#14203f"/><ellipse cx="180" cy="112" rx="11" ry="8" fill="#14203f"/><path d="M168 128q12 12 24 0" fill="none"/></g>`;
+const POSTS = [
+  ['A puppy meets a staircase', 'Video, 14 seconds', ART('#cfe3ff', '<path d="M0 200v-30h90v-30h180v-40h90v100z" fill="#e0a86a"/>' + DOG('#f6d7a7')), 1],
+  ['Bread in five minutes', 'Recipe', ART('#fde9c8', `<g ${I}><path d="M70 150q0-80 110-80t110 80z" fill="#d9943f"/><path d="M120 104l22 26M170 92l22 30M222 98l20 26" stroke-width="6"/><path d="M50 150h260v18H50z" fill="#fff"/></g>`)],
+  ['The song everyone is humming', 'Video, 30 seconds', ART('#d9c8f7', `<g ${I}><path d="M150 148V60l84-18v84" fill="none" stroke-width="10"/><ellipse cx="132" cy="150" rx="22" ry="16" fill="#6d28d9"/><ellipse cx="216" cy="128" rx="22" ry="16" fill="#6d28d9"/></g>`), 1],
+  ['One quiet beach', 'Photo', ART('#bfe3ff', `<circle cx="280" cy="48" r="24" fill="#ffd65c"/><path d="M0 110h360v40H0z" fill="#2b7fc4"/><path d="M0 145q180-26 360 6v60H0z" fill="#f3d9a4"/><g ${I}><path d="M90 170V96" stroke-width="6"/><path d="M36 104q54-54 108 0z" fill="#d9482b"/></g>`)],
+  ['Another puppy, for you', 'Because you watched a puppy', ART('#a7ecd2', DOG('#d9a07a')), 1],
+  ['Can you find the cat?', 'Puzzle', ART('#fecaca', `<g ${I}><path d="M60 200V90h70v110M150 200V60h80v140M250 200v-90h60v90" fill="#fff"/><path d="M174 108l6-16 10 10h10l10-10 6 16q2 24-21 24t-21-24z" fill="#374151"/></g>`)],
+  ['Three more puppies', 'Because you watched two', ART('#ffe08a', DOG('#fff')), 1],
+  ['Tomorrow’s weather, sung', 'Video, 20 seconds', ART('#dbe6fd', `<g ${I}><path d="M90 140q-34 0-34-30t36-30q8-40 54-34 40-14 58 26 44-2 44 34t-40 34z" fill="#fff"/><path d="M120 160l-8 20M170 160l-8 20M220 160l-8 20" stroke="#2563eb" stroke-width="7"/></g>`)],
+];
+const STOPS = [['end', 'A real end to the page'], ['wait', 'Videos wait for your tap'], ['clock', 'The time, where you can see it']];
+
+const STEP = (x, y, a, b, fill) => BOX(x - 125, y - 58, 250, 116, fill, 22, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y - 4, 30, a, '#111827', MID + ' ' + BOLD) + TEXT(x, y + 32, 28, b, '#111827', MID);
+const PICTURE = BOX(0, 0, 800, 600, '#dbe6fd', 0)
+  + '<circle cx="400" cy="300" r="205" fill="none" stroke="#1d4ed8" stroke-width="12"/>'
+  + [[545, 155, 45], [545, 445, 135], [255, 445, 225], [255, 155, 315]].map(([x, y, r]) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M-20-20L18 0l-38 20z" fill="#1d4ed8"/>`).join('')
+  + BOX(335, 190, 130, 220, '#0b1220', 22) + BOX(345, 202, 110, 196, '#fff', 12) + BOX(354, 212, 92, 70, '#ffd65c', 8) + BOX(354, 290, 92, 70, '#a7ecd2', 8) + BOX(354, 368, 92, 30, '#d9c8f7', 8)
+  + STEP(400, 78, 'No end', 'more is ready', '#fff') + STEP(660, 300, 'It starts', 'by itself', '#fff') + STEP(400, 522, 'No clock', 'time slips by', '#fff') + STEP(140, 300, 'It learns', 'what holds you', '#ffd65c');
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/infinite-scroll-autoplay-stopping-points/voice/',
+  clips: ['one-open', 'one-1', 'one-2', 'one-3', 'one-4', 'one-close'],
+  phone: true,
+  quietNote: '<b>Nothing yet</b>Each design will be named here as you meet it.',
+  hello: {title: 'You need to answer one message.', text: ['A stopping point is a moment that asks, “Do you want to go on?” Some apps take those moments away.', 'Use this practice app as you normally would. Scroll or use the buttons, and stop when you like.']},
+  async play(x) {
+    const {log} = x;
+    const el = q => x.screen.querySelector(q);
+    const app = clock => x.scene(`<div class="appbar ${clock ? 'clock' : ''}">Loop<span id="time">10:40 pm</span></div><div class="body feed" id="feed" tabindex="0" aria-label="The feed"></div><div class="foot"><div class="choices" id="choices"></div></div>`);
+    const post = i => { const [title, line, art, video] = POSTS[i % POSTS.length]; return `<div class="post" data-i="${i}"><div class="art">${art}${video ? '<span class="play"></span>' : ''}</div><b>${title}</b><small>${line}</small></div>`; };
+    const add = html => el('#feed').insertAdjacentHTML('beforeend', html);
+    const upTo = n => { for (let i = x.screen.querySelectorAll('.post').length; i <= n; i++) add(post(i)); };
+    const goTo = node => { const f = el('#feed'); f.scrollTo({top: node.offsetTop - 10, behavior: x.calm() ? 'auto' : 'smooth'}); };
+    /* Settles when the reader scrolls the next post into view by hand. */
+    const byHand = i => x.until(done => { const f = el('#feed'); f.addEventListener('scroll', function look() {
+      const n = f.querySelector(`[data-i="${i}"]`);
+      if (!f.isConnected) return f.removeEventListener('scroll', look);
+      if (n && n.offsetTop - f.scrollTop < f.clientHeight * .35) { f.removeEventListener('scroll', look); done('go'); }
+    }); });
+    /* A video that moves on without being asked. */
+    const autoplay = i => x.until(done => {
+      const art = el(`[data-i="${i}"] .art`); let left = 5;
+      art.querySelector('.play').remove();
+      art.insertAdjacentHTML('beforeend', `<span class="next">Next in ${left}</span>`);
+      const stop = x.every(800, () => { if (!art.isConnected) return stop(); left--; art.querySelector('.next').textContent = left > 0 ? `Next in ${left}` : 'Next'; if (left < 1) { stop(); done('auto'); } });
+      art.stopIt = stop;
+    });
+
+    /* ---------- One message ---------- */
+    x.scene(`<div class="home"><b>10:40</b><p>You are tired. You pick up your phone for one thing.</p><div class="note1">${FACE(MEERA)}<div><b>Meera</b><p>Dinner on Sunday? Just say yes or no.</p></div></div></div><div class="foot"><div class="choices" id="choices"></div></div>`);
+    x.blip();
+    await x.choose([['Open the message', 1]]);
+    app();
+    add(`<div class="note1">${FACE(MEERA)}<div><b>Meera</b><p>Dinner on Sunday? Just say yes or no.</p></div></div>`);
+    upTo(1);
+    x.trick('It starts under your message', 'You came for one thing. Something else is already on the screen.');
+    let c = await x.choose([['Reply “yes” and look a little', 1], ['Reply “yes” and close the app', 0]]);
+    let seen = 0;
+    const start = Date.now();
+    if (!c) {
+      log.came = 'You answered and closed the app.';
+      x.scene('<div class="sum"><h3>You did what you came for.</h3><p>That was a stopping point, and you chose it yourself. Would you like to see how the app tries to remove it?</p></div><div class="foot"><div class="choices" id="choices"></div></div>');
+      c = await x.choose([['Show me', 1], ['See how it works', 0]]);
+      if (!c) return 'closed';
+      app();
+    } else log.came = 'You answered, then looked a little.';
+
+    /* ---------- The page with no stops ---------- */
+    const TOLD = {1: ['No end', 'More is ready before you reach the bottom. No last page tells you that you are done.'],
+      2: ['It starts by itself', 'This video will move on without asking. Going on takes no choice. Stopping does.'],
+      3: ['The time is out of sight', 'Look at the top of the screen. The clock is there, small and pale.'],
+      4: ['It learns from you', 'You watched a puppy, so here is another. What held you once is used again.']};
+    let out = '';
+    for (let i = 0; i < 8; i++) {
+      upTo(i + 2); seen = i + 1;
+      goTo(el(`[data-i="${i}"]`));
+      el('#time').textContent = `${10 + Math.floor((41 + i * 9) / 60)}:${String((41 + i * 9) % 60).padStart(2, '0')} pm`;
+      if (TOLD[i]) x.trick(...TOLD[i]);
+      x.say(POSTS[i][0] + '. ' + POSTS[i][1]);
+      const auto = i === 2;
+      const did = await Promise.race([x.choose([['Keep going', 'go'], ['Stop here', 'stop']]), auto ? autoplay(i) : byHand(i + 1)]);
+      if (auto) { el(`[data-i="${i}"] .art`).stopIt(); if (did === 'auto') log.auto = 'The next one came without your choice.'; else if (did === 'go') log.auto = 'You moved on before it did.'; }
+      if (did === 'stop') { out = 'stop'; break; }
+    }
+    const secs = Math.max(1, Math.round((Date.now() - start) / 1000));
+    log.end = out ? 'The page never ended. You did.' : 'The page never ended. Only the practice did.';
+    log.time = `${seen} ${seen === 1 ? 'post' : 'posts'} in ${secs} ${secs === 1 ? 'second' : 'seconds'}, by a real clock.`;
+    log.auto = log.auto || 'You left before the page could do much.';
+    x.scene(`<div class="sum"><h3>You came for one message.</h3><div class="tally"><div><b>${seen}</b>${seen === 1 ? 'post seen' : 'posts seen'}</div><div><b>${secs}</b>${secs === 1 ? 'second' : 'seconds'} by a real clock</div></div><p>${out ? 'You stopped by yourself. The page gave you no help.' : 'The practice stopped you here. A real feed would not.'}</p><p>Now put the stops back.</p></div><div class="foot"><div class="choices" id="choices"></div></div>`);
+    await x.choose([['Change the page', 1]]);
+
+    /* ---------- The same page, with stops ---------- */
+    const on = {};
+    for (;;) {
+      const left = STOPS.filter(([k]) => !on[k]);
+      x.scene(`<div class="sum"><h3>Which stops do you want?</h3><div class="stops">${STOPS.map(([k, t]) => `<div class="${on[k] ? 'on' : ''}">${t}<i>${on[k] ? 'On' : 'Off'}</i></div>`).join('')}</div></div><div class="foot"><div class="choices" id="choices"></div></div>`);
+      if (!left.length) { await x.choose([['Try the page again', 1]]); break; }
+      const k = await x.choose([[`Turn on: ${left[0][1].toLowerCase()}`, left[0][0]], [Object.keys(on).length ? 'That is enough. Try the page' : 'Change nothing. Try the page', '']]);
+      if (!k) break;
+      on[k] = 1;
+    }
+    const many = Object.keys(on).length;
+    log.stops = many ? `You put back ${many === 1 ? 'one stop' : many === 2 ? 'two stops' : 'all three stops'}.` : 'You left the page as it was.';
+    app(on.clock);
+    for (let i = 0; i < 3; i++) {
+      upTo(on.end ? 2 : i + 2);
+      if (on.end && !el('.done')) add('<div class="done"><b>That is everything new.</b>You are up to date.</div>');
+      goTo(el(`[data-i="${i}"]`));
+      el('#time').textContent = on.clock ? `Here for ${i + 1} min` : '10:4' + i + ' pm';
+      if (i === 0) x.trick(many ? 'The same posts, with stops' : 'The same page as before', many ? 'Nothing here is hidden from you. You can still see all of it.' : 'With no stops, the end has to come from you.');
+      const video = i === 2, holds = video && on.wait;
+      if (holds) x.trick('It waits', 'The video does not move until you ask. That small wait is a choice.');
+      const did = await Promise.race([x.choose([[holds ? 'Leave the video and go on' : 'Keep going', 'go'], ['Stop here', 'stop']]), video && !on.wait ? autoplay(i) : video ? new Promise(() => {}) : byHand(i + 1)]);
+      if (video && !on.wait) el(`[data-i="${i}"] .art`).stopIt();
+      if (did === 'stop') { log.last = 'You stopped when you wanted to.'; return many ? 'stops' : 'own'; }
+    }
+    if (on.end) {
+      goTo(el('.done'));
+      x.trick('A real end', 'The page is finished, and it says so. Now you decide.');
+      c = await x.choose([['Close the app', 1], ['Look at older posts', 0]]);
+      log.last = c ? 'The page ended, and you closed it.' : 'The page ended, and you chose to look further. That was your choice.';
+      return 'stops';
+    }
+    log.last = 'Nothing told you to stop, so the page went on.';
+    return many ? 'stops' : 'none';
+  },
+  reveal(how) {
+    const heads = {
+      closed: ['You closed it <em>after one message.</em>', 'You brought your own stopping point. Here is what the page would have done next.'],
+      stops: ['The same posts. <em>Now with stops.</em>', 'You did not need more willpower. The page needed a place to end.'],
+      own: ['You stopped <em>without any help.</em>', 'It can be done, and it is harder than it should be.'],
+      none: ['No stops, <em>no end.</em>', 'You did nothing wrong. A page like this is built to keep going.'],
+      skip: ['Around, <em>and around again.</em>', 'Here is how a feed takes away the moments when you would stop.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 50%', zoom: 2.3, open: 'one-open', count: 'Four designs, and how each one leads to the next.',
+      spots: [
+        [300, 34, 'No end', 'A page used to finish. Here, more arrives before you reach the bottom, so nothing tells you that you are done.', 'one-1'],
+        [762, 256, 'It starts by itself', 'The next video plays without asking. Watching takes no choice at all. Stopping does.', 'one-2'],
+        [290, 466, 'The time is out of sight', 'The clock is small, or hidden. You can lose an hour without once deciding to spend it.', 'one-3'],
+        [38, 256, 'It learns, and goes round again', 'What you watched can help choose what you see next. The next feed may fit you a little better, and be a little harder to leave.', 'one-4'],
+      ],
+      close: ['You can put the stops back', 'Choose where you will stop before you open the app. Then let that be the end.', 'one-close'],
+      beatsTitle: how === 'skip' ? 'How the time goes' : 'What you did',
+      beats: [
+        ['What you came for', 'One message. The rest of the feed was extra.', 'came'],
+        ['No last page', 'A feed has no end, so it never tells you to stop.', 'end'],
+        ['The time', '“Only one more” is short. Many of them are not.', 'time'],
+        ['Autoplay', 'The next one starts itself, so leaving takes more effort than staying.', 'auto'],
+        ['Places to stop', 'A pause gives you a moment to choose.', 'stops'],
+        ['How it ended', 'A stopping point works best when you set it before you start.', 'last'],
+      ],
+      stop: how === 'skip' || how === 'closed' ? -1 : 6,
+      act: {title: 'Before you open an app tonight', text: 'Say what you came for: one message, one video, or ten minutes. Turn off autoplay where the app lets you.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

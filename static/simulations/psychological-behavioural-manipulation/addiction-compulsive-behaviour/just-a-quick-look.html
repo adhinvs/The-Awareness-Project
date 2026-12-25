@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Just a Quick Look</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  /* The evening room. The drawing is 900 by 440; a phone shows its middle, and the wall carries on above. */
+  .den { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #2c4596; container-type: size; }
+  .den > svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: min(100%, 122cqw); display: block; }
+  .open-art .den { position: absolute; inset: 0; }
+  .den g[data-tap] { cursor: pointer; }
+  .chips { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; justify-content: space-between; gap: 8px; }
+  .chips span, .tally { padding: 5px 12px; border-radius: 99px; background: #fff; color: #14203f; font-size: .84rem; font-weight: 600; box-shadow: 0 2px 8px rgba(8,14,38,.3); }
+  .chips i { display: inline-block; width: 12px; height: 12px; margin-left: 5px; border-radius: 4px; background: #cfd9ee; vertical-align: -1px; transition: background .4s; } .chips i.on { background: #15803d; }
+  .tally { position: absolute; left: 10px; right: 10px; top: 10px; margin: 0 auto; width: max-content; max-width: calc(100% - 20px); padding: 9px 14px; border-radius: 16px; text-align: center; animation: pop .35s both; }
+  .tally div { display: flex; justify-content: center; gap: 5px; margin-bottom: 5px; }
+  .tally i { display: grid; place-items: center; width: 24px; height: 32px; border-radius: 6px; background: #dfe6f5; border: 1.5px solid #9db0db; color: #4b5563; font-style: normal; font-size: .84rem; } .tally i.yes { background: #ffd65c; border-color: #14203f; color: #14203f; }
+  @media (min-width: 720px) { .tally { left: 14px; right: auto; margin: 0; max-width: 235px; text-align: left; } .tally div { justify-content: flex-start; } }
+
+  /* What moves */
+  .loop .chips { display: none; } .den > .lights { top: 46px; bottom: auto; height: 17cqw; } .loop > .lights { top: 8px; z-index: 1; } @container (min-aspect-ratio: 9/10) { .den > .lights { display: none; } }
+  .lights circle { animation: glow2 2s infinite alternate; } .lights circle:nth-of-type(2n) { animation-delay: -1s; } @keyframes glow2 { from { opacity: .55 } to { opacity: 1 } }
+  .moon { transition: transform 1.2s; } .page { transform-origin: 400px 350px; transform-box: view-box; } .turn .page { animation: leaf .6s ease-in-out; }
+  @keyframes leaf { from { transform: scaleX(1) } to { transform: scaleX(-1) } }
+  .steam path { animation: steam 2.4s ease-in-out infinite alternate; } .steam path + path { animation-delay: -1.2s; } @keyframes steam { from { transform: translateY(5px); opacity: .35 } to { transform: translateY(-5px); opacity: .9 } }
+  .steam { transition: opacity 1.2s; }
+  .glow { animation: glow 3.2s ease-in-out infinite alternate; } @keyframes glow { from { opacity: .4 } to { opacity: .6 } }
+  .ph { transform-box: fill-box; transform-origin: 50% 100%; } .ph .lit, .ph .waves { opacity: 0; }
+  .buzz .ph { animation: buzz .09s linear 14 alternate; } .buzz .ph .lit, .dot .ph .lit { opacity: 1; } .buzz .waves { opacity: 1; animation: waves .5s ease-in-out 3 alternate; }
+  @keyframes buzz { from { transform: translateX(-3px) rotate(-3deg) } to { transform: translateX(3px) rotate(3deg) } } @keyframes waves { from { opacity: .2 } to { opacity: 1 } }
+  .loop .ph { animation: buzz .09s linear infinite alternate, none; } .loop .ph { animation: call 3s linear infinite; } @keyframes call { 0%, 30%, 100% { transform: none } 3%, 9%, 15%, 21%, 27% { transform: translateX(-3px) rotate(-3deg) } 6%, 12%, 18%, 24% { transform: translateX(3px) rotate(3deg) } }
+  .loop .pupils { animation: glance 3s infinite; } @keyframes glance { 0%, 10%, 80%, 100% { transform: translateY(6px) } 25%, 65% { transform: translate(7px, 4px) } }
+
+  /* Her face */
+  .den .bubble { animation: none; } :where(.den) .bubble * { transform-box: fill-box; transform-origin: center; } .bubble[data-mood=read]:not(.talk) .m-kind, .bubble[data-mood=wish]:not(.talk) .m-push, .bubble[data-mood=flat]:not(.talk) .m-sad { opacity: 1; }
+  .bubble[data-mood=read] .pupils { transform: translateY(6px); } .bubble[data-mood=wish] .pupils { transform: translate(7px, 4px); } .bubble[data-mood=flat] .pupils, .bubble[data-mood=kind] .pupils { transform: translateY(6px); }
+  .bubble[data-mood=wish] .bl, .bubble[data-mood=wish] .br { transform: translateY(-6px); } .bubble[data-mood=flat] .bl { transform: rotate(-14deg); } .bubble[data-mood=flat] .br { transform: rotate(14deg); }
+
+  /* The phone in her hand, close to us */
+  .held { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; width: min(290px, 94%); height: 158px; padding: 26px 14px 10px; border: 8px solid #0b1220; border-bottom: 0; border-radius: 26px 26px 0 0; background: #fff; color: #111827; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: .95rem; line-height: 1.4; animation: lift .35s cubic-bezier(.2,.8,.2,1) both; box-shadow: 0 0 60px 20px rgba(190,215,255,.4); }
+  .held::before { content: ''; position: absolute; top: 9px; left: 50%; translate: -50%; width: 54px; height: 7px; border-radius: 9px; background: #0b1220; }
+  .held.none { background: #dfe6f5; color: #37425a; font-size: 1.05rem; font-weight: 600; } .held b { display: block; font-weight: 600; }
+  .held .plus { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #ffd65c; font-size: 1.5rem; font-weight: 700; }
+  @keyframes lift { from { transform: translateY(100%) } }
+  .night { position: absolute; inset: 0; background: radial-gradient(circle at 44% 58%, rgba(190,215,255,.16) 0 16%, rgba(11,20,51,.5) 48%); opacity: 0; transition: opacity .35s; pointer-events: none; } .looking .night { opacity: 1; } .looking .ph, .looking .stand { opacity: 0; }
+
+  /* Buttons that look like the things they are */
+  .duo { grid-template-columns: 1fr 1fr; } .duo button:only-child { grid-column: 1 / -1; } .duo button { text-align: center; }
+  .duo span { display: flex; align-items: center; justify-content: center; gap: 8px; } .duo svg { flex: none; width: 30px; height: 30px; } @media (max-width: 350px) { .duo button { padding: 9px 6px; } .duo svg { width: 24px; } }
+  .duo .phone { background: #ffd65c; border-color: #14203f; color: #14203f; font-weight: 600; } .duo .phone:hover { background: #ffe28a; }
+  .duo .book { background: #dcfce7; border-color: #15803d; color: #14532d; font-weight: 600; } .duo .book:hover { background: #c4f5d5; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const NILA = {hair: 'wavy', colour: '#4a2a1a', skin: '#cf9366', shirt: '#d97706', bg: '#a7ecd2', dots: '#7fdcba'};
+const LEENA = {hair: 'long', colour: '#2a1d18', skin: '#d79a6a', shirt: '#7c3aed', bg: 'none', dots: 'none'};
+const HEAD = COMIC(LEENA).replace(/^<svg[^>]*>/, '').replace('</svg>', '');
+const INK = 'stroke="#14203f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const ROOM = `<svg viewBox="0 0 900 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d="M0 0h900v440H0z" fill="#2c4596"/><path d="M0 396h900v44H0z" fill="#8a5a3c"/><path d="M0 396h900" stroke="#14203f" stroke-width="5"/>
+  <g ${INK}><path d="M40 70h200v326H40z" fill="#b9794f"/><path d="M40 172h200M40 280h200"/>
+    <path d="M56 100h22v72H56z" fill="#ffd65c"/><path d="M78 88h26v84H78z" fill="#2f9e8f"/><path d="M104 106h20v66h-20z" fill="#f4f7ff"/><path d="M150 112l22-6 18 62-22 6z" fill="#d97706"/>
+    <path d="M60 204h28v76H60z" fill="#7c3aed"/><path d="M88 214h20v66H88z" fill="#dcfce7"/><path d="M108 198h26v82h-26z" fill="#60a5fa"/><path d="M168 250h44l-6 30h-32z" fill="#f4f7ff"/><path d="M190 250q-26-10-22-38 22 6 22 38 0-32 24-38 4 28-24 38z" fill="#2f9e8f"/>
+    <path d="M60 312h60v84H60zM132 328h84v68h-84z" fill="#d79a6a"/></g>
+  <g ${INK}><path d="M516 24h128v146H516z" fill="#101c42"/></g>
+  <g fill="#fff"><circle cx="534" cy="58" r="2.5"/><circle cx="566" cy="122" r="2"/><circle cx="624" cy="46" r="2.5"/><circle cx="606" cy="136" r="2"/></g>
+  <g class="moon" id="moon"><circle cx="544" cy="88" r="15" fill="#fff3c4"/><circle cx="539" cy="84" r="3" fill="#e8d48c"/></g>
+  <path d="M580 24v146M516 97h128" stroke="#f4f7ff" stroke-width="5"/><path d="M506 172h148" stroke="#f4f7ff" stroke-width="10" stroke-linecap="round"/>
+  <radialGradient id="lamp"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffd65c" stop-opacity="0"/></radialGradient><circle class="glow" cx="760" cy="150" r="300" fill="url(#lamp)"/>
+  <g ${INK}><path d="M760 190v206M728 396h64" fill="none"/><path d="M722 112h76l26 78H696z" fill="#ffd65c"/></g>
+  <g ${INK}><path d="M288 440V210q0-110 112-110t112 110v230z" fill="#2f9e8f"/></g>
+  <g transform="translate(315 95) scale(.85)"><g class="bubble" id="face" data-mood="read">${HEAD}</g></g>
+  <path d="M351 262q-27 26-29 82v96h156v-96q-2-56-29-82z" fill="#7c3aed"/><g fill="none" ${INK}><path d="M351 264q-27 24-29 80v96M449 264q27 24 29 80v96"/></g>
+  <g ${INK}><path d="M262 440V336q0-30 30-30t30 30v104zM478 440V336q0-30 30-30t30 30v104z" fill="#37b3a2"/></g>
+  <g data-tap="book" ${INK}><path d="M400 322q-46-22-98-8v84q52-14 98 10 46-24 98-10v-84q-52-14-98 8z" fill="#d97706"/><path d="M400 316q-42-20-88-8v78q46-12 88 10 42-22 88-10v-78q-46-12-88 8z" fill="#fff7e6"/>
+    <path class="page" d="M400 316q42-20 88-8v78q-46-12-88 10z" fill="#fff"/><path d="M400 316v80" fill="none"/>
+    <path d="M328 326q30-6 56 4M328 342q30-6 56 4M328 358q30-6 56 4M472 326q-30-6-56 4M472 342q-30-6-56 4M472 358q-30-6-56 4" fill="none" stroke="#b39a6a" stroke-width="3.5"/>
+    <path d="M296 352q16-8 24 4 4 14-10 20-16 0-18-10zM504 352q-16-8-24 4-4 14 10 20 16 0 18-10z" fill="#d79a6a"/></g>
+  <g ${INK}><path d="M540 342h118v14H540z" fill="#b9794f"/><path d="M556 356v40M642 356v40" fill="none"/></g>
+  <g class="steam" id="steam" fill="none" stroke="#dbe5ff" stroke-width="4" stroke-linecap="round"><path d="M622 296q-6-9 0-18t0-18"/><path d="M636 298q-6-9 0-18t0-18"/></g>
+  <g ${INK}><path d="M612 306h34v36h-34z" fill="#f4f7ff"/><path d="M646 314q13 0 13 10t-13 10" fill="none"/></g>
+  <g data-tap="phone"><path class="stand" d="M560 342l24-22 14 22z" fill="#14203f"/>
+    <g class="ph"><g ${INK}><path d="M556 258h42q7 0 7 7v68q0 7-7 7h-42q-7 0-7-7v-68q0-7 7-7z" fill="#0b1220"/></g><path class="on" d="M556 266h42v66h-42z" fill="#51659f"/>
+      <g class="lit on"><path d="M556 266h42v66h-42z" fill="#ffd65c"/><path transform="translate(565 286) scale(1)" d="M12 21Q1 13 2 7q2-5 6-4 3 0 4 3 1-3 4-3 5-1 6 4 1 6-10 14z" fill="#7c3aed"/><circle cx="604" cy="260" r="11" fill="#d92d20" stroke="#fff" stroke-width="3"/></g>
+      <g class="waves" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"><path d="M540 280q-8 16 0 34M614 288q8 14 0 28"/></g></g></g>
+</svg>`;
+const LIGHTS = `<svg class="lights" viewBox="0 0 360 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-10 6q95 48 190 14t190-6" fill="none" stroke="#14203f" stroke-width="3"/>${[[18, 17], [62, 30], [108, 33], [154, 28], [200, 21], [246, 16], [292, 16], [338, 18]].map(([x, y], i) => `<circle cx="${x}" cy="${y + 9}" r="7" fill="${['#ffd65c', '#7fdcba', '#ffb86b'][i % 3]}"/>`).join('')}</svg>`;
+const DEN = (cls = '') => `<div class="den ${cls}" id="den">${LIGHTS}${ROOM}<div class="night"></div><div class="chips" id="chips"><span id="pg"></span><span id="tm"></span></div></div>`;
+const IC = {phone: '<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="8" y="2" width="14" height="26" rx="4" fill="#0b1220"/><rect x="10.5" y="6" width="9" height="17" rx="1" fill="#fff"/></svg>', book: '<svg viewBox="0 0 52 44" aria-hidden="true"><path d="M26 10Q14 2 3 7v28q11-5 23 3 12-8 23-3V7Q38 2 26 10z" fill="#fff" stroke="#14532d" stroke-width="3" stroke-linejoin="round"/><path d="M26 10v28" stroke="#14532d" stroke-width="3"/></svg>'};
+const DO = (kind, text) => `<span data-do="${kind}">${IC[kind]}${text}</span>`;
+
+/* One evening: what the room shows. Each look costs four minutes and each page six. The tea cools and the moon moves. */
+function evening(x) {
+  let page = 0, looks = 0;
+  const el = id => document.getElementById(id);
+  const cls = (name, on) => el('den').classList.toggle(name, on);
+  x.scene(`${DEN()}<div class="foot"><div class="choices duo" id="choices"></div></div>`);
+  /* The book and the phone in the picture can be tapped too. The buttons below do the same. */
+  el('den').onclick = e => { const t = e.target.closest('[data-tap]'), b = t && document.querySelector(`#choices [data-do=${t.dataset.tap}]`); if (b) b.closest('button').click(); };
+  const draw = () => {
+    const min = 10 + looks * 4 + page * 6;
+    el('pg').innerHTML = `${page < 3 ? `Page ${page + 1} of 3` : 'All three read'}${[0, 1, 2].map(i => `<i class="${i < page ? 'on' : ''}"></i>`).join('')}`;
+    el('tm').textContent = `8:${min} pm`;
+    el('moon').style.transform = `translate(${Math.min(66, (min - 10) * 1.7)}px, ${-Math.min(30, (min - 10) * .8)}px)`;
+    el('steam').style.opacity = Math.max(0, 1 - (min - 10) / 22);
+  };
+  draw();
+  return {
+    get page() { return page; }, get looks() { return looks; }, cls,
+    cue(lit) { cls('dot', lit); cls('buzz', false); if (lit) { void el('den').offsetWidth; cls('buzz', true); x.blip(); } x.mood(lit ? 'wish' : 'read'); },
+    look(html, count = true) {
+      if (count) looks++;
+      cls('dot', false); cls('buzz', false); cls('looking', true); draw(); x.mood(html ? 'kind' : 'flat');
+      el('den').insertAdjacentHTML('beforeend', `<div class="held ${html ? '' : 'none'}" id="held">${html || 'Nothing new.'}</div>`);
+      if (html) x.pop();
+    },
+    down() { el('held').remove(); cls('looking', false); x.mood('read'); },
+    async turn() { page++; x.mood('read'); cls('turn', true); draw(); await x.wait(650); cls('turn', false); },
+    tally(html) { el('chips').hidden = true; el('den').insertAdjacentHTML('beforeend', `<div class="tally">${html}</div>`); },
+  };
+}
+/* What each look brings. It does not depend on what the reader does, so a "win" can never be earned. */
+const LOOKS = [0, 0, `${FACE(NILA, 'kind', 'nila')}<div><b>Nila</b>Your cake looked lovely! Teach me?</div>`, 0, '<span class="plus">+1</span><div><b>One new like</b>On the same photo.</div>'];
+const CUES = [1, 0, 1, 0, 1];
+
+const PH = (x, y, lit, extra = '') => BOX(x, y, 120, 168, '#0b1220', 20) + BOX(x + 8, y + 10, 104, 148, lit ? '#ffd65c' : '#b9c6e6', 12) + (lit ? `<path transform="translate(${x + 30} ${y + 50}) scale(2.5)" d="M12 21Q1 13 2 7q2-5 6-4 3 0 4 3 1-3 4-3 5-1 6 4 1 6-10 14z" fill="#d92d20"/>` : `<path d="M${x + 42} ${y + 84}h36" stroke="#6b7fb5" stroke-width="8" stroke-linecap="round"/>`) + extra;
+const PICTURE = BOX(0, 0, 800, 600, '#dbe6fd', 0) + TEXT(400, 46, 32, 'An evening of looks', '#111827', MID + ' ' + BOLD)
+  + [0, 1, 2, 3].map(i => PH(100 + i * 160, 90, i === 2, i === 0 ? '<circle cx="216" cy="98" r="20" fill="#d92d20" stroke="#fff" stroke-width="5"/>' : '')).join('')
+  + [0, 1, 2, 3].map(i => PH(100 + i * 160, 320, i === 0)).join('')
+  + `<path d="M690 540q-24-60-52-92-6-18 10-20 14 0 22 18l20 28-6-70q2-16 16-14 12 2 14 16l6 50 40 14q24 10 20 40l-8 30z" fill="#e0a676" stroke="#14203f" stroke-width="5" stroke-linejoin="round"/>`;
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/addiction-compulsive-behaviour/voice/',
+  clips: ['watch-1', 'watch-2', 'watch-3', 'watch-4', 'watch-5', 'watch-6', 'look-open', 'look-1', 'look-2', 'look-3', 'look-4', 'look-close'],
+  quietNote: '<b>Nothing yet</b>Each part of the habit will be named here as you meet it.',
+  hello: {title: 'Can you read three pages?', art: DEN('loop dot')},
+  ask: 'What would you do?',
+  async watch(x) {
+    const e = evening(x);
+    x.controls();
+    await x.tell('This is how a checking habit begins. Leena wants to read three pages.', 'watch-1');
+    e.cue(1);
+    await x.tell('Her phone buzzes. She has not decided anything yet, but her eyes have moved.', 'watch-2');
+    e.look(0);
+    await x.tell('She looks. Nothing new.', 'watch-3');
+    e.down();
+    await x.tell('Back to the book. Now, where was she?', 'watch-4');
+    x.mood('wish'); await x.wait(700);
+    e.look(0);
+    await x.tell('No buzz this time. She looks anyway. When looking harms you, and stopping feels impossible, it needs care.', 'watch-5');
+    e.down(); e.cue(1);
+    await x.tell('And now, it buzzes again. What would you do?', 'watch-6');
+  },
+  async play(x) {
+    const {log} = x, got = [];
+    const e = evening(x); let quiet = 0;
+    const TOLD = [
+      ['The empty look', 'Most looks bring nothing. Nothing can feel like “not yet”.'],
+      ['Wanting, then relief', 'Looking quietens the wish for a moment. Then it comes back.'],
+      ['The surprise', 'Something nice! You could not know which look would bring it.'],
+      ['Empty again', 'You missed nothing. It only feels as if the next one might be it.'],
+      ['Needing more', 'The message felt good. One more like can feel like less.'],
+    ];
+    x.trick('You are in the chair now', 'A checking habit is hard to stop, even when it harms you. Look, or read on. Both are fine.');
+    for (let i = 0; i < 5 && e.page < 3; i++) {
+      e.cue(CUES[i]);
+      x.say(CUES[i] ? 'The phone buzzes.' : 'It is quiet.');
+      if (await x.choose([[DO('phone', 'Look'), 1, 'phone'], [DO('book', 'Read on'), 0, 'book']])) {
+        const n = e.looks, what = LOOKS[n];
+        got.push(!!what); if (!CUES[i]) quiet++;
+        e.look(what); x.say(what ? 'Something new.' : 'Nothing new.');
+        x.trick(...TOLD[n]);
+        await x.choose([[DO('phone', 'Put it down'), 1, 'phone']]);
+        e.down();
+      } else {
+        x.trick(CUES[i] ? 'You left the cue alone' : 'A page, all in one piece', CUES[i] ? 'It is still there. Nothing bad happened because you waited.' : 'The wish to look may come back. You do not have to answer it.');
+        await e.turn();
+      }
+    }
+    const looks = e.looks, page = e.page, hits = got.filter(Boolean).length;
+    log.looks = looks ? `You looked ${looks === 1 ? 'once' : looks + ' times'}. ${hits ? (hits === 1 ? 'One look' : 'Two looks') + ' brought something.' : 'Nothing new came.'}` : 'You did not look at all.';
+    log.quiet = quiet ? `${quiet} ${quiet === 1 ? 'look' : 'looks'} came with no buzz.` : '';
+    log.page = page === 3 ? 'You read all three pages.' : page ? `You read ${page} of 3 pages.` : 'You were still on the first page.';
+    e.cue(0); x.mood(page === 3 ? 'kind' : 'flat');
+    e.tally(`${looks ? `<div aria-hidden="true">${got.map(g => `<i class="${g ? 'yes' : ''}">${g ? '♥' : '–'}</i>`).join('')}</div>` : ''}${log.looks} ${log.page}`);
+    x.say(log.looks + ' ' + log.page);
+    x.trick(page === 3 ? 'The last page' : 'The evening is over', looks ? 'Now see what was pulling at you.' : 'The phone was still there, and so was the pull.');
+    await x.choose([['See what was going on', 1, 'main']]);
+    return looks ? 'looked' : 'none';
+  },
+  reveal(how, log) {
+    const [head, lead] = {
+      none: ['You left it alone. <em>Here is the pull.</em>', 'On another evening it may be harder. This is how the habit is built.'],
+      looked: ['The pull is real. <em>It is not a weakness.</em>', 'This is how a quick look becomes a habit.'],
+      skip: ['A cue, a look, <em>and once more.</em>', 'This is how a quick look becomes a habit.'],
+    }[how];
+    return {
+      head, lead, picture: PICTURE, from: '59% 28%', zoom: 2.4, open: 'look-open',
+      count: 'Four parts of a checking habit.',
+      spots: [
+        [100, 112, 'The cue', 'A buzz, a red dot, or just a quiet moment. It asks for a look before you have decided anything.', 'look-1'],
+        [260, 112, 'The empty look', 'Most looks bring nothing. But nothing can feel like “not yet”.', 'look-2'],
+        [420, 112, 'The surprise', 'Once in a while there is something nice. You never know which look will bring it, so the next one feels worth a try.', 'look-3'],
+        [592, 322, 'The look you did not choose', 'After a while, no buzz is needed. The hand moves first, and the thought comes later.', 'look-4'],
+      ],
+      close: ['Change what is around you', 'Take away the cue, and wait two minutes. If stopping feels impossible, that is a good reason to ask for help.', 'look-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The phone', '', 'looks'], log.quiet && ['Without a buzz', '', 'quiet'], ['The book', '', 'page']].filter(Boolean),
+      gentle: true, stop: 9,
+      quiz: {
+        heading: 'Did you choose to look?', title: 'Who decided: you, or the habit?', yes: 'I decided', no: 'The habit did',
+        right: ['This look was chosen.', 'This was the habit.'],
+        items: [
+          ['#1d4ed8', 'chat', 'At dinner', '<b>The phone is in your hand.</b>You do not remember picking it up.', false, 'The hand moved before the thought.'],
+          ['#0f766e', 'web', 'Before a trip', '<b>You open the map to find the station.</b>Then you close it.', true, 'You knew what you came for, and you stopped when you had it.'],
+          ['#7c3aed', 'chat', 'In bed', '<b>You looked two minutes ago.</b>You look again, just in case.', false, '“Just in case” is the pull of a surprise that may not come.'],
+          ['#b45309', 'mail', 'At work', '<b>You read your messages at eleven, as planned.</b>', true, 'You set the time, so the look has an end.'],
+        ],
+        remember: 'Before you look, say what you came for. When you have it, close it.',
+      },
+      act: {title: 'Try this today', text: 'Turn off the alerts for one app. If a habit is harming your sleep, work, money or people you love, talk to a doctor or counsellor.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

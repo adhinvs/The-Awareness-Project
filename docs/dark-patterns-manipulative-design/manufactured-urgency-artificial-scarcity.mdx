@@ -21,40 +21,13 @@ A clock and “only 2 left” can make you pay before you have looked around.
 
 </ModuleHero>
 
-## Myth Busters
-
-<Myths>
-<Myth claim="If there is a countdown, the price will go up when it ends.">
-
-Some sales really do end. Some clocks simply start again, and the same price stays.
-
-</Myth>
-<Myth claim="A low stock warning comes from a real count.">
-
-It may. A study of shopping websites also found stock numbers that a piece of code had made up.
-
-</Myth>
-<Myth claim="If many people are viewing it, it must be a good buy.">
-
-You usually cannot check that number. It says nothing about the quality or a fair price.
-
-</Myth>
-<Myth claim="Only careless shoppers get hurried.">
-
-A deadline presses on anyone, more so when the thing is needed for someone they love.
-
-</Myth>
-</Myths>
-
-## The Story
-
 Bindu wanted a study table for her son. One evening she found one online for Rs. 1,850.
 
-A clock on the page was counting down. “Only 2 left,” it said, and 14 people were viewing the table. Bindu did not want him to miss out on it. She paid before the clock ran out.
+A clock on the page was counting down. **“Only 2 left,” it said**, and 14 people were viewing the table. Bindu did not want him to miss out on it. **She paid before the clock ran out.**
 
-A few days later she walked past the furniture shop on her own street. The same table stood near the door. Its price was Rs. 1,250.
+A few days later she walked past the furniture shop on her own street. The same table stood near the door. **Its price was Rs. 1,250.**
 
-That evening she opened the page again. It still said “Only 2 left”, and the clock was running once more.
+That evening she opened the page again. It still said “Only 2 left”, and **the clock was running once more.**
 
 <Figures items={[
   {value: 'Rs. 1,850', label: 'Paid on the page'},
@@ -72,6 +45,56 @@ Now you are Bindu. Pay on the page, load it again, or walk down the street. The 
 
 The clock, the stock line and the viewer count all pointed one way: pay now. Loading the page again and looking at one other shop gave you something to compare. In this story the warnings were false. In real life some are true, so the aim is to check, and then decide.
 
+## The Science Behind It
+
+Something that may soon be gone can seem more worth having. Online shops can show this feeling to you in several ways.
+
+<Chain steps={[
+  ['Deadline', 'A countdown or a “last day” sale makes comparing feel like it may cost you the offer.'],
+  ['Shortage', '“Only 2 left” or “your cart will expire” makes waiting feel like losing.'],
+  ['Crowd', '“14 people are viewing” makes it seem that someone else may take it first.'],
+]} />
+
+A [2022 review of 131 studies](https://econpapers.repec.org/RePEc:eee:jouret:v:98:y:2022:i:4:p:741-758) found that signs of scarcity generally make people value a product more and want to buy it. It looked at how much people meant to buy, and it was not only about online clocks or false warnings.
+
+India’s [2023 guidelines on dark patterns](https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf) name the problem **false urgency**: falsely stating or implying that time or stock is short, to mislead someone into acting at once. The guidelines do not allow it. Rules differ from country to country.
+
+<RealOrScam
+  calm
+  real="Easier to trust"
+  scam="Worth a second look"
+  rows={[
+    ["A sale with a stated end date and terms", "A short clock that starts again"],
+    ["A stock number that changes as items sell", "“Only 2 left” that stays for days"],
+    ["A cart that says how long items are held", "“Your cart will expire”, but nothing changes"],
+  ]}
+/>
+
+Scarcity can also hurry people face to face, as in [Greed, Reward and Scarcity](../social-engineering-manipulation-tactics/greed-reward-scarcity.mdx).
+
+<Myths title="Myth Busters">
+<Myth claim="When the countdown ends, the price always goes up.">
+
+Some sales really do end. In other cases, the same offer is still there afterwards.
+
+</Myth>
+<Myth claim="A low stock warning always comes from a real count.">
+
+It may. But a study of shopping websites also found stock numbers that dropped on a fixed schedule.
+
+</Myth>
+<Myth claim="If many people are viewing it, it must be a good buy.">
+
+You usually cannot check that number. It says nothing about the quality or a fair price.
+
+</Myth>
+<Myth claim="Only careless shoppers get hurried.">
+
+A deadline can press on anyone, more so when the thing is needed for someone they love.
+
+</Myth>
+</Myths>
+
 ## Statistical Evidence
 
 In 2019, researchers at Princeton University and the University of Chicago studied about 11,000 shopping websites in English. They counted these messages, and then tested which ones misled.
@@ -85,61 +108,61 @@ In 2019, researchers at Princeton University and the University of Chicago studi
   ]}
 >
 
-The team could not check every message, so these show what they were able to prove. Source: [Mathur and others, Dark Patterns at Scale, 2019](https://arxiv.org/abs/1907.07032)
+These are the cases the team could show, so there may have been more. Source: [Mathur and others, Dark Patterns at Scale, 2019](https://arxiv.org/abs/1907.07032)
 
 </Growth>
 
-A timer counted as misleading if it reset, or if the offer stayed after it ran out. Most of the misleading viewing notes used random numbers. Some repeated old ones.
+<Stats>
+<Stat value="18%">
 
-India has a name for this. The Central Consumer Protection Authority's [Guidelines for Prevention and Regulation of Dark Patterns, 2023](https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf) call it **false urgency**. It means falsely stating or implying urgency or scarcity to mislead someone into buying at once. Saying stock is more limited than it is falls under it. The guidelines say no person or platform shall use a dark pattern.
+of 314 online traders used pressure selling, such as countdown timers or “running out” claims. More than half of these cases were misleading. This check covered Black Friday and Cyber Monday sales. [European Commission, 2026](https://commission.europa.eu/news-and-media/news/eu-check-reveals-misleading-sales-practices-online-2026-03-26_en)
 
-### How the Design Works on You
-
-<Chain steps={[
-  ['You need something', 'You have found one that looks right.'],
-  ['A clock starts', 'Comparing seems to cost time you do not have.'],
-  ['The stock looks low', 'Waiting starts to feel like losing it.'],
-  ['Others seem to want it', 'It feels as if someone may take it first.'],
-  ['You pay', 'The checking is left for later.'],
-]} />
-
-Scarcity can also hurry people face to face, as in [Greed, Reward and Scarcity](../social-engineering-manipulation-tactics/greed-reward-scarcity.mdx).
+</Stat>
+</Stats>
 
 ## Take Control: What Can You Do?
 
-### How to Check Before You Pay
-
-**Load the page again, or open it later.** A clock that starts over is a strong sign that the deadline is not real. It is not proof.
-
-**Look in one other place.** Search for the same item, or ask a shop nearby. Compare the full price, with delivery.
-
-<RealOrScam
-  real="Easier to trust"
-  scam="Worth a second look"
-  rows={[
-    ["A sale with a stated end date and terms", "A short clock that starts again"],
-    ["A stock number that goes down as items sell", "“Only 2 left” that stays for days"],
-    ["A price you can compare elsewhere", "Warnings piled around the pay button"],
-    ["Return terms you can read before paying", "Pressure to pay before you can read them"],
+<InduceDecode
+  theirs="The page’s move"
+  induce={[
+    ['Intent', 'Sell before you compare.', 'A quick sale leaves no time to look.'],
+    ['Normalize', 'Sales do end.', 'So a clock seems ordinary.'],
+    ['Diminish', 'Looking around is a risk.', 'You might lose the offer.'],
+    ['Urge', 'Pay now.', 'The clock is running.'],
+    ['Commit', 'Type in your details.', 'Stopping now feels wasteful.'],
+    ['Extract', 'Your money and card details.', 'The sale is made.'],
   ]}
-/>
+  decode={[
+    ['Detect', 'I have not compared yet.', 'Notice that you feel rushed.'],
+    ['Examine', 'Does this sale really end?', 'Look for a date and terms.'],
+    ['Challenge', 'Looking around protects me.', 'Another offer may be better.'],
+    ['Opt-Out', 'Not now.', 'You can close the page.'],
+    ['Delay', 'Typed is not paid.', 'Stop before the last button.'],
+    ['Emerge', 'My money, my timing.', 'Buy, wait or leave.'],
+  ]}
+  loops={['A hurry that works may be used on you again.', 'Next time, you may notice the clock sooner.']}
+>
 
-**Give yourself a pause.** Decide what the thing is worth to you before you look at the clock again.
+Give yourself the time the clock tried to take.
 
-### If It Has Already Happened
+</InduceDecode>
 
-A page built to hurry people can catch anyone. You may still be able to cancel or return the item, so look soon.
+### Action Items
+
+**Already paid?** The time to cancel can be short, so go to step 4 first. If money was taken that you did not agree to, call your bank using the number on your card, and see [Get Help in Your Country](/docs/get-help-in-your-country).
 
 <Steps panel>
 
-1. **Read the return and cancellation terms.** Check the last date and any charge.
-2. **Ask in writing.** Use the app, the website or email, and keep the reply.
-3. **Save screenshots.** Include the warnings, the price, the order and the time.
-4. **Call the National Consumer Helpline on [1915](tel:1915)** if the company does not put it right. You can also [register a complaint online](https://consumerhelpline.gov.in/public/).
+1. **Test the warning.** Load the page again, or open it later. A clock that starts over is a strong sign that the deadline is not real. It is not proof.
+2. **Look in one other place.** Search for the same item, or ask a shop nearby. Compare the full price, with delivery.
+3. **Read before you pay.** Check the return and cancellation terms. Take screenshots of the price and the warnings.
+4. **If you have paid and want to cancel,** check the last date and any charge. Ask through the app, website or email. Keep the order details and the reply.
+5. **If the company does not put it right,** complain to the consumer protection office where you live. In India, you can [register a complaint online](https://consumerhelpline.gov.in/public/).
 
 </Steps>
 
 <OneRule
+  help
   rule="When a page says hurry, look once more."
   subtitle="One other price can save real money."
   message="When a page says hurry, look once more. A clock that starts again is a warning sign. Compare the price before you pay."

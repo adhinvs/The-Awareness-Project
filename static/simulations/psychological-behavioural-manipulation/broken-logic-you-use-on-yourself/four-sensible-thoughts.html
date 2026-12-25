@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Four Sensible Thoughts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+  .dice svg { width: 42px; height: 42px; }
+  .many { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; max-width: 420px !important; }
+  .many svg { width: 100%; height: auto; }
+  .thought { padding: 12px 16px; border-radius: 18px; background: #fff; border: 2px solid #14203f; font-weight: 600; font-size: 1.05rem; line-height: 1.4; text-align: center; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pair > div { padding: 12px; border-radius: 14px; background: #fff; border: 1.5px solid #c3d2f5; font-size: .92rem; line-height: 1.45; }
+  .pair b { display: block; font-weight: 600; margin-bottom: 4px; }
+  .pair s { text-decoration: none; display: block; padding-top: 6px; margin-top: 6px; border-top: 1px solid #d6e2fb; }
+  .street { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .street.three { grid-template-columns: repeat(3, 1fr); max-width: 330px !important; }
+  @media (min-width: 620px) { .street:not(.three) { grid-template-columns: repeat(10, 1fr); } }
+  .street svg { width: 100%; height: auto; }
+  .days { display: grid; gap: 8px; }
+  .days p { font-size: .9rem; font-weight: 600; }
+  .days div { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  .days i { display: grid; place-items: center; height: 40px; border-radius: 9px; background: #fde1c3; font-style: normal; font-size: .85rem; font-weight: 600; color: #6b3d0c; }
+  .days i.tea { box-shadow: inset 0 0 0 3px #1d4ed8; }
+  .days i.well { background: #bbf0cd; color: #14532d; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const PIPS = {1: [[20, 20]], 2: [[11, 11], [29, 29]], 3: [[11, 11], [20, 20], [29, 29]], 4: [[11, 11], [29, 11], [11, 29], [29, 29]], 5: [[11, 11], [29, 11], [20, 20], [11, 29], [29, 29]], 6: [[11, 10], [29, 10], [11, 20], [29, 20], [11, 30], [29, 30]]};
+const DIE = (n, fill = '#fff') => `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="${fill}" stroke="#14203f" stroke-width="2.5"/>${PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="#14203f"/>`).join('')}</svg>`;
+const STALL = open => `<svg viewBox="0 0 60 52" aria-hidden="true"><path d="M8 22h44v26H8z" fill="${open ? '#fff' : '#cfd7e6'}" stroke="#14203f" stroke-width="2.5"/><path d="M4 6h52l3 16H1z" fill="${open ? '#ffb02e' : '#aab4c8'}" stroke="#14203f" stroke-width="2.5" stroke-linejoin="round"/>${open ? '<path d="M8 34h44" stroke="#14203f" stroke-width="2.5"/><circle cx="20" cy="29" r="4" fill="#d9482b"/><circle cx="31" cy="29" r="4" fill="#15803d"/><circle cx="42" cy="29" r="4" fill="#d9482b"/>' : '<path d="M8 29h44M8 35h44M8 41h44" stroke="#8b97b0" stroke-width="2.5"/>'}</svg>`;
+/* Ten sixes among sixty throws: what a fair die gives on average. */
+const SIXES = [3, 8, 14, 21, 25, 33, 38, 44, 51, 57];
+const SIXTY = Array.from({length: 60}, (_, i) => SIXES.includes(i) ? DIE(6, '#ffd65c') : DIE(i * 7 % 5 + 1)).join('');
+const WEEK = (tea, name) => `<p>${name}</p><div>${[1, 2, 3, 4, 5, 6, 7, 8].map(d => `<i class="${d === 5 && tea ? 'tea' : ''} ${d > 6 ? 'well' : ''}">${d}</i>`).join('')}</div>`;
+
+const CASES = [
+  {
+    key: 'due', name: '“It is due”', formal: 'The gambler’s fallacy',
+    scene: `<h3>You need a six to win.</h3><div class="dice" role="img" aria-label="Nine throws and no six">${[2, 5, 1, 4, 4, 3, 1, 5, 2].map(n => DIE(n)).join('')}</div><p>Nine throws, and no six. What about the next throw?</p>`,
+    options: [['A six is more likely now', 'due'], ['The chance is the same as before', 'same'], ['I am not sure', 'unsure']],
+    test: `<div class="thought">“After nine misses, a six must be close.”</div><p>Test it. Picture sixty people. Each has just missed nine times. Now each throws once more.</p><div class="many" role="img" aria-label="Sixty throws with ten sixes">${SIXTY}</div><p>On average, <b>10 of the 60</b> get a six. That is one in six, the same as always.</p>`,
+    why: 'A die does not remember. Each throw starts again.',
+    did: {due: 'You felt a six was closer.', same: 'You saw that the chance was the same.', unsure: 'You were not sure, which is fair.'},
+  },
+  {
+    key: 'sunk', name: '“I have paid too much to stop”', formal: 'The sunk cost fallacy',
+    scene: '<h3>You bought a ticket for a two hour film.</h3><p>One hour has gone. You are bored, you are tired, and nothing about it is getting better.</p><p>You cannot get your money back. What do you do?</p>',
+    options: [['Stay. I paid for this.', 'paid'], ['Stay. It might still get good.', 'hope'], ['Leave and use the hour', 'leave']],
+    test: '<div class="thought">“If I leave, I waste the money.”</div><p>Test it. Put the two endings side by side.</p><div class="pair"><div><b>You stay</b><s>The money is gone.</s><s>The second hour is gone too.</s></div><div><b>You leave</b><s>The money is gone.</s><s>The second hour is yours.</s></div></div><p>The money is the same on both sides. So it cannot help you choose. Only the next hour can.</p>',
+    why: 'Staying is fine if you want the next hour. The money you spent is not a reason.',
+    did: {paid: 'You stayed because you had paid.', hope: 'You stayed because it might get better. That looks ahead, so it is a fairer reason.', leave: 'You let the money go and kept the hour.'},
+  },
+  {
+    key: 'seen', name: '“They all did well”', formal: 'Survivorship bias',
+    scene: `<h3>You dream of a food stall.</h3><div class="street three" role="img" aria-label="Three busy stalls">${STALL(1).repeat(3)}</div><p>You visit three busy ones on this street. All three owners say, “I followed my dream, and it worked.” What do you think?</p>`,
+    options: [['Following a dream works', 'works'], ['I would ask how many tried', 'ask'], ['They worked harder than others', 'hard']],
+    test: `<div class="thought">“Everyone I met did well, so it works.”</div><p>Test it. Here is every stall that opened on this made-up street.</p><div class="street" role="img" aria-label="Twenty stalls, three open and seventeen closed">${Array.from({length: 20}, (_, i) => STALL([2, 9, 16].includes(i))).join('')}</div><p>Three are open. <b>Seventeen closed.</b> They had dreams too, and nobody is there to tell you.</p>`,
+    why: 'We hear from the ones who lasted. Ask how many tried, and what happened to the rest.',
+    did: {works: 'You believed the three you met.', ask: 'You asked about the ones you could not see.', hard: 'You gave them the credit. The closed ones may have worked hard too.'},
+  },
+  {
+    key: 'after', name: '“It came after, so it was because of it”', formal: 'The false cause',
+    scene: '<h3>You have a cold.</h3><p>On day five, a neighbour gives you a special tea. On day seven, you feel well.</p><p>Did the tea cure you?</p>',
+    options: [['Yes, I got better after it', 'yes'], ['I cannot tell from this', 'tell'], ['No, tea never helps', 'no']],
+    test: `<div class="thought">“I drank it, then I got better. So it worked.”</div><p>Test it. What if you had not had the tea?</p><div class="days" role="img" aria-label="Two weeks side by side. Well on day seven with the tea, and well on day seven without it.">${WEEK(1, 'With the tea on day 5')}${WEEK(0, 'Without the tea')}</div><p>Most colds pass by themselves, so you might have been well by then anyway. The tea may be kind to your throat. This does not show that it was a cure.</p>`,
+    why: 'One thing can follow another by chance. Ask what would have happened anyway.',
+    did: {yes: 'You gave the tea the credit.', tell: 'You saw that this could not show it.', no: 'You ruled it out. This story cannot show that either.'},
+  },
+];
+
+const STONE = (x, y, w, h, words, solid) => `<ellipse cx="${x}" cy="${y + 12}" rx="${w / 2 + 6}" ry="${h / 2}" fill="#1e4e8c" opacity=".35"/><ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${h / 2}" fill="${solid ? '#ffd65c' : '#e7ecf6'}" stroke="#14203f" stroke-width="4"/>`
+  + (solid ? '' : `<path d="M${x + w * .3} ${y - h * .4}l-12 18 16 12-10 14" fill="none" stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M${x - w * .32} ${y + h * .37}l10-14-8-8" fill="none" stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`)
+  + words.map((t, i) => TEXT(x, y + 9 + (i - (words.length - 1) / 2) * 30, 26, t, '#111827', MID + ' ' + BOLD + (solid ? '' : ' stroke="#e7ecf6" stroke-width="8" paint-order="stroke"'))).join('');
+const PICTURE = BOX(0, 0, 800, 600, '#a9d3f5', 0)
+  + '<path d="M0 0h800v70q-200 34-400 10T0 84zM0 600h800v-62q-210-30-420-6T0 524z" fill="#8fcf9b"/>'
+  + '<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"><path d="M40 300q30-14 60 0t60 0M600 190q30-14 60 0t60 0M330 110q30-14 60 0t60 0M620 440q30-14 60 0t60 0M60 470q30-14 60 0"/></g>'
+  + STONE(205, 180, 290, 118, ['It is due']) + STONE(585, 260, 300, 118, ['I have paid too', 'much to stop']) + STONE(215, 345, 300, 118, ['They all did well']) + STONE(575, 410, 290, 118, ['It came after,', 'so because of it'])
+  + STONE(330, 510, 400, 96, ['What has really changed?'], 1);
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/broken-logic-you-use-on-yourself/voice/',
+  clips: ['four-open', 'four-1', 'four-2', 'four-3', 'four-4', 'four-close'],
+  quietNote: '<b>Four short decisions</b>Choose what feels right. Then test the thought behind it.',
+  hello: {title: 'Some thoughts sound sensible and still lead us wrong.', text: ['They are called fallacies. A fallacy is a reason that sounds good but does not hold when you test it.', 'Here are four that almost everyone meets. There is no score, and quick answers are welcome.']},
+  async play(x) {
+    const {log} = x;
+    let held = 0;
+    const FOOT = '<div class="foot"><div class="choices" id="choices"></div></div>';
+    for (const c of CASES) {
+      const n = CASES.indexOf(c) + 1;
+      x.scene(`<div class="leaf"><p class="muted">Decision ${n} of 4</p>${c.scene}</div>${FOOT}`);
+      x.say(x.screen.querySelector('.leaf').textContent);
+      const said = await x.choose(c.options);
+      log[c.key] = c.did[said];
+      if (['same', 'leave', 'hope', 'ask', 'tell'].includes(said)) held++;
+      x.scene(`<div class="leaf">${c.test}</div>${FOOT}`);
+      x.say(x.screen.querySelector('.leaf').textContent);
+      x.trick(c.formal, c.why);
+      await x.choose([[n < 4 ? 'Next decision' : 'See all four together', 1]]);
+    }
+    return held > 2 ? 'held' : 'quick';
+  },
+  reveal(how) {
+    return {
+      head: how === 'skip' ? 'Four thoughts <em>that do not hold.</em>' : how === 'held' ? 'You tested <em>before you stepped.</em>' : 'They sounded right. <em>That is the point.</em>',
+      lead: 'Nobody needs to trick you with these. Your own mind offers them, often when you are hopeful or have already lost something.',
+      picture: PICTURE, from: '26% 30%', zoom: 2.2, open: 'four-open', count: 'Four thoughts, and one question that holds.',
+      spots: [
+        [72, 138, CASES[0].name, 'After a long wait, a win feels close. But a die does not remember. Each throw starts again.', 'four-1'],
+        [450, 214, CASES[1].name, 'That money is gone, whether you stay or leave. Only the next hour is still yours.', 'four-2'],
+        [80, 300, CASES[2].name, 'We see the ones who lasted. The ones who closed have gone quiet. Ask how many tried.', 'four-3'],
+        [444, 366, CASES[3].name, 'Two things can happen in a row by chance. Ask what would have happened anyway.', 'four-4'],
+      ],
+      close: ['One question that holds', 'Before a big choice, write your limit down. Then ask: “What has really changed?”', 'four-close'],
+      beatsTitle: how === 'skip' ? 'The four thoughts' : 'What you did',
+      beats: CASES.map(c => [c.formal, c.why, c.key]),
+      gentle: true, stop: how === 'skip' ? -1 : 4,
+      quiz: {
+        heading: 'Will this thought hold?', title: 'Is this a sound reason?', yes: 'It holds', no: 'It does not',
+        right: ['It is a sound reason.', 'It does not hold.'],
+        items: [
+          ['#1d4ed8', 'chat', 'A thought', '<b>I have failed the driving test twice. I will pass this time.</b>I have not practised since.', false, 'Failing does not make a pass due. Practice changes the chance. Waiting does not.'],
+          ['#0f766e', 'paper', 'A repair', '<b>The new part costs less than another car, and the mechanic says it should last.</b>I will repair it.', true, 'This looks at what happens next. It does not lean on what was already spent.'],
+          ['#7c3aed', 'web', 'A video', '<b>“I left school early and became rich. You can too.”</b>', false, 'You are hearing from one who made it. Ask how many tried the same and what happened to them.'],
+          ['#b45309', 'money', 'At work', '<b>We changed the sign, and sales rose that week.</b>It was also a holiday week.', false, 'The holiday could explain it. Compare it with an ordinary week.'],
+        ],
+        remember: 'A sound reason looks at what is true now and what happens next. It does not lean on past losses, or only on the winners you can see.',
+      },
+      act: {title: 'Before you begin', text: 'Write down the most time or money you will spend, while you are still calm. Show it to someone you trust.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

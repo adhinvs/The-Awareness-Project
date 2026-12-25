@@ -37,7 +37,7 @@ function entry(file, docsDir) {
     description: value('description'),
     tags,
     body: clean(body),
-    url: `/docs/${route}`,
+    url: `/docs${value('slug') || `/${route}`}`,
   };
 }
 
@@ -47,8 +47,8 @@ function llmsTxt(guides, {url, title}) {
   const sections = guides.filter(guide => guide.isSection).sort((a, b) => a.title.localeCompare(b.title));
   return [
     `# ${title}`,
-    '> Free, India-focused guides to online scams, privacy, manipulation and digital safety, published by The Blue Signal. No login is needed.',
-    'In India, report online financial fraud by calling 1930 or at https://cybercrime.gov.in. In an emergency, call 112.',
+    '> Free guides to online scams, privacy, manipulation and digital safety, published by The Blue Signal. No login is needed.',
+    `For emergency, fraud, child safety and mental health contacts by country, see ${url}/docs/get-help-in-your-country`,
     ...sections.map(section => [
       `## ${section.title}\n`,
       line(section),

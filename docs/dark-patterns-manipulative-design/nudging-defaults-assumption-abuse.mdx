@@ -21,40 +21,13 @@ A ticked box can choose for you before you have read the question.
 
 </ModuleHero>
 
-## Myth Busters
-
-<Myths>
-<Myth claim="If the box was already ticked, I must have agreed.">
-
-You did not tick it. India's e-commerce rules say that consent to a purchase needs a clear action from you.
-
-</Myth>
-<Myth claim="Every default is a trick.">
-
-Some defaults help, such as a phone that locks itself. It matters who gains and whether you can easily change it.
-
-</Myth>
-<Myth claim="Extras added at checkout are always a waste.">
-
-Travel insurance or a donation may be a good choice. The choice should be yours to make.
-
-</Myth>
-<Myth claim="Only careless people miss a ticked box.">
-
-The lines are often small and sit beside a large button. Anyone in the middle of a task can pass them by.
-
-</Myth>
-</Myths>
-
-## The Story
-
 Bhavna was booking flights for her parents. The fare for two tickets was Rs. 8,600, and she was glad to find a flight on the day they wanted.
 
-She filled in their names and kept tapping the large button. She paid.
+She filled in their names and **kept tapping the large button**. She paid.
 
-Later she opened the receipt. It said Rs. 9,740. Travel insurance, chosen seats and a donation had been added. Each had a box that was ticked before she reached it. Another ticked box allowed her number to be shared with partners for offers.
+Later she opened the receipt. It said Rs. 9,740. Travel insurance, chosen seats and a donation had been added. **Each had a box that was ticked before she reached it.** Another ticked box allowed her number to be shared with partners for offers.
 
-She might have chosen some of these herself. Nobody had asked her. Each had a small “remove” link that she had not seen.
+She might have chosen some of these herself. **Nobody had asked her.** Each had a small “remove” link that she had not seen.
 
 <Figures items={[
   {value: 'Rs. 640', label: 'Travel insurance'},
@@ -73,68 +46,121 @@ Now you are Bhavna, and the booking has become a suitcase. Zip it, open it, or t
 
 A default is what happens if you do nothing. Here, doing nothing meant paying more and sharing a number. Opening the bag did not make any extra good or bad. It gave you the chance to decide about each one.
 
-## Statistical Evidence
+## The Science Behind It
 
-In 2019, researchers brought together studies of how defaults affect decisions.
-
-<Figures items={[
-  {value: '58', label: 'studies of defaults, taken together'},
-  {value: '73,675', label: 'people taking part in them'},
-]} />
-
-On average, the default had a considerable effect on what people chose. It was not the same everywhere. Most studies found that the default pushed choices its way, while some found no clear effect or the opposite. Defaults about buying things tended to work more strongly than defaults about the environment. Source: [Jachimowicz and others, Behavioural Public Policy, 2019](https://www.cambridge.org/core/journals/behavioural-public-policy/article/when-and-why-defaults-influence-decisions-a-metaanalysis-of-default-effects/67AF6972CFB52698A60B6BD94B70C2C0).
-
-India has clear words for this. The [Consumer Protection (E-Commerce) Rules, 2020](https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf) say consent to a purchase must come from an explicit and affirmative action. It must not be recorded automatically, including through pre-ticked checkboxes.
-
-The [Guidelines for Prevention and Regulation of Dark Patterns, 2023](https://ccpa.doca.gov.in/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf) name **basket sneaking**: adding things such as products, services or a donation at checkout without your consent, so that you pay more. One example they give is travel insurance added automatically to a flight booking.
-
-### How the Design Works on You
+A fair default helps you. An unfair one treats your silence as a yes. Three things may make a default hard to change.
 
 <Chain steps={[
-  ['You have a task', 'You want to finish the booking.'],
-  ['The box is ticked', 'The extra is already in.'],
-  ['The button is large', 'Carrying on is the easiest thing to do.'],
-  ['The way out is small', 'Removing an extra takes noticing and effort.'],
-  ['You pay for it', 'The default has decided.'],
+  ['It looks like advice', 'A ticked box can seem to be what the seller suggests.'],
+  ['It feels already yours', 'Taking something out can feel like giving it up.'],
+  ['Going along is easy', 'Keeping it needs no step. Removing it means noticing it first.'],
 ]} />
 
-## Take Control: What Can You Do?
+A [2019 review of default studies](https://www.cambridge.org/core/journals/behavioural-public-policy/article/when-and-why-defaults-influence-decisions-a-metaanalysis-of-default-effects/67AF6972CFB52698A60B6BD94B70C2C0) found support for the first two reasons. It did not find clear support for ease, and its authors advise care in reading that result.
 
-### How to Check Before You Pay
+**Some laws say no to this.** In India, the [e-commerce rules](https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf) do not allow consent to a purchase to be recorded through a pre-ticked box. India's [dark pattern guidelines](https://ccpa.doca.gov.in/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf) call adding things at checkout without your consent **basket sneaking**. In the European Union, [a pre-ticked box is not consent to an extra payment](https://europa.eu/youreurope/citizens/consumers/shopping/pricing-payments/index_en.htm). Rules differ in other places.
 
-**Stop at the booking summary.** Read every line under the price. Ask of each extra, “Would I have added this myself?”
-
-**Look for small words.** “Remove”, “No thanks” and “Skip” may be much fainter than the main button. Check again if you go back a page.
+The same pull can appear in [privacy choices](/docs/dark-patterns-manipulative-design/consent-manipulation-privacy-tricks) and in [subscriptions that renew by themselves](/docs/dark-patterns-manipulative-design/subscription-traps-hidden-charges).
 
 <RealOrScam
+  calm
   real="A choice you made"
   scam="A choice made for you"
   rows={[
     ["An empty box that you tick", "A box that is ticked when you arrive"],
     ["The price of each extra shown clearly", "A total that grows as you go along"],
-    ["Yes and no that are equally easy to see", "A large yes and a faint way to decline"],
-    ["Sharing your details only if you agree", "Sharing switched on unless you switch it off"],
+    ["Yes and no that are equally easy to see", "A large yes and a faint way to say no"],
+    ["Your details shared only if you agree", "Sharing on unless you switch it off"],
   ]}
 />
 
-**Check settings in apps too.** After installing, look at permissions and sharing choices, and switch off what the app does not need.
+<Myths title="Myth Busters">
+<Myth claim="Every default is a trick.">
 
-### If It Has Already Happened
+Some defaults help, such as a phone that locks itself. It matters who gains and whether you can easily change it.
 
-It is an easy thing to miss. You may still be able to remove the extra or get the money back, so look before you travel.
+</Myth>
+<Myth claim="Only careless people miss a ticked box.">
+
+The lines are often small and sit beside a large button. Anyone in the middle of a task can pass them by.
+
+</Myth>
+<Myth claim="If a ticked box costs nothing, it does not matter.">
+
+A free box can still share your phone number or sign you up for messages.
+
+</Myth>
+</Myths>
+
+## Statistical Evidence
+
+<Growth
+  title="In most studies, the default moved choices its way"
+  bars={[
+    {label: 'Clearly moved choices towards the default', value: 46, text: '46'},
+    {label: 'No clear effect', value: 10, text: '10'},
+    {label: 'Clearly moved choices the other way', value: 2, text: '2'},
+  ]}
+>
+
+58 studies of defaults, brought together in one review. Source: [Jachimowicz and others, Behavioural Public Policy, 2019](https://www.cambridge.org/core/journals/behavioural-public-policy/article/when-and-why-defaults-influence-decisions-a-metaanalysis-of-default-effects/67AF6972CFB52698A60B6BD94B70C2C0)
+
+</Growth>
+
+<Stats>
+<Stat value="73,675">
+
+People took part in the studies in that review. Defaults in buying decisions tended to work more strongly than defaults about the environment, and the size of the effect differed a lot between studies.
+
+</Stat>
+</Stats>
+
+## Take Control: What Can You Do?
+
+<InduceDecode
+  theirs="The design’s move"
+  induce={[
+    ['Intent', 'Get more money or data from you.', 'An extra payment, or your phone number.'],
+    ['Normalize', 'The form comes filled in.', 'It looks like the usual way to buy.'],
+    ['Diminish', 'The extras sit in small print.', 'A faint “remove” is easy to pass.'],
+    ['Urge', 'One big Continue button.', 'It invites you to keep going.'],
+    ['Commit', 'Page after page is done.', 'Going back feels like extra work.'],
+    ['Extract', 'Takes what you did not choose.', 'Money, permission or contact details.'],
+  ]}
+  decode={[
+    ['Detect', 'A box I did not tick.', 'Something is already chosen.'],
+    ['Examine', 'Read what is filled in.', 'Each line, and its price.'],
+    ['Challenge', '“Would I have added this?”', 'Keep it if the answer is yes.'],
+    ['Opt-Out', 'Untick what I do not want.', 'Use “No thanks”, “Skip” or “remove”.'],
+    ['Delay', 'Stop at the summary.', 'Before the big button.'],
+    ['Emerge', 'Check the defaults first next time.', 'Start with the ticked boxes.'],
+  ]}
+  loops={['An extra that stays in may encourage the seller to tick it again next time.', 'Each ticked box you find can make the next one easier to notice.']}
+>
+
+A short stop lets you see what saying nothing would agree to.
+
+</InduceDecode>
+
+### Action Items
+
+If money is still being taken, such as a repeat charge you did not choose, ask your bank how to stop it. [Find help in your country](/docs/get-help-in-your-country).
 
 <Steps panel>
 
-1. **Open the booking summary.** Note each extra and its price.
-2. **Ask the site in writing** to remove it or refund it before travel. Keep the reply.
-3. **Check the insurance cancellation terms.** Look for the last date and any charge.
-4. **Keep screenshots** of the booking, the ticked boxes if you can still see them, and the payment.
-5. **Call the National Consumer Helpline on [1915](tel:1915)** if the company does not put it right. You can also [register a complaint online](https://consumerhelpline.gov.in/public/).
+1. **Compare the final total with the first price** before you pay. If it has grown, find out why. Check again if you go back a page.
+2. **Look at the settings after you install an app.** Switch off permissions and sharing that it does not need.
+3. **Already paid for something you did not choose?** Open the receipt or order summary and note each extra and its price.
+4. **Ask the seller in writing** to remove it or refund it, as soon as you can and before you use it. Keep the reply.
+5. **For insurance, read the cancellation terms.** Look for the last date and any charge.
+6. **Keep screenshots** of the order, the payment and any boxes you can still see.
+7. **Complain if the seller does not put it right.** Contact a consumer protection service. In India, you can [register a complaint with the National Consumer Helpline](https://consumerhelpline.gov.in/public/). Elsewhere, look for the official consumer protection office where you live.
 
 </Steps>
 
 <OneRule
+  help
   rule="Before you pay, ask who ticked that box."
   subtitle="If it was not you, decide again."
-  message="Before you pay, ask who ticked that box. Read the booking summary and remove any extra you did not choose."
+  message="Before you pay, ask who ticked that box. Read the price summary and remove any extra you did not choose."
 />

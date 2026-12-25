@@ -21,48 +21,19 @@ A big discount can sit beside a price that has not changed all year.
 
 </ModuleHero>
 
-## Myth Busters
+Summer was coming, and Balaji wanted an air cooler. A shop's app showed one marked down from Rs. 11,999 to Rs. 6,499. **A saving of Rs. 5,500 in one evening** seemed too good to leave. He was pleased to have caught the sale.
 
-<Myths>
-<Myth claim="The crossed-out price is what it used to cost.">
+**The cooler had cost Rs. 6,499 since January.** Rs. 11,999 was the maximum retail price on its box.
 
-It may be the MRP, the maximum retail price printed on the pack. MRP is a ceiling. A shop may have sold below it for months.
-
-</Myth>
-<Myth claim="The first result is the best one.">
-
-A seller may have paid for that place. Look for a small “Sponsored” or “Ad” label.
-
-</Myth>
-<Myth claim="The price on the product page is what I will pay.">
-
-Delivery, installation and handling charges may be added later. Look at the final amount.
-
-</Myth>
-<Myth claim="A shop that does this must be fake.">
-
-A real shop selling a real product can still show its prices in a confusing way. [Fake shops](../deceptive-communication/fake-websites-lookalike-stores-domain-tricks.mdx) are a different problem.
-
-</Myth>
-</Myths>
-
-## The Story
-
-Summer was coming, and Balaji wanted an air cooler. A shop's app showed one marked down from Rs. 11,999 to Rs. 6,499. A saving of Rs. 5,500 in one evening seemed too good to leave. He was pleased to have caught the sale.
-
-The cooler had cost Rs. 6,499 since January. Rs. 11,999 was the maximum retail price on its box.
-
-He chose it, typed his address and moved to payment. There he met three more lines: delivery, installation and handling.
+He chose it, typed his address and moved to payment. There **he met three more lines**: delivery, installation and handling.
 
 He had already spent time choosing, so he paid. Rs. 1,249 had joined the price, and the total was Rs. 7,748.
 
-The cooler was real, and so was the shop. But he had paid much more than the figure that drew him in, and that big saving had never really been there.
+The cooler was real, and so was the shop. But he had paid much more than the figure that drew him in, and **that big saving had never really been there**.
 
 <Figures items={[
   {value: 'Rs. 6,499', label: 'Price on the page'},
-  {value: 'Rs. 799', label: 'Delivery'},
-  {value: 'Rs. 250', label: 'Installation'},
-  {value: 'Rs. 200', label: 'Handling'},
+  {value: 'Rs. 1,249', label: 'Fees added later'},
   {value: 'Rs. 7,748', label: 'What Balaji paid'},
 ]} />
 
@@ -76,77 +47,112 @@ Now you are the new assistant in the shop, the night before a sale. Choose the p
 
 The same cooler at the same cost can look like a great bargain or an ordinary buy. The difference lies in which number is crossed out, what gets the best place and when the fees appear.
 
+## The Science Behind It
+
+A shop page decides what you see first and what you see last. A real shop selling a real product can use that order to make an ordinary offer look special.
+
+<Chain steps={[
+  ['Compare', 'A high crossed-out number sits beside the price, so the price looks small.'],
+  ['Place', 'One item is put first or given a badge, so it seems the natural choice.'],
+  ['Effort', 'Fees appear after you have chosen and typed your details. Going back feels like starting again.'],
+]} />
+
+Adding charges step by step is called **drip pricing**. In [six studies](https://ideas.repec.org/a/inm/ormksc/v39y2020i1p188-210.html), people who met extra charges later were more likely to first pick the offer with the lower starting price, which often cost more in the end. Many stayed with it after seeing the total. These were research experiments, so they do not show what happens in every shop.
+
+Some countries have rules about this. India's [dark pattern guidelines](https://ccpa.doca.gov.in/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf) name drip pricing and **disguised advertisements**, which are adverts made to look like other content. India's [e-commerce rules](https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf) ask for a single total price with a breakup of charges. [Changes from 1 January 2027](https://taxguru.in/corporate-law/consumer-protection-commerce-amendment-rules-2026.html) say paid listings must be clearly marked, and an announced price cut must show the lowest price of the 30 days before it.
+
+Shops may also add a [countdown or “only 2 left”](/docs/dark-patterns-manipulative-design/manufactured-urgency-artificial-scarcity), or a [repeat payment you did not expect](/docs/dark-patterns-manipulative-design/subscription-traps-hidden-charges).
+
+<Myths title="Myth Busters">
+<Myth claim="The crossed-out price is what it used to cost.">
+
+It may be the maximum retail price (MRP) printed on the pack. In India, [MRP is the highest price allowed](https://indiankanoon.org/doc/100694501/), including taxes. A shop may have sold below it for months.
+
+</Myth>
+<Myth claim="The first result is the best one.">
+
+A seller may have paid for that place.
+
+</Myth>
+<Myth claim="A shop that does this must be fake.">
+
+Real shops can show prices in a confusing way too. [Fake shops](/docs/deceptive-communication/fake-websites-lookalike-stores-domain-tricks) are a different problem.
+
+</Myth>
+</Myths>
+
 ## Statistical Evidence
 
-In an online experiment, 408 paid volunteers chose between two airlines. One had a lower starting price but charged extra for bags and seats. Some saw those charges at the start. Others met them later, one screen at a time.
+A 2023 study for the UK government looked at 525 websites and apps in four sectors.
 
-<Growth
-  title="More people first picked the lower starting price when extra charges came later"
-  bars={[
-    {label: 'Charges shown at the start', value: 11.7, text: '11.7%'},
-    {label: 'Charges shown later', value: 54.5, text: '54.5%'},
+<Share
+  title="Nearly half added at least one extra fee late in the purchase"
+  parts={[
+    {label: 'Added a fee late', value: 46},
+    {label: 'Did not', value: 54},
   ]}
 >
 
-Share who first chose the airline with the lower starting price. The charges were for optional extras. Study 1a in Santana, Dallas and Morwitz, [Consumer Reactions to Drip Pricing](https://business.columbia.edu/sites/default/files-efs/pubfiles/26100/Santana%20Dallas%20Morwitz%20Marketing%20Science%20forthcoming.pdf), Marketing Science (author copy).
+UK providers. Delivery fees were not counted. Source: [UK government, Estimating the prevalence and impact of drip pricing, 2023](https://www.gov.uk/government/publications/estimating-the-prevalence-and-impact-of-drip-pricing)
 
-</Growth>
+</Share>
 
-Few went back to start again, even after seeing the total. The researchers found that the cheaper-looking choice often cost more in the end. This was an experiment about flights, so it does not measure what happens in Indian shops.
+<Stats>
+<Stat value="15%">
 
-India's [Guidelines for Prevention and Regulation of Dark Patterns, 2023](https://ccpa.doca.gov.in/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf) define **drip pricing**. It includes not showing parts of a price upfront, and charging more after checkout than the amount shown there. They also name **disguised advertisement**: an advertisement made to look like other content, so that people click on it.
+of retail providers in the same study did this, compared with 72% in transport and communication. [UK government, 2023](https://www.gov.uk/government/publications/estimating-the-prevalence-and-impact-of-drip-pricing)
 
-The [Consumer Protection (E-Commerce) Rules, 2020](https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf) say the price must be shown as a single total, with a breakup of charges such as delivery, handling and tax. A marketplace must also explain, in plain language, the main things that decide how goods and sellers are ranked.
+</Stat>
+<Stat value="30%">
 
-The MRP is the highest price at which a packaged item may be sold, including all taxes. You can read this in the official [Packaged Commodities Rules](https://consumeraffairs.gov.in/public/upload/admin/cmsfiles/whatsnews/Book_on_Legal_Metrology_Packaged_Commodities_Rules,2011_with_all_amendments_whatsnews.pdf). So “off MRP” may not mean cheaper than last week.
+At least this share of 314 online traders checked in late 2025 did not follow EU rules on price cuts. [European Commission](https://commission.europa.eu/live-work-travel-eu/consumer-rights-and-complaints/enforcement-consumer-protection/sweeps_en)
 
-### How the Design Works on You
-
-<Chain steps={[
-  ['A high number is crossed out', 'The price below it looks small.'],
-  ['One item gets the best place', 'It seems to be the natural choice.'],
-  ['You choose and fill in details', 'You have now spent time and care.'],
-  ['The fees appear', 'The total grows near the end.'],
-  ['You pay', 'Going back feels like starting again.'],
-]} />
+</Stat>
+</Stats>
 
 ## Take Control: What Can You Do?
 
-### How to Check Before You Buy
-
-**Compare the final amount, and leave the discount aside.** Go as far as the payment page, without paying, to see all the fees. Then decide.
-
-**Look for the same item in another shop.** Check the model number, and compare the two totals.
-
-**Look for “Sponsored” or “Ad”.** The label can be small. Scroll past the first few results before you choose.
-
-<RealOrScam
-  real="A clear offer"
-  scam="Look again"
-  rows={[
-    ["The full total shown early", "Fees that appear near payment"],
-    ["A saving from a price really charged", "A saving counted only from MRP"],
-    ["Paid places clearly marked", "A top pick with a tiny label or none"],
-    ["Return terms easy to find", "Return terms hard to find"],
+<InduceDecode
+  theirs="The shop page’s move"
+  induce={[
+    ['Intent', 'Get you to buy today.', 'A sale gives you a reason to start.'],
+    ['Normalize', 'Sales are everywhere.', 'A crossed-out price looks ordinary.'],
+    ['Diminish', 'The fees stay out of sight.', 'The first price seems to be all.'],
+    ['Urge', '“Today only.”', 'Waiting looks like losing.'],
+    ['Commit', 'You fill the cart.', 'Your time is now in it.'],
+    ['Extract', 'You pay more than you planned.', 'The total has grown.'],
   ]}
-/>
+  decode={[
+    ['Detect', 'This discount is very big.', 'Treat it as a reason to look closer.'],
+    ['Examine', 'Who is selling, and who paid?', 'Read the seller’s name. Look for “Sponsored” or “Ad”.'],
+    ['Challenge', 'Is this total really lower?', 'Compare the same model in another shop, with all fees.'],
+    ['Opt-Out', 'I can leave this cart.', 'Time spent choosing does not mean I must pay.'],
+    ['Delay', 'Today can wait.', 'Sleep on it.'],
+    ['Emerge', 'I know what pulled me.', 'Name it before the next sale.'],
+  ]}
+  loops={['What you buy can shape the next offer you see.', 'Each pull you name can be easier to spot.']}
+>
 
-### If It Has Already Happened
+A night away gives the total time to speak louder than the discount. Missing one sale is all right.
 
-Anyone can be drawn in by a sale. You can still ask for answers, and you may be able to return the item.
+</InduceDecode>
+
+### Action Items
 
 <Steps panel>
 
-1. **Keep screenshots** of the product page, the price and the bill.
-2. **Ask the seller for the breakup** of every charge, in writing.
-3. **Cancel or return in time** if you no longer want it. Check the last date and any conditions.
-4. **Complain to the grievance officer** of the shop or app. The 2020 rules say a complaint should be acknowledged within 48 hours and resolved within one month.
-5. **Call the National Consumer Helpline on [1915](tel:1915)** if it is not put right. You can also [register a complaint online](https://consumerhelpline.gov.in/public/).
+1. **Before you pay, read the final total and the return terms.** Find the last date to return and any conditions.
+2. **Take screenshots** of the product page, the total and later the bill.
+3. **Already paid? Ask the seller for every charge in writing.** Cancel or return in time if you no longer want the item.
+4. **Complain to the shop or app’s grievance or complaints officer.** In India, the rules say a complaint should be acknowledged within 48 hours and resolved within one month.
+5. **Still not put right? Contact the consumer protection body where you live.** In India, you can [register a complaint online](https://consumerhelpline.gov.in/public/).
+6. **If nothing arrives or the seller seems false, call your bank.** Use the number on your card. Then [find help in your country](/docs/get-help-in-your-country).
 
 </Steps>
 
 <OneRule
+  help
   rule="Judge the total you will pay, and then the discount."
-  subtitle="Go to the last page before you decide."
+  subtitle="A big cut can still be an ordinary price."
   message="A big discount may not be a real saving. Check the final amount, with all fees, before you pay."
 />

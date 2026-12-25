@@ -21,53 +21,26 @@ The voice is crying. It sounds like someone you love. It may be a stranger.
 
 </ModuleHero>
 
-<EmergencyHelp />
-
-## Myth Busters
-
-<Myths>
-<Myth claim="A familiar voice proves a family emergency is real.">
-
-Voices can be imitated or cloned. Call your relative on a number you already know.
-
-</Myth>
-<Myth claim="Keeping the call secret protects my relative.">
-
-Secrecy stops you from checking. Talk to another trusted family member before sending money.
-
-</Myth>
-<Myth claim="An urgent request leaves no time to check.">
-
-One short call to a number you know can show whether the emergency is real.
-
-</Myth>
-<Myth claim="Once I have sent money, I cannot act.">
-
-Contact your bank or payment provider straight away, and report it. Acting fast gives you the best chance.
-
-</Myth>
-</Myths>
-
-## The Story
+<NeedHelp money />
 
 Arthur, a 72-year-old retired teacher, was having a quiet Thursday morning when an unknown number rang. He heard a young man crying.
 
 “Grandpa? It’s me. I’m in trouble.”
 
-The voice was muffled, but the fear in it sounded real. Arthur thought of his eldest grandson. “Leo? What happened?” He had just given the caller the name he needed.
+The voice was muffled, but the fear in it sounded real. Arthur thought of his eldest grandson. “Leo? What happened?” **He had just given the caller the name he needed.**
 
-“Leo” said he had been in a car accident and was being held at a police station. A stern man took the phone and said he was Leo’s lawyer. Leo needed Rs. 80,000 at once, or he would be locked up for the whole weekend.
+“Leo” said he had been in a car accident and was being held at a police station. A stern man took the phone and said he was Leo’s lawyer. **Leo needed Rs. 80,000 at once**, or he would be locked up for the whole weekend.
 
 Then the crying voice came back. “Please don’t call Mum or Dad. Keep this between us. The lawyer says you can pay with gift cards. Stay on the phone with me while you go to the shop.”
 
-Arthur did not hang up, and he did not call his daughter. He bought the gift cards and read out the codes.
+Arthur did not hang up, and he did not call his daughter. **He bought the gift cards and read out the codes.**
 
 <Figures items={[
   {value: 'Rs. 80,000', label: 'Arthur read out in gift card codes'},
   {value: '1 hour', label: 'Before he learnt Leo was safe'},
 ]} />
 
-When Arthur finally called his daughter, Leo was at his desk at work. He had never been in an accident.
+When Arthur finally called his daughter, **Leo was at his desk at work.** He had never been in an accident.
 
 ## Experience It
 
@@ -95,107 +68,138 @@ Now the call comes to you. Listen, choose what to say, and then see who was real
 
 <p className="bold-label">What the experience shows</p>
 
-The crying, the secrecy and the deadline all had one job: to stop you from checking. A family safe word would have caught the caller out, and one call to a saved number ends it.
+The crying, the secrecy and the deadline all had one job: to stop you from checking. A family safe word can help to catch such a caller out, and one call to a saved number lets you check for yourself.
+
+## The Science Behind It
+
+In a family emergency scam, a stranger pretends to be someone close to you, or someone helping them, and asks for money fast. It may be a call, or a message from a “new number”. The story may be an accident, an arrest or a kidnapping.
+
+<Chain steps={[
+  ['Fear for them', 'Someone you love seems to be in danger, so stopping to check can feel unkind.'],
+  ['A voice you accept', 'Crying or a bad line can hide what does not match. If you say a name first, the caller can use it.'],
+  ['Hurry and secrecy', 'You are kept from the people who could tell you it is not true.'],
+]} />
+
+A voice can also be copied. The US Federal Bureau of Investigation (FBI) [warns](https://www.ic3.gov/PSA/2024/PSA241203) that criminals make short audio clips that sound like a relative in a crisis. In tests by the security company McAfee, [one tool made a close copy from three seconds of audio](https://www.businessworld.in/article/ai-voice-scams-more-prevalent-in-india-affects-almost-50-indians-mcafee-report-475192).
+
+Your ears may not catch it. In [a study published in 2025](https://arxiv.org/abs/2410.03791), listeners took a cloned voice to be the same person as the real one about 80% of the time. The listeners were English speakers in the United States, hearing recordings made with one cloning tool, not a real call.
+
+<RealOrScam
+  real="A real emergency"
+  scam="A scam call"
+  rows={[
+    ['You can hang up and call back', 'You are told to stay on the line'],
+    ['The family can be told', 'You are asked to tell nobody'],
+    ['The story holds up when you check', 'The caller stops you from checking'],
+    ['A hospital or police station has a number you can look up', 'You only get the number they give you'],
+    ['Nobody needs gift cards', 'Gift cards, crypto or an instant transfer'],
+  ]}
+/>
+
+Read more about [deepfakes and copied voices](/docs/deceptive-communication/fake-content-deepfakes-ai-deception), and how [fear and hurry are used](/docs/social-engineering-manipulation-tactics/urgency-fear-threat-framing).
+
+<Myths title="Myth Busters">
+<Myth claim="I would know my own family’s voice.">
+
+A familiar voice is not proof. It can be imitated or cloned.
+
+</Myth>
+<Myth claim="These scams always start with a phone call.">
+
+They can also start with a text or chat message that says, “This is my new number.”
+
+</Myth>
+<Myth claim="Keeping it secret protects my relative.">
+
+Secrecy mostly protects the scammer. A trusted family member can help you find out what is true.
+
+</Myth>
+<Myth claim="Once I have sent money, nothing can be done.">
+
+There may still be a chance to stop or recover it. It helps to act quickly.
+
+</Myth>
+</Myths>
 
 ## Statistical Evidence
 
 <Growth
-  title="Fake voice scams reach more people in India"
+  title="In one survey, AI voice scams touched more people in India"
   bars={[
     {label: 'India', value: 47, text: '47%'},
     {label: 'Average of seven countries', value: 25, text: '25%'},
   ]}
 >
 
-Adults who had faced an AI voice scam, or knew someone who had. From a 2023 survey of 7,054 people by McAfee, which sells security software.
+Adults who had faced an AI voice scam, or knew someone who had. From a 2023 survey of 7,054 people, 1,010 of them in India, by McAfee, which sells security software.
 
-Source: [McAfee survey, reported by BW Businessworld, May 2023](https://www.businessworld.in/article/ai-voice-scams-more-prevalent-in-india-affects-almost-50-indians-mcafee-report-475192)
+Source: [McAfee survey, reported by The Free Press Journal, May 2023](https://www.freepressjournal.in/amp/business/ai-fake-voice-scams-hit-almost-50-indians-surveyed-by-mcafee)
 
 </Growth>
 
 <Stats>
 <Stat value="69%">
 
-Of Indians surveyed did not think they could tell a cloned voice from a real one.
+Of Indians in the same survey were not confident that they could tell a cloned voice from a real one.
 
 Source: [McAfee survey, reported by BOOM, May 2023](https://www.boomlive.in/explainers/ai-voice-scam-voice-cloning-mcafee-report-21851)
 
 </Stat>
-<Stat value="3 seconds">
+<Stat value="28%">
 
-Of recorded speech was enough for some tools to copy a voice.
+Of UK adults said they had been targeted by an AI voice cloning scam in the past year. The survey asked 3,010 people in August 2024.
 
-Source: [McAfee research, reported by Business Today, May 2023](https://www.businesstoday.in/technology/news/story/phone-call-scam-in-india-over-45-victims-of-ai-fraud-calls-lost-over-rs-50000-379697-2023-05-02)
+Source: [Starling Bank survey, 2024](https://www.starlingbank.com/news/starling-bank-launches-safe-phrases-campaign)
 
 </Stat>
 </Stats>
 
-### How the Scam Is Built
-
-**The caller borrows your love for someone.** A bad line and crying hide a voice that does not match, and a cloned voice can sound very close. Some callers claim a hospital bill or a kidnapping. The person who answers often says the name first.
-
-Every move the scammer makes has a mirror: a move you can make back.
+## Take Control: What Can You Do?
 
 <InduceDecode
   induce={[
-    ['Intent', 'He hides what he wants.', 'Your money, behind a cry for help.'],
-    ['Normalize', 'He makes it sound real.', 'A crying voice, a “lawyer”, a police station.'],
-    ['Diminish', 'He shrinks your doubt.', '“It’s a bad line. It really is me.”'],
-    ['Urge', 'He pushes you to obey.', '“Pay now, or I am locked up all weekend.”'],
-    ['Commit', 'He pulls you one step further in.', 'Stay on the line. Drive to the shop. Tell nobody.'],
-    ['Extract', 'He takes your money and counts on your silence.', 'You read out the gift card codes.'],
+    ['Intent', 'Get money quickly.', 'Behind a cry for help.'],
+    ['Normalize', '“It’s me.”', 'A voice or message that seems familiar.'],
+    ['Diminish', 'Explain away what is odd.', '“It’s a bad line.” “I lost my phone.”'],
+    ['Urge', '“Act now.”', 'Something terrible will happen if you wait.'],
+    ['Commit', '“Tell nobody.”', 'You stay on the line and keep the secret.'],
+    ['Extract', 'Take money that is hard to get back.', 'Gift cards, crypto, a transfer or cash.'],
   ]}
   decode={[
-    ['Detect', 'You notice what he wants.', 'A cry for help is leading to a payment.'],
-    ['Examine', 'You look past what sounds real.', 'Voices can be copied. Do not offer a name.'],
-    ['Challenge', 'You trust your doubt.', 'Ask something only your relative would know.'],
-    ['Opt-Out', 'You refuse to be pushed.', 'Hang up. You can always call back.'],
-    ['Delay', 'You stop before the next step.', 'No payment until you reach them yourself.'],
-    ['Emerge', 'You take back control and break the silence.', 'Tell your family, even if you have paid.'],
+    ['Detect', 'Notice a cry that ends in money.', 'Fear and a payment arrive together.'],
+    ['Examine', '“Who are you, really?”', 'Do not offer a name. Let them say it.'],
+    ['Challenge', 'Question what is odd.', 'Ask for your family safe word.'],
+    ['Opt-Out', '“I will call you back.”', 'End the call, even in the middle of a sentence.'],
+    ['Delay', '“First, I will tell someone.”', 'Call one relative or friend.'],
+    ['Emerge', 'Protect what comes next.', 'Tell your family, even if you have paid.'],
   ]}
+  loops={['Someone who pays may be asked again, with a new crisis.', 'A check agreed with your family is ready for the next call.']}
 >
 
-A real emergency will still be real after one phone call. So whatever the caller says, wait, and ring your relative on the number you already have.
+Wait until you have reached someone you know. A real emergency will still be there after that call.
 
 </InduceDecode>
 
-## Take Control: What Can You Do?
+### Action Items
 
-### How to Check a Family Emergency
-
-**Hang up, then call your relative on their saved number.** If they do not answer, try someone who is likely to be with them.
-
-<RealOrScam
-  real="A real emergency"
-  scam="A scam call"
-  rows={[
-    ["You can hang up and call back","You are told to stay on the line"],
-    ["The family can be told","“Please don’t tell Mum or Dad”"],
-    ["The story holds up when you check","The caller stops you from checking"],
-    ["A hospital or police station has a number you can look up","You only get the number they give you"],
-    ["Nobody needs gift cards","Gift cards, crypto or an instant transfer"],
-  ]}
-/>
-
-**Gift cards are for gifts, never for bail, fines or hospital bills.** Anyone who asks you to pay that way is a scammer, says the [US Federal Trade Commission](https://consumer.ftc.gov/articles/avoiding-and-reporting-gift-card-scams).
-
-**Agree on a family safe word before you need one.** Choose a word or phrase that only your family knows, and never post it or send it in a group chat. If someone calls in trouble, ask for it. If they cannot say it, hang up and call the saved number.
-
-### If You Have Already Paid
-
-**Then do not wait. [Call 1930](tel:1930) now.** Every hour matters.
+**If you have sent money, call your bank first.** Use the number on your card. Then [find who to contact where you live](/docs/get-help-in-your-country). If someone may really be in danger, call your local emergency number.
 
 <Steps panel>
 
-1. **Call 1930**, or file a complaint at [cybercrime.gov.in](https://cybercrime.gov.in).
-2. **Call your bank** and ask them to stop or hold the payment.
-3. **Paid with gift cards?** Tell the gift card company straight away and ask for your money back. Keep the cards and the receipt.
-4. **Do not pay any more.** The caller may come back with another fee or another crisis.
-5. **Tell your family.** The same caller may try them next.
+1. **Hang up.** You do not need to explain or be polite first.
+2. **Call your relative on the number you already have.** If they do not answer, try someone who is likely to be with them.
+3. **Check the story yourself.** Look up the number of the hospital or police station. Do not use a number the caller gave you.
+4. **Never pay with gift cards.** The US Federal Trade Commission says [gift cards are for gifts, not for payments](https://consumer.ftc.gov/articles/avoiding-and-reporting-gift-card-scams).
+5. **Agree on a family safe word before you need one.** Share it face to face, and never post it or send it in a chat.
+6. **Already paid? Ask your bank or payment service to stop or hold the payment.** For gift cards, tell the gift card company, ask for your money back, and keep the cards and receipt.
+7. **Do not pay any more,** even if there is a new fee or a new crisis.
+8. **Report it** to the police or cybercrime service where you live. In India, you can use [cybercrime.gov.in](https://cybercrime.gov.in). Keep the caller’s number, messages and receipts.
+9. **Warn your family.** The same caller may try them next.
 
 </Steps>
 
 <OneRule
+  help
   rule="If a loved one calls for money in an emergency, hang up and call their saved number."
   subtitle="Agree on this with your family today."
   message="If a loved one calls for money in an emergency, hang up and call them on the number you already have saved. The voice may be fake."

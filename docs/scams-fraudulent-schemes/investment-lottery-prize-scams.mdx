@@ -21,44 +21,17 @@ The balance on the screen keeps growing. The money behind it is already gone.
 
 </ModuleHero>
 
-<EmergencyHelp />
-
-## Myth Busters
-
-<Myths>
-<Myth claim="I can see my profit in the app, so it is real.">
-
-A scammer can type any number into a fake app. Only money in your own bank account is real.
-
-</Myth>
-<Myth claim="I withdrew some money once, so it is safe.">
-
-Scammers let a small withdrawal through on purpose. It makes you add much more.
-
-</Myth>
-<Myth claim="A famous person recommends it.">
-
-Videos and voices can be faked. Check the company, not the face in the advert.
-
-</Myth>
-<Myth claim="I have to pay tax before I can receive my prize or profit.">
-
-If you must pay to get your own money, it is a scam. The payment is what they are after.
-
-</Myth>
-</Myths>
-
-## The Story
+<NeedHelp money />
 
 Ramesh taught in a school for 32 years. When he retired at 60, he received Rs. 24 lakh. He wanted to pay for his daughter’s wedding, and to leave his wife with some security.
 
-One day he saw a video on Facebook. A well-known businessman seemed to be recommending an investment company that promised 2.5% a week. A friendly manager called Rohan rang him the same day.
+One day he saw a video on Facebook. A well-known businessman seemed to be recommending an investment company that **promised 2.5% a week**. A friendly manager called Rohan rang him the same day.
 
-Ramesh was careful. He put in only Rs. 10,000. A few days later he withdrew a little, and it reached his bank. So he put in more, and then more. On the screen, his savings kept growing.
+Ramesh was careful. He put in only Rs. 10,000. A few days later **he withdrew a little, and it reached his bank**. So he put in more, and then more. On the screen, his savings kept growing.
 
-Then he tried to take the money out for the wedding. The screen said “Account Locked”. Rohan told him to pay a refundable tax first. Ramesh paid.
+Then he tried to take the money out for the wedding. The screen said “Account Locked”. **Rohan told him to pay a refundable tax first.** Ramesh paid.
 
-The next day, the website was gone.
+The next day, **the website was gone**.
 
 <Figures items={[
   {value: 'Rs. 26.4 lakh', label: 'The balance on his screen'},
@@ -74,6 +47,55 @@ Now you have some savings, and the app is in your hands. Watch the balance grow 
 <p className="bold-label">What the experience shows</p>
 
 Everything you were shown was on a screen that the scammer controlled: the profit, the withdrawal button and the lock. That is why the check has to happen somewhere else, on the regulator’s own website, before you pay.
+
+## The Science Behind It
+
+A false app or website can show any profit its owner likes.
+
+<Chain steps={[
+  ['A small win', 'A small withdrawal may really work. It can make a much larger payment feel safe.'],
+  ['Strong feelings', 'Excitement about a gain, or fear of missing it, can push a quick choice.'],
+  ['Silence', 'People often do not tell family or friends before they answer an offer. Then nobody can say “wait”.'],
+]} />
+
+The United States regulator for futures trading [describes this pattern](https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/RelationshipInvestmentScam.html), with false profits and then new fees or taxes when people try to withdraw. [Research from the University of Exeter](https://news-archive.exeter.ac.uk/2009/may/title_6401_en.html) on scams sent to many people also points to strong feelings and secrecy. It was done in the UK and published in 2009, so it may not fit every scam today.
+
+Lottery and prize scams are a shorter version. You are told that you have already won, and only a “tax” or fee stands between you and the prize. Read more about [greed, reward and scarcity](/docs/social-engineering-manipulation-tactics/greed-reward-scarcity) and [the fear of missing out](/docs/psychological-behavioural-manipulation/fomo-status-anxiety-social-comparison).
+
+<RealOrScam
+  real="A real investment"
+  scam="An investment scam"
+  rows={[
+    ['Tells you that you may lose money', 'Promises high profit with no risk'],
+    ['Is listed with the regulator', 'Sends you a picture of a certificate'],
+    ['Gives you time to read and ask', 'Says the offer closes tonight'],
+    ['Takes payment into the company’s verified account', 'Asks you to pay a person, or a new account each time'],
+    ['Explains fees before you start', 'Adds a fee when you try to withdraw'],
+  ]}
+/>
+
+<Myths title="Myth Busters">
+<Myth claim="People who know about money cannot be fooled.">
+
+Knowing a subject may make a person too sure. The Exeter research found this may raise the risk.
+
+</Myth>
+<Myth claim="A famous person recommends it.">
+
+Videos and voices can be faked. Check the company, not the face in the advert.
+
+</Myth>
+<Myth claim="Others in the group are making money.">
+
+The other members and their profit pictures may be false. They can make joining feel safe.
+
+</Myth>
+<Myth claim="One last fee will release my money.">
+
+Another fee usually follows. Paying more does not open the account.
+
+</Myth>
+</Myths>
 
 ## Statistical Evidence
 
@@ -103,80 +125,64 @@ Lost to all kinds of cyber fraud in India in 2025, from about 21.8 lakh complain
 Source: [The same data, January 2026](https://www.fastbull.com/brokersview/news/indians-lost-over-%E2%82%B9198-billion-to-financial-fraud-in-2025-i4c-ncrp-data-show-319040)
 
 </Stat>
+<Stat value="$7.9 billion">
+
+Reported lost to investment scams in the United States in 2025. Half of those who lost money lost more than $10,000.
+
+Source: [US Federal Trade Commission, April 2026](https://consumer.ftc.gov/consumer-alerts/2026/04/people-losing-big-investment-scams-learn-how-spot-and-avoid-them)
+
+</Stat>
 </Stats>
-
-### How the Scam Is Built
-
-**The scammer does not steal your savings in one go. He lets you win first.** A small profit and a small withdrawal make the large payment feel safe.
-
-Lottery and prize scams are the shorter version. You are told that you have already won, and only the “tax” stands between you and the money.
-
-Every move the scammer makes has a mirror: a move you can make back.
-
-<InduceDecode
-  induce={[
-    ['Intent', 'He hides what he wants.', 'Your savings, behind the word “invest”.'],
-    ['Normalize', 'He makes it sound real.', 'A smart app, a certificate, a famous face.'],
-    ['Diminish', 'He shrinks your doubt.', '“Withdraw some and see for yourself.”'],
-    ['Urge', 'He pushes you to obey.', '“The Premium plan closes tonight.”'],
-    ['Commit', 'He pulls you one step further in.', 'First Rs. 10,000. Then your savings.'],
-    ['Extract', 'He takes your money and counts on your silence.', 'The savings, then a “tax” to release them.'],
-  ]}
-  decode={[
-    ['Detect', 'You notice what he wants.', 'Each step asks you to put in more.'],
-    ['Examine', 'You look past what sounds real.', 'Look for the company on the regulator’s website.'],
-    ['Challenge', 'You trust your doubt.', '“Why can nobody else guarantee this?”'],
-    ['Opt-Out', 'You refuse to be pushed.', 'Let the offer close.'],
-    ['Delay', 'You stop before the next step.', 'Wait a day, and talk to someone you trust.'],
-    ['Emerge', 'You take back control and break the silence.', 'Pay no fee. Report it and tell your family.'],
-  ]}
->
-
-A good investment will still be good tomorrow. So wait a day, and ask one person who has nothing to gain from it.
-
-</InduceDecode>
 
 ## Take Control: What Can You Do?
 
-### How to Check an Investment or a Prize
-
-**Nobody can guarantee a profit.** “Guaranteed” or “no risk” is reason enough to walk away.
-
-<RealOrScam
-  real="A real investment"
-  scam="An investment scam"
-  rows={[
-    ['Tells you that you may lose money', 'Guarantees a profit'],
-    ['Is listed with the regulator', 'Sends you a picture of a certificate'],
-    ['Gives you time to read and ask', 'Closes tonight'],
-    ['You pay into a verified account', 'You pay into a person’s account, or a new one each time'],
-    ['Fees are explained before you start', 'A fee appears when you try to withdraw'],
+<InduceDecode
+  induce={[
+    ['Intent', 'They want your money.', 'It hides behind the word “invest”.'],
+    ['Normalize', 'They make it look real.', 'A smart app, a certificate, a famous face.'],
+    ['Diminish', 'They make your doubt look small.', '“Withdraw some and see for yourself.”'],
+    ['Urge', 'They rush you.', '“The Premium plan closes tonight.”'],
+    ['Commit', 'They lead you to pay more.', 'First a little, then your savings.'],
+    ['Extract', 'They take your money from behind a screen.', 'Then they ask for a “tax” to release it.'],
   ]}
-/>
+  decode={[
+    ['Detect', 'You see that they want your money.', 'A high return is promised, and you are asked to pay.'],
+    ['Examine', 'You look past what looks real.', 'A certificate is only a picture.'],
+    ['Challenge', 'You put your doubt to the test.', 'Search the regulator’s own website for the company.'],
+    ['Opt-Out', 'You refuse to be rushed.', 'Say no to the upgrade and let the offer close.'],
+    ['Delay', 'You stop before you pay more.', 'Send no deposit on the same day.'],
+    ['Emerge', 'You step away from the screen and take back control.', 'Ask who controls the numbers you see.'],
+  ]}
+  loops={['A small win opens the way to a bigger request.', 'A small check opens the way to a clearer choice.']}
+>
 
-**Look the company up yourself.** In India, use the list of registered intermediaries on [SEBI’s website](https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognised=yes). Type the address yourself. Do not use a link that they send.
+A good investment will still be there tomorrow. Wait a day, and ask someone who has nothing to gain from it.
 
-**Check the account before you pay.** SEBI’s own [SEBI Check](https://siportal.sebi.gov.in/intermediary/sebi-check) tool lets you check the payment details of a registered firm.
+</InduceDecode>
 
-**For a prize, ask one question: did I enter?** If you did not, you did not win. A real prize never needs a payment first.
+### Action Items
 
-### If You Have Already Paid
-
-**If money has gone, do not wait. [Call 1930](tel:1930) now.** Every hour matters, even if the app says your money is safe.
+**If money has gone, call your bank now.** Use the number on your card. Then [find who to report it to where you live](/docs/get-help-in-your-country). Acting quickly gives a better chance of stopping the money.
 
 <Steps panel>
 
-1. **Stop paying.** Do not pay a tax, a fee or a deposit to get your money out.
-2. **Call 1930 and your bank.** Then file a complaint at [cybercrime.gov.in](https://cybercrime.gov.in).
-3. **Take screenshots now.** Save the app, the website address, the messages and the account details. They may vanish overnight.
-4. **Shared your bank details or ID?** Tell your bank, and change your passwords.
-5. **Tell your family.** Scammers count on people keeping it to themselves.
-6. **Beware of offers to recover your money.** Anyone who asks for a fee to get it back is [running a second scam](/docs/scams-fraudulent-schemes/secondary-exploitation-recovery-scams).
+1. **Stop paying.** Send no tax, fee or deposit to get your money out, whatever the app says.
+2. **Look the company up yourself** in your country’s regulator’s list. Type the address yourself, and match the contact details. In India, use [SEBI’s list of registered intermediaries](https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognised=yes).
+3. **Check the account before you pay.** In India, [SEBI Check](https://siportal.sebi.gov.in/intermediary/sebi-check) can check the payment details of a registered firm.
+4. **For a prize, ask: did I enter?** If not, be very careful. Never pay to receive a prize.
+5. **Already paid? Report it.** In India, you can file a complaint at [cybercrime.gov.in](https://cybercrime.gov.in).
+6. **Take screenshots now.** Save the app, the website address, the messages and the account details. They may soon vanish.
+7. **Shared your bank details or ID?** Tell your bank, and change your passwords.
+8. **Tell someone you trust.** This can happen to anyone, and you do not have to handle it alone.
+9. **Beware of offers to recover your money.** A request for a fee to get it back may be [a second scam](/docs/scams-fraudulent-schemes/secondary-exploitation-recovery-scams).
 
 </Steps>
 
+If this happened to someone you love, start with: “Let’s check it together before any more is sent.”
+
 <OneRule
+  help
   rule="If you must pay to get your own money, it is a scam."
   subtitle="Share this with someone who is thinking about investing."
-  message="If you must pay to get your own money, it is a scam. No real investment guarantees a profit. Check the company on the regulator's own website first."
+  message="If you must pay to get your own money, it is a scam. Before you invest, check the company on the regulator's own website."
 />

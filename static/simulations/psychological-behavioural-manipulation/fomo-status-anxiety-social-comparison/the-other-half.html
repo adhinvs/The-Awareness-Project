@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Other Half of the Picture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .feed { padding: 10px; background: #e6ecf8; display: grid; gap: 10px; align-content: start; grid-auto-rows: max-content; }
+  .post { border-radius: 14px; background: #fff; overflow: hidden; }
+  .post header { display: flex; align-items: center; gap: 9px; padding: 8px 10px; font-size: .9rem; line-height: 1.35; } .post header b { display: block; font-weight: 600; }
+  .post .bubble { width: 44px; height: 44px; border-width: 2px; }
+  .post > svg { display: block; width: 100%; height: auto; }
+  @media (min-width: 620px) { .post > svg { height: 134px; } }
+  .half { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; padding: 9px; border-radius: 14px; background: #fff; font-size: .9rem; line-height: 1.42; }
+  .half svg { width: 92px; height: auto; border-radius: 9px; }
+  .half b { display: block; font-weight: 600; }
+  .list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .list li { padding: 8px 12px; border-radius: 12px; background: #fff; font-size: .95rem; line-height: 1.4; }
+  .two2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .two2 div { padding: 12px; border-radius: 14px; background: #fff; border: 1.5px solid #c3d2f5; font-size: .88rem; }
+  .two2 b { display: block; font-size: 1.15rem; font-weight: 700; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const I = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const PIC = (bg, body) => `<svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h320v170H0z" fill="${bg}"/>${body}</svg>`;
+const HEAD1 = (x, y, c, hair) => `<path d="M${x - 26} 170q0-46 26-46t26 46z" fill="${c}" ${I}/><circle cx="${x}" cy="${y}" r="19" fill="#d99a68" ${I}/><path d="M${x - 19} ${y - 2}q0-20 19-20t19 20q-18-10-38 0z" fill="${hair}" ${I}/><path d="M${x - 7} ${y + 8}q7 6 14 0" fill="none" ${I}/>`;
+/* [name, look, picture, caption, kind, what the picture left out] */
+const POSTS = [
+  ['Lena', {hair: 'wavy', colour: '#7a4a24', skin: '#f0c39c', shirt: '#d9482b', bg: '#ffd65c'},
+    PIC('#4c2f8a', '<g fill="#ffd65c"><circle cx="40" cy="28" r="7"/><circle cx="105" cy="38" r="7"/><circle cx="170" cy="28" r="7"/><circle cx="235" cy="38" r="7"/><circle cx="292" cy="28" r="7"/></g>' + HEAD1(80, 108, '#d9482b', '#2c2a35') + HEAD1(160, 100, '#0f766e', '#7a4a24') + HEAD1(240, 108, '#2563eb', '#2c2a35')),
+    'Everyone came! Best night ever.', 'event', 'Three of the twelve came. She cried in the taxi.'],
+  ['Omar', {hair: 'side', skin: '#b97f52', shirt: '#334a8c', bg: '#c9d8ff', dots: '#a9c0fb'},
+    PIC('#bfe3f7', `<path d="M0 130h320v40H0z" fill="#7b8aa8"/><path d="M50 126l10-34h38l24-30h84l28 30h36q10 2 10 34z" fill="#d9482b" ${I}/><path d="M112 90l16-20h32v20zM170 90V70h30l18 20z" fill="#fff" ${I}/><circle cx="98" cy="128" r="18" fill="#14203f"/><circle cx="226" cy="128" r="18" fill="#14203f"/>`),
+    'Finally mine.', 'possessions', 'It is on a seven year loan. He now drives to a second job.'],
+  ['Mei', {hair: 'long', colour: '#15131a', skin: '#f0c8a0', shirt: '#0f766e', bg: '#a7ecd2', dots: '#7fdcba'},
+    PIC('#ffd9c2', `<path d="M96 12h128v150H96z" fill="#eef6ff" ${I}/>` + HEAD1(160, 84, '#0f766e', '#15131a') + `<path d="M206 40l18-18" fill="none" ${I}/>`),
+    'Week 12. No excuses.', 'body', 'Good light, a held breath and a filter. This was photo 23.'],
+  ['Daniel', {hair: 'neat', colour: '#3a2a1c', skin: '#8f5a37', shirt: '#7c3aed', bg: '#ffc9a8', dots: '#f7ae85', tie: '#d9482b'},
+    PIC('#dbe6fd', `<path d="M60 30h200v110H60z" fill="#fff" ${I}/><path d="M90 60h140M90 80h100" fill="none" ${I}/><circle cx="226" cy="112" r="17" fill="#ffd65c" ${I}/>`),
+    'Proud to share my new role!', 'work', 'He was out of work for nine months. He did not post about that.'],
+  ['Sofia', {hair: 'long', colour: '#a5652a', skin: '#eab98d', shirt: '#2563eb', bg: '#ffd65c'},
+    PIC('#8fd3f4', `<circle cx="258" cy="38" r="22" fill="#ffd65c"/><path d="M0 100h320v30H0z" fill="#2f86c9"/><path d="M0 124h320v46H0z" fill="#f5dfa8"/><path d="M80 150V74M80 74q-34-8-46 16 24-10 46-16 34-8 46 16-24-10-46-16z" fill="#15803d" ${I}/><path d="M180 144h64l16-26" fill="none" ${I}/>`),
+    'Office for today.', 'event', 'It rained for five days. She worked in a hotel corridor.'],
+  ['Kabir', {hair: 'side', colour: '#1d1a24', skin: '#c98a5c', shirt: '#15803d', bg: '#c9d8ff', dots: '#a9c0fb', glasses: true},
+    PIC('#0f2f4a', '<path d="M30 140l50-20 46 8 50-44 44 10 66-66" fill="none" stroke="#4ade80" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M262 30l26-4-3 26" fill="none" stroke="#4ade80" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>'),
+    'Up 40% this month. My whole group is in.', 'investing', 'The 40% is a number on a screen. He has not been able to take it out.'],
+  ['Ana', {hair: 'wavy', colour: '#2c2a35', skin: '#d79a6a', shirt: '#d97706', bg: '#a7ecd2', dots: '#7fdcba'},
+    PIC('#f7ead6', `<path d="M20 96h280v74H20z" fill="#2f7f79" ${I}/><path d="M14 88h292v12H14z" fill="#fff" ${I}/><path d="M40 20h70v44H40zM210 20h70v44h-70z" fill="#2f7f79" ${I}/><path d="M146 88V62h28v26" fill="#ffb02e" ${I}/>`),
+    'The new kitchen is done!', 'possessions', 'The mess was pushed behind the camera. So was the bill.'],
+  ['Tomas', {hair: 'neat', colour: '#8a5a2b', skin: '#f0c39c', shirt: '#0f766e', bg: '#ffc9a8', dots: '#f7ae85'},
+    PIC('#ffc7d6', HEAD1(122, 96, '#7c3aed', '#8a5a2b') + HEAD1(196, 96, '#fff', '#2c2a35') + '<path transform="translate(0 18)" d="M160 50Q130 26 140 14q9-9 20 5 11-14 20-5 10 12-20 36z" fill="#d92d20"/>'),
+    'Seven years with this one.', 'event', 'They argued on the way there. Most couples do, some days.'],
+  ['Priya', {hair: 'long', colour: '#1d1a24', skin: '#b97f52', shirt: '#d9482b', bg: '#ffd65c'},
+    PIC('#fff1c9', `<path d="M122 26h76v36q0 38-38 38t-38-38z" fill="#ffb02e" ${I}/><path d="M122 36H98q0 34 28 36M198 36h24q0 34-28 36M160 100v28M128 146h64v-18h-64z" fill="none" ${I}/>`),
+    'First place. Dream big!', 'work', 'It was her sixth try. The other five were not posted.'],
+  ['Your old group', {hair: 'wavy', colour: '#3a2a1c', skin: '#e0a676', shirt: '#334a8c', bg: '#c9d8ff', dots: '#a9c0fb'},
+    PIC('#f4c98a', `<ellipse cx="160" cy="120" rx="130" ry="40" fill="#a5652a" ${I}/><g fill="#fff" ${I}><circle cx="90" cy="116" r="17"/><circle cx="160" cy="130" r="17"/><circle cx="230" cy="116" r="17"/></g><g fill="#ffb02e"><circle cx="90" cy="116" r="8"/><circle cx="160" cy="130" r="8"/><circle cx="230" cy="116" r="8"/></g>`),
+    'Dinner with the gang!', 'event', 'Two people met by chance. They wrote “the gang” for fun.'],
+];
+const KIND = {
+  event: ['Missing an event', 'Others are together, and you are not there.'],
+  possessions: ['Status and possessions', 'A car or a kitchen starts to look like the normal amount.'],
+  body: ['Body and looks', 'One chosen photo is measured against your mirror.'],
+  work: ['Success at work', 'You see the result. The long wait before it is not in the picture.'],
+  investing: ['Everyone else is investing', 'This one asks for your money. “My whole group is in” is pressure, not proof.'],
+};
+const RATE = [['A poor day', 1], ['An all right day', 2], ['A good day', 3], ['A very good day', 4]];
+const SAID = n => RATE[n - 1][0];
+const POST = ([name, look, pic, words]) => `<article class="post"><header>${FACE(look, 'kind', '')}<div><b>${name}</b>${words}</div></header>${pic}</article>`;
+
+const PICTURE = BOX(0, 0, 800, 600, '#c3cbdc', 0)
+  /* outside the frame */
+  + `<path d="M0 470h800v130H0z" fill="#9aa5bd"/>`
+  + `<g transform="translate(40 330)"><path d="M0 0h110v140H0z" fill="#fff" ${I}/>${TEXT(55, 40, 26, 'Bill', '#111827', MID + ' ' + BOLD)}<path d="M20 62h70M20 82h70M20 102h44" fill="none" ${I}/></g>`
+  + `<path d="M20 520q10-52 60-44 20-34 56-10 46-10 52 54z" fill="#8f7bb8" ${I}/>`
+  /* the chosen part */
+  + BOX(210, 66, 330, 356, '#0b1220', 30) + BOX(226, 84, 298, 320, '#ffe7b8', 16)
+  + `<path d="M226 300h298v104H226z" fill="#c9803f"/><path d="M258 108h96v110h-96z" fill="#8fd3f4" ${I}/><path d="M306 108v110M258 163h96" fill="none" ${I}/><circle cx="446" cy="142" r="26" fill="#ffd65c"/>`
+  + `<path d="M330 256h86v46q0 34-43 34t-43-34z" fill="#fff" ${I}/><path d="M416 268q26 0 22 22-4 18-26 18M352 240q-8-12 0-24M384 240q-8-12 0-24" fill="none" ${I}/>`
+  /* your own day */
+  + BOX(570, 90, 212, 262, '#fff', 18, 'stroke="#14203f" stroke-width="4"') + TEXT(662, 130, 26, 'Your day', '#111827', MID + ' ' + BOLD)
+  + ['worked', 'warm meal', 'a friend', 'fixed a tap'].map((t, i) => `<circle cx="594" cy="${170 + i * 44}" r="7" fill="#2563eb"/>` + TEXT(612, 179 + i * 44, 24, t, '#111827')).join('')
+  /* the ruler */
+  + BOX(210, 482, 550, 62, '#ffd65c', 8, 'stroke="#14203f" stroke-width="4"') + Array.from({length: 18}, (_, i) => `<path d="M${238 + i * 29} 484v${i % 3 ? 16 : 28}" stroke="#14203f" stroke-width="3"/>`).join('') + TEXT(485, 535, 22, 'measured against them', '#111827', MID + ' ' + SEMI);
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/fomo-status-anxiety-social-comparison/voice/',
+  clips: ['half-open', 'half-1', 'half-2', 'half-3', 'half-4', 'half-close'],
+  phone: true,
+  quietNote: '<b>An ordinary day</b>Each kind of comparison will be named here as you scroll.',
+  hello: {title: 'FOMO is the worry that others are having something good without you.', text: ['It often comes with comparison: setting your own life against someone else’s best moment.', 'Rate an ordinary day, look at ten posts, and rate it again. Your answers are not stored.']},
+  async play(x) {
+    const {log} = x, FOOT = '<div class="foot"><div class="choices" id="choices"></div></div>';
+    const today = '<ul class="list"><li>You slept well enough.</li><li>Work was fine.</li><li>You ate a warm meal.</li><li>You talked to a friend.</li><li>You fixed the dripping tap.</li></ul>';
+    x.scene(`<div class="leaf"><h3>This was your day.</h3>${today}<p>How was it?</p></div>${FOOT}`);
+    x.say(x.screen.querySelector('.leaf').textContent);
+    const first = await x.choose(RATE);
+    log.first = `Before the feed: ${SAID(first).toLowerCase()}.`;
+    for (let i = 0; i < 10; i += 2) {
+      const two = POSTS.slice(i, i + 2);
+      x.scene(`<div class="top"><div><b>Practice feed</b><small>Posts ${i + 1} and ${i + 2} of 10</small></div></div><div class="body feed" tabindex="0" aria-label="Posts">${two.map(POST).join('')}</div>${FOOT}`);
+      x.say(two.map(p => `${p[0]}: ${p[3]}`).join('. '));
+      const kind = ['possessions', 'body', 'investing', 'event', 'work'][i / 2];
+      x.trick(...KIND[kind]);
+      await x.choose([[i < 8 ? 'Scroll on' : 'Put the feed away', 1]]);
+    }
+    x.scene(`<div class="leaf"><h3>Here is your day again.</h3>${today}<p>How does it feel now?</p></div>${FOOT}`);
+    x.trick('The same day', 'Nothing on this list has changed.');
+    const second = await x.choose(RATE);
+    log.second = `After the feed: ${SAID(second).toLowerCase()}.`;
+    x.scene(`<div class="top"><div><b>The other half</b><small>What each picture left out</small></div></div><div class="body feed" tabindex="0" aria-label="What each picture left out">${POSTS.map(p => `<div class="half">${p[2]}<div><b>${p[0]}</b>${p[5]}</div></div>`).join('')}</div>${FOOT}`);
+    x.say('The other half. ' + POSTS.map(p => `${p[0]}: ${p[5]}`).join(' '));
+    x.trick('The hidden half', 'These people are made up. In real life you will not see this half. You can remember that it is there.');
+    await x.choose([['See my two answers', 1]]);
+    x.scene(`<div class="leaf"><h3>${second < first ? 'Your day went down.' : second > first ? 'Your day went up.' : 'Your day stayed the same.'}</h3><div class="two2"><div>Before<b>${SAID(first)}</b></div><div>After<b>${SAID(second)}</b></div></div><p>${second < first ? 'The day did not change. The thing you measured it with did.' : second > first ? 'Good news about others can lift us too. That is worth noticing.' : 'You kept your own measure. On a tired evening it can be harder.'}</p></div>${FOOT}`);
+    x.trick('A different ruler', 'We often measure with whatever we saw last.');
+    await x.choose([['Look at the whole picture', 1]]);
+    return second < first ? 'down' : second > first ? 'up' : 'same';
+  },
+  reveal(how) {
+    const [head, lead] = {
+      down: ['Same day, <em>different ruler.</em>', 'This happens to most people at times. It does not mean you are jealous or ungrateful.'],
+      up: ['You were glad <em>for them.</em>', 'Seeing others do well can feel good. When it does not, this is often why.'],
+      same: ['You kept <em>your own measure.</em>', 'When it is harder, it helps to know what the picture leaves out.'],
+      skip: ['A picture has <em>two halves.</em>', 'We compare our whole life with the half that others show.'],
+    }[how];
+    return {
+      head, lead, picture: PICTURE, from: '46% 38%', zoom: 2.2, open: 'half-open', count: 'What was in the picture, and what was not.',
+      spots: [
+        [224, 80, 'Inside the frame', 'This is the part that was chosen. The best cup, the best light, the best minute.', 'half-1'],
+        [48, 326, 'Outside the frame', 'The rest was there too. The bills, the tired evening, and the photo taken twelve times.', 'half-2'],
+        [776, 92, 'Your ordinary day', 'You see all of it, from the inside. So it can never look as neat as a picture.', 'half-3'],
+        [754, 486, 'The ruler', 'We measure with whatever is nearest. Change what is near, and the same life measures differently.', 'half-4'],
+      ],
+      close: ['Choose what is near you', 'Mute what leaves you feeling smaller, and let a big purchase wait for a week.', 'half-close'],
+      beatsTitle: how === 'skip' ? 'How comparison grows' : 'What happened to your day',
+      beats: [
+        ['An ordinary day', 'Work, a meal, a friend and a tap that no longer drips.', 'first'],
+        ['Ten best moments', 'A party, a car, a photo, a new job and a rising number.', ''],
+        ['The ruler moves', 'The same day is now measured against them.', 'second'],
+        ['A gap to close', 'Buying, joining or signing up can seem to close it.', ''],
+      ],
+      gentle: true, stop: how === 'skip' ? -1 : 4,
+      quiz: {
+        heading: 'Whose measure is it?', title: 'Is this your own reason?', yes: 'My own reason', no: 'A borrowed one',
+        right: ['This one is your own.', 'This one is borrowed.'],
+        items: [
+          ['#1d4ed8', 'chat', 'A thought', '<b>My shoes let the rain in. I need a new pair.</b>', true, 'It solves a problem you have, whoever is looking.'],
+          ['#b45309', 'money', 'A tip from a friend', '<b>Everyone in the group has put money in. I will be the last.</b>', false, 'Being last is not a reason to invest. Real investments do not need you to hurry.'],
+          ['#7c3aed', 'web', 'After a home tour', '<b>Our sofa looked fine this morning. Now I cannot stand it.</b>', false, 'The sofa is the same. Wait a week and look again.'],
+          ['#0f766e', 'mail', 'An invitation', '<b>I would like to go, because I miss them.</b>', true, 'You want the people, not the photo. That is a good reason to go.'],
+        ],
+        remember: 'Ask, “Would I want this if nobody saw it?” If yes, it is probably yours.',
+      },
+      act: {title: 'Try this today', text: 'Mute one account that often leaves you feeling smaller. Most apps do not tell them, and you can undo it.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "label": "Welcome to The Awareness Project",
+  "position": 0,
+  "link": {
+    "type": "doc",
+    "id": "welcome/index"
+  },
+  "className": "icon-welcome"
+}
