@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Hallway Cupboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .home { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #f3d9b4; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .home > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .week { position: relative; margin: 8px auto 0; padding: 3px 16px; border-radius: 999px; background: #fffaf0; border: 2px solid #7a5330; color: #111827; font-size: .85rem; font-weight: 600; text-align: center; max-width: calc(100% - 16px); }
+  .floor { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: clamp(10px, 8vw, 110px); }
+  .person { display: flex; flex-direction: column; align-items: center; position: relative; }
+  .person .bubble { position: relative; z-index: 1; width: 112px; height: 112px; }
+  .person .torso { display: block; width: 138px; height: 74px; margin-top: -12px; }
+  .person b { position: absolute; bottom: 6px; z-index: 2; padding: 1px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; }
+  .cup { width: 138px; margin-bottom: 2px; }
+  .cup svg { display: block; width: 100%; height: auto; }
+  .cup .door { transition: transform .6s; }
+  .cup .b { display: none; }
+  .cup .b.in { display: block; animation: drop .5s both; }
+  .cup.shake svg { animation: shake .5s; }
+  @keyframes drop { from { transform: translateY(-22px); opacity: 0; } }
+  @keyframes shake { 25% { transform: rotate(-2.5deg); } 75% { transform: rotate(2.5deg); } }
+  .calm .cup .door { transition: none; }
+  .calm .cup .b.in, .calm .cup.shake svg { animation: none; }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; }
+  :root[data-theme="dark"] .said .who2 { color: #93c5fd; }
+  .said .caption { flex: none; min-height: 4.6em; margin-bottom: 8px; font-size: .94rem; overflow-wrap: break-word; }
+  .said .choices { min-height: 150px; align-content: end; }
+  .said .choices:has(> :nth-child(3)) button { min-height: 44px; padding-block: 5px; }
+  @media (min-width: 620px) { .said .choices { grid-template-columns: 1fr; min-height: 66px; } .said .choices:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr 1fr; } .said .caption { min-height: 3em; font-size: 1.02rem; } .person .bubble { width: 132px; height: 132px; } .person .torso { width: 166px; height: 90px; } .cup { width: 176px; } }
+  @media (max-width: 380px) { .person .bubble { width: 92px; height: 92px; } .person .torso { width: 112px; height: 62px; } .cup { width: 110px; } .said .caption { font-size: .9rem; } .said .choices button { font-size: .85rem; line-height: 1.3; min-height: 44px; padding-block: 6px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const GAURI = {hair: 'long', colour: '#2a1c1a', skin: '#c98b5f', shirt: '#7b3fa0', bg: '#cdeccb', dots: '#a9dca6'};
+const TORSO = '<svg class="torso" viewBox="0 0 138 76" aria-hidden="true"><path d="M12 76q2-70 57-70t57 70z" fill="#7b3fa0" stroke="#14203f" stroke-width="3"/><path d="M110 76Q96 30 40 12Q18 30 12 76q40-32 98 0z" fill="#e9a23b" stroke="#14203f" stroke-width="3" stroke-linejoin="round"/><path d="M24 66q34-26 76-4" fill="none" stroke="#fff0c2" stroke-width="4"/></svg>';
+const INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+
+/* The cupboard. Each excuse drops one parcel in, and the doors close less. */
+const PARCEL = (i, x, y, c) => `<g class="b" id="b${i}"><rect x="${x}" y="${y}" width="52" height="34" rx="7" fill="${c}" ${INK}/><path d="M${x + 26} ${y}v34M${x} ${y + 17}h52" stroke="#fff4d6" stroke-width="3"/></g>`;
+const CUPBOARD = `<svg viewBox="0 0 150 190" aria-hidden="true">
+  <path d="M14 178v10M136 178v10" ${INK}/>
+  <rect x="6" y="8" width="138" height="172" rx="6" fill="#8a5a34" ${INK}/><rect x="15" y="17" width="120" height="154" fill="#3d2616"/>
+  <path d="M15 68h120M15 119h120" stroke="#a8713f" stroke-width="7"/>
+  ${PARCEL(1, 50, 31, '#e4572e')}${PARCEL(2, 47, 82, '#2f8f5b')}${PARCEL(3, 70, 133, '#2563eb')}${PARCEL(4, 27, 135, '#d9a21b')}
+  <g class="door" id="dl"><rect x="15" y="17" width="60" height="154" fill="#b9793f" ${INK}/><rect x="24" y="28" width="40" height="132" rx="4" fill="none" ${INK}/><circle cx="68" cy="96" r="4" fill="#f2c14e" ${INK}/></g>
+  <g class="door" id="dr"><rect x="75" y="17" width="60" height="154" fill="#b9793f" ${INK}/><rect x="86" y="28" width="40" height="132" rx="4" fill="none" ${INK}/><circle cx="82" cy="96" r="4" fill="#f2c14e" ${INK}/></g>
+  <rect x="2" y="2" width="146" height="12" rx="4" fill="#a8693c" ${INK}/></svg>`;
+
+/* The hallway, 1000 by 340, in the evening. */
+const HALL = `<svg viewBox="0 0 1000 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="1000" height="340" fill="#f3d9b4"/><rect width="1000" height="12" fill="#dcb687"/><rect y="236" width="1000" height="52" fill="#e3bd8c"/>
+  <g stroke="#7a5330" stroke-width="4">
+    <rect x="70" y="50" width="130" height="238" rx="6" fill="#2f6f73"/><rect x="100" y="70" width="70" height="66" rx="34" fill="#f59a5b"/><path d="M135 70v66M100 108h70" fill="none"/><circle cx="182" cy="180" r="6" fill="#f2c14e"/>
+    <path d="M230 90h120" fill="none"/><path d="M250 90q-22 12-20 70h40q4-58-20-70z" fill="#c9503e"/><path d="M315 90q-22 14-22 86h44q0-72-22-86z" fill="#334a8c"/>
+    <path d="M232 262h120v26H232z" fill="#a8693c"/><path d="M244 262q4-18 30-12l8 12zM296 262q4-18 30-12l8 12z" fill="#22304f"/>
+    <rect x="452" y="56" width="96" height="72" rx="5" fill="#fffaf0"/><rect x="790" y="70" width="90" height="70" rx="5" fill="#ffd9a0"/>
+    <path d="M760 288v-92M730 196h60l-12-36h-36z" fill="#ffd27a"/><path d="M910 250h50l-8 38h-34z" fill="#c9643a"/>
+  </g>
+  <path d="M466 116q18-36 34-8 14-22 34 8z" fill="#2f8f5b"/><path d="M800 130l26-30 20 18 14-12 16 24z" fill="#2f8f5b"/>
+  <path d="M935 250q-36-30-24-72 30 26 24 72zm0 0q40-34 34-84-38 32-34 84z" fill="#2f8f5b"/>
+  <ellipse cx="760" cy="186" rx="60" ry="52" fill="#ffe9a8" opacity=".35"/>
+  <rect y="288" width="1000" height="52" fill="#a9744c"/><path d="M340 296h320l40 44H300z" fill="#c9503e" opacity=".75"/></svg>`;
+const SCENE = `<div class="home">${HALL}<div class="week" id="week"></div>
+  <div class="floor"><div class="person">${FACE(GAURI, 'kind', 'wave', '')}${TORSO}<b>Gauri</b></div><div class="cup" id="cup">${CUPBOARD}</div></div></div>
+  <div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the cupboard standing open. Each excuse, with the fear on its back. */
+const LINE = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const WORD = (x, y, t, size = 29, fill = '#111827') => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+const BUNDLE = (y, colour, excuse, fear) => `<g ${LINE}><rect x="130" y="${y}" width="264" height="92" rx="14" fill="${colour}"/><rect x="144" y="${y + 18}" width="236" height="56" rx="8" fill="#fff"/>
+  <path d="M394 ${y + 46}h16" fill="none"/><rect x="410" y="${y}" width="260" height="92" rx="14" fill="#14203f"/></g>` + WORD(262, y + 56, excuse) + WORD(540, y + 56, fear, 29, '#fff');
+const PICTURE = BOX(0, 0, 800, 600, '#f3d9b4', 0) + BOX(0, 572, 800, 28, '#a9744c', 0)
+  + `<g ${LINE}><path d="M96 24L22 50v400l74 14zM704 24l74 26v400l-74 14z" fill="#b9793f"/><rect x="96" y="14" width="608" height="450" rx="8" fill="#8a5a34"/><rect x="112" y="28" width="576" height="420" fill="#3d2616"/></g>`
+  + WORD(262, 66, 'Said aloud', 27, '#ffe3b0') + WORD(540, 66, 'Kept inside', 27, '#ffe3b0')
+  + BUNDLE(84, '#e4572e', '“Delayed”', 'I look foolish')
+  + BUNDLE(212, '#2f8f5b', '“Seller is away”', 'Money is gone')
+  + BUNDLE(340, '#2563eb', '“Next week”', 'She will be upset')
+  + `<g transform="rotate(-2 400 530)"><rect x="220" y="480" width="360" height="108" rx="8" fill="#fff" ${LINE}/><path d="M248 544h304M248 566h304" stroke="#98a2b3" stroke-width="4" stroke-dasharray="14 8" fill="none"/>` + WORD(400, 524, 'Complaint form', 32) + '</g>';
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/how-your-mind-protects-the-scammer/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear as the evenings pass.',
+  hello: {title: 'Gauri asks about the scooter.', text: ['You are Dilip. You paid Rs.\u00a042,000 for a used scooter that never came, and you have not said so.', 'At home, she will ask about it. You choose what to say. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    let inside = 0;
+    const who = (name, text) => { x.$('name').textContent = name; x.$('caption').textContent = text; x.say((name ? name + ': ' : '') + text); };
+    const gauri = async (mood, text) => { x.mood(mood); x.$('name').textContent = 'Gauri'; await x.speak(text); };
+    const doors = gap => { x.$('dl').style.transform = `translateX(${15 * (1 - (60 - gap) / 60)}px) scaleX(${(60 - gap) / 60})`; x.$('dr').style.transform = `translateX(${135 * (1 - (60 - gap) / 60)}px) scaleX(${(60 - gap) / 60})`; };
+    const fill = () => { inside++; x.$('b' + inside).classList.add('in'); doors(inside * 9); x.$('cup').classList.add('shake'); x.low(); };
+
+    const rounds = [
+      {week: 'The first week. Evening.', mood: 'kind', ask: 'You are home! When is the scooter coming? I want to see it.', excuse: 'It is delayed a little.', dodge: 'What is for dinner?',
+        tip: ['An excuse buys one evening', 'The question has not gone away. It will come back.']},
+      {week: 'The third week. Evening.', mood: 'unsure', ask: 'Still no scooter? Did the seller give you a date?', excuse: 'The seller is away this week.', dodge: 'Shall I make some tea?',
+        tip: ['Now there is more to remember', 'Each answer has to fit with the one before it.']},
+      {week: 'The sixth week. Evening.', mood: 'unsure', ask: 'You seem far away lately. Is something wrong with the scooter?', excuse: 'Just some trouble with the papers.', dodge: 'I have a headache. Later.',
+        tip: ['The silence grows', 'Telling now also means explaining the earlier answers. That can feel harder.']},
+      {week: 'Two months. Evening.', mood: 'sad', ask: 'Dilip, I am worried about you. What is going on?', excuse: 'Next week, for sure.', dodge: 'Let us watch something.',
+        tip: ['A door that will not shut', 'Hiding can take more strength each time. Needing help with it is all right.']},
+    ];
+
+    x.scene(SCENE); doors(0);
+    let told = -1;
+    for (let i = 0; i < rounds.length && told < 0; i++) {
+      const r = rounds[i];
+      x.$('week').textContent = r.week; x.$('cup').classList.remove('shake');
+      who('', i ? 'She asks again.' : 'You come in. The scooter is still on your mind.');
+      await x.wait(i ? 700 : 1400);
+      await gauri(r.mood, r.ask);
+      const c = await x.choose([[`“${r.excuse}”`, 'excuse'], [`Change the subject: “${r.dodge}”`, 'dodge'], ['Tell her what happened', 'tell']]);
+      if (c === 'tell') { told = i; break; }
+      const line = c === 'excuse' ? r.excuse : r.dodge;
+      if (!i) log.first = c === 'excuse' ? 'You gave an excuse.' : 'You changed the subject.';
+      else log.more = 'You put it off again.';
+      x.mood(i > 1 ? 'sad' : 'unsure');
+      who('You, as Dilip', `“${line}”`);
+      fill(); x.trick(...r.tip);
+      await x.choose([[i < 3 ? 'Another evening' : 'Carry on', 1]]);
+    }
+
+    if (told < 0) {
+      x.mood('sad');
+      who('', 'The cupboard will not shut any more.');
+      doors(44); await x.wait(1200);
+      await gauri('kind', 'Come and sit. Whatever it is, we can talk about it. I am not angry.');
+      await x.choose([['Tell her what happened', 1]]);
+    }
+    x.mood('unsure');
+    who('You, as Dilip', '“I paid Rs. 42,000 and the scooter never came. I did not know how to tell you.”');
+    doors(56); x.blip(); x.$('cup').classList.remove('shake');
+    await x.choose([['Hear what she says', 1]]);
+    x.$('week').textContent += ' Told.';
+    await gauri('sad', told === 0 ? 'Oh, Dilip. That is a lot of money. Are you all right?' : 'Oh, Dilip. You have been carrying this by yourself?');
+    await x.wait(500);
+    await gauri('kind', 'I am glad you told me. Let us call 1930 together, and write it all down.');
+    x.trick('Said out loud', 'The loss is still there. Now two people can work on it.');
+    log.end = told === 0 ? 'You told her the first time she asked.' : 'You told her what happened.';
+    await x.choose([['See inside the cupboard', 1]]);
+    return told === 0 ? 'soon' : told > 0 ? 'later' : 'asked';
+  },
+  reveal(how) {
+    const heads = {
+      soon: ['You told her <em>the first time she asked.</em>', 'That can be very hard to do. Dilip kept it in for two months, and here is what filled his cupboard.'],
+      later: ['It took a while, <em>and you still told her.</em>', 'Putting it off is very human when something hurts. It is not too late to speak.'],
+      asked: ['The excuses grew, <em>and she was still there.</em>', 'Hiding a loss often starts as a way to get through one evening. It is not too late to speak.'],
+      skip: ['Behind each excuse <em>there was a fear.</em>', 'Hiding a loss can start as a way to get through one evening.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 40%', zoom: 1.8,
+      spots: [
+        [64, 130, '“It is delayed”', 'On the back: “I will look foolish.” That fear can feel very heavy.'],
+        [736, 258, '“The seller is away”', 'On the back: “The money is gone.” Saying it aloud would make it feel real.'],
+        [64, 386, '“Next week, for sure”', 'On the back: “She will be upset.” Dilip had not yet given her the chance to answer.'],
+        [650, 534, 'The complaint form', 'It is still blank. It can still be filled in, and reporting late is worth doing.'],
+      ],
+      close: ['Tell one person, then call 1930', 'Hiding it does not make you foolish. Reporting early gives a better chance, and late still counts. Anyone who asks a fee to get your money back may be running another scam.'],
+      beats: [
+        ['The first question', 'One short excuse can feel like the easy way through.', 'first'],
+        ['Asked again', 'Each new answer has to fit the earlier ones.', 'more'],
+        ['Telling', 'One plain sentence is enough to begin.', 'end'],
+        ['Reporting', 'Call 1930 or report at cybercrime.gov.in, with your payment proof.', 'report'],
+      ],
+      stop: 9,
+      act: {title: 'Tell one person first', text: 'Try one sentence: “I lost money and I need help.” Then call 1930, together if you can. Reporting early gives a better chance, and reporting late is still worth doing.'},
+    };
+  },
+});
+</script>
+</body>
+</html>
