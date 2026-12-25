@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Quick Guide to This Section</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .show { position: relative; height: 392px; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #1d4ed8, #172a63 60%, #0b1433); color: #fff; }
+  .show :focus-visible { outline-color: #fff !important; }
+  .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 16px 14px; animation: fade .5s both; }
+  .slide h3 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
+  .slide > p { text-align: center; color: #e3ebff; font-size: .95rem; text-wrap: balance; }
+  .slide .btn { width: 100%; max-width: 320px; margin: 0 auto; }
+  .show .go { background: #fff; color: #1d4ed8; } .show .go:hover { background: #dbe7ff; }
+  .show .ghost { border-color: #93b4fb; color: #fff; } .show .ghost:hover { background: rgba(255,255,255,.12); }
+
+  /* Mohan at his old sorting table, with an envelope that anyone could have written on. */
+  .desk { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px; width: 100%; max-width: 380px; margin: 0 auto; padding: 0 8px; border-bottom: 9px solid #c98a4b; border-radius: 0 0 6px 6px; }
+  .who { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: 6px; font-size: .84rem; font-weight: 600; }
+  .who .bubble { width: 84px; height: 84px; }
+  .post { display: block; width: 180px; height: 112px; margin-bottom: 4px; }
+  .mail { display: block; width: 190px; height: 104px; margin: 0 auto; flex: none; }
+  .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 520px; margin: 0 auto; }
+  .prop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1.5px solid rgba(255,255,255,.3); border-radius: 14px; background: rgba(255,255,255,.07); font-size: .84rem; font-weight: 600; line-height: 1.3; text-align: center; opacity: .5; transition: opacity .4s, background .4s, color .4s, transform .4s; }
+  .prop svg { width: 56px; height: 44px; }
+  .prop.on { opacity: 1; background: #fff; color: #14285f; border-color: #fff; }
+  .prop.now { background: #fde68a; border-color: #fde68a; color: #5b2f06; transform: translateY(-4px); }
+
+  .tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; width: 100%; max-width: 420px; margin: 0 auto; }
+  .tile { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 14px; background: rgba(255,255,255,.08); color: #fff; font-weight: 600; font-size: .92rem; line-height: 1.3; text-decoration: none; transition: background .4s, color .4s, border-color .4s, transform .4s; }
+  a.tile:hover { border-color: #fff; color: #fff; }
+  .tile svg { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #1d4ed8; color: #fff; padding: 7px; transition: background .4s; }
+  .tile.on, a.tile.on:hover { background: #fff; color: #14285f; border-color: #fff; }
+  .tile.now, a.tile.now:hover { background: #fde68a; border-color: #fde68a; color: #5b2f06; transform: scale(1.03); }
+  .tile.now svg { background: #92400e; }
+
+  .words { min-height: 5.8em; padding: 14px 2px 4px; font-size: 1.05rem; font-weight: 500; line-height: 1.5; text-wrap: pretty; }
+  .player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .player button { min-height: 44px; }
+  .player .main { min-width: 104px; padding: 0 18px; border: 0; border-radius: 999px; background: #2563eb; color: #fff; font-weight: 600; font-size: .92rem; }
+  .player .main:hover { background: #1d4ed8; }
+  .player .side { padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--raise); font-weight: 500; font-size: .84rem; }
+  .player .next { border: 1.5px solid var(--blue); color: var(--link); font-weight: 600; }
+  .step { flex-basis: 100%; font-size: .84rem; color: var(--soft); }
+  .player .side:hover { border-color: var(--blue); }
+  .parts { display: flex; flex: 1 1 210px; margin-left: 4px; }
+  .parts button { flex: 1; min-width: 24px; padding: 0 2px; border: 0; background: none; }
+  .parts span { display: block; height: 7px; border-radius: 9px; background: var(--line); overflow: hidden; }
+  .parts b { display: block; width: 0; height: 100%; background: var(--blue); }
+  .parts button:hover span { box-shadow: 0 0 0 2px var(--link); }
+  .groups { display: grid; gap: 10px; margin-top: 22px; }
+  .group { padding: 14px 16px 8px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--raise); transition: border-color .4s; }
+  .group.now { border-color: var(--link); }
+  .group h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
+  .group p { color: var(--soft); font-size: .92rem; line-height: 1.5; }
+  .group ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  .group a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-top: 1px solid var(--line); color: var(--link); font-size: .94rem; font-weight: 500; line-height: 1.35; text-decoration: none; }
+  .group a::after { content: '\203A'; padding-left: 10px; font-size: 1.3rem; }
+  .group a:hover { text-decoration: underline; }
+  @media (min-width: 620px) {
+    .groups { grid-template-columns: 1fr 1fr; }
+    .slide { gap: 18px; } .slide h3 { font-size: 1.6rem; }
+    .words { min-height: 3.6em; }
+  }
+  @media (max-width: 345px) { .post { width: 156px; height: 98px; } .who .bubble { width: 76px; height: 76px; } .tile { font-size: .84rem; } }
+  @media (prefers-reduced-motion: reduce) { .show *, .group { animation: none !important; transition: none !important; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<div class="frame">
+  <div class="show" id="show"></div>
+  <p class="words" id="words" hidden></p>
+  <div class="player" id="player" hidden>
+    <button class="main" id="play">Pause</button>
+    <button class="side next" id="next">Skip this part</button>
+    <button class="side" id="again">Restart</button>
+    <button class="side" id="sound">Sound: on</button>
+    <div class="parts" id="parts"></div>
+    <p class="step" id="step"></p>
+  </div>
+  <div class="groups" id="groups"></div>
+</div>
+<script>
+const PAGE = '/docs/deceptive-communication/', VOICE = '/simulations/deceptive-communication/section/voice/';
+const MOHAN = {hair: 'side', glasses: true, colour: '#d7d9e0', skin: '#c98d60', shirt: '#b7791f', bg: '#a9d4ff', dots: '#86bdf5'};
+const PICS = {
+  mail: 'M3 5h18q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V6q0-1 1-1zm1.5 2L12 13l7.5-6z',
+  globe: 'M12 2a10 10 0 110 20 10 10 0 010-20zM4.2 11h3.9q.2-3.6 1.6-6.3A8 8 0 004.2 11zm0 2a8 8 0 005.5 6.300q-1.400-2.700-1.600-6.300zm5.900 0q.3 4.500 1.900 6.800 1.600-2.300 1.900-6.800zm0-2h3.800q-.3-4.500-1.900-6.800-1.600 2.300-1.900 6.800zm4.200 8.300a8 8 0 005.5-6.3h-3.900q-.2 3.600-1.600 6.300zM15.9 11h3.9a8 8 0 00-5.5-6.3q1.400 2.700 1.6 6.3z',
+  code: 'M3 3h7v7H3zm2 2v3h3V5zM14 3h7v7h-7zm2 2v3h3V5zM3 14h7v7H3zm2 2v3h3v-3zM14 14h3v3h-3zm4 4h3v3h-3zm0-4h3v2h-3zm-4 4h2v3h-2z',
+  face: 'M12 2a10 10 0 110 20 10 10 0 010-20zM8.500 8a1.500 1.500 0 100 3 1.500 1.500 0 000-3zm7 0a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM7 14q5 6 10 0z',
+  badge: 'M12 2l8 3v6q0 8-8 11-8-3-8-11V5zm-1 13.500l6-6-1.600-1.600L11 12.3 8.800 10l-1.600 1.600z',
+  spread: 'M18 2a3 3 0 11-2.4 4.8L8.9 10.500a3 3 0 010 3l6.700 3.700a3 3 0 11-1 1.700l-6.700-3.700a3 3 0 110-6.400l6.700-3.7A3 3 0 0118 2z',
+};
+/* The four groups. [name in the guide, name in the list, page, icon, sentence in which it is said, how far through] */
+const GROUPS = [
+  {title: 'Messages that reach you', text: 'An email, a text or a call.', part: 2, from: 'Your office', topics: [
+    ['Phishing, texts and calls', 'Phishing, Smishing and Vishing', 'phishing-smishing-vishing', 'mail', 2, 0]]},
+  {title: 'Places you are sent to', text: 'A web address or a QR code.', part: 3, from: 'A known shop', topics: [
+    ['Fake websites', 'Fake Websites, Lookalike Stores and Domain Tricks', 'fake-websites-lookalike-stores-domain-tricks', 'globe', 1, 0],
+    ['QR code swaps', 'Quishing and Physical-Digital Attack Convergence', 'quishing-physical-digital-attack-convergence', 'code', 1, .3]]},
+  {title: 'People who seem real', text: 'A face, a voice or a title.', part: 4, from: 'Someone you know', topics: [
+    ['Deepfakes', 'Fake Content, Deepfakes and AI Deception', 'fake-content-deepfakes-ai-deception', 'face', 1, 0],
+    ['Fake credentials', 'False Claims, Fake Credentials and Impersonation Online', 'false-claims-fake-credentials-impersonation-online', 'badge', 1, .45]]},
+  {title: 'Stories that spread', text: 'Passed on by people you know.', part: 5, from: 'A worried aunt', topics: [
+    ['Misinformation', 'Misinformation, Disinformation and Media Literacy', 'misinformation-disinformation-media-literacy', 'spread', 1, 0]]},
+];
+/* What the narrator says. */
+const PARTS = [
+  {"name":"Welcome","say":["Welcome. This is a short guide to deceptive communication.","It means a message, a page or a person made to look like something you trust.","It can reach any of us."]},
+  {"name":"Mohan's envelope","say":["Meet Mohan, a retired postman.","He knows that anyone can write any name on the back of an envelope.","Now he sees the same is true online.","A message can carry a borrowed name.","A website can copy a familiar look.","Even a face on a screen can be faked."]},
+  {"name":"Messages that reach you","say":["There are six topics here, in four groups.","The first is messages that reach you.","An email, a text or a phone call asks you to act."]},
+  {"name":"Places you are sent to","say":["The second is places you are sent to.","A web address or a QR code can take you to a stranger."]},
+  {"name":"People who seem real","say":["The third is people who seem real.","A face, a voice or a title can be faked to win your trust."]},
+  {"name":"Stories that spread","say":["The last is stories that spread.","A false warning can travel far when caring people pass it on."]},
+  {"name":"Where to go next","say":["One habit helps with all of them.","Before you act, check in a way that you choose yourself.","Now, pick the topic closest to you.","If money has just gone, call 1930.","And whatever happened, you can talk about it."]},
+];
+/* The second at which each sentence starts, then the length. Paste the recorder's timings here. */
+const TIMES = /*TIMES*/[[0,4.92,11.32,13.15],[0,2.67,8.06,11.45,14.53,17.46,20.38],[0,3.5,6.35,10.47],[0,3.28,7.68],[0,3.07,7.9],[0,2.75,7.06],[0,3.3,7.72,10.88,15.13,17.98]]/*END*/;
+
+const $ = id => document.getElementById(id), show = $('show');
+const icon = n => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${PICS[n]}"/></svg>`;
+const tile = ([name,, page, pic, at, far]) => `<a class="tile" href="${PAGE}${page}" target="_top" data-at="${at}" data-far="${far}">${icon(pic)}${name}</a>`;
+/* The back of an envelope. The sender writes whatever name they like. */
+const envelope = (cls, from, label) => `<svg class="${cls}" viewBox="0 0 180 112" role="img" aria-label="${label}"><rect x="4" y="8" width="172" height="100" rx="8" fill="#fff6e3" stroke="#14203f" stroke-width="4"/><path d="M6 12l84 50 84-50" fill="#f6e3bd" stroke="#14203f" stroke-width="3.5" stroke-linejoin="round"/><circle cx="90" cy="60" r="11" fill="#d9482b" stroke="#14203f" stroke-width="3"/><g font-size="15" font-weight="700" fill="#14203f"><text x="16" y="84">From:</text><text x="16" y="101" fill="#1d4ed8">${from}</text></g></svg>`;
+const desk = from => `<div class="desk"><div class="who">${FACE(MOHAN, 'kind', 'mohan', '')}Mohan</div>${envelope('post', from, 'An envelope. From: ' + from)}</div>`;
+const PROPS = [
+  ['A borrowed name', '<path d="M6 8h44v24H26l-10 9v-9H6z" fill="#fff" stroke="#14203f" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 17h28M14 24h18" stroke="#2563eb" stroke-width="3"/>'],
+  ['A copied look', '<rect x="5" y="6" width="46" height="34" rx="4" fill="#fff" stroke="#14203f" stroke-width="2.5"/><path d="M5 15h46" stroke="#14203f" stroke-width="2.5"/><path d="M11 22h16v12H11z" fill="#f8c24e"/><path d="M32 23h13M32 29h13M32 34h9" stroke="#2563eb" stroke-width="2.5"/>'],
+  ['A faked face', '<rect x="5" y="5" width="46" height="36" rx="5" fill="#14203f"/><circle cx="28" cy="21" r="11" fill="#e0a676"/><path d="M17 19q2-13 22 0-12-3-22 0z" fill="#231f2b"/><circle cx="24" cy="22" r="1.800" fill="#14203f"/><circle cx="32" cy="22" r="1.800" fill="#14203f"/><path d="M23 27q5 3 10 0" fill="none" stroke="#14203f" stroke-width="2"/><path d="M38 6v34" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="4 3"/>'],
+];
+function slide(n) {
+  if (n === 0) return `<h3>Is it really from them?</h3>${desk('Anyone at all')}<p>A message, a page or a person.</p>`;
+  if (n === 1) return `<h3>The same trick, three ways</h3>${desk('Any name')}<div class="props">${PROPS.map(([name, art], i) => `<div class="prop" data-at="${i + 3}" data-far="0"><svg viewBox="0 0 56 44" aria-hidden="true">${art}</svg>${name}</div>`).join('')}</div>`;
+  if (n === 6) return `<h3>Check in your own way</h3><p>All six topics are listed below.</p><a class="btn go" href="tel:1930" target="_top">Lost money? Call 1930</a><button class="btn ghost" id="tolist">See the 6 topics</button>`;
+  const g = GROUPS[n - 2];
+  return `<h3>${g.title}</h3>${envelope('mail', g.from, 'An envelope. From: ' + g.from)}<div class="tiles">${g.topics.map(tile).join('')}</div><p>${g.text}</p>`;
+}
+
+$('groups').innerHTML = GROUPS.map(g => `<section class="group" data-part="${g.part}"><h3>${g.title}</h3><p>${g.text}</p><ul>${g.topics.map(t => `<li><a href="${PAGE}${t[2]}" target="_top">${t[1]}</a></li>`).join('')}</ul></section>`).join('');
+$('parts').innerHTML = PARTS.map((p, i) => `<button aria-label="Part ${i + 1}: ${p.name}" title="${p.name}"><span><b></b></span></button>`).join('');
+
+/* ---------- Playing ---------- */
+/* Each part is one recording. If it cannot load, a clock takes its place, so the captions and pictures still run. */
+const audio = PARTS.map((_, i) => { const a = new Audio(); a.preload = 'none'; a.src = `${VOICE}g${i + 1}.mp3`; return a; });
+const length = i => TIMES[i][TIMES[i].length - 1];
+let now = -1, playing = false, muted = false, clock = 0, last = 0, silent = [], shown = -1, beat;
+/* Seconds into the part, on the same scale as TIMES even if a recording is a little longer or shorter. */
+const time = () => silent[now] ? clock : audio[now].currentTime * (audio[now].duration > 0 && isFinite(audio[now].duration) ? length(now) / audio[now].duration : 1);
+function setPlaying(on) {
+  playing = on;
+  $('play').textContent = on ? 'Pause' : now === PARTS.length - 1 && time() >= length(now) - .1 ? 'Play again' : 'Play';
+  clearInterval(beat);
+  if (on) { last = performance.now(); beat = setInterval(tick, 100); }
+}
+function run() {
+  const i = now, a = audio[i];
+  setPlaying(true);
+  if (silent[i]) return;
+  a.muted = muted;
+  const p = a.play();
+  if (p) p.catch(e => { if (i !== now || e.name === 'AbortError') return; e.name === 'NotAllowedError' ? setPlaying(false) : (silent[i] = true); });
+  if (audio[i + 1]) audio[i + 1].preload = 'auto';
+}
+function go(n, start = true) {
+  if (now >= 0) audio[now].pause();
+  now = n; shown = -1; clock = 0;
+  try { audio[n].currentTime = 0; } catch (e) { /* not loaded yet */ }
+  $('words').hidden = $('player').hidden = false;
+  show.innerHTML = `<div class="slide">${slide(n)}</div>`;
+  if ($('tolist')) $('tolist').onclick = () => { $('groups').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); document.querySelector('.group a').focus({preventScroll: true}); };
+  document.querySelectorAll('.group').forEach(g => g.classList.toggle('now', +g.dataset.part === n));
+  [...$('parts').children].forEach((b, i) => { b.firstChild.firstChild.style.width = i < n ? '100%' : 0; i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+  $('step').textContent = `Part ${n + 1} of ${PARTS.length}: ${PARTS[n].name}`;
+  $('next').disabled = n === PARTS.length - 1; $('next').style.visibility = $('next').disabled ? 'hidden' : '';
+  draw();
+  if (start) run();
+}
+/* Shows the sentence being said, and lights up what it is about. */
+function draw() {
+  const t = time(), at = TIMES[now], say = PARTS[now].say;
+  let s = 0; while (s + 1 < say.length && t >= at[s + 1] - .05) s++;
+  if (s !== shown) { shown = s; $('words').textContent = say[s]; }
+  const far = (t - at[s]) / Math.max(.5, at[s + 1] - at[s]);
+  let current;
+  show.querySelectorAll('[data-at]').forEach(e => {
+    const on = +e.dataset.at < s || (+e.dataset.at === s && far >= +e.dataset.far);
+    e.classList.toggle('on', on); e.classList.remove('now');
+    if (on && +e.dataset.at === s) current = e;
+  });
+  if (current) current.classList.add('now');
+  /* Mohan's face follows the story. */
+  if (now === 1) $('mohan').dataset.mood = s >= 3 ? 'unsure' : 'kind';
+  $('parts').children[now].firstChild.firstChild.style.width = Math.min(100, t / length(now) * 100) + '%';
+}
+function tick() {
+  const p = performance.now();
+  if (silent[now]) clock += (p - last) / 1000;
+  last = p;
+  draw();
+  if (silent[now] ? clock >= length(now) : audio[now].ended) {
+    if (now + 1 < PARTS.length) go(now + 1);
+    else setPlaying(false);
+  }
+}
+audio.forEach((a, i) => a.addEventListener('error', () => { silent[i] = true; }));
+function sound(on) { muted = !on; audio.forEach(a => { a.muted = muted; }); $('sound').textContent = `Sound: ${on ? 'on' : 'off'}`; }
+function first() {
+  if (now >= 0) audio[now].pause();
+  now = -1; clearInterval(beat); playing = false;
+  $('words').hidden = $('player').hidden = true;
+  document.querySelectorAll('.group').forEach(g => g.classList.remove('now'));
+  show.innerHTML = `<div class="slide"><h3>A quick guide, in under two minutes</h3>${desk('Anyone at all')}<p>Meet Mohan, then see six topics in four groups.</p><button class="btn go" id="start">Play the guide</button><button class="btn ghost" id="quiet">Play without sound</button></div>`;
+  $('start').onclick = () => begin(true);
+  $('quiet').onclick = () => begin(false);
+}
+function begin(on) {
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  sound(on); go(0); $('play').focus({preventScroll: true});
+}
+$('play').onclick = () => {
+  if (playing) { audio[now].pause(); setPlaying(false); }
+  else if ($('play').textContent === 'Play again') go(0);
+  else run();
+};
+/* Leaves out the rest of this part only, and carries on from the next one. */
+$('next').onclick = () => { if (now + 1 < PARTS.length) go(now + 1); if ($('next').disabled) $('play').focus({preventScroll: true}); };
+$('again').onclick = () => { first(); $('start').focus({preventScroll: true}); };
+$('sound').onclick = () => sound(muted);
+[...$('parts').children].forEach((b, i) => { b.onclick = () => go(i, true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { audio[now].pause(); setPlaying(false); } });
+first();
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tea by Tonight</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .fam { background: #0f5c56; border-bottom: 0; color: #fff; padding: 8px 14px; }
+  .fam > div { flex: 1; min-width: 0; }
+  .fam small { color: #d5f5ee; }
+  .fam .bubble.small { width: 74px; height: 74px; }
+  .fam .bubble.small#cuz { width: 48px; height: 48px; }
+  .bubble .blush { opacity: 0; transition: opacity .5s; }
+  .bubble[data-mood=sad] .blush { opacity: .75; }
+  .chat.thread { background-color: #f4ead9; background-image: radial-gradient(#e6d6b8 1.6px, transparent 1.7px); background-size: 18px 18px; }
+  .msg .from { display: block; font-size: .8rem; color: #6d28a8; }
+  .msg .from.cz { color: #0f6b5f; }
+  .msg.fwd { width: 84%; flex: none; }
+  .fwd em { display: flex; align-items: center; gap: 5px; font-size: .8rem; color: #5b6472; }
+  .fwd svg { display: block; width: 100%; height: 76px; border-radius: 10px; margin: 6px 0; }
+  .fwd em svg { width: 17px; height: 12px; margin: 0; border-radius: 0; flex: none; }
+  .msg.spread { align-self: flex-end; width: 84%; flex: none; background: #14324f; color: #fff; border-radius: 16px 16px 5px 16px; }
+  .spread svg { display: block; width: 100%; height: auto; margin-top: 6px; }
+  .lit { animation: fade .3s both; animation-delay: calc(var(--i) * .22s); }
+  .thread > * { flex-shrink: 0; }
+  .sheet .found { margin-top: 12px; padding: 12px; border-radius: 14px; background: #f3f6ff; border: 1px solid #d6e2fb; font-size: .92rem; animation: rise .35s both; }
+  .sheet .found svg { display: block; width: 100%; max-width: 240px; height: auto; border-radius: 8px; margin-bottom: 8px; filter: sepia(.6); }
+  .replay li.stay::before { border-color: var(--blue); background: var(--blue); }
+  .wire { stroke-dasharray: 10 12; animation: march 1.6s linear infinite; }
+  @keyframes march { to { stroke-dashoffset: -44; } }
+  .glow { animation: glow 1s both; animation-delay: calc(1.6s + var(--i) * .28s); }
+  @keyframes glow { from { opacity: 0; } }
+  @media (max-width: 380px) { .fam .bubble.small { width: 64px; height: 64px; } .fam .bubble.small#cuz { width: 42px; height: 42px; } .chat.thread { padding: 10px; font-size: .87rem; } .foot .choices button { font-size: .85rem; padding: 7px 12px; min-height: 44px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+/* Two drawn relatives. Nobody here is a real person. */
+const AUNT = {hair: 'neat', colour: '#6d6873', glasses: true, skin: '#d29a6c', shirt: '#7a3fa0', bg: '#bfe8d8', dots: '#9fd9c4'};
+const COUSIN = {hair: 'wavy', colour: '#3a2418', skin: '#d9975f', shirt: '#2d8a7a', bg: '#ffd8bf', dots: '#ffbf98'};
+/* Her own head: a bun, a bindi, and pink cheeks when she is embarrassed. */
+const HER = COMIC(AUNT)
+  .replace('<g class="head">', '<g class="head"><circle cx="138" cy="44" r="23" fill="#6d6873" stroke="#14203f" stroke-width="5"/>')
+  .replace('<path class="sweat"', '<circle cx="100" cy="74" r="5" fill="#b3122f"/><g class="blush" fill="#e8636b"><ellipse cx="68" cy="124" rx="13" ry="8"/><ellipse cx="132" cy="124" rx="13" ry="8"/></g><path class="sweat"');
+const HEAD_AUNT = `<span class="bubble small" id="face" data-mood="kind" aria-hidden="true">${HER}</span>`;
+
+/* Empty shop shelves, the photo that travels with the message. */
+const SHELVES = `<svg viewBox="0 0 240 112" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A photo of empty shop shelves"><rect width="240" height="112" fill="#d9c7a5"/><g fill="#8a6a45"><rect x="10" y="34" width="220" height="8"/><rect x="10" y="68" width="220" height="8"/><rect x="10" y="102" width="220" height="8"/><rect x="10" y="4" width="8" height="108"/><rect x="222" y="4" width="8" height="108"/></g><g fill="#fff" stroke="#8a6a45" stroke-width="2"><path d="M178 68l6-22 20 6-5 17z"/></g><g fill="#b9a47e"><rect x="34" y="29" width="22" height="5"/><rect x="96" y="63" width="34" height="5"/><rect x="60" y="97" width="18" height="5"/></g></svg>`;
+const ARROWS = '<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 2l7 4-7 4zM9 2l7 4-7 4z" fill="#5b6472"/></svg>';
+/* Little houses that light up, one after another. */
+const HOUSES = (colour) => `<svg viewBox="0 0 240 62" aria-hidden="true">${Array.from({length: 14}, (_, i) => { const x = 4 + (i % 7) * 34, y = i < 7 ? 2 : 33; return `<path d="M${x} ${y + 12}l12-11 12 11v14h-24z" fill="#35527a"/><path class="lit" style="--i:${i}" d="M${x} ${y + 12}l12-11 12 11v14h-24z" fill="${colour}"/><rect x="${x + 9}" y="${y + 16}" width="6" height="10" fill="#14324f"/>`; }).join('')}</svg>`;
+
+/* The town at dusk. */
+const HOUSE = (x, y, i, c = '#e8825c') => `<g transform="translate(${x} ${y})"><g class="glow" style="--i:${i}"><circle cy="-6" r="48" fill="#ffd76a" opacity=".22"/></g><path d="M-30 26v-34l30-26 30 26v34z" fill="#3b4a86" stroke="#141a3d" stroke-width="4" stroke-linejoin="round"/><path d="M-38-6L0-40l38 34" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="glow" style="--i:${i}"><rect x="-19" y="-4" width="15" height="14" rx="3" fill="#ffd76a"/><rect x="6" y="-4" width="15" height="14" rx="3" fill="#ffd76a"/></g></g>`;
+const TREE = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-3" y="0" width="6" height="20" fill="#5b3a2c"/><circle cy="-8" r="18" fill="#2c6b5e"/></g>`;
+const PICTURE = BOX(0, 0, 800, 600, '#2a2a63', 0)
+  + '<path d="M0 0h800v190Q600 130 420 170T0 150z" fill="#4a3b7d"/><path d="M0 0h800v80Q520 120 300 60T0 70z" fill="#8a4f86"/><circle cx="90" cy="70" r="34" fill="#ffb25c"/>'
+  + '<path d="M0 560Q220 520 380 390T800 250" fill="none" stroke="#54578c" stroke-width="46"/><path d="M230 600Q260 420 190 260T240 130" fill="none" stroke="#54578c" stroke-width="30"/><path d="M0 560Q220 520 380 390T800 250" fill="none" stroke="#c9cbe8" stroke-width="3" stroke-dasharray="14 18"/>'
+  + TREE(40, 300) + TREE(515, 190) + TREE(400, 540) + TREE(335, 115)
+  + '<g fill="none" stroke="#ffd76a" stroke-width="4" stroke-linecap="round"><path class="wire" d="M110 450Q70 380 110 270M110 450Q180 340 260 310M110 450Q230 500 320 470M260 310Q250 220 180 170M260 310Q340 210 420 270M320 470Q420 500 480 450M420 270Q470 180 410 110M420 270Q500 290 560 340M480 450Q500 400 520 410"/></g>'
+  + HOUSE(110, 265, 1, '#e8825c') + HOUSE(270, 305, 2, '#58b7a0') + HOUSE(325, 468, 2, '#d96aa0') + HOUSE(170, 165, 3, '#f0b344') + HOUSE(425, 265, 4, '#e8825c') + HOUSE(410, 100, 5, '#58b7a0')
+  /* The first phone */
+  + '<g transform="rotate(-10 108 466)"><rect x="76" y="412" width="66" height="112" rx="13" fill="#0b1220" stroke="#fff" stroke-width="4"/><rect x="84" y="426" width="50" height="80" rx="6" fill="#bfe3f7"/><path d="M92 448l18 14-18 14zM110 448l18 14-18 14z" fill="#1d4ed8"/></g>'
+  + BOX(150, 514, 160, 50, '#fff', 25) + TEXT(230, 549, 30, 'One tap', '#111827', MID + ' ' + SEMI)
+  /* The corner shop, with nothing left */
+  + '<g stroke="#141a3d" stroke-width="5" stroke-linejoin="round"><path d="M500 360h270v204H500z" fill="#f2e3c2"/><path d="M484 362l24-52h254l24 52z" fill="#d9574a"/><path d="M522 392h226v160H522z" fill="#5b4632"/></g>'
+  + '<path d="M550 312l-12 50M600 312l-6 50M650 312v50M700 312l6 50M740 312l12 50" stroke="#fff" stroke-width="10"/>'
+  + '<g fill="#c79a63"><rect x="530" y="438" width="210" height="9"/><rect x="530" y="486" width="210" height="9"/><rect x="530" y="534" width="210" height="9"/></g><path d="M706 486l8-28 24 8-7 20z" fill="#fff"/>'
+  + BOX(548, 380, 176, 44, '#fff', 10, 'stroke="#141a3d" stroke-width="4"') + TEXT(636, 412, 30, 'No tea', '#9f1c12', MID + ' ' + BOLD)
+  /* The old photo, pinned at the side */
+  + '<g transform="rotate(4 664 130)">' + BOX(556, 42, 216, 188, '#fffdf4', 8, 'stroke="#141a3d" stroke-width="4"') + SHELVES.replace('<svg ', '<svg x="568" y="54" width="192" height="90" ') + TEXT(664, 180, 30, 'Photo is', '#111827', MID + ' ' + SEMI) + TEXT(664, 216, 30, '7 years old', '#111827', MID + ' ' + SEMI) + '<circle cx="664" cy="46" r="12" fill="#d9574a" stroke="#141a3d" stroke-width="3"/></g>';
+
+experience({
+  phone: true,
+  voices: '/simulations/deceptive-communication/misinformation-disinformation-media-literacy/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Behind the message</b>Short notes will appear here as the message moves.',
+  hello: {title: 'A message in the family group.', text: ['It is an ordinary evening. Then Aunt Shobha sends something worrying to your family chat.', 'Choose what you would do. It is practice, there is no score, and you can stop at any time.']},
+  async play(x) {
+    const {log} = x;
+    const t = () => x.$('thread');
+    const down = () => { t().scrollTop = t().scrollHeight; };
+    const feel = (mood, word) => { x.$('face').dataset.mood = mood; x.$('status').textContent = 'Aunt Shobha ' + word; };
+    const cuz = mood => { if (x.$('cuz')) x.$('cuz').dataset.mood = mood; };
+    const post = async (who, html, cls = '') => {
+      const head = x.$(who === 'a' ? 'face' : 'cuz');
+      head && head.classList.add('talk');
+      t().insertAdjacentHTML('beforeend', '<div class="msg typing" aria-hidden="true"><i></i><i></i><i></i></div>'); down();
+      await x.wait(1100);
+      t().querySelector('.typing').remove();
+      t().insertAdjacentHTML('beforeend', `<div class="msg ${cls}"><b class="from ${who === 'a' ? '' : 'cz'}">${who === 'a' ? 'Aunt Shobha' : 'Your cousin'}</b>${html}</div>`); down(); x.pop();
+      x.say(t().lastElementChild.textContent);
+      await x.wait(900);
+      head && head.classList.remove('talk');
+    };
+    const you = async html => { x.me(html); x.say('You: ' + t().lastElementChild.textContent); await x.wait(1100); };
+    const sent = async (title, colour) => {
+      t().insertAdjacentHTML('beforeend', `<div class="msg spread"><b>${title}</b>${HOUSES(colour)}</div>`); down(); x.say(title);
+      await x.wait(2600);
+    };
+    const on = label => x.choose([[label, 1]]);
+
+    x.scene(`<div class="top fam">${HEAD_AUNT}<div><b>Home family</b><small id="status">Aunt Shobha is online</small></div>${FACE(COUSIN, 'kind', 'cuz')}</div><div class="body thread chat" id="thread"></div><div class="foot"><div class="choices" id="choices"></div></div>`);
+    x.when('5:10 pm');
+    await post('c', 'Who is coming for lunch on Sunday?');
+    x.blip();
+    feel('unsure', 'is worried'); cuz('unsure');
+    await post('a', `<em>${ARROWS}Forwarded many times</em>${SHELVES}<strong>TEA IS RUNNING OUT!</strong> Shops will have none after tonight. Buy now. Send this to every family you love.`, 'fwd');
+    x.trick('A worry with a deadline', '“Tonight” leaves no time to look. “Forwarded many times” means it has already passed along a long chain.');
+    const first = await x.choose([['Pass it to the neighbours, just in case', 'pass'], ['Ask her where it came from', 'ask'], ['Check before doing anything', 'check']]);
+
+    if (first === 'pass') {
+      log.l1 = 'You passed it to your neighbours, to be safe.';
+      await sent('Forwarded to Lane 4 Neighbours', '#ffd76a');
+      x.when('6:40 pm');
+      await post('c', 'The corner shop shelf is empty!! So it was true.');
+      await post('a', 'I told you. Did anyone get some?');
+      x.trick('The rush looks like proof', 'The shelf emptied after people read the message. That does not show that tea has stopped coming.');
+      await on('Wait. Let me check it now');
+    } else if (first === 'ask') {
+      log.l1 = 'You asked where it came from.';
+      await you('Aunty, where did this come from?');
+      await post('a', 'Sunita from my walking group sent it. She would not lie to me.');
+      await post('c', 'No time for questions. I am going to buy five packets.');
+      x.trick('A chain of trust', 'Each person trusts the one before. That does not tell anyone who started it.');
+      await on('“Give me five minutes. I will check.”');
+    } else {
+      log.l1 = 'You checked before doing anything.';
+      await you('Give me five minutes. I will check.');
+    }
+
+    /* Two checks, in the order the reader likes. */
+    const shop = first === 'pass'
+      ? '<b>The shopkeeper</b><br>“People bought it all this evening. My usual truck comes in the morning. There is no shortage.”'
+      : '<b>The shopkeeper</b><br>“I have plenty in the back. My usual truck comes tomorrow. There is no shortage.”';
+    const found = [`${SHELVES}<b>Image search</b><br>The same photo is on a page from seven years ago. That shop had closed for repairs.`, shop];
+    const names = ['Search with the photo', 'Ring the corner shop'];
+    const panel = (i, html) => `<h3>${i}</h3>${html.map(h => `<div class="found">${h}</div>`).join('')}`;
+    const one = await x.sheet(panel('How will you check?', []), [[names[0], 0], [names[1], 1]]);
+    await x.sheet(panel('One check done', [found[one]]), [[names[1 - one], 1]]);
+    await x.sheet(panel('Both checks done', [found[1 - one]]), [['Back to the chat', 1]]);
+    log.l2 = first === 'pass' ? 'You checked after passing it on. The photo was old.' : 'You found an old photo, and a shop with no shortage.';
+    x.trick('A real photo, an old day', 'The picture is real, but it was taken years ago for another reason. It was added to a new claim.');
+    x.when('Aunt Shobha sent it to help');
+
+    const way = await x.choose([['Message her privately first', 'private'], ['Tell the group gently', 'gentle'], ['“Aunty, stop sending fake news!”', 'blunt']]);
+    const alone = () => { t().innerHTML = ''; x.$('cuz').style.visibility = 'hidden'; x.screen.querySelector('.fam b').textContent = 'Aunt Shobha'; x.when('Private chat'); };
+    const group = () => { t().innerHTML = ''; x.$('cuz').style.visibility = ''; x.screen.querySelector('.fam b').textContent = 'Home family'; x.when('Back in the family group'); };
+
+    if (way === 'private') {
+      alone();
+      await you('Aunty, I checked. That photo is seven years old, and the shop has no shortage. I know you wanted us safe.');
+      feel('sad', 'is embarrassed');
+      await post('a', 'Oh no. I sent it to so many people.');
+      await you('Anyone could believe it. Shall I tell the group, or will you?');
+      feel('kind', 'is relieved');
+      await post('a', 'Thank you for telling me quietly. I will tell them myself.');
+      await on('See what she writes');
+      group(); cuz('kind');
+      await post('a', 'Sorry, all. That photo was old. There is no shortage. Please do not buy extra.');
+      await post('c', 'Good. I will leave the five packets.');
+      log.l3 = 'You told her privately, and she corrected it herself.';
+    } else if (way === 'gentle') {
+      await you('I checked. The photo is seven years old, and the shop has no shortage. It worried me too, Aunty.');
+      feel('sad', 'is embarrassed');
+      await post('a', 'Oh dear. I believed it.');
+      await you('Anyone could. You were looking out for us.');
+      feel('kind', 'is relieved'); cuz('kind');
+      await post('a', 'I will tell everyone I sent it to. Please do not buy extra.');
+      log.l3 = 'You told the group gently, with what you found.';
+    } else {
+      await you('Aunty, stop sending fake news!');
+      feel('sad', 'is hurt'); cuz('unsure');
+      await post('a', 'I only wanted you all to have tea.');
+      await post('c', 'So is it true or not?');
+      x.trick('A sharp reply', 'It is easy to snap when you are worried. A person who feels small may find it hard to send the correction.');
+      await on('Write to her privately');
+      alone();
+      await you('Sorry, Aunty. You were looking out for us. The photo is seven years old. Can you help me tell the others?');
+      feel('kind', 'is relieved');
+      await post('a', 'Send me what you found. I will tell them.');
+      log.l3 = 'Your first reply hurt. You went back kindly.';
+    }
+    if (first === 'pass') {
+      await on('Tell your neighbours too');
+      await sent('Correction sent to Lane 4 Neighbours: old photo, no shortage', '#7fe0c0');
+    }
+    await on('See how far it went');
+    return first;
+  },
+  reveal(how) {
+    const heads = {
+      pass: ['It travelled far, and you <em>went back for it.</em>', 'Many of us forward because we care. A correction can follow the same road.'],
+      ask: ['One question <em>made room to check.</em>', 'Your chat got an answer. In other chats the message kept moving.'],
+      check: ['You checked, and <em>it did not go on from you.</em>', 'In other chats the message kept moving. This is where it can lead.'],
+      skip: ['One tap to help. <em>Then empty shelves.</em>', 'Nobody in this chain needs to mean any harm.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '14% 78%', zoom: 2.2,
+      spots: [
+        [108, 404, 'It can start with care', 'A person wants their family to be safe, so they pass the warning on. It takes one tap.'],
+        [425, 222, 'Each home trusts the last', 'The message came from someone they know. Few people ask who wrote it first.'],
+        [636, 466, 'The rush makes it look true', 'Everyone buys at once and the shelf empties. The empty shelf then seems to prove the message.'],
+        [560, 52, 'An old photo, a new story', 'The picture was real. It was taken years ago, somewhere else, for another reason.'],
+      ],
+      close: ['Check, then tell kindly', 'Look for the source and the date. Speak to the sender gently, so they can correct it too. Never stop treatment because of a forwarded message.'],
+      beats: [
+        ['A warning with a deadline', 'It asked you to act tonight and to send it on.', 'l1'],
+        ['The two checks', 'The photo was years old, and the shop reported no shortage.', 'l2'],
+        ['The rush', 'When many people buy at once, shelves can empty even with no shortage.', 'none'],
+        ['Telling the sender', 'Start with their good intention. Then share what you found.', 'l3'],
+      ],
+      stop: how === 'skip' ? -1 : 9,
+      act: {title: 'Before the next forward', text: 'Ask who said it first, and when. For news about the central government, you can WhatsApp PIB Fact Check on +91&nbsp;87997&nbsp;11259. It does not check other rumours. Never stop treatment because of a forwarded message. Speak to your doctor.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

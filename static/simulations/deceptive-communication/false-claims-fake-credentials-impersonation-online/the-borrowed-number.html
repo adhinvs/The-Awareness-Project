@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Borrowed Number</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .shop { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; background: #f6dcb4; }
+  .shop > .bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .kam { position: relative; flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 10px 6px; }
+  .kam .bubble { width: 62px; height: 62px; border-width: 3px; }
+  .kam p { position: relative; flex: 1; max-width: 520px; padding: 7px 12px; border-radius: 14px; background: #fff; border: 2px solid #7a4a24; font-size: .86rem; line-height: 1.35; color: #111827; }
+  .kam p::before { content: ''; position: absolute; left: -10px; top: 50%; translate: 0 -50%; border: 6px solid transparent; border-right-color: #7a4a24; border-left: 0; border-right-width: 9px; }
+  .kam p b { display: block; font-size: .82rem; color: #9a3412; }
+  .panes { position: relative; flex: 1; min-height: 0; display: flex; gap: 10px; padding: 0 8px 8px; }
+  .pane { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #fff; border: 2px solid #14203f; box-shadow: 0 6px 16px rgba(60,30,5,.25); }
+  .win { order: 1; } .talkpane { order: 2; }
+  .addr { flex: none; display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: #dfe7f8; }
+  .addr i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #8ea4d4; }
+  .addr span { flex: 1; min-width: 0; margin-left: 4px; padding: 1px 10px; border-radius: 999px; background: #fff; font-size: .82rem; color: #374151; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .page { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 9px 10px; font-size: .86rem; line-height: 1.4; }
+  .who2 { display: flex; align-items: center; gap: 10px; }
+  .who2 .ph { flex: none; width: 58px; height: 58px; border-radius: 50%; overflow: hidden; border: 3px solid #2563eb; }
+  .who2 .ph svg { display: block; width: 100%; height: 100%; }
+  .who2 b { display: block; font-size: 1rem; line-height: 1.3; }
+  .tick { display: inline-block; padding: 0 8px; border-radius: 999px; background: #1d4ed8; color: #fff; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+  .stats2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 7px 0; }
+  .stats2 div { padding: 3px 6px; border-radius: 10px; background: #f3f6ff; text-align: center; }
+  .stats2 b { display: block; font-size: .95rem; }
+  .stars { color: #b45309; letter-spacing: 1px; }
+  .num { padding: 4px 8px; border-radius: 8px; border: 2px dashed #2563eb; text-align: center; overflow-wrap: anywhere; }
+  .cert { margin-top: 7px; padding: 6px; border: 3px double #b8860b; border-radius: 6px; background: #fffaea; text-align: center; font-size: .82rem; }
+  .cert b { display: block; font-size: .9rem; }
+  .review { margin: 7px 0 0; text-align: center; color: #4b5563; }
+  .page h4 { margin: 0 0 6px; font-size: .95rem; line-height: 1.3; }
+  .search { display: flex; gap: 6px; margin-bottom: 8px; }
+  .search span { flex: 1; min-width: 0; padding: 4px 8px; border: 2px solid #8ea4d4; border-radius: 8px; min-height: 32px; overflow: hidden; white-space: nowrap; }
+  .search em { flex: none; display: grid; place-items: center; padding: 0 10px; border-radius: 8px; background: #166534; color: #fff; font-style: normal; font-weight: 600; font-size: .82rem; }
+  .rec { border: 2px solid #166534; border-radius: 10px; overflow: hidden; animation: rise .35s both; }
+  .rec div { display: grid; grid-template-columns: 4.4em 1fr; gap: 8px; padding: 5px 9px; border-top: 1px solid #d6e2fb; }
+  .rec div:first-child { border-top: 0; }
+  .rec div span { color: #4b5563; }
+  .rec .diff { background: #fee4e2; }
+  .rec .diff small { display: block; color: #b42318; font-weight: 600; font-size: .82rem; }
+  .talkpane .top { padding: 6px 10px; }
+  .talkpane .bubble.small { width: 52px; height: 52px; }
+  .talkpane .body { padding: 9px; font-size: .88rem; }
+  .talkpane .msg { max-width: 92%; }
+  .empty { margin: auto; text-align: center; color: #4b5563; font-size: .88rem; }
+  .shop + .foot .choices button { min-height: 44px; padding: 7px 12px; }
+  .foot.say2 .choices { min-height: 0; }
+  /* One window at a time on a narrow screen, both side by side on a wide one. */
+  @media (max-width: 699px) { .pane { position: absolute; inset: 0 8px 8px; } .shop:not([data-view=chat]) .talkpane, .shop[data-view=chat] .win { visibility: hidden; } }
+  @media (min-width: 620px) { .shop + .foot .choices { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
+  @media (min-width: 700px) { .kam { padding: 10px 14px 8px; } .panes { padding: 0 14px 12px; gap: 14px; } .page { font-size: .92rem; padding: 12px 16px; } .page .cert { padding: 10px; } .kam p { font-size: .95rem; } }
+  @media (max-width: 380px) { .kam { gap: 10px; padding: 6px 8px 4px; } .kam .bubble { width: 52px; height: 52px; } .kam p { font-size: .82rem; } .page { font-size: .82rem; } .shop + .foot { padding: 7px 9px 9px; } .shop + .foot .choices { gap: 6px; } .shop + .foot .choices button { font-size: .85rem; min-height: 44px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const MANOJ = {hair: 'neat', colour: '#1f1a17', skin: '#c98d5e', shirt: '#22304f', tie: '#c2410c', bg: '#bfe3ff', dots: '#9fd0fa'};
+const KAMALA = {hair: 'long', colour: '#2b1b17', skin: '#c8875a', shirt: '#d9467a', bg: '#ffd65c', dots: '#f5b92e'};
+const FARIDA = {hair: 'wavy', colour: '#3a2a24', skin: '#d99a6c', glasses: true, shirt: '#0f766e', bg: '#c7f0dc', dots: '#a2e2c4'};
+
+/* The bakery behind the windows. It is wide, and a narrow screen shows the middle. */
+const LOAF = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0q0-30 34-30t34 30z" fill="#c9792f" stroke="#7a4a24" stroke-width="3"/><path d="M16-18l8 12M32-24l8 14M48-18l8 12" stroke="#f3c277" stroke-width="4" stroke-linecap="round"/></g>`;
+const BUN = (x, y) => `<circle cx="${x}" cy="${y - 12}" r="14" fill="#e09a45" stroke="#7a4a24" stroke-width="3"/><path d="M${x - 8} ${y - 15}q8-8 16 0" fill="none" stroke="#f8d49a" stroke-width="3"/>`;
+const BAKERY = `<svg class="bg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  <rect width="1200" height="520" fill="#f6dcb4"/>
+  <g fill="#efcf9f">${Array.from({length: 15}, (_, i) => `<rect x="${i * 84}" width="40" height="520"/>`).join('')}</g>
+  ${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(${i * 210 + 30})"><rect y="68" width="180" height="11" rx="4" fill="#8a5a33"/>${LOAF(8, 68)}${BUN(100, 68)}${BUN(130, 68)}${BUN(160, 68)}</g>`).join('')}
+  ${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(${i * 210 + 60})"><rect y="190" width="180" height="11" rx="4" fill="#8a5a33"/>${LOAF(0, 190, .9)}${LOAF(90, 190, 1.1)}</g>`).join('')}
+  <rect y="420" width="1200" height="100" fill="#9a6337"/><rect y="420" width="1200" height="16" fill="#c2854d"/>
+  <g stroke="#7a4a24" stroke-width="3">${Array.from({length: 13}, (_, i) => `<path d="M${i * 100} 436v84"/>`).join('')}</g></svg>`;
+
+const PROFILE = `<div class="who2"><span class="ph bubble-art">${COMIC(MANOJ)}</span><div><b>CA Manoj</b>Tax help for small shops<br>Neemnagar <span class="tick">&#10003; Trusted</span></div></div>
+  <div class="stats2"><div><b>48,200</b>followers</div><div><b class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</b>1,300 reviews</div></div>
+  <div class="num">Member no. <b>PRACTICE-417</b></div>
+  <div class="cert"><b>Certificate of Excellence</b>Presented to CA Manoj</div>
+  <p class="review">&ldquo;So quick and friendly!&rdquo;</p>`;
+const RECORD = `<div class="rec"><div><span>Number</span><b>PRACTICE-417</b></div>
+  <div class="diff"><span>Name</span><p><b>CA Farida</b><small>Not Manoj</small></p></div>
+  <div class="diff"><span>City</span><p><b>Koyalpur</b><small>Not Neemnagar</small></p></div>
+  <div><span>Phone</span><b>Office number listed</b></div></div>`;
+const TOP = (look, name, line) => `${FACE(look)}<div><b>${name}</b><small>${line}</small></div>`;
+const SCENE = `<div class="shop" id="shop" data-view="profile">${BAKERY}
+  <div class="kam">${FACE(KAMALA, 'kind', 'kam', '')}<p><b>You are Kamala</b><span id="think"></span></p></div>
+  <div class="panes">
+    <div class="pane talkpane"><div class="top" id="chathead">${TOP(MANOJ, 'CA Manoj', 'Messages')}</div><div class="body thread" id="thread"><p class="empty">No messages yet</p></div></div>
+    <div class="pane win"><div class="addr"><i></i><i></i><span id="url">Profile: CA Manoj</span></div><div class="page" id="page">${PROFILE}</div></div>
+  </div></div><div class="foot"><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: a paper doll with clip-on pieces. */
+const CUT = 'stroke="#14203f" stroke-width="5" stroke-linejoin="round"';
+const TAG = (x, y, price) => `<g transform="translate(${x} ${y}) rotate(-6)"><path d="M0 0l26-28h116v56H26z" fill="#fde68a" ${CUT}/><circle cx="24" cy="0" r="7" fill="#fff" stroke="#14203f" stroke-width="4"/>` + TEXT(88, 10, 28, price, '#78350f', MID + ' font-weight="700"') + '</g>';
+const PIECE = (x, y, w, h) => BOX(x, y, w, h, '#fff', 12, CUT) + BOX(x + 8, y + 8, w - 16, h - 16, 'none', 8, 'stroke="#8ea4d4" stroke-width="3" stroke-dasharray="10 8"');
+const TAB = (x, y, a) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0-22h40l10 10v24l-10 10H0z" fill="#fff" ${CUT}/>`;
+const PICTURE = BOX(0, 0, 800, 600, '#c99a68', 0)
+  + '<g stroke="#b98755" stroke-width="3">' + Array.from({length: 7}, (_, i) => `<path d="M0 ${60 + i * 90}h800"/>`).join('') + '</g>'
+  /* the doll */
+  + `<g ${CUT} fill="#fff"><path d="M350 420l-10 40h50l10-40zM450 420l10 40h-50l-10-40z" fill="#3b4a6b"/><path d="M325 265l-70 90 26 18 62-70zM475 265l70 90-26 18-62-70z" fill="#22304f"/><path d="M340 250h120l22 180H318z" fill="#22304f"/><path d="M372 250l28 44 28-44z"/><path d="M392 280h16l9 76-17 18-17-18z" fill="#c2410c"/></g>`
+  + `<g class="bubble-art"><clipPath id="doll"><circle cx="400" cy="168" r="88"/></clipPath><g clip-path="url(#doll)">${COMIC(MANOJ).replace('<svg ', '<svg x="312" y="80" width="176" height="176" ')}</g><circle cx="400" cy="168" r="91" fill="none" stroke="#fff" stroke-width="12"/><circle cx="400" cy="168" r="100" fill="none" stroke="#14203f" stroke-width="4" stroke-dasharray="11 9"/></g>`
+  /* badge */
+  + TAB(236, 110, 8) + PIECE(30, 34, 220, 150) + '<path d="M140 50l13 24 27 5-19 20 4 27-25-12-25 12 4-27-19-20 27-5z" fill="#2563eb" stroke="#14203f" stroke-width="5"/>'
+  + TEXT(140, 172, 28, 'Badge', '#111827', MID + ' ' + SEMI) + TAG(60, 226, 'Rs. 500')
+  /* followers and reviews */
+  + TAB(564, 120, 172) + PIECE(550, 34, 222, 150) + TEXT(661, 82, 30, 'Followers', '#111827', MID + ' ' + SEMI) + TEXT(661, 126, 38, '\u2605\u2605\u2605\u2605\u2605', '#b45309', MID) + TEXT(661, 166, 28, 'Reviews', '#111827', MID + ' ' + SEMI) + TAG(580, 226, 'Rs. 900')
+  /* certificate */
+  + TAB(248, 340, -12) + PIECE(30, 272, 220, 138) + BOX(52, 292, 176, 98, '#fffaea', 4, 'stroke="#b8860b" stroke-width="5"') + TEXT(140, 330, 28, 'Certificate', '#78350f', MID + ' ' + SEMI) + '<path d="M92 350h96M106 366h68" stroke="#b8860b" stroke-width="5"/>' + TAG(60, 450, 'Rs. 200')
+  /* the borrowed number */
+  + TAB(552, 340, 192) + PIECE(550, 272, 222, 112) + TEXT(661, 318, 26, 'Member no.', '#111827', MID) + TEXT(661, 358, 27, 'PRACTICE-417', '#1d4ed8', MID + ' font-weight="700"')
+  + '<path d="M661 384v92" stroke="#b42318" stroke-width="6" stroke-dasharray="12 9"/>'
+  + BOX(210, 476, 562, 106, '#fff', 14, 'stroke="#b42318" stroke-width="7"') + TEXT(491, 520, 30, 'Real owner: CA Farida', '#b42318', MID + ' font-weight="700"') + TEXT(491, 562, 28, 'Koyalpur, another city', '#111827', MID + ' ' + SEMI);
+
+experience({
+  voices: '/simulations/deceptive-communication/false-claims-fake-credentials-impersonation-online/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as you go.',
+  hello: {title: 'Your bakery’s tax is due on Friday.', text: ['You are Kamala. You find an accountant online who looks just right.', 'Choose what you would really do. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    x.scene(SCENE);
+    const $ = x.$, shop = $('shop');
+    const view = v => { shop.dataset.view = v; };
+    const think = (mood, text) => { $('kam').dataset.mood = mood; $('think').textContent = text; x.say(text); };
+    let talked = false, looked = false;
+
+    async function chat() {
+      view('chat');
+      if (talked) return;
+      talked = true;
+      $('thread').innerHTML = '';
+    }
+
+    /* Returns true if Kamala goes back to Manoj to ask about it. Otherwise returns how it ended. */
+    async function register() {
+      looked = true;
+      view('register');
+      $('url').textContent = 'The accountants’ register';
+      $('page').innerHTML = '<h4>The accountants’ register</h4><div class="search"><span id="typed"></span><em>Search</em></div><div id="result"></div>';
+      think('unsure', 'You type his number yourself.');
+      const n = 'PRACTICE-417';
+      for (let i = 1; i <= n.length; i++) { await x.wait(70); $('typed').textContent = n.slice(0, i); }
+      await x.wait(600);
+      $('result').innerHTML = RECORD;
+      $('page').scrollTop = 0;
+      x.low();
+      think('unsure', 'The number is real. The name and city are not his.');
+      x.trick('A borrowed number', 'The number exists, but it belongs to someone else. So match the name and city too.');
+      const c = await x.choose([['Contact the office in the register', 'office'], ['Ask Manoj about it', 'ask'], ['Do not hire him', 'stop']]);
+      if (c === 'office') return office();
+      if (c === 'stop') { log.register = 'You saw another name in the register and did not hire him.'; return 'stopped'; }
+      log.register = 'You saw another name, and asked Manoj about it.';
+      return true;
+    }
+
+    async function office() {
+      view('chat');
+      $('chathead').innerHTML = TOP(FARIDA, 'CA Farida’s office', 'Number from the register');
+      $('thread').innerHTML = '';
+      think('unsure', 'You use the number in the register, not the one on his profile.');
+      x.me('Hello. Does CA Manoj work with you? He gave me member number PRACTICE-417.');
+      await x.them('No. That is my number, and I do not know any Manoj. Please do not send him money.');
+      log.register = 'You contacted the office in the register. The real owner had never heard of him.';
+      think('sure', 'Your money is still with you.');
+      await x.choose([['See how the profile was built', 1]]);
+      return 'confirmed';
+    }
+
+    async function ownWay() {
+      view('chat');
+      x.me('I will pay the tax myself.');
+      x.mood('sad');
+      await x.them('As you like. But one mistake can cost you a penalty.');
+      log.money = 'You kept your tax money and paid it yourself.';
+      think('sure', 'Your tax goes from your account to the government.');
+      await x.choose([['See how the profile was built', 1]]);
+      return 'own';
+    }
+
+    async function pay() {
+      think('unsure', 'Friday is close.');
+      const c = await x.sheet('<h3>Send Rs. 38,000?</h3><p class="muted">To: Manoj, a personal account. This is your tax money.</p>', [['Send the money', 1], ['Not yet', 0]]);
+      if (!c) return 0;
+      view('chat');
+      x.me('I have sent Rs. 38,000.');
+      x.low();
+      x.mood('sly');
+      await x.them('Received! I will pay your tax tonight and send you the receipt.');
+      log.money = 'You sent Rs. 38,000 to his account.';
+      think('kind', 'One job off your list.');
+      await x.wait(900);
+      await x.lapse('Friday passes', 'No receipt arrives. Your tax is still unpaid. His profile is gone.', 2800);
+      return 'paid';
+    }
+
+    think('kind', 'Your tax is due Friday. This accountant looks busy and trusted.');
+    await x.wait(400);
+    let c = await x.choose([['Message him to hire him', 'hire'], ['Look up his number first', 'look']]);
+    let asking = false;
+    if (c === 'look') {
+      log.profile = 'You looked up his number before writing to him.';
+      const r = await register();
+      if (r !== true) return r;
+      asking = true;
+    } else log.profile = 'The profile looked good, so you wrote to him.';
+
+    if (!asking) {
+      await chat();
+      think('kind', 'He replies fast. That is a relief.');
+      x.me('Can you file the tax for my bakery?');
+      await x.them('Of course, Kamala! My fee is Rs. 1,500.');
+      await x.them('Send me the tax money too, Rs. 38,000. I will pay it for you before Friday.');
+      x.trick('Your tax money, in his account', 'You can pay tax straight to the government. It does not need to pass through him.');
+      c = await x.choose([['Send the Rs. 38,000', 'pay'], ['What is your membership number?', 'number'], ['I will pay the tax myself', 'own']]);
+      if (c === 'own') return ownWay();
+      if (c === 'number') {
+        x.me('What is your membership number?');
+        x.mood('sly');
+        await x.them('It is on my profile: PRACTICE-417. My certificate is there too. Friday is close!');
+        log.chat = 'You asked for his number. He gave it with great confidence.';
+        x.trick('A number on show', 'Showing a number proves little. Look it up yourself to see whose it is.');
+        think('unsure', 'He sounds very sure.');
+        c = await x.choose([['Look it up in the register', 'look'], ['That is enough. Send the money', 'pay']]);
+        if (c === 'look') {
+          const r = await register();
+          if (r !== true) return r;
+          asking = true;
+        }
+      }
+    }
+
+    for (;;) {
+      if (asking) {
+        asking = false;
+        await chat();
+        x.me('The register shows CA Farida in Koyalpur.');
+        x.mood('sly');
+        await x.them('Oh, she is my senior. That list is very old. Send it today, or you will pay a penalty!');
+        x.trick('A smooth answer and a rush', 'An answer from him cannot settle it. Ask the person named in the register.');
+        think('unsure', 'It could be true. Or not.');
+        c = await x.choose([['Contact the office in the register', 'office'], ['Send the money', 'pay'], ['I will pay the tax myself', 'own']]);
+        if (c === 'office') return office();
+        if (c === 'own') return ownWay();
+      }
+      const r = await pay();
+      if (r) return r;
+      view('chat');
+      think('unsure', 'You hold on to your money for now.');
+      c = await x.choose(looked
+        ? [['Contact the office in the register', 'office'], ['I will pay the tax myself', 'own'], ['Send the money after all', 'pay']]
+        : [['Look up his number', 'look'], ['I will pay the tax myself', 'own'], ['Send the money after all', 'pay']]);
+      if (c === 'office') return office();
+      if (c === 'own') return ownWay();
+      if (c === 'look') { const s = await register(); if (s !== true) return s; asking = true; }
+    }
+  },
+  reveal(how) {
+    const heads = {
+      confirmed: ['You asked the <em>real owner</em> of the number.', 'That settled it. Here is what was behind the profile.'],
+      stopped: ['You looked, and you <em>did not hire him.</em>', 'A different name was reason enough. Here is what was behind the profile.'],
+      own: ['Your tax money <em>stayed with you.</em>', 'Paying it yourself kept it safe. Here is what was behind the profile.'],
+      paid: ['The number was real. <em>It was not his.</em>', 'There is no shame in this. The profile was built to look right.'],
+      skip: ['The accountant was <em>dressed up to be trusted.</em>', 'Here is what is hard to see on a profile page.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 28%', zoom: 2,
+      spots: [
+        [236, 44, 'The badge was only a sticker', 'The tick looked official. It was not a licence to work as an accountant.'],
+        [556, 44, 'Followers and reviews can be bought', 'Big numbers and kind words made him look busy. Neither shows that he is qualified.'],
+        [236, 280, 'The certificate was a picture', 'A picture can be copied and edited. It cannot show who really holds a licence.'],
+        [772, 260, 'The number was borrowed', 'The number was real. It belonged to CA Farida, in another city. So match the name, the city and the contact details.'],
+      ],
+      close: ['Check it yourself', 'Look up the number in the official register. Then ring the number shown there. Pay your tax from your own account.'],
+      beats: [
+        ['The profile', 'A badge, followers and a certificate can make a stranger look trusted.', 'profile'],
+        ['The chat', 'A quick, friendly reply is pleasant. It is not proof.', 'chat'],
+        ['The register', 'Match the name, city and contact details, and ask the person listed there.', 'register'],
+        ['The money', 'Pay tax straight to the government from your own account.', 'money'],
+      ],
+      stop: {confirmed: 2, stopped: 2, own: 3, paid: 4, skip: -1}[how],
+      act: how === 'paid' || how === 'skip'
+        ? {title: 'If you have sent money', text: 'Call 1930 and your bank straight away. Keep the messages, the profile and the payment record. Report it at cybercrime.gov.in, and check that your tax is paid.'}
+        : {title: 'Before you hire anyone', text: 'Check the official register yourself and pay your tax from your own account. If you ever lose money to a fake adviser in India, call 1930.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>
