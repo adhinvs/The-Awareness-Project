@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Prize Wheel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .mall { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #f7e7cb; }
+  .mall > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stall { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(96%, 640px); display: flex; flex-direction: column; }
+  .awning { position: relative; z-index: 2; height: 46px; display: grid; place-items: center; border-radius: 14px 14px 0 0; border: 3px solid #14203f; border-bottom: 0; background: repeating-linear-gradient(90deg, #e4572e 0 34px, #fff3d6 34px 68px); }
+  .awning b { padding: 2px 18px; border-radius: 999px; background: #14203f; color: #ffd65c; font-size: 1rem; font-weight: 700; white-space: nowrap; }
+  .awning::after { content: ''; position: absolute; left: -3px; right: -3px; top: 100%; height: 13px; background: radial-gradient(circle at 17px 0, #e4572e 15px, #14203f 16px 17px, transparent 17.5px) 0 0 / 34px 100%; }
+  .booth { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 6px; padding: 18px 8px 0; background: #2d4a8f; border: solid #14203f; border-width: 0 3px; }
+  .booth::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, #ffe9a8 3px, transparent 4px) 8px 17px / 36px 40px repeat-x; opacity: .9; }
+  .wheelbox { position: relative; justify-self: center; width: 100%; max-width: 168px; margin-bottom: -6px; }
+  .wheelbox svg { display: block; width: 100%; height: auto; }
+  #spinner { transform-origin: 80px 80px; transition: transform 3s cubic-bezier(.15,.7,.15,1); }
+  .host { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .host .bubble { position: relative; z-index: 1; width: 112px; height: 112px; }
+  .host svg.torso { display: block; width: 130px; height: 62px; margin-top: -10px; }
+  .side { justify-self: center; width: 100%; max-width: 168px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .side svg { display: block; width: 100%; height: auto; }
+  .left { visibility: hidden; padding: 4px 8px; border-radius: 10px; background: #fff; border: 3px solid #b42318; color: #b42318; font-weight: 700; font-size: .84rem; line-height: 1.25; text-align: center; transform: rotate(-4deg); }
+  .left.on { visibility: visible; animation: pop .35s both, throb 1s ease-in-out .35s infinite alternate; }
+  @keyframes throb { to { transform: rotate(3deg) scale(1.06); } }
+  .counter { position: relative; z-index: 2; min-height: 50px; display: grid; place-items: center; padding: 6px 10px; text-align: center; background: #ffd65c; border: 3px solid #14203f; border-radius: 8px 8px 0 0; color: #14203f; font-weight: 700; font-size: .92rem; line-height: 1.3; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .confetti i { position: absolute; top: -14px; width: 8px; height: 13px; border-radius: 2px; animation: fall 2.6s linear both; }
+  @keyframes fall { to { transform: translateY(420px) rotate(560deg); } }
+  .walker { animation: walk 14s linear infinite alternate; }
+  @keyframes walk { to { transform: translateX(150px); } }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; }
+  .said .caption { flex: none; min-height: 4.6em; margin-bottom: 8px; font-size: .95rem; overflow-wrap: break-word; }
+  .said .choices { min-height: 154px; align-content: end; }
+  .voucher { margin-top: 10px; padding: 12px 14px; border: 2px dashed #d97706; border-radius: 12px; background: #fff7e0; font-size: .92rem; line-height: 1.6; }
+  .voucher b { display: block; font-size: 1.05rem; }
+  @media (min-width: 620px) { .said .choices { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); min-height: 60px; } .said .caption { min-height: 3.1em; font-size: 1.05rem; } .booth { padding: 22px 24px 0; } .host .bubble { width: 128px; height: 128px; } .host svg.torso { width: 150px; height: 70px; } }
+  @media (max-width: 380px) { .host .bubble { width: 92px; height: 92px; } .host svg.torso { width: 104px; height: 50px; } .said .caption { font-size: .9rem; } .said .choices button { font-size: .86rem; } .counter { font-size: .84rem; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const HOST = {hair: 'side', colour: '#1f1a17', skin: '#c4855a', shirt: '#e4572e', bg: '#8fe3d3', dots: '#66cfbc'};
+const INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round"';
+const TORSO = `<svg class="torso" viewBox="0 0 130 62" aria-hidden="true"><path d="M8 64q0-62 57-62t57 62z" fill="#e4572e" ${INK}/><path d="M46 4l19 22 19-22" fill="#fff" ${INK}/><path d="M65 26l-13-8v18l13-8 13 8V18z" fill="#14203f"/><rect x="82" y="36" width="26" height="16" rx="3" fill="#fff" ${INK}/></svg>`;
+
+/* A wheel of eight slices. */
+const SLICE = (i, n, r, cx, cy) => { const a = k => (k / n) * 2 * Math.PI - Math.PI / 2; return `M${cx} ${cy}L${(cx + r * Math.cos(a(i))).toFixed(1)} ${(cy + r * Math.sin(a(i))).toFixed(1)}A${r} ${r} 0 0 1 ${(cx + r * Math.cos(a(i + 1))).toFixed(1)} ${(cy + r * Math.sin(a(i + 1))).toFixed(1)}z`; };
+const HUES = ['#ef5b4c', '#ffd65c', '#35b88f', '#8d6bd8'];
+const STAR = (x, y, s, f = '#fff') => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-10l3 7h7l-6 4 2 8-6-5-6 5 2-8-6-4h7z" fill="${f}" stroke="#14203f" stroke-width="${2 / s}"/>`;
+const WHEEL = `<svg viewBox="0 0 160 176" aria-hidden="true"><path d="M70 120h20l14 56H56z" fill="#c8932e" ${INK}/>
+  <g id="spinner">${Array.from({length: 8}, (_, i) => { const a = ((i + .5) / 8) * 2 * Math.PI - Math.PI / 2; return `<path d="${SLICE(i, 8, 70, 80, 80)}" fill="${HUES[i % 4]}" ${INK}/>${STAR(80 + 48 * Math.cos(a), 80 + 48 * Math.sin(a), 1)}`; }).join('')}</g>
+  <circle cx="80" cy="80" r="73" fill="none" stroke="#14203f" stroke-width="6"/><circle cx="80" cy="80" r="13" fill="#fff" ${INK}/><path d="M80 24L68 2h24z" fill="#fff" ${INK}/></svg>`;
+const GIFT = (x, y, w, h, c, r = '#ffd65c') => `<g ${INK}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}"/><rect x="${x + w / 2 - 5}" y="${y}" width="10" height="${h}" fill="${r}"/><rect x="${x - 4}" y="${y - 9}" width="${w + 8}" height="11" rx="3" fill="${c}"/><path d="M${x + w / 2} ${y - 9}q-20-18-20-4t20 4q20-18 20-4t-20 4" fill="${r}"/></g>`;
+const GIFTS = `<svg viewBox="0 0 160 108" aria-hidden="true">${GIFT(10, 62, 68, 44, '#ef5b4c')}${GIFT(86, 50, 64, 56, '#35b88f')}${GIFT(48, 24, 50, 30, '#8d6bd8')}</svg>`;
+
+/* The mall behind the stall. It is wide, and a narrow screen shows the middle. */
+const SHOP = (x, c) => `<g transform="translate(${x})"><rect y="126" width="170" height="176" fill="#fff7e6"/><rect y="126" width="170" height="30" fill="${c}"/><rect x="58" y="136" width="54" height="10" rx="5" fill="#fff"/><rect x="12" y="170" width="90" height="100" rx="6" fill="#bfe6fb"/><rect x="112" y="170" width="46" height="132" rx="6" fill="#8fcdf0"/><path d="M24 182l26 0-36 44zM70 182h12l-56 70h-12z" fill="#fff" opacity=".5"/>
+  <path d="M34 270l10-52h16l10 52z" fill="${c}"/><circle cx="52" cy="204" r="11" fill="#d9a27a"/></g>`;
+const PLANT = x => `<g transform="translate(${x} 302)"><path d="M0 0q-38-30-26-74 24 20 26 58 0-60 8-86 26 34 2 80 18-34 40-40-4 44-40 62z" fill="#2f8f5b"/><path d="M-24-8h52l-9 46h-34z" fill="#c96f4a"/></g>`;
+const MALL = `<svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect x="0" y="-400" width="1200" height="780" fill="#f7e7cb"/><rect y="-400" width="1200" height="420" fill="#e8d3ad"/>
+  <g fill="#fff6d0">${Array.from({length: 12}, (_, i) => `<circle cx="${50 + i * 100}" cy="34" r="9"/><circle cx="${50 + i * 100}" cy="34" r="22" opacity=".35"/>`).join('')}</g>
+  <rect y="88" width="1200" height="38" fill="#d7b98c"/><g stroke="#8fa9c9" stroke-width="3">${Array.from({length: 25}, (_, i) => `<path d="M${i * 50} 62v26"/>`).join('')}<path d="M0 62h1200" stroke-width="6"/></g>
+  ${['#e4572e', '#3b64d8', '#1d9a78', '#8d6bd8', '#d9467a', '#e08a2e', '#3b64d8'].map((c, i) => SHOP(i * 175 - 20, c)).join('')}
+  <rect y="300" width="1200" height="80" fill="#cdb59a"/><g stroke="#b59a7c" stroke-width="3">${Array.from({length: 15}, (_, i) => `<path d="M${i * 90} 300l${(i - 7) * 14} 80"/>`).join('')}<path d="M0 334h1200"/></g>
+  ${PLANT(60)}${PLANT(235)}${PLANT(965)}${PLANT(1140)}
+  <g class="walker" opacity=".55">${FIGURE(130, 270, .65, '#5c6a96')}${FIGURE(880, 272, .6, '#8b6b8f')}</g></svg>`;
+
+const SCENE = `<div class="mall" id="mall">${MALL}<div class="stall"><div class="awning"><b>Spin and win</b></div>
+  <div class="booth"><div class="wheelbox">${WHEEL}</div><div class="host">${FACE(HOST, 'kind', 'wave', '')}${TORSO}</div><div class="side"><div class="left" id="left">Only 2 left!</div>${GIFTS}</div></div>
+  <div class="counter" id="counter">Free spin for every shopper</div></div></div><div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: behind the stall. */
+const LABEL = (x, y, w, text, fill = '#fff', ink = '#111827') => BOX(x - w / 2, y - 28, w, 42, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 2, 26, text, ink, MID + ' ' + SEMI);
+const BIGWHEEL = Array.from({length: 8}, (_, i) => { const a = ((i + .5) / 8) * 2 * Math.PI - Math.PI / 2; return `<path d="${SLICE(i, 8, 150, 205, 205)}" fill="${HUES[i % 4]}" stroke="#14203f" stroke-width="5"/>` + TEXT(205 + 102 * Math.cos(a), 205 + 102 * Math.sin(a) + 9, 26, 'WIN', '#14203f', MID + ' font-weight="700"'); }).join('');
+const EMPTY = (x, y, c) => `<g stroke="#14203f" stroke-width="5" stroke-linejoin="round"><path d="M${x} ${y}l-26-34 34 6zM${x + 120} ${y}l26-34-34 6z" fill="${c}"/><path d="M${x} ${y}l22-22h76l22 22z" fill="#14203f"/><path d="M${x} ${y}h120v84h-120z" fill="${c}"/></g>`;
+const PICTURE = BOX(0, 0, 800, 600, '#283a73', 0) + BOX(0, 470, 800, 130, '#6b4a3a', 0)
+  + '<g stroke="#4a3b34" stroke-width="12"><path d="M205 210L150 476M205 210l55 266"/></g>' + BIGWHEEL
+  + '<circle cx="205" cy="205" r="154" fill="none" stroke="#14203f" stroke-width="10"/><circle cx="205" cy="205" r="24" fill="#fff" stroke="#14203f" stroke-width="5"/><path d="M205 70l-22-40h44z" fill="#fff" stroke="#14203f" stroke-width="5"/>'
+  + LABEL(205, 420, 250, 'Every slice wins', '#ffd65c')
+  /* a stack of signs */
+  + [0, 1, 2, 3, 4].map(i => `<g transform="rotate(${[-7, 5, -3, 6, -2][i]} 590 ${210 - i * 30})">${BOX(475, 180 - i * 30, 230, 58, '#fff', 10, 'stroke="#b42318" stroke-width="5"')}${TEXT(590, 219 - i * 30, 28, 'Only 2 left!', '#b42318', MID + ' font-weight="700"')}</g>`).join('')
+  + LABEL(590, 290, 270, 'Spare signs')
+  /* empty boxes */
+  + EMPTY(350, 458, '#ef5b4c') + EMPTY(500, 458, '#35b88f') + LABEL(485, 577, 250, 'Empty boxes')
+  /* the tin of fees */
+  + '<g stroke="#14203f" stroke-width="5"><path d="M660 440h112l-8 130h-96z" fill="#9aa7c4"/><g fill="#8fd6a3"><path d="M672 440l8-52 40 8-4 44zM716 440l22-48 34 16-18 32z"/></g><rect x="654" y="430" width="124" height="20" rx="6" fill="#c5cde0"/></g>'
+  + LABEL(712, 520, 150, 'Rs. 4,999', '#fff')
+  + `<g class="bubble-art"><clipPath id="host"><circle cx="722" cy="340" r="54"/></clipPath><g clip-path="url(#host)">${COMIC(HOST).replace('<svg ', '<svg x="668" y="286" width="108" height="108" ')}</g><circle cx="722" cy="340" r="54" fill="none" stroke="#fff" stroke-width="5"/></g>`;
+
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/greed-reward-scarcity/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as you stand at the stall.',
+  hello: {title: 'You are shopping at a mall.', text: ['A bright stall offers a free spin. The host is very friendly.', 'Choose what you would really do. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const el = q => x.screen.querySelector(q);
+    const say = async (mood, text) => { x.mood(mood); x.$('name').textContent = 'Stall host'; await x.speak(text); };
+    const note = text => { x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+    const end = async () => { await x.choose([['See behind the stall', 1]]); };
+
+    x.scene(SCENE);
+    note('Saturday at the mall. A man at a bright stall waves to you.');
+    await x.wait(1300);
+    await say('kind', 'Hello, hello! One free spin for you. Nothing to buy. Try your luck!');
+    let c = await x.choose([['All right, spin the wheel', 1], ['No, thank you', 0]]);
+    if (!c) {
+      await say('sad', 'Just one spin! It costs nothing at all. Why say no to luck?');
+      c = await x.choose([['All right, just one', 1], ['No, thank you. Keep walking', 0]]);
+      if (!c) {
+        log.spin = 'You walked past.';
+        note('You walk on. He is already calling to the next shopper.');
+        await x.wait(900);
+        await end();
+        return 'passed';
+      }
+    }
+    log.spin = 'You spun the wheel.';
+
+    note('The wheel turns and clicks.');
+    const wheel = el('#spinner');
+    wheel.getBoundingClientRect();
+    wheel.style.transform = 'rotate(1822deg)';
+    for (const gap of [90, 90, 100, 110, 120, 140, 170, 210, 260, 320, 400, 480]) { x.pop(); await x.wait(gap); }
+    await x.wait(500);
+    x.blip();
+    const rain = document.createElement('div');
+    rain.className = 'confetti';
+    rain.innerHTML = Array.from({length: 40}, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${HUES[i % 4]};animation-delay:${(i % 9) * .12}s"></i>`).join('');
+    el('#mall').append(rain);
+    el('#counter').textContent = 'WINNER: a free holiday!';
+    await say('kind', 'Wow! You have won a free holiday! Three nights for two people. Today is your day!');
+    log.win = 'You won, and it felt like your lucky day.';
+    x.trick('A win out of nowhere', 'It feels as if the holiday is already yours. Now you may not want to lose it.');
+    await x.choose([['A holiday? What do I do now?', 1]]);
+    rain.remove();
+
+    el('#left').classList.add('on');
+    x.low();
+    await say('sure', 'Just a small booking fee of Rs.\u00a04,999. Only two holidays are left, so decide quickly.');
+    x.trick('Only two left', 'A short supply makes a thing feel more precious, and leaves little time to think.');
+    c = await x.choose([['Pay the Rs.\u00a04,999', 'pay'], ['Take the fee out of my prize', 'ask'], ['Walk away', 'go']]);
+    let asked = false;
+    if (c === 'ask') {
+      asked = true;
+      el('#left').textContent = 'Only 1 left!';
+      x.low();
+      await say('push', 'No, no. The fee comes first, and separately. And look, that family just took one!');
+      x.trick('The fee must come first', 'If the prize were worth so much, the fee could come out of it. He wants your money in hand.');
+      c = await x.choose([['All right, I will pay', 'pay'], ['Show me the rules in writing', 'rules'], ['Walk away', 'go']]);
+      if (c === 'rules') {
+        await say('push', 'Papers? There is no time for papers! Pay now, or the next person gets your holiday.');
+        x.trick('No time to read', 'A fair offer can wait while you read it.');
+        c = await x.choose([['All right, I will pay', 'pay'], ['Then I will leave it', 'go']]);
+      }
+    }
+    if (c === 'go') {
+      await say('sad', 'Arre! You are throwing away a free holiday! Two minutes ago you were so happy!');
+      x.trick('Making you feel the loss', 'You never had the holiday. Walking away costs you nothing.');
+      c = await x.choose([['Keep walking', 'go'], ['All right, I will pay', 'pay']]);
+    }
+    if (c === 'go') {
+      log.ask = asked ? 'You asked questions, then walked away.' : 'You walked away from the fee.';
+      el('#left').classList.remove('on');
+      note('You walk away with your money. A minute later he is cheering for another winner.');
+      await x.wait(1000);
+      await end();
+      return 'walked';
+    }
+    log.ask = 'You paid Rs.\u00a04,999.';
+    x.mood('sly');
+    note('You tap your phone to pay. He hands you a shiny voucher.');
+    await x.wait(1100);
+    await x.sheet('<h3>Your holiday voucher</h3><div class="voucher"><b>3 nights for 2 people</b>Dates only if rooms are free. Travel and meals not included. Booking fee will not be returned.</div>', [['Put it in your bag', 1]]);
+    x.trick('The small print', 'The free part has become very small, and your money has already gone.');
+    note('At home you call to book. Nobody picks up.');
+    await x.wait(1000);
+    await end();
+    return 'paid';
+  },
+  reveal(how) {
+    const heads = {
+      passed: ['You walked past <em>the free spin.</em>', 'Here is what was waiting behind it.'],
+      walked: ['You left with <em>your money.</em>', 'It is hard to walk away after winning. You did it.'],
+      paid: ['You paid to keep <em>a prize that felt like yours.</em>', 'There is no shame in this. A sudden win and a short supply push anyone to hurry.'],
+      skip: ['The free prize <em>had a price.</em>', 'This is what is hard to see from the front of the stall.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '26% 35%', zoom: 1.9,
+      spots: [
+        [70, 96, 'Every slice wins', 'You could not lose. Every shopper who spins is told the same good news.'],
+        [724, 92, 'Only two left', 'The signs were printed in a stack. When one sells a holiday, another sign goes up.'],
+        [355, 462, 'The boxes are empty', 'The gifts were there to make the stall look rich. There is nothing inside.'],
+        [770, 470, 'The fee was the real goal', 'The free holiday was the bait. Your booking fee is what the stall came to collect.'],
+      ],
+      close: ['A free prize should not cost you', 'If you must pay first to get it, stop. Walk away, or take the offer home and check it.'],
+      beats: [
+        ['The free spin', 'It costs nothing, so it is easy to say yes.', 'spin'],
+        ['The big win', 'The prize now feels like yours.', 'win'],
+        ['The fee and the short supply', 'You are asked to pay fast, before you can check.', 'ask'],
+        ['The safe step', 'Keep your money. Ask for the terms in writing and read them at home.', 'none'],
+      ],
+      stop: {passed: 1, walked: 3, paid: -1, skip: -1}[how],
+      act: how === 'paid' || how === 'skip'
+        ? {title: 'If you have already paid', text: 'Call your bank now and ask it to stop or dispute the payment. If it was a trick, call 1930. For help with a seller, call the consumer helpline on <a href="tel:1915" target="_top">1915</a>.'}
+        : {title: 'At the next prize stall', text: 'Pay nothing to claim a prize. Keep your phone number and card to yourself. If a stall tricks you, call the consumer helpline on <a href="tel:1915" target="_top">1915</a>.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Next Step</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .yard { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #bfe4f7; }
+  .yard > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .person { position: absolute; top: 8px; left: max(8px, calc(50% - 190px)); display: flex; flex-direction: column; align-items: center; animation: rise .5s both; }
+  .person .bubble { position: relative; z-index: 1; width: 100px; height: 100px; }
+  .person .torso { display: block; width: 122px; height: 78px; margin-top: -10px; }
+  .person b { position: relative; z-index: 2; margin-top: -24px; padding: 2px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; white-space: nowrap; }
+  /* The table and what lies on it */
+  .table { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(96%, 460px); height: 62px; }
+  .table svg { display: block; width: 100%; height: 100%; }
+  .pile { position: absolute; left: 0; right: 0; bottom: 0; height: 160px; }
+  .sheet1 { position: absolute; z-index: 1; width: 27%; height: 52px; padding: 6px 4px 0; border: 2px solid #14203f; border-radius: 4px; background: #fff; color: #14203f; font-size: .82rem; font-weight: 600; line-height: 1.15; text-align: center; box-shadow: 0 3px 8px rgba(20,32,63,.25); animation: drop .4s cubic-bezier(.3,1.3,.5,1) both; }
+  .sheet1::after { content: ''; position: absolute; left: 14%; right: 14%; bottom: 4px; height: 5px; border-block: 2px solid #c3d2f5; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-60px) rotate(0); } }
+  .blank { position: absolute; z-index: 3; left: 50%; bottom: 16px; translate: -50% 0; width: min(58%, 220px); height: 112px; padding: 8px; border: 3px solid #14203f; border-radius: 6px; background: #fffef5; color: #14203f; text-align: center; font-size: .9rem; font-weight: 600; box-shadow: 0 8px 22px rgba(20,32,63,.45); animation: drop .5s both; }
+  .blank span { position: absolute; left: 14px; right: 14px; bottom: 10px; border-top: 2px dashed #64748b; font-size: .82rem; font-weight: 500; color: #475569; }
+  .blank i { position: absolute; left: 0; right: 0; bottom: 28px; font-family: cursive; font-size: 1.4rem; color: #1d4ed8; }
+  .papers { position: absolute; z-index: 4; right: 8px; top: 8px; padding: 4px 12px; border-radius: 999px; background: #b42318; color: #fff; font-size: .85rem; font-weight: 600; }
+  .papers:empty { display: none; }
+  .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 2.4s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; }
+  .said .caption { flex: none; min-height: 4.5em; margin-bottom: 8px; font-size: .95rem; overflow-wrap: break-word; }
+  .said .choices { align-content: end; }
+  @media (min-width: 620px) {
+    .person { left: calc(50% - 250px); } .person .bubble { width: 130px; height: 130px; } .person .torso { width: 156px; height: 100px; }
+    .said .choices { grid-auto-flow: column; grid-auto-columns: 1fr; min-height: 58px; } .said .caption { min-height: 3em; font-size: 1.05rem; }
+    .sheet1 { height: 58px; font-size: .9rem; }
+  }
+  @media (max-width: 380px) { .person .bubble { width: 86px; height: 86px; } .person .torso { width: 104px; height: 66px; } .said .caption { font-size: .88rem; min-height: 4.4em; } .said .choices { gap: 6px; } .said .choices button { font-size: .84rem; min-height: 44px; padding: 7px 12px; } .foot.said { padding: 8px 10px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const HELPER = {hair: 'side', glasses: true, colour: '#231c1a', skin: '#c68a5b', shirt: '#2f7d6d', bg: '#ffd65c', dots: '#f5b92e'};
+const CLERK = {hair: 'long', colour: '#2b1b17', skin: '#b97f55', shirt: '#8b3f9e', bg: '#d9ccff', dots: '#c0adfb'};
+const TORSO = look => `<svg class="torso" viewBox="0 0 138 92" preserveAspectRatio="none" aria-hidden="true"><path d="M14 92q0-86 55-86t55 86z" fill="${look.shirt}" stroke="#14203f" stroke-width="3"/><path d="M52 9l17 20 17-20" fill="none" stroke="#14203f" stroke-width="3"/><path d="M36 92V58M102 92V58" stroke="#14203f" stroke-width="3" opacity=".45"/></svg>`;
+
+/* Outside the office. The drawing is 1200 wide, so it reaches both sides of a laptop screen. */
+const TREE = (x, s = 1) => `<g transform="translate(${x} 320) scale(${s})"><path d="M-12 0l4-130h16l4 130z" fill="#8a5a34"/><g class="sway"><circle cx="0" cy="-170" r="60" fill="#3f9a5c"/><circle cx="-42" cy="-138" r="40" fill="#53ad6c"/><circle cx="44" cy="-140" r="42" fill="#348a50"/></g></g>`;
+const WINDOW = (x, y) => `<rect x="${x}" y="${y}" width="50" height="58" rx="6" fill="#7fb4dd" stroke="#8b5e3c" stroke-width="5"/><path d="M${x + 25} ${y}v58M${x} ${y + 28}h50" stroke="#8b5e3c" stroke-width="3"/>`;
+const WAITING = (x, c) => `<g transform="translate(${x} 318)"><path d="M-22 0q0-62 22-62t22 62z" fill="${c}"/><circle cy="-76" r="16" fill="#b97f55"/><path d="M-16 -80q2-20 18-18t15 18q-16-8-33 0z" fill="#3b2a24"/></g>`;
+const STREET = `<svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true" font-family="Poppins,system-ui,sans-serif">
+  <rect width="1200" height="400" fill="#bfe4f7"/><circle cx="330" cy="70" r="30" fill="#ffd36b"/>
+  <g fill="#fff" opacity=".9"><ellipse cx="170" cy="60" rx="62" ry="20"/><ellipse cx="208" cy="48" rx="34" ry="18"/><ellipse cx="1040" cy="56" rx="70" ry="20"/></g>
+  <rect x="420" y="36" width="640" height="284" fill="#f2d3a0"/><rect x="404" y="24" width="672" height="22" rx="6" fill="#b4573f"/>
+  ${[440, 510, 830, 900, 970].map(x => WINDOW(x, 80) + WINDOW(x, 178)).join('')}
+  <rect x="610" y="150" width="152" height="170" rx="8" fill="#6b4a3a"/><path d="M686 150v170" stroke="#3f2a20" stroke-width="4"/>
+  <rect x="556" y="66" width="188" height="72" rx="10" fill="#1e3a8a"/><g fill="#fff" font-size="26" font-weight="600" text-anchor="middle"><text x="650" y="96">PENSION</text><text x="650" y="126">OFFICE</text></g>
+  <rect y="316" width="1200" height="84" fill="#d8bd98"/><path d="M0 318h1200" stroke="#a9876a" stroke-width="5"/>
+  <g stroke="#c4a580" stroke-width="3"><path d="M120 320l-40 80M330 320l-20 80M870 320l20 80M1080 320l40 80"/></g>
+  ${TREE(130)}${TREE(350, .8)}${TREE(1140, .9)}
+  <g transform="translate(225 322)"><path d="M-52 -20q4-58 52-58t52 58z" fill="#2f7d4a"/><rect x="-56" y="-30" width="112" height="24" rx="8" fill="#f5b92e"/><path d="M-30 -66h34v34h-42z" fill="#bfe3f7"/><circle cx="-32" cy="0" r="13" fill="#14203f"/><circle cx="34" cy="0" r="13" fill="#14203f"/></g>
+  ${WAITING(850, '#c2413b')}${WAITING(905, '#3b64d8')}${WAITING(958, '#7c4bc4')}
+</svg>`;
+const INSIDE = `<svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true" font-family="Poppins,system-ui,sans-serif">
+  <rect width="1200" height="400" fill="#dcebe4"/><rect y="250" width="1200" height="150" fill="#b7d3c6"/>
+  <g fill="#8b6b4a"><rect x="60" y="70" width="250" height="250" rx="8"/><rect x="890" y="70" width="250" height="250" rx="8"/></g>
+  ${[0, 1, 2].map(r => [0, 1, 2, 3, 4, 5].map(i => [72, 902].map(x => `<rect x="${x + i * 38}" y="${84 + r * 78}" width="30" height="62" rx="3" fill="${['#c2413b', '#3b64d8', '#f5b92e', '#2f7d4a'][(i + r) % 4]}"/>`).join('')).join('')).join('')}
+  <rect x="564" y="56" width="170" height="52" rx="10" fill="#1e3a8a"/><text x="649" y="91" font-size="26" font-weight="600" fill="#fff" text-anchor="middle">HELP DESK</text>
+  <circle cx="355" cy="92" r="34" fill="#fff" stroke="#14203f" stroke-width="5"/><path d="M355 92V70M355 92l16 8" stroke="#14203f" stroke-width="5" stroke-linecap="round"/>
+  <rect x="590" y="128" width="150" height="112" rx="8" fill="#c99a62" stroke="#8b5e3c" stroke-width="6"/>
+  <g fill="#fff"><rect x="602" y="140" width="40" height="50" transform="rotate(-4 622 165)"/><rect x="654" y="146" width="34" height="42"/><rect x="698" y="138" width="32" height="48" transform="rotate(5 714 162)"/><rect x="622" y="198" width="52" height="30"/></g>
+  <g fill="#c2413b"><circle cx="622" cy="144" r="4"/><circle cx="671" cy="150" r="4"/><circle cx="714" cy="142" r="4"/><circle cx="648" cy="202" r="4"/></g>
+  <g transform="translate(784 252)"><path d="M-6 0q-38-34-22-72 26 20 22 72M4 0q42-30 26-68-30 18-26 68M0 0q-16-50 0-92 18 42 0 92" fill="#3f9a5c"/><path d="M-22 0h44l-6 38h-32z" fill="#b4573f"/></g>
+  <rect x="340" y="250" width="520" height="14" rx="4" fill="#8b6b4a"/><g stroke="#8fb5a5" stroke-width="4"><path d="M440 268v62M560 268v62M680 268v62M800 268v62M320 268v62M920 268v62"/></g>
+  <rect y="330" width="1200" height="70" fill="#9c7a5c"/>
+</svg>`;
+const TABLE = `<svg viewBox="0 0 460 62" preserveAspectRatio="none" aria-hidden="true"><path d="M36 16v46M424 16v46" stroke="#5a3a28" stroke-width="14"/><rect x="3" y="3" width="454" height="24" rx="8" fill="#a9754b" stroke="#14203f" stroke-width="3"/></svg>`;
+const SCENE = `<div class="yard" id="yard">${STREET}<div class="person" id="person">${FACE(HELPER, 'kind', 'wave', '')}${TORSO(HELPER)}<b>Helper</b></div><div class="table">${TABLE}</div><div class="table"><div class="pile" id="pile"></div></div><span class="papers" id="papers"></span></div><div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* Eleven papers: [left %, from the bottom px, tilt]. The last ones lie highest. */
+const PAPERS = [['Form 1-A', 1, 6, -7], ['Form 4', 25, 2, 4], ['Affidavit', 49, 8, -3], ['Witness 1', 72, 3, 8], ['Witness 2', 9, 36, 5], ['Gazette notice', 35, 40, -6], ['Notary stamp', 62, 34, 4], ['Annexure B', 2, 70, -9], ['Indemnity bond', 70, 68, 7], ['Form 7', 24, 78, 3], ['Form 16', 50, 76, -5]];
+const sheet = ([name, left, up, tilt]) => `<div class="sheet1" style="left:${left}%;bottom:${up}px;rotate:${tilt}deg">${name}</div>`;
+
+/* The reveal: the same papers, sorted. */
+const PAPER = (x, y, w, h, text, tilt = 0, fill = '#fff') => `<g transform="rotate(${tilt} ${x + w / 2} ${y + h / 2})">${BOX(x, y, w, h, fill, 8, 'stroke="#14203f" stroke-width="4"')}${text ? TEXT(x + w / 2, y + h / 2 + 9, 26, text, '#14203f', MID + ' ' + SEMI) : ''}</g>`;
+const PICTURE = BOX(0, 0, 800, 600, '#24396f', 0) + '<circle cx="400" cy="260" r="300" fill="#31498a"/>' + BOX(0, 470, 800, 130, '#8a5f40', 0) + '<path d="M0 470h800" stroke="#c99a6c" stroke-width="8"/>'
+  + BOX(46, 40, 300, 52, '#dcfce7', 26) + TEXT(196, 75, 28, 'Needed: 3', '#14532d', MID + ' ' + BOLD)
+  + PAPER(60, 252, 272, 64, 'Correction form') + PAPER(60, 326, 272, 64, 'ID copy') + PAPER(60, 400, 272, 64, 'Passbook copy')
+  + BOX(440, 40, 320, 52, '#fef0d0', 26) + TEXT(600, 75, 28, 'Added to confuse: 8', '#78350f', MID + ' ' + BOLD)
+  + ['Witness 2', 'Witness 1', 'Notary stamp', 'Indemnity bond', 'Gazette notice', 'Affidavit', 'Annexure B', 'Form 16'].map((t, i) => PAPER(464, 110 + i * 45, 272, 44, t, i % 2 ? 2 : -2, i % 2 ? '#fff' : '#f3f6ff')).join('')
+  + '<g transform="rotate(-5 260 530)">' + BOX(140, 492, 240, 90, '#fffef5', 8, 'stroke="#14203f" stroke-width="4"') + TEXT(260, 526, 26, 'Blank page', '#14203f', MID + ' ' + SEMI) + '<path d="M164 564h192" stroke="#64748b" stroke-width="3" stroke-dasharray="8 6"/>' + TEXT(260, 558, 30, 'Joseph', '#1d4ed8', MID + ' font-family="cursive"') + '</g>'
+  + `<g class="bubble-art"><clipPath id="hm"><circle cx="394" cy="170" r="56"/></clipPath><g clip-path="url(#hm)">${COMIC(HELPER).replace('<svg ', '<svg x="338" y="114" width="112" height="112" ')}</g><circle cx="394" cy="170" r="56" fill="none" stroke="#fff" stroke-width="5"/></g>`
+  + PAPER(450, 500, 310, 66, 'Your originals', 3, '#fde68a');
+
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/helplessness-overwhelm/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close', 'h1', 'h2', 'h3'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as the morning goes on.',
+  hello: {title: 'One letter of your name is wrong.', text: ['You are Joseph, 68. Your pension record has your name spelt wrongly, and you have come to get it corrected.', 'This is practice. Choose what you would really do. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const el = q => x.screen.querySelector(q);
+    const say = async (mood, text, clip) => { x.mood(mood); x.$('name').textContent = 'Helper'; await x.speak(text, clip); };
+    const clerk = async text => { x.mood('kind'); x.$('name').textContent = 'Help desk clerk'; x.$('caption').textContent = text; x.say(text); x.chatter(2200); await x.wait(900); };
+    const note = text => { x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+    const pile = () => el('#pile');
+    const toDesk = async () => {
+      await x.lapse('Inside the office', 'The help desk is just past the door');
+      el('#yard').innerHTML = `${INSIDE}<div class="person" id="person">${FACE(CLERK, 'kind', 'wave', '')}${TORSO(CLERK)}<b>Help desk clerk</b></div><div class="table">${TABLE}</div><div class="table"><div class="pile" id="pile"></div></div>`;
+      await clerk('A name correction? Start with one step. Fill in this one form.');
+      pile().insertAdjacentHTML('beforeend', sheet(['Correction form', 8, 12, -3]));
+      await x.choose([['What should I attach?', 1]]);
+      await clerk('A copy of your identity proof and a copy of your passbook. Show me the originals. You keep them.');
+      pile().insertAdjacentHTML('beforeend', sheet(['ID copy', 37, 12, 2]) + sheet(['Passbook copy', 66, 12, -2]));
+      x.trick('One step at a time', 'A real desk can give you a short list. Ask for it in writing, and ask for a receipt.');
+      await x.choose([['Thank you', 1]]);
+    };
+
+    x.scene(SCENE);
+    note('You reach the gate. A friendly man at a small table waves you over.');
+    await x.wait(900);
+    await say('kind', 'Name correction, sir? Sit, sit. I help people with this every day.', 'h1');
+    let c = await x.choose([['Thank you, please help me', 1], ['I will ask inside first', 0]]);
+    if (c) log.meet = 'You sat down with him.';
+    else {
+      log.meet = 'You wanted to ask inside. He asked you to hear him first.';
+      note('He pulls out a stool. “The queue is long, sir. First hear what they will ask for.” You sit for a minute.');
+      await x.choose([['All right, tell me', 1]]);
+    }
+
+    const list = say('sure', 'You will need Form one A, Form four, an affidavit, two witnesses, a gazette notice and more. Eleven papers in all.', 'h2');
+    for (let n = 0; n < PAPERS.length; n++) {
+      await x.wait(420);
+      pile().insertAdjacentHTML('beforeend', sheet(PAPERS[n]));
+      x.$('papers').textContent = `${n + 1} ${n ? 'papers' : 'paper'}`;
+      x.pop();
+    }
+    await list;
+    await x.wait(800);
+    x.trick('Too much at once', 'A long list with hard words can make a small job feel impossible. You may start to feel you cannot do it alone.');
+    log.list = 'You watched the table disappear under paper.';
+    await x.choose([['I cannot follow all this', 1]]);
+
+    pile().insertAdjacentHTML('beforeend', '<div class="blank" id="blank">Blank page<span>Sign here</span></div>');
+    await say('kind', 'Why trouble yourself? Leave your original papers with me, and sign this blank page. I will do the rest.', 'h3');
+    x.trick('The easy way out', 'Right after the hard list comes a simple offer. It asks for your papers and your signature.');
+    c = await x.choose([['Sign, and give him everything', 'all'], ['Give papers, but do not sign', 'papers'], ['Ask, “What is the one next step?”', 'ask']]);
+
+    if (c === 'ask') {
+      x.mood('unsure');
+      note('He stops smiling for a moment. “The next step is to give me the papers, sir.” That is not an answer you can check.');
+      c = await x.choose([['Ask at the help desk inside', 'desk'], ['All right, here they are', 'papers']]);
+      if (c === 'desk') {
+        log.ask = 'You asked for one next step, and went to the help desk.';
+        await toDesk();
+        log.desk = 'You left with three papers and a plan.';
+        return 'asked';
+      }
+    }
+    if (c === 'all') {
+      el('#blank').insertAdjacentHTML('beforeend', '<i>Joseph</i>');
+      log.ask = 'You signed the blank page and gave him your originals.';
+    } else {
+      el('#blank').remove();
+      log.ask = 'You gave him your originals, and kept your signature.';
+    }
+    x.low(); x.mood('sly');
+    pile().innerHTML = ''; x.$('papers').textContent = '';
+    note(c === 'all' ? 'He slides your papers and the signed page into his bag. “Come back next month, sir.”' : 'He puts your originals in his bag. “Come back next month with your signature, sir.”');
+    x.trick('Now he holds what you need', 'Without your originals it is hard to go to anyone else.');
+    const on = await x.choose([['Go home and wait', 0], ['Stop, and ask at the help desk', 1]]);
+    if (!on) {
+      log.desk = 'You went home without your papers.';
+      note('On the bus you try to remember the eleven names. You cannot.');
+      await x.wait(900);
+      await x.choose([['See what was really going on', 1]]);
+      return 'waited';
+    }
+    note('“I will take my papers back now, please,” you say. In front of the guard, he hands them over' + (c === 'all' ? ', with the signed page.' : '.'));
+    await x.choose([['Go to the help desk', 1]]);
+    await toDesk();
+    log.desk = 'You took your papers back and asked the office itself.';
+    return 'returned';
+  },
+  reveal(how) {
+    const heads = {
+      asked: ['You asked for <em>one step.</em>', 'That one question made a large job small again.'],
+      returned: ['You stopped and <em>took your papers back.</em>', 'It is not too late to say you have changed your mind.'],
+      waited: ['It felt like <em>too much to do alone.</em>', 'There is no shame in this. A long, confusing list would tire anyone. You can still ask for your papers back.'],
+      skip: ['The list came <em>before the offer.</em>', 'This is what is hard to see when papers are piling up in front of you.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '75% 40%', zoom: 1.8,
+      spots: [
+        [46, 252, 'Only three were needed', 'Only three papers were needed. One form, and two copies. A clerk could tell you that in a minute.'],
+        [752, 110, 'The rest was there to tire you', 'The rest of the stack was there to tire you. When a job looks too big, it is easy to let someone else take it.'],
+        [134, 494, 'A blank page', 'A blank page with your name on it can be filled with anything. Never sign one, for anybody.'],
+        [764, 500, 'Your originals', 'Your original papers are yours. Once someone else holds them, it is hard to walk away.'],
+      ],
+      close: ['Ask for one next step', 'When it all feels too much, stop and ask for one next step. Ask at the office itself, and ask for it in writing.'],
+      beats: [
+        ['The kind welcome', 'Help is offered before you have asked anyone else.', 'meet'],
+        ['The long list', 'Stop him. Ask which one paper comes first.', 'list'],
+        ['The easy offer', 'Keep your originals. Never sign a blank page.', 'ask'],
+        ['The real desk', 'Ask the office what it needs. Each office has its own list.', 'desk'],
+      ],
+      stop: {asked: 3, returned: 3, waited: -1, skip: -1}[how],
+      act: {title: 'If it all feels too much', text: 'Stop, and ask for one next step. Take someone you trust with you. Senior citizens in India can also call Elderline on <a href="tel:14567" target="_top">14567</a>, from 8 am to 8 pm.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

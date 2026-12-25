@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Sunday Chair</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .dine { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #f6d9a8; --table: 98px; }
+  .dine > svg { position: absolute; left: 0; width: 100%; display: block; }
+  .dine .walls { top: 0; height: 100%; }
+  .dine .table { bottom: 0; height: var(--table); z-index: 2; }
+  .sitter { position: absolute; left: 50%; bottom: calc(var(--table) - 22px); width: 190px; height: 200px; margin-left: -95px; }
+  .chair { position: absolute; left: 0; bottom: 0; width: 190px; height: 180px; transition: transform .6s; }
+  .her { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; transition: transform .6s; animation: rise .5s both; }
+  .her .bubble { position: relative; z-index: 1; width: 118px; height: 118px; }
+  .her svg.sari { display: block; width: 150px; height: 88px; margin-top: -12px; }
+  .her b { position: absolute; bottom: 26px; z-index: 2; padding: 2px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; white-space: nowrap; }
+  .away .her { visibility: hidden; animation: none; }
+  .door .her { transform: translateX(78px); }
+  .door .chair { transform: translateX(-74px); }
+  .month { position: absolute; top: 10px; left: 10px; z-index: 3; padding: 4px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 600; }
+  .up, .down, .held { display: none; }
+  .p-up .up, .p-down .down, .p-held .held { display: inline; }
+  .buzz { animation: buzz 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes buzz { 0%, 70%, 100% { transform: none; } 76%, 88% { transform: rotate(-5deg); } 82%, 94% { transform: rotate(5deg); } }
+  .late .sun { opacity: 0; } .moon { opacity: 0; transition: opacity 1.2s; } .late .moon { opacity: 1; }
+  .said .who2 { display: block; min-height: 1.4em; font-size: .82rem; font-weight: 600; color: #1d4ed8; }
+  .said .caption { flex: none; min-height: 4.7em; margin-bottom: 8px; font-size: .95rem; overflow-wrap: break-word; }
+  .said .choices { min-height: 154px; align-content: end; }
+  .replay li.stay::before { border-color: var(--blue); background: var(--blue); }
+  @media (min-width: 700px) { .said .choices { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); min-height: 64px; } .said .caption { min-height: 2.9em; font-size: 1.05rem; } .dine { --table: 116px; } .her .bubble { width: 138px; height: 138px; } .her svg.sari { width: 180px; height: 104px; } .sitter { width: 230px; height: 240px; margin-left: -115px; } .chair { width: 230px; height: 214px; } .door .her { transform: translateX(150px); } .door .chair { transform: translateX(-60px); } }
+  @media (max-width: 699px) { .dine { --table: 88px; } .her .bubble { width: 108px; height: 108px; } .her svg.sari { width: 138px; height: 80px; } }
+  @media (max-width: 380px) { .dine { --table: 80px; } .her .bubble { width: 100px; height: 100px; } .her svg.sari { width: 122px; height: 74px; } .said .caption { font-size: .9rem; min-height: 4.6em; } .said .choices button { font-size: .85rem; padding: 7px 12px; } .said .choices { min-height: 150px; } .door .her { transform: translateX(62px); } .door .chair { transform: translateX(-62px); } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const LAKSHMI = {hair: 'long', grey: true, colour: '#33262e', skin: '#cf9066', shirt: '#b0306a', bg: '#ffd9a0', dots: '#ffc46b'};
+/* Her own head: a sari edge in place of the shirt collar, and a bindi. */
+const HER = COMIC(LAKSHMI)
+  .replace(/<path d="M80 170l20 18[^>]*\/>/, '<path d="M46 204q10-24 36-33l62 33z" fill="#f2b134" stroke="#14203f" stroke-width="5" stroke-linejoin="round"/>')
+  .replace('<path class="sweat"', '<circle cx="100" cy="74" r="5" fill="#b3122f"/><path class="sweat"');
+const HEAD = mood => `<span class="bubble small" id="wave" data-mood="${mood}" aria-hidden="true">${HER}</span>`;
+const SARI = `<svg class="sari" viewBox="0 0 150 90" aria-hidden="true"><path d="M10 90q0-84 65-84t65 84z" fill="#b0306a" stroke="#14203f" stroke-width="3"/><path d="M108 16L34 90h38l58-52q-8-14-22-22z" fill="#f2b134" stroke="#14203f" stroke-width="3" stroke-linejoin="round"/><path d="M104 30l-58 60" stroke="#8a2450" stroke-width="3" stroke-dasharray="3 7"/></svg>`;
+const CHAIR = `<svg class="chair" viewBox="0 0 190 180" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g stroke="#4a2a1c" stroke-width="4" stroke-linejoin="round"><path d="M38 180V30q0-22 57-22t57 22v150h-18V52H56v128z" fill="#a0602f"/><path d="M56 70h78v16H56zM56 118h78v16H56z" fill="#b9753c"/><path d="M84 86h22v32H84z" fill="#b9753c"/></g></svg>`;
+
+/* The dining room, 1200 wide. A narrow screen shows the middle of it. */
+const WALLS = `<svg class="walls" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect x="-600" y="-600" width="2400" height="1020" fill="#f6d9a8"/>
+  <g fill="#f0cc92">${Array.from({length: 17}, (_, i) => `<rect x="${i * 76 - 20}" y="-600" width="30" height="900"/>`).join('')}</g>
+  <rect x="-600" y="300" width="2400" height="14" fill="#8a5230"/><rect x="-600" y="314" width="2400" height="106" fill="#c98a55"/>
+  <g stroke="#6b3f26" stroke-width="5"><rect x="318" y="74" width="146" height="150" rx="10" fill="#aee0fb"/></g>
+  <circle class="sun" cx="362" cy="112" r="20" fill="#ffc24d"/><g class="moon"><rect x="321" y="77" width="140" height="144" rx="8" fill="#26356e"/><circle cx="362" cy="112" r="15" fill="#fdf0c2"/></g>
+  <path d="M321 196q40-34 76-8t64-12v45H321z" fill="#4f9a5b"/><path d="M391 74v150M318 150h146" stroke="#6b3f26" stroke-width="5"/>
+  <path d="M306 62h170" stroke="#6b3f26" stroke-width="7"/><path d="M310 64h36q-6 90-36 160zM472 64h-36q6 90 36 160z" fill="#d9574a"/>
+  <path d="M600-600V40" stroke="#5a3a30" stroke-width="4"/><path d="M560 70q40-52 80 0z" fill="#2d8a7a" stroke="#14203f" stroke-width="3"/><ellipse cx="600" cy="74" rx="18" ry="7" fill="#fff3b8"/>
+  <g stroke="#14203f" stroke-width="3"><rect x="732" y="84" width="108" height="86" rx="6" fill="#fff"/></g>
+  <g fill="#475a8c"><circle cx="762" cy="122" r="12"/><path d="M742 158q0-24 20-24t20 24z"/><circle cx="808" cy="122" r="12"/><path d="M788 158q0-24 20-24t20 24z"/></g><circle cx="785" cy="132" r="10" fill="#b0306a"/><path d="M770 160q0-22 15-22t15 22z" fill="#b0306a"/>
+  <g stroke="#14203f" stroke-width="3"><circle cx="905" cy="110" r="34" fill="#fff"/><path d="M905 90v20l15 9" fill="none"/></g>
+  <path d="M252 318h60l-8 66h-44z" fill="#c25a3a" stroke="#14203f" stroke-width="3"/><g fill="#2f8a4e"><ellipse cx="282" cy="286" rx="14" ry="36"/><ellipse cx="258" cy="298" rx="12" ry="28" transform="rotate(-34 258 298)"/><ellipse cx="306" cy="298" rx="12" ry="28" transform="rotate(34 306 298)"/></g>
+  <path d="M884 250h140v134H884z" fill="#9c5f36" stroke="#14203f" stroke-width="3"/><path d="M954 250v134M938 312h-8M970 312h8" stroke="#14203f" stroke-width="3"/><path d="M924 250q-2-34 30-34t30 34z" fill="#dfe7f5" stroke="#14203f" stroke-width="3"/>
+</svg>`;
+
+/* The front of the table, with the food and her phone. */
+const PLATE = x => `<ellipse cx="${x}" cy="46" rx="62" ry="21" fill="#fff" stroke="#14203f" stroke-width="3"/><ellipse cx="${x}" cy="44" rx="40" ry="11" fill="#f3f6ff" stroke="#c9d2ea" stroke-width="2"/>`;
+const TABLE = `<svg class="table" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  <rect x="-600" y="10" width="2400" height="200" fill="#8a4f2a"/><rect x="-600" y="10" width="2400" height="70" fill="#fff0d2"/><path d="M-600 80h2400" stroke="#14203f" stroke-width="3"/><path d="M-600 68h2400" stroke="#d9574a" stroke-width="7"/>
+  ${PLATE(470)}${PLATE(730)}${PLATE(250)}${PLATE(950)}
+  <ellipse cx="470" cy="43" rx="30" ry="9" fill="#f5c93f"/><ellipse cx="730" cy="43" rx="30" ry="9" fill="#e8823a"/>
+  <path d="M548 24h60q-4 36-30 36t-30-36z" fill="#2d8a7a" stroke="#14203f" stroke-width="3"/>
+  <g class="up"><g class="buzz"><rect x="622" y="22" width="34" height="54" rx="7" fill="#0b1220"/><rect x="626" y="28" width="26" height="40" rx="3" fill="#bfe3f7"/><circle cx="655" cy="24" r="9" fill="#e5484d"/></g></g>
+  <g class="down"><rect x="618" y="36" width="54" height="32" rx="7" fill="#35415f" stroke="#14203f" stroke-width="3"/><circle cx="630" cy="46" r="4" fill="#9fb0d8"/></g>
+  <g class="held"><g class="buzz"><rect x="612" y="4" width="36" height="58" rx="7" fill="#0b1220"/><rect x="616" y="10" width="28" height="44" rx="3" fill="#bfe3f7"/><ellipse cx="630" cy="62" rx="24" ry="13" fill="#cf9066" stroke="#14203f" stroke-width="3"/></g></g>
+</svg>`;
+
+const SCENE = `<div class="dine" id="dine">${WALLS}<span class="month" id="month"></span><div class="sitter">${CHAIR}<div class="her">${HEAD('kind')}${SARI}<b>Lakshmi aunty</b></div></div>${TABLE}</div><div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the lunch table, her empty chair, and his words under the plates. */
+const SLIP = (x, one, two, tilt) => `<g transform="rotate(${tilt} ${x} 470)">${BOX(x - 118, 388, 236, 140, '#fff6c9', 8, 'stroke="#14203f" stroke-width="3"')}${TEXT(x, 468, 30, one, '#111827', MID + ' ' + SEMI)}${TEXT(x, 506, 30, two, '#111827', MID + ' ' + SEMI)}</g>`;
+const DISH = x => `<ellipse cx="${x}" cy="390" rx="108" ry="40" fill="#fff" stroke="#14203f" stroke-width="4"/><ellipse cx="${x}" cy="386" rx="70" ry="22" fill="#eef2fc" stroke="#c9d2ea" stroke-width="3"/>`;
+const PICTURE = BOX(0, 0, 800, 600, '#3d2a52', 0)
+  + '<circle cx="400" cy="170" r="220" fill="#56396b"/>'
+  + '<g stroke="#3a1f14" stroke-width="5" stroke-linejoin="round"><path d="M310 340V92q0-40 90-40t90 40v248h-30V126H340v214z" fill="#b06a34"/><path d="M340 160h120v28H340zM340 236h120v28H340z" fill="#c9823f"/><path d="M386 188h28v48h-28z" fill="#c9823f"/></g>'
+  + BOX(290, 6, 220, 40, '#fff', 20) + TEXT(400, 35, 26, 'Her chair', '#111827', MID + ' ' + SEMI)
+  + BOX(0, 300, 800, 300, '#9a5a2e', 0) + BOX(0, 300, 800, 252, '#f7e2ba', 0) + '<path d="M0 552h800" stroke="#d9574a" stroke-width="12"/>'
+  /* The plant she was so happy about */
+  + '<path d="M82 252h96l-14 84h-68z" fill="#c25a3a" stroke="#14203f" stroke-width="4"/><g fill="#3fa862" stroke="#14203f" stroke-width="3"><ellipse cx="130" cy="190" rx="22" ry="60"/><ellipse cx="90" cy="218" rx="19" ry="46" transform="rotate(-36 90 218)"/><ellipse cx="170" cy="218" rx="19" ry="46" transform="rotate(36 170 218)"/></g>'
+  + BOX(40, 92, 180, 40, '#fff', 20) + TEXT(130, 121, 26, 'New joy', '#14532d', MID + ' ' + SEMI)
+  + `<g class="bubble-art"><clipPath id="her"><circle cx="678" cy="140" r="78"/></clipPath><g clip-path="url(#her)">${HER.replace('<svg ', '<svg x="600" y="62" width="156" height="156" ')}</g><circle cx="678" cy="140" r="78" fill="none" stroke="#fff" stroke-width="6"/></g>`
+  + BOX(596, 228, 164, 40, '#fff', 20) + TEXT(678, 257, 26, 'Lakshmi', '#111827', MID + ' ' + SEMI)
+  + SLIP(140, 'Keep us', 'private', -4) + SLIP(400, 'They will be', 'jealous', 0) + SLIP(660, 'Sundays', 'are ours', 4)
+  + DISH(140) + DISH(400) + DISH(660)
+  + '<rect x="512" y="312" width="70" height="40" rx="9" fill="#35415f" stroke="#14203f" stroke-width="4" transform="rotate(-8 547 332)"/>';
+
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/romance-emotional-manipulation/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>At the table</b>A short note will appear here after each lunch.',
+  hello: {title: 'Sunday lunch, with your aunt.', text: ['Lakshmi aunty has been alone since her husband died. Lately she seems happy. You are her niece, at four family lunches.', 'Choose what you would say. There is no score. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const el = q => x.screen.querySelector(q);
+    const room = (month, cls) => { el('#month').textContent = month; el('#dine').className = 'dine ' + cls; };
+    const she = async (mood, text) => { x.mood(mood); x.$('name').textContent = 'Lakshmi aunty'; await x.speak(text); };
+    const note = text => { x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+    const you = text => { x.$('name').textContent = 'You'; x.$('caption').textContent = text; x.say('You: ' + text); };
+    /* options: [what you say, her mood, her answer, what the replay remembers] */
+    const reply = async (key, options) => {
+      const i = await x.choose(options.map((o, n) => [o[0], n]));
+      const [words, mood, answer, kept] = options[i];
+      log[key] = kept;
+      you(words);
+      await x.wait(1300);
+      await she(mood, answer);
+      return i;
+    };
+    const on = async label => x.choose([[label, 1]]);
+
+    x.scene(SCENE);
+    room('June', 'p-up');
+    note('Sunday lunch. Aunty is the first to arrive, with a box of lemon rice.');
+    await x.wait(1500);
+    await she('kind', 'My curry leaf plant has new leaves! A man called Daniel, from my gardening group, told me what to do.');
+    await reply('l1', [
+      ['Ooh, Aunty has a boyfriend!', 'unsure', 'Chee, stop it. He is only a friend.', 'You teased her.'],
+      ['You seem happy. What do you two talk about?', 'kind', 'Plants. And your uncle. It is so long since anyone asked about him.', 'You asked her gently.'],
+      ['You do not even know him. Be careful!', 'push', 'I am fifty-eight, not five. Eat your food.', 'You warned her sharply.'],
+    ]);
+    x.trick('A real happiness', 'Someone listens to her. Feeling happy about that is not foolish.');
+    await on('Next Sunday, a month on');
+
+    await x.lapse('July', 'She arrives late. Her phone stays face down.');
+    room('July', 'p-down');
+    await she('unsure', 'Daniel says good morning at six, every day. He says we should keep our talks private.');
+    await reply('l2', [
+      ['Why is it a secret? That is very fishy.', 'push', 'He told me you would say that.', 'You called it fishy.'],
+      ['Show us his photo! Is he handsome?', 'unsure', 'No. You will only laugh.', 'You joked about his photo.'],
+      ['I am glad you have company. Have you seen him on video?', 'unsure', 'Not yet. His camera is not working.', 'You asked about him calmly.'],
+    ]);
+    x.trick('A small secret', 'She is being asked to keep him away from the people who know her.');
+    await on('A month on');
+
+    await x.lapse('August', 'She has hardly touched her food.');
+    room('August', 'p-held late');
+    await she('push', 'I cannot come next Sunday. Daniel likes to talk then. He says you will all be jealous.');
+    await reply('l3', [
+      ['We miss you. Come for one hour. Tell us only what you like.', 'unsure', 'You do not sound jealous.', 'You told her she was missed.'],
+      ['He is cheating you. Anyone can see it.', 'push', 'So he was right. You are jealous.', 'You said he was cheating her.'],
+      ['Has Daniel learnt to make lemon rice too?', 'sad', 'Always a joke with you.', 'You joked about losing your Sunday.'],
+    ]);
+    x.trick('Your worry, renamed', 'He has told her what your concern will mean before you say it.');
+    await on('Two months on');
+
+    await x.lapse('October', 'Her chair has been empty for weeks.');
+    room('October', 'away p-down');
+    note('Lunch is served. Her chair is empty.');
+    await x.wait(1400);
+    room('October', 'door p-down');
+    await she('sad', 'I only came to return your box. I cannot stay.');
+    const last = await reply('l4', [
+      ['So Daniel let you out today?', 'sad', 'I should go.', 'You joked as she stood at the door.'],
+      ['Have you sent him money? Tell me the truth!', 'push', 'I am leaving.', 'You demanded the truth.'],
+      ['Your chair is still here. One cup of tea, and no questions.', 'unsure', 'Only one cup.', 'You kept her chair, with no questions.'],
+    ]);
+    x.trick('Far from everyone', 'The fewer people she sees, the fewer can ask her anything.');
+
+    if (last === 2) {
+      await on('Pour the tea');
+      room('October', 'p-down');
+      await x.wait(700);
+      await she('sad', 'Daniel has started talking about a money problem. I did not know whom to tell.');
+      log.back = 'She sat down and began to talk.';
+      await on('See what was really going on');
+      return 'sat';
+    }
+    await x.wait(600);
+    room('That evening', 'away late p-down');
+    note('She has gone home. It is not too late. What will you send her?');
+    const i = await x.choose([['I am sorry. Your chair is here every Sunday.', 0], ['May I come on Saturday and see your plant?', 1]]);
+    you(i ? 'May I come on Saturday and see your plant?' : 'I am sorry. Your chair is here every Sunday.');
+    await x.wait(1800);
+    room('That night', 'late p-down');
+    await she('unsure', i ? 'Saturday. Come in the morning.' : 'I have been missing it too.');
+    log.back = 'You sent a kind message, and she answered.';
+    await on('See what was really going on');
+    return 'later';
+  },
+  reveal(how) {
+    const heads = {
+      sat: ['She sat down, and <em>began to talk.</em>', 'One quiet cup of tea can do what an argument cannot.'],
+      later: ['She left, and you <em>still reached out.</em>', 'A sharp word or a joke can be mended. Families say these things when they are worried.'],
+      skip: ['First she was happy. <em>Then she was far away.</em>', 'This is hard to see from across a lunch table.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 25%', zoom: 1.8,
+      spots: [
+        [196, 176, 'The joy was real', 'He gave her attention when she was lonely. Mocking that joy can push her towards him.'],
+        [60, 388, 'A secret comes first', '“Keep us private” means nobody else hears what he says, or questions it.'],
+        [500, 388, 'Your worry is explained away', 'Once she expects jealousy, a warning from you sounds like proof that he was right.'],
+        [318, 290, 'The chair can be filled again', 'He asked for her Sundays. A seat kept without questions gives her a way back.'],
+      ],
+      close: ['Keep the chair', 'Stay close, ask gently, and let her know she can come back without being laughed at.'],
+      beats: [
+        ['June: new happiness', 'Someone listens to her. Share the joy, and ask about him.', 'l1'],
+        ['July: a secret', 'A request to keep things private is worth noticing.', 'l2'],
+        ['August: “they are jealous”', 'Show that you miss her. An argument can feed his story.', 'l3'],
+        ['October: the empty chair', 'Offer company first. Questions can wait.', 'l4'],
+        ['The way back', 'A kind message can be sent after any bad lunch.', 'back'],
+      ],
+      stop: how === 'skip' ? -1 : 5,
+      act: {title: 'If someone you love is drifting', text: 'Invite them without conditions. If money has gone, call <a href="tel:1930" target="_top">1930</a> with them. If either of you feels low, Tele-MANAS is free at <a href="tel:14416" target="_top">14416</a>.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

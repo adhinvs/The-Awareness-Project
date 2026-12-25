@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Pen Drive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .lab, .desk { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #f4ddb4; }
+  .lab > svg, .desk > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .think { position: absolute; z-index: 2; top: 8px; left: 8px; right: 8px; margin: 0 auto; width: fit-content; max-width: calc(100% - 16px); padding: 6px 16px; border-radius: 999px; background: #fff; border: 3px solid #14203f; color: #14203f; font-size: .9rem; font-weight: 600; text-align: center; animation: tug 1.4s ease-in-out infinite alternate; }
+  .think:empty { display: none; }
+  @keyframes tug { from { transform: translateY(0) } to { transform: translateY(4px) scale(1.04) } }
+  .drive { animation: rise .6s both; }
+  .glow { transform-box: fill-box; transform-origin: center; animation: glow 1.2s ease-in-out infinite alternate; }
+  @keyframes glow { from { opacity: .15 } to { opacity: .8 } }
+  .scr, .stuck { display: none; }
+  .lab[data-screen=idle] .idle, .lab[data-screen=folder] .folder, .lab[data-screen=fail] .fail { display: inline; }
+  .lab.plugged .drive { display: none; }
+  .lab.plugged .stuck { display: inline; animation: rise .4s both; }
+  .asked .head2 { transform-box: fill-box; transform-origin: 50% 100%; animation: shake .45s ease-in-out 6 alternate; }
+  @keyframes shake { from { transform: rotate(-13deg) } to { transform: rotate(13deg) } }
+  .type { animation: type .5s ease-in-out infinite alternate; }
+  @keyframes type { to { transform: translateY(3px) } }
+  .desk .person { position: absolute; left: 50%; translate: -50% 0; bottom: 22%; display: flex; flex-direction: column; align-items: center; animation: rise .5s both; }
+  .desk .person .bubble { position: relative; z-index: 1; width: 124px; height: 124px; }
+  .desk .torso { display: block; width: 150px; height: 70px; margin-top: -12px; }
+  .desk .person b { position: absolute; bottom: 6px; z-index: 2; padding: 2px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; white-space: nowrap; }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; }
+  .said .caption { flex: none; min-height: 4.6em; margin-bottom: 8px; font-size: .95rem; overflow-wrap: break-word; }
+  .said .choices { min-height: 154px; align-content: end; }
+  @media (min-width: 620px) { .desk .person .bubble { width: 158px; height: 158px; } .desk .torso { width: 188px; height: 88px; } .said .choices { grid-auto-flow: column; grid-auto-columns: 1fr; min-height: 60px; } .said .caption { min-height: 2.8em; font-size: 1.05rem; } }
+  @media (max-width: 380px) { .said .caption { font-size: .9rem; } .said .choices button { font-size: .85rem; } .desk .person .bubble { width: 104px; height: 104px; } .desk .torso { width: 126px; height: 58px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const AIDE = {hair: 'long', glasses: true, colour: '#33211c', skin: '#c68a5d', shirt: '#7a4bb0', bg: '#a7ecd2', dots: '#7fdcba'};
+const INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round"';
+
+/* A classmate behind a screen, facing you. */
+const MATE = (x, shirt, hair, skin) => `<g transform="translate(${x} 0)">
+  <path d="M-34 232q0-52 34-52t34 52z" fill="${shirt}" ${INK}/>
+  <g class="head2"><circle cy="162" r="21" fill="${skin}" ${INK}/><path d="M-22 160q0-26 22-26t22 26q-8-13-22-13t-22 13z" fill="${hair}" ${INK}/>
+  <circle cx="-7" cy="163" r="2.6" fill="#14203f"/><circle cx="7" cy="163" r="2.6" fill="#14203f"/><path d="M-6 173q6 4 12 0" fill="none" ${INK}/></g>
+  <rect x="-34" y="190" width="68" height="42" rx="5" fill="#46557e" ${INK}/><rect class="type" x="-18" y="228" width="36" height="6" rx="3" fill="${skin}"/></g>`;
+const WINDOW = x => `<g transform="translate(${x} 34)"><rect width="190" height="112" rx="8" fill="#9fd4f7" stroke="#8a5a2b" stroke-width="8"/><circle cx="146" cy="30" r="15" fill="#ffc24d"/><path d="M4 108q40-52 86-22t96-26v48z" fill="#6fbf73"/><path d="M95 0v112M0 56h190" stroke="#8a5a2b" stroke-width="5"/></g>`;
+const TOWER = (x, c) => `<rect x="${x}" y="54" width="86" height="72" rx="6" fill="#fff" ${INK}/><rect x="${x + 12}" y="68" width="62" height="8" rx="4" fill="${c}"/><rect x="${x + 12}" y="86" width="46" height="8" rx="4" fill="#c9d2ea"/><rect x="${x + 12}" y="104" width="54" height="8" rx="4" fill="#c9d2ea"/>`;
+const PENDRIVE = (x, y) => `<g transform="translate(${x} ${y})"><rect x="40" y="6" width="18" height="18" rx="2" fill="#cfd6e8" ${INK}/><rect width="44" height="30" rx="7" fill="#d9482b" ${INK}/><circle cx="10" cy="15" r="4" fill="#fff"/></g>`;
+const LAB = `<div class="lab" id="lab" data-screen="idle"><svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true" font-family="Poppins,system-ui,sans-serif">
+  <rect x="-300" y="-500" width="1800" height="730" fill="#f4ddb4"/><rect x="-300" y="228" width="1800" height="130" fill="#b9845a"/>
+  <path d="M-300 228h1800" stroke="#8a5a2b" stroke-width="5"/>
+  ${WINDOW(90)}${WINDOW(920)}${TOWER(325, '#3b64d8')}${TOWER(790, '#d9482b')}
+  <rect x="480" y="34" width="240" height="96" rx="8" fill="#fff" stroke="#6d7690" stroke-width="6"/><path d="M506 62h110M506 82h170M506 102h80" stroke="#9aa6c6" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="765" cy="30" r="17" fill="#fff" ${INK}/><path d="M765 20v10l8 5" fill="none" ${INK}/>
+  ${MATE(190, '#e08a2e', '#2a1d18', '#c98c5e')}${MATE(478, '#1d7a6b', '#14101a', '#b97a50')}${MATE(722, '#c2413b', '#3a2418', '#e0a676')}${MATE(1010, '#3f4fb0', '#1d1713', '#c98c5e')}
+  <path d="M-300 232h560v16h-560zM940 232h560v16H940zM410 232h380v12H410z" fill="#8b6b4a"/>
+  <rect x="-300" y="262" width="1800" height="96" fill="#d9a869"/><path d="M-300 262h1800" ${INK}/>
+  <rect x="520" y="130" width="160" height="108" rx="10" fill="#222d4f" ${INK}/><path d="M588 238h24l6 30h-36z" fill="#46557e" ${INK}/><rect x="562" y="264" width="76" height="9" rx="4" fill="#46557e" ${INK}/>
+  <svg x="528" y="138" width="144" height="92" viewBox="0 0 144 92">
+    <g class="scr idle"><rect width="144" height="92" fill="#4a7de8"/><g fill="#fff" opacity=".85"><rect x="12" y="12" width="18" height="18" rx="4"/><rect x="12" y="38" width="18" height="18" rx="4"/><rect x="40" y="12" width="18" height="18" rx="4"/></g><rect y="80" width="144" height="12" fill="#1d3fb8"/></g>
+    <g class="scr folder"><rect width="144" height="92" fill="#fff"/><rect width="144" height="16" fill="#cfd8f5"/><path d="M54 24h26l12 12v30H54z" fill="#dbe6fd" ${INK}/><text x="72" y="86" font-size="17" font-weight="600" text-anchor="middle" fill="#14203f">shortlist</text></g>
+    <g class="scr fail"><rect width="144" height="92" fill="#fff"/><circle cx="72" cy="32" r="17" fill="#fde68a" ${INK}/><path d="M72 23v11M72 40v1" ${INK}/><text x="72" y="76" font-size="17" font-weight="600" text-anchor="middle" fill="#14203f">Cannot open</text></g>
+  </svg>
+  <rect x="545" y="276" width="110" height="9" rx="4" fill="#eef1fb" ${INK}/>
+  <g class="drive" id="drive" style="display:none"><ellipse class="glow" cx="490" cy="309" rx="50" ry="28" fill="#ffe08a"/>
+    <path d="M492 310q22 22 46 0" fill="none" ${INK}/>${PENDRIVE(462, 295)}
+    <rect x="534" y="286" width="206" height="50" rx="8" fill="#fff" ${INK}/><circle cx="544" cy="311" r="3.5" fill="#14203f"/>
+    <text x="641" y="307" font-size="19" font-weight="600" text-anchor="middle" fill="#14203f">Placement shortlist</text>
+    <text x="641" y="328" font-size="17" font-weight="700" text-anchor="middle" fill="#b42318">DO NOT SHARE</text></g>
+  <g class="stuck">${PENDRIVE(682, 190).replace('translate(682 190)', 'translate(716 190) scale(-1 1)')}<path d="M710 205q18 14 6 32" fill="none" ${INK}/><rect x="694" y="236" width="44" height="26" rx="5" fill="#fff" ${INK}/><path d="M702 245h28M702 253h18" stroke="#b42318" stroke-width="3"/></g>
+</svg><div class="think" id="think"></div></div>`;
+
+const DESK = `<div class="desk" id="desk"><svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect x="-300" y="-500" width="1800" height="900" fill="#cfe0f7"/>
+  ${[180, 330, 780, 930].map((x, i) => `<g transform="translate(${x} 60)"><rect width="110" height="190" rx="6" fill="#8b6b4a" ${INK}/>${[0, 1, 2].map(r => `<rect x="12" y="${14 + r * 58}" width="86" height="42" fill="#f6e3bf"/><path d="M20 ${22 + r * 58}v34M36 ${18 + r * 58}v38M54 ${24 + r * 58}v32M72 ${20 + r * 58}l12 36" stroke="${['#c2413b', '#1d7a6b', '#3f4fb0'][(r + i) % 3]}" stroke-width="10"/>`).join('')}</g>`).join('')}
+  <rect x="520" y="14" width="160" height="30" rx="8" fill="#14203f"/><text x="600" y="36" font-family="Poppins,system-ui,sans-serif" font-size="20" font-weight="600" text-anchor="middle" fill="#fff">Lab desk</text>
+  <rect x="-300" y="262" width="1800" height="100" fill="#d9a869"/><path d="M-300 262h1800" ${INK}/><path d="M-300 282h1800" stroke="#b9845a" stroke-width="8"/>
+  ${PENDRIVE(478, 292)}
+</svg><div class="person">${FACE(AIDE, 'kind', 'wave', '')}<svg class="torso" viewBox="0 0 150 70" aria-hidden="true"><path d="M14 72q0-68 61-68t61 68z" fill="${AIDE.shirt}" ${INK}/><path d="M56 7l19 18 19-18" fill="none" ${INK}/></svg><b>Lab assistant</b></div></div>`;
+const FOOT = '<div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>';
+
+/* The reveal: the lab from above, with a drive under many desks. */
+const CELL = (c, r, label, yours) => {
+  const x = 134 + c * 266, y = 14 + r * 232;
+  return `<circle cx="${x}" cy="${y + 34}" r="30" fill="${['#2a1d18', '#14101a', '#3a2418'][(c + r) % 3]}" ${INK}/>`
+    + BOX(x - 96, y + 52, 192, 90, '#d9a869', 10, INK) + BOX(x - 46, y + 74, 92, 16, '#222d4f', 5) + BOX(x - 36, y + 102, 72, 20, '#eef1fb', 5, INK)
+    + `<path d="M${x} ${y + 160}v18" ${INK}/>` + PENDRIVE(x - 28, y + 132)
+    + BOX(x - 110, y + 170, 220, 46, yours ? '#ffd65c' : '#fff', 12, INK) + TEXT(x, y + 202, 25, label, '#14203f', MID + ' ' + SEMI);
+};
+const PICTURE = BOX(0, 0, 800, 600, '#e8d2ab', 0)
+  + '<path d="M0 118h800M0 236h800M0 354h800M0 472h800M160 0v600M320 0v600M480 0v600M640 0v600" stroke="#d8bd90" stroke-width="3" fill="none"/>'
+  + CELL(0, 0, 'Exam answers') + CELL(1, 0, 'Shortlist', 1) + CELL(2, 0, 'Salary list')
+  + CELL(0, 1, 'My photos') + CELL(1, 1, 'Private') + CELL(2, 1, 'Results')
+  + BOX(0, 478, 800, 122, '#35498d', 0) + BOX(30, 530, 740, 70, '#b9845a', 12, INK)
+  + `<g class="bubble-art"><clipPath id="aide"><circle cx="112" cy="536" r="52"/></clipPath><g clip-path="url(#aide)">${COMIC(AIDE).replace('<svg ', '<svg x="60" y="484" width="104" height="104" ')}</g><circle cx="112" cy="536" r="52" fill="none" stroke="#fff" stroke-width="5"/></g>`
+  + TEXT(310, 516, 28, 'Lab desk', '#fff', MID + ' ' + SEMI)
+  + BOX(420, 542, 320, 46, '#fff', 23) + TEXT(580, 574, 27, 'No list on any', '#b42318', MID + ' ' + SEMI);
+
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/curiosity-information-gap/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as you decide.',
+  hello: {title: 'You are in the college computer lab.', text: ['You are a final-year student, and placements are close. Something is lying beside your keyboard.', 'Choose what you would really do. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const el = q => x.screen.querySelector(q);
+    const note = text => { x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+    const think = text => { const t = el('#think'); if (t) t.textContent = text; };
+    const show = state => el('#lab').dataset.screen = state;
+    const say = async (mood, text) => { x.mood(mood); x.$('name').textContent = 'Lab assistant'; x.chatter(text.split(' ').length * 150); await x.speak(text); };
+    const end = async how => { await x.choose([['See what was really going on', 1]]); return how; };
+
+    x.scene(LAB + FOOT);
+    note('A quiet afternoon in the lab. You sit down to work.');
+    await x.wait(1400);
+    el('#drive').style.display = '';
+    x.blip();
+    note('A pen drive lies by your keyboard. Its tag says: Placement shortlist, do not share.');
+    think('Is my name on it?');
+    log.label = 'You read the tag.';
+    x.trick('A line with a hole in it', 'The tag says there is a list. It leaves out who is on it.');
+    let c = await x.choose([['Plug it in, just to look', 'plug'], ['Ask around: whose is this?', 'ask'], ['Take it to the lab desk', 'desk']]);
+    if (c === 'ask') {
+      el('#lab').classList.add('asked');
+      think('Whose is it, then?');
+      note('You hold it up and ask. Heads shake. Nobody says it is theirs.');
+      log.why = 'You asked around first. Nobody claimed it.';
+      x.trick('Still unanswered', 'Nobody knows, so the question stays. Finding the owner can feel like a good reason to look.');
+      await x.wait(900);
+      c = await x.choose([['Plug it in to find the owner', 'plug'], ['Take it to the lab desk', 'desk']]);
+    }
+    const plugged = c === 'plug';
+    if (plugged) {
+      log.why = log.why ? 'You asked around, then looked for the owner yourself.' : 'You wanted to see what was on it.';
+      log.plug = 'You plugged it in.';
+      el('#lab').classList.add('plugged');
+      show('folder'); x.low();
+      think('');
+      note('A folder opens. Inside is one file, called shortlist.');
+      x.trick('The step that can do harm', 'A drive you know nothing about can harm a computer once it is plugged in. You may see no sign.');
+      c = await x.choose([['Open the file', 'open'], ['Stop, and tell the lab desk', 'desk']]);
+      if (c === 'open') {
+        show('fail');
+        note('You click. The file cannot be opened. There is still no list.');
+        think('Was that it?');
+        c = await x.choose([['Tell the lab desk what I did', 'desk'], ['Pull it out and say nothing', 'quiet']]);
+        if (c === 'quiet') {
+          el('#lab').classList.remove('plugged'); show('idle'); think('');
+          log.desk = 'You pulled it out and did not mention it.';
+          note('The screen looks normal. You cannot tell whether anything happened. Someone else will use this computer next.');
+          x.trick('A quiet screen proves nothing', 'It is still worth telling the lab desk, even later.');
+          await x.wait(900);
+          return end('quiet');
+        }
+      }
+    } else {
+      log.why = log.why || 'You did not stop to look for yourself.';
+      log.plug = 'You kept it out of your computer.';
+    }
+
+    await x.lapse('At the lab desk', 'You put the drive on the counter', 1300);
+    x.scene(DESK + FOOT);
+    if (plugged) {
+      log.desk = 'You told the lab desk that you had plugged it in.';
+      x.trick('Speaking up early', 'The sooner someone knows, the sooner the computer can be checked.');
+      await say('kind', 'Thank you for telling me. Please do not use that computer again. I will call our IT team.');
+      await say('kind', 'Did you type a password on it? If you did, change it from another device.');
+    } else {
+      log.desk = 'You handed it to the lab desk, unopened.';
+      x.trick('The question can wait', 'You can still wonder. You just do not have to answer it with this drive.');
+      await say('kind', 'Good, you did not plug it in. I will note where you found it and give it to our IT team.');
+    }
+    c = await x.choose([['But am I on the shortlist?', 1], ['Thank you. I will go now', 0]]);
+    if (c) await say('kind', 'A real shortlist comes from the placement office. Check their notice, or go and ask them.');
+    else await say('kind', 'Thank you. I will take it from here.');
+    return end(plugged ? 'told' : 'handed');
+  },
+  reveal(how) {
+    const heads = {
+      handed: ['You passed it on <em>without looking.</em>', 'That is hard to do when your own name might be inside.'],
+      told: ['You looked, then <em>you spoke up.</em>', 'Telling someone quickly is the right thing to do after plugging it in.'],
+      quiet: ['You wanted <em>to know.</em>', 'There is no shame in this. It is a very human wish, and you can still tell the lab desk.'],
+      skip: ['The tag raised a question <em>and hid the answer.</em>', 'This gap between what you know and what you want to know is what pulls.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 32%', zoom: 2.2,
+      spots: [
+        [474, 156, 'A question with no answer', 'The tag told you just enough. The only way to learn the rest seemed to be the drive.'],
+        [208, 388, 'Any tag can do it', 'Exams, photos, salaries. In our story, not one of these drives holds a list.'],
+        [716, 100, 'The computer is the risk', 'Holding a drive does nothing to a computer. Plugging it in can, even when you only mean to find the owner.'],
+        [236, 548, 'There is a safer way', 'The lab desk can pass it to people who check it safely. Placement news comes from the placement office.'],
+      ],
+      close: ['Let the question wait', 'You can be curious and still not plug it in. Hand it over, and get your answer from the official source.'],
+      beats: [
+        ['The tag', 'It said enough to make you want the rest.', 'label'],
+        ['The reason to look', 'To check your name, or to find the owner. Both feel fair.', 'why'],
+        ['The computer', 'Plugging in is the step that can do harm.', 'plug'],
+        ['The lab desk', 'Hand it over. If you plugged it in, say so at once.', 'desk'],
+      ],
+      stop: {handed: 3, told: 3, quiet: -1, skip: -1}[how],
+      act: {title: 'If you find a pen drive', text: 'Do not plug it into any computer or phone. Hand it to a lab desk, office or IT team. If you have already plugged it in, tell them at once.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

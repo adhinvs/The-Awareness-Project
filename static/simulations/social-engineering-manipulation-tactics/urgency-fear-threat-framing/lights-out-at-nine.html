@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lights Out at Nine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .room2 { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #e9a866; }
+  .room2 > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #dark { transition: transform 1.6s ease-in-out; }
+  #dark.slow { transition-duration: 6s; }
+  #door2 { opacity: 0; transition: opacity .5s; } .knock #door2 { opacity: 1; } .knock #door1 { opacity: 0; }
+  .pen { animation: write .9s ease-in-out infinite alternate; } @keyframes write { to { transform: translateX(7px) } }
+  .clock { position: absolute; left: 8px; top: 8px; z-index: 2; padding: 3px 14px; border-radius: 999px; background: #0b1433; color: #fde68a; border: 2px solid #fde68a; font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .pane { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2; max-height: calc(100% - 52px); overflow-y: auto; padding: 10px 12px; border-radius: 14px; background: #fff; color: #111827; font-size: .86rem; line-height: 1.45; box-shadow: 0 8px 26px rgba(0,0,0,.45); animation: rise .35s both; overflow-wrap: break-word; }
+  .pane:empty { display: none; }
+  .pane b { display: block; font-weight: 600; }
+  .paper { background: #fffbe8; border-top: 6px solid #b42318; }
+  .paper .head { color: #b42318; font-weight: 700; font-size: 1rem; }
+  .paper mark, .paper ul { color: inherit; }
+  .paper mark { background: #fde68a; }
+  .paper ul { padding-left: 18px; margin-top: 4px; }
+  .who2 { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .who2 .bubble.small { width: 58px; height: 58px; }
+  .who2 small { display: block; font-size: .8rem; color: #4b5563; }
+  .pane .caption { min-height: 3em; font-size: .92rem; }
+  .stamp { display: inline-block; border: 3px solid #15803d; color: #15803d; border-radius: 8px; padding: 0 10px; font-weight: 700; transform: rotate(-4deg); }
+  .foot #story { font-size: .88rem; line-height: 1.45; min-height: 2.9em; margin-bottom: 8px; }
+  .sheet .choices button { text-align: center; }
+  .sheet { max-width: 460px; margin: 0 auto; }
+  /* Wide screens: the room on the left, the notice or the person beside it, so nothing is hidden. */
+  @media (min-width: 700px) {
+    .room2 > svg { width: calc(100% - 356px); }
+    .pane { left: auto; right: 14px; bottom: 14px; width: 330px; font-size: .92rem; }
+    .foot #story { min-height: 1.5em; text-align: center; }
+    .foot .choices { grid-template-columns: 1fr 1fr; max-width: 640px; margin: 0 auto; }
+    .foot .choices button { text-align: center; }
+  }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const CALLBOT = {hair: 'long', colour: '#3a2b55', skin: '#d9a57c', shirt: '#6b6f86', bg: '#ffc2b4', dots: '#ff9f8a'};
+const NEIGHBOUR = {hair: 'older', colour: '#8d8fa0', skin: '#c98f62', shirt: '#0f766e', bg: '#bfe8d9', dots: '#96d6bf', glasses: true};
+const DESK = {hair: 'neat', colour: '#1f2433', skin: '#d99a6c', shirt: '#1d4ed8', bg: '#cfe0ff', dots: '#a9c4ff'};
+const R = (x, y, w, h, f, r = 0, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const ROOM = `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMin meet" overflow="visible" aria-hidden="true">
+  <defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="400"><stop offset=".22" stop-color="#050a1f" stop-opacity="0"/><stop offset=".42" stop-color="#050a1f" stop-opacity=".84"/><stop offset="1" stop-color="#050a1f" stop-opacity=".93"/></radialGradient></defs>
+  ${R(-900, -900, 2160, 1135, '#f2bd7a')}${R(-900, 196, 2160, 8, '#c9824a')}${R(-900, 235, 2160, 900, '#8a4f37')}
+  <path d="M-900 262h2160M-900 295h2160M-900 340h2160" stroke="#74402c" stroke-width="3"/>
+  <ellipse cx="160" cy="275" rx="135" ry="22" fill="#b4453f"/><ellipse cx="160" cy="275" rx="105" ry="15" fill="none" stroke="#f3c969" stroke-width="3"/>
+  <!-- the rest of the front room, seen on wider screens -->
+  ${R(-190, 182, 176, 62, '#2f7d74', 16)}${R(-198, 214, 192, 36, '#38948a', 10)}${R(-204, 200, 22, 58, '#2f7d74', 10)}${R(-22, 200, 22, 58, '#2f7d74', 10)}
+  ${R(-172, 192, 42, 34, '#f3c969', 8)}${R(-76, 192, 42, 34, '#d9604a', 8)}${R(-186, 250, 8, 14, '#6b3d26')}${R(-28, 250, 8, 14, '#6b3d26')}
+  ${R(-96, 58, 58, 66, '#fff3da', 4)}${R(-96, 58, 58, 16, '#b4453f', 4)}<path d="M-86 86h38M-86 98h38M-86 110h24" stroke="#c9824a" stroke-width="4" stroke-dasharray="7 5"/>
+  ${R(-200, 112, 84, 7, '#7a4a2b', 2)}${R(-192, 82, 9, 30, '#1d4ed8')}${R(-181, 88, 9, 24, '#b42318')}${R(-170, 79, 10, 33, '#15803d')}<circle cx="-136" cy="100" r="12" fill="#f3c969"/>
+  ${R(378, 66, 82, 170, '#7a4a2b', 6)}${R(384, 74, 33, 154, '#9a5b33', 3)}${R(421, 74, 33, 154, '#9a5b33', 3)}<circle cx="411" cy="150" r="3.5" fill="#f3c969"/><circle cx="427" cy="150" r="3.5" fill="#f3c969"/>
+  ${R(478, 112, 100, 7, '#7a4a2b', 2)}<g fill="#dfe6ee" stroke="#8a93a6" stroke-width="2"><path d="M488 112V92h22v20zM516 112V84h18v28zM542 112q-4-24 14-24t14 24z"/></g>
+  <path d="M498 250q-26-44 6-62h16q32 18 6 62z" fill="#c2643f"/>${R(500, 180, 24, 10, '#a84f30', 3)}
+  <!-- window, with the flats across the lane -->
+  ${R(16, 48, 96, 86, '#fff3da', 6)}${R(22, 54, 84, 74, '#18285a', 3)}${R(30, 82, 30, 46, '#0d1738')}${R(70, 70, 30, 58, '#0d1738')}
+  <g fill="#ffd86b">${R(35, 90, 8, 9, '#ffd86b')}${R(47, 106, 8, 9, '#ffd86b')}${R(75, 78, 8, 9, '#ffd86b')}${R(87, 96, 8, 9, '#ffd86b')}</g>
+  <circle cx="92" cy="64" r="6" fill="#fdf3c0"/><path d="M64 54v74" stroke="#fff3da" stroke-width="4"/>
+  <path d="M10 46q14 40-2 96h18q-8-50 4-96zM118 46q-14 40 2 96h-18q8-50-4-96z" fill="#c2413a"/>
+  <!-- family photo and shelf -->
+  ${R(140, 66, 38, 30, '#7a4a2b', 3)}${R(144, 70, 30, 22, '#bfe3f7')}<circle cx="153" cy="81" r="5" fill="#7a4a2b"/><circle cx="166" cy="84" r="4" fill="#7a4a2b"/>
+  <circle cx="210" cy="78" r="18" fill="#fff" stroke="#7a4a2b" stroke-width="4"/><path d="M210 78l-11 6M210 78v-13" stroke="#14203f" stroke-width="3" stroke-linecap="round" id="hands"/>
+  <!-- door with the notice -->
+  <g id="door1">${R(256, 46, 90, 190, '#6b3d26', 6)}${R(263, 53, 76, 183, '#9a5b33', 4)}${R(272, 62, 58, 30, '#8a4f2c', 4)}${R(272, 172, 58, 52, '#8a4f2c', 4)}<circle cx="272" cy="150" r="5" fill="#f3c969"/>
+    <g transform="rotate(-3 301 130)">${R(280, 102, 44, 56, '#fffbe8', 2)}${R(280, 102, 44, 10, '#b42318', 2)}<path d="M286 122h32M286 130h32M286 138h24M286 148h20" stroke="#8b8476" stroke-width="3"/></g></g>
+  <g id="door2">${R(256, 46, 90, 190, '#6b3d26', 6)}${R(263, 53, 76, 183, '#24356e', 4)}
+    <path d="M270 236q0-70 31-70t31 70z" fill="#0f766e"/><circle cx="301" cy="136" r="27" fill="#c98f62"/><path d="M273 134q-2-34 28-34t28 34q-8-18-28-18t-28 18z" fill="#b9bbc9"/>
+    <g fill="none" stroke="#14203f" stroke-width="2.5"><circle cx="291" cy="139" r="8"/><circle cx="312" cy="139" r="8"/><path d="M299 138h5M292 153q9 6 18 0"/></g><circle cx="291" cy="139" r="2.5" fill="#14203f"/><circle cx="312" cy="139" r="2.5" fill="#14203f"/></g>
+  <!-- chest of drawers -->
+  ${R(186, 172, 60, 66, '#7a4a2b', 5)}${R(191, 178, 50, 24, '#a96b3f', 3)}${R(191, 208, 50, 24, '#a96b3f', 3)}<g fill="#f3c969"><circle cx="216" cy="190" r="3"/><circle cx="216" cy="220" r="3"/></g>
+  <path d="M206 172q-4-20 10-20t10 20z" fill="#0f766e"/><path d="M216 152q-14-12-12-22 12 4 12 22zm0 0q14-12 14-26-14 6-14 26z" fill="#3f8f4a"/>
+  <!-- the son, studying at the table -->
+  <path d="M52 236q0-54 30-54t30 54z" fill="#3b64d8"/><circle cx="84" cy="164" r="20" fill="#d99a6c"/><path d="M63 164q-2-27 24-27 22 2 19 22-14 2-22-10-6 12-21 15z" fill="#231b17"/>
+  <path d="M82 170h1M96 170h1" stroke="#14203f" stroke-width="4" stroke-linecap="round"/><path d="M84 178q6 3 11 0" fill="none" stroke="#14203f" stroke-width="2"/>
+  ${R(24, 214, 150, 11, '#c8894f', 4)}${R(34, 225, 9, 48, '#a96b3f')}${R(156, 225, 9, 48, '#a96b3f')}
+  <path d="M84 214l22-8v8zM106 206l22 8h-22z" fill="#fff"/><g class="pen"><path d="M108 208l12-15" stroke="#b42318" stroke-width="3" stroke-linecap="round"/></g>
+  <path d="M146 214v-30l-16-12" fill="none" stroke="#2b3050" stroke-width="4"/><path d="M118 170l20-10 8 16z" fill="#f3c969"/><path d="M122 174l-24 40h50z" fill="#fff0a8" opacity=".4"/>
+  <g id="dark"><rect x="-3000" y="-3000" width="6000" height="6000" fill="url(#g)"/></g>
+</svg>`;
+const SCENE = `<div class="room2" id="room">${ROOM}<div class="clock" id="clock"></div><div class="pane" id="pane"></div></div>
+  <div class="foot"><p id="story" aria-live="polite"></p><div class="choices" id="choices"></div></div>`;
+
+const NOTICE = marks => `<span class="head">FINAL NOTICE</span><b>Power will be cut at 9:00 pm tonight.</b>Pay Rs. 2,340 now. Call 9XXXX XXXXX. Do not delay.${marks ? '<ul><li><mark>No office name</mark></li><li><mark>No consumer number</mark></li><li><mark>Only a mobile number</mark></li></ul>' : ''}`;
+const PERSON = (look, mood, name, line, id) => `<div class="who2">${FACE(look, mood, id || 'face')}<div><b>${name}</b><small>${line}</small></div></div>`;
+
+const PICTURE = R(0, 0, 800, 600, '#ffd99a') + R(0, 452, 800, 148, '#a86343') + '<ellipse cx="420" cy="540" rx="300" ry="40" fill="#c2513f"/>'
+  /* The neighbour's lit windows */
+  + R(40, 50, 250, 210, '#fff6e2', 12) + R(52, 62, 226, 186, '#2b4288', 6) + R(72, 110, 90, 138, '#13214f') + R(180, 84, 80, 164, '#13214f')
+  + [[86, 126], [126, 126], [86, 170], [126, 170], [194, 100], [228, 100], [194, 146], [228, 146]].map(p => R(p[0], p[1], 22, 26, '#ffd86b', 3)).join('')
+  + TEXT(150, 296, 26, 'Neighbour is home', '#5b2b16', MID + ' ' + SEMI)
+  /* The clock */
+  + '<circle cx="415" cy="120" r="66" fill="#fff" stroke="#7a4a2b" stroke-width="10"/><path d="M415 120h-40M415 120V72" stroke="#14203f" stroke-width="8" stroke-linecap="round"/>' + TEXT(415, 232, 34, '9:00', '#14203f', MID + ' ' + BOLD)
+  /* The door and the notice */
+  + R(560, 40, 200, 412, '#6b3d26', 10) + R(574, 54, 172, 398, '#9a5b33', 6) + R(590, 140, 140, 180, '#fffbe8', 6) + R(590, 140, 140, 34, '#b42318', 6)
+  + [204, 228, 252].map(y => R(606, y, 108, 9, '#b8b09e', 4)).join('') + TEXT(660, 296, 24, 'Pay now', '#111827', MID + ' ' + BOLD) + TEXT(660, 358, 22, 'No office name', '#fff', MID + ' ' + SEMI)
+  /* The open drawer with the paid bill */
+  + R(70, 400, 420, 180, '#7a4a2b', 14) + R(94, 420, 372, 40, '#4f2e19', 8)
+  + R(112, 330, 336, 190, '#fff', 10) + R(132, 350, 150, 12, '#1d4ed8', 6) + TEXT(132, 394, 26, 'Last bill', '#111827', SEMI)
+  + '<g transform="rotate(-8 370 388)">' + R(312, 362, 116, 52, 'none', 10, 'stroke="#15803d" stroke-width="7"') + TEXT(370, 399, 32, 'PAID', '#15803d', MID + ' ' + BOLD) + '</g>'
+  + R(130, 436, 300, 66, '#e3ecff', 10) + TEXT(280, 478, 28, 'Official number', '#1d4ed8', MID + ' ' + BOLD)
+  + R(82, 520, 396, 48, '#a96b3f', 8) + '<circle cx="280" cy="544" r="10" fill="#f3c969"/>';
+
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/urgency-fear-threat-framing/voice/',
+  clips: ['warning', 'open', 'open-paid', 'open-skip', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Watch the light</b>Short notes appear here as the pressure builds.',
+  hello: {title: 'It is 8:20 pm. Your son has an exam tomorrow.', text: ['Then you find a notice on your door. Decide as you would at home.', 'It is only practice. You can leave at any time.']},
+  async play(x) {
+    const {log, $} = x;
+    x.scene(SCENE);
+    if (matchMedia('(min-width: 700px)').matches) { const v = $('room').querySelector('svg'); v.setAttribute('viewBox', '-110 0 480 300'); v.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
+    /* The clock runs on by itself. Rushing narrows the light, and pausing slowly brings it back. */
+    let m = 20, paused = false;
+    const set = s => $('story') && ($('story').textContent = s);
+    const show = () => { if ($('clock')) $('clock').textContent = m < 60 ? `8:${m} pm` : '9:00 pm'; };
+    const light = (size, cx = 180, cy = 120) => { const d = $('dark'); if (!d) return; d.classList.toggle('slow', paused); d.style.transform = `translate(${cx}px, ${cy}px) scale(${size})`; };
+    let size = 3, cx = 180, cy = 120;
+    const glow = (s, a = cx, b = cy) => { size = s; cx = a; cy = b; light(s, a, b); };
+    x.every(2200, () => { if (m < (paused ? 58 : 57)) { m++; show(); if (!paused) glow(Math.max(.5, size - .04)); } });
+    const pane = (html, cls = '') => { const p = $('pane'); p.className = 'pane ' + cls; p.innerHTML = html; };
+    const rush = (minute, s, a, b) => { paused = false; m = Math.max(m, minute); show(); glow(s, a, b); };
+    const pause = () => { paused = true; glow(3.2, 180, 120); };
+    show(); glow(3);
+    set('Your son is studying. You go to shut the door, and there is a paper on it.');
+    await x.wait(1400);
+
+    const knock = async () => {
+      pause(); pane('');
+      set('You put the phone down and breathe out. Slowly, the room comes back.');
+      await x.wait(2200);
+      $('room').classList.add('knock'); x.blip();
+      pane(PERSON(NEIGHBOUR, 'unsure', 'Your neighbour', 'At the door') + '“I saw your light. I found a notice too. I am checking my last bill before I call anyone.”');
+      x.trick('Another person', 'Someone calm beside you makes it easier to stop and check. Look at your own bill first. Then decide.');
+      let c = await x.choose([['Find your own last bill', 1], ['Pay now, it is almost nine', 0]]);
+      log.neighbour = c ? 'You listened, and went to look for your own bill.' : 'The clock still felt louder than your neighbour.';
+      if (!c) return pay();
+      pane(`<b>Your last bill, from the drawer</b><span class="stamp">PAID</span><br>Nothing due.<br>Customer care number: printed at the bottom.`);
+      set('The bill was in the drawer all along. It is paid.');
+      $('room').classList.remove('knock');
+      x.trick('Something you can trust', 'A bill you already hold has the real number on it. A surprise notice does not.');
+      c = await x.choose([['Call the number on the bill', 1], ['Pay the door number to be safe', 0]]);
+      if (!c) return pay();
+      log.bill = 'You called the number on your own bill.';
+      pane(PERSON(DESK, 'kind', 'Electricity office', 'The number on your bill', 'wave') + '<div class="caption" id="caption"></div>');
+      await x.speak('Your bill is paid and nothing is due. That notice is not from us. Please report it.');
+      await x.wait(900);
+      m = 60; show(); paused = true; glow(3.2);
+      pane(''); set('9:00 pm. The lights stay on. Your son turns the page.');
+      await x.wait(2400);
+      return 'checked';
+    };
+    const pay = async () => {
+      rush(Math.max(m, 49), .55, 180, 210);
+      pane(''); set('Your thumb is over the button.');
+      x.trick('Pay first, ask later', 'Look at who is getting the money. It is one person, with no office name.');
+      let c = await x.sheet('<h3>Send Rs. 2,340</h3><p class="muted">To: R K (a personal account)</p>', [['Send the money', 1], ['Stop and pause', 0]]);
+      if (!c) { log.pay = 'You stopped at the payment screen.'; return knock(); }
+      x.low(); log.pay = 'You paid Rs. 2,340 to a stranger.';
+      rush(55, .5, 180, 210);
+      pane(`<b>New message</b>“Payment not updated. Send Rs. 2,340 again before 9:00.”`);
+      set('The money has gone, and they want more.');
+      x.trick('A second deadline', 'Someone who pays once is often asked again.');
+      c = await x.choose([['Send it again', 1], ['Stop and check the last bill', 0]]);
+      log.pay = c ? 'You paid twice, because the clock was still running.' : 'You paid once, then stopped. That was the time to stop.';
+      if (c) x.low(); else { pause(); pane('<b>Your last bill, from the drawer</b><span class="stamp">PAID</span><br>Nothing was due.'); }
+      await x.wait(1400);
+      pane(''); m = 60; show(); paused = true; glow(3.2);
+      set('9:00 pm. The lights stay on. No power cut was ever planned.');
+      await x.wait(2400);
+      return 'paid';
+    };
+
+    const call = async () => {
+      rush(31, .75, 180, 190);
+      set('You call the number. A voice starts at once.');
+      pane(PERSON(CALLBOT, 'push', 'Recorded message', '9XXXX XXXXX', 'wave') + '<div class="caption" id="caption"></div>');
+      x.trick('A countdown and a threat', 'The voice gives you one way out, and very little time to think about it.');
+      await x.speak('Warning. Your electricity will be cut at nine p.m. tonight. Pay now on this number to stop it.', 'warning');
+      rush(42, .6, 180, 200);
+      set('Your son asks, “Amma, will the light go? My exam is tomorrow.”');
+      const c = await x.choose([['Pay Rs. 2,340 now', 1], ['Hang up and pause', 0]]);
+      if (c) return pay();
+      log.call = 'You heard the warning, and hung up to think.';
+      return knock();
+    };
+
+    glow(1.1, 301, 130);
+    pane(NOTICE(), 'paper');
+    set('Read it. The time on it is forty minutes away.');
+    x.trick('A deadline you did not expect', 'The first thing it gives you is a time. Fear for your family does the rest.');
+    let c = await x.choose([['Call the number on it', 1], ['Stop and look at it again', 0]]);
+    if (c) { log.notice = 'You called the number on the notice. Most people would want to.'; return call(); }
+    paused = true; glow(1.8, 301, 130);
+    pane(NOTICE(true), 'paper');
+    set('A second look shows what is missing.');
+    log.notice = 'You looked again and saw what was missing.';
+    c = await x.choose([['Check your last bill first', 1], ['Call the number anyway', 0]]);
+    if (!c) return call();
+    return knock();
+  },
+  reveal(how, log) {
+    const heads = {
+      checked: ['You paused. <em>The lights stayed on.</em>', 'Your last bill was already paid. Here is what the dark room was hiding.'],
+      paid: ['The nine o’clock deadline <em>was made up.</em>', 'There is no shame in this. A clock and an exam would hurry anyone. Call 1930 now.'],
+      skip: ['The notice <em>came from no office.</em>', 'Here is the whole room, with every lamp on.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: {paid: 'open-paid', skip: 'open-skip'}[how],
+      picture: PICTURE, from: '82% 38%', zoom: 2.3,
+      spots: [
+        [138, 340, 'The bill was already paid', 'The last bill was in the drawer, marked paid. Nothing was due tonight. There was no one you needed to pay.'],
+        [448, 470, 'The real number was at home', 'The official number is printed on your bill. Use that one, never the number on a surprise notice. It was within reach the whole time.'],
+        [268, 70, 'The neighbour’s lights are on', 'They found the same notice. One short talk can show that a warning went to many doors. You do not have to work it out alone.'],
+        [730, 150, 'The notice names no office', 'No office and no consumer number. Only a time, a threat and a way to pay. A real notice tells you who it is from.'],
+      ],
+      close: ['A real notice gives you days', 'For an unpaid monthly bill, the law gives at least fifteen days of written notice. If a message gives you minutes, stop and check.'],
+      beats: [
+        ['The notice', 'Look for your consumer number and the office name. Check them against your bill.', 'notice'],
+        ['The recorded warning', 'Hang up. A threat with a countdown is your sign to check.', 'call'],
+        ['The neighbour', 'Tell someone near you. Two calm people check better than one hurried one.', 'neighbour'],
+        ['The payment', 'Pay only through your electricity company’s official app, website or counter.', 'pay'],
+        ['Your own bill', 'Call the number printed on it and ask if anything is due.', 'bill'],
+      ],
+      stop: {checked: 4, paid: 6, skip: -1}[how],
+      act: how === 'paid' ? {title: 'If you have paid', text: 'Call 1930 and your bank straight away. Keep the notice, the number and the payment record.'}
+        : {title: 'If a notice like this reaches you', text: 'Check your last bill or the official app, and call the number printed there.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

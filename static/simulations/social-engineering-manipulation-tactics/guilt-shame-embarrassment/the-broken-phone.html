@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Broken Phone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .street { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #ffd9a0; }
+  .street > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .people { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-evenly; align-items: flex-end; }
+  .person { position: relative; display: flex; flex-direction: column; align-items: center; transition: opacity .4s, transform .4s; animation: rise .5s both; }
+  .person .bubble { position: relative; z-index: 1; width: 118px; height: 118px; }
+  .person .torso { display: block; width: 138px; height: 92px; margin-top: -12px; }
+  .person b { position: absolute; bottom: 8px; z-index: 2; padding: 2px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; white-space: nowrap; }
+  .person.quiet { transform: scale(.9); transform-origin: 50% 100%; }
+  .drop { position: absolute; left: 50%; bottom: 40px; width: 46px; translate: -50% 0; rotate: -24deg; z-index: 3; animation: fall .6s cubic-bezier(.5,0,.8,1.4) both; }
+  .drop.alone { left: 82%; bottom: 18px; rotate: 72deg; }
+  @keyframes fall { from { transform: translateY(-190px) rotate(-120deg); } }
+  .stare { opacity: 0; transition: opacity .8s; }
+  .stared .stare { opacity: 1; }
+  .walker { animation: walk 2.4s ease-in-out infinite alternate; }
+  @keyframes walk { to { transform: translateX(14px); } }
+  .steam { animation: steam 2.2s ease-in-out infinite alternate; }
+  @keyframes steam { to { transform: translateY(-7px); opacity: .25; } }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; }
+  .said .caption { flex: none; min-height: 4.6em; margin-bottom: 8px; font-size: .95rem; overflow-wrap: break-word; }
+  .said .choices { min-height: 100px; align-content: end; }
+  @media (min-width: 620px) { .people { justify-content: center; gap: 90px; } .said .choices { grid-template-columns: 1fr 1fr; min-height: 60px; } .said .caption { min-height: 2.8em; font-size: 1.05rem; } .drop.alone { left: 62%; } }
+  @media (max-width: 380px) { .person .bubble { width: 96px; height: 96px; } .person .torso { width: 112px; height: 76px; } .said .caption { font-size: .9rem; } .said .choices button { font-size: .86rem; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const MAN = {hair: 'side', colour: '#1f1a17', skin: '#c98c5e', shirt: '#c2502b', bg: '#ffd65c', dots: '#f5b92e'};
+const WITNESS = {hair: 'older', colour: '#4b4f5c', grey: true, glasses: true, skin: '#d99a6c', shirt: '#2f7d5b', bg: '#a7ecd2', dots: '#7fdcba'};
+const FRIEND = {hair: 'long', colour: '#2b1b17', skin: '#d99a6c', shirt: '#7c4bc4', bg: '#d9ccff', dots: '#c0adfb'};
+
+const CRACKED = `<svg viewBox="0 0 40 72" aria-hidden="true"><rect x="2" y="2" width="36" height="68" rx="7" fill="#1b2238" stroke="#fff" stroke-width="3"/><rect x="6" y="9" width="28" height="52" rx="2" fill="#7f9ad0"/><path d="M19 30l-13-12M19 30l15-18M19 30l-13 9M19 30l15 8M19 30l-4 31M19 30l9 31M19 30V9M11 23l3 12 12-1-1-12z" fill="none" stroke="#fff" stroke-width="1.6"/></svg>`;
+const TORSO = c => `<svg class="torso" viewBox="0 0 138 92" aria-hidden="true"><path d="M14 92q0-86 55-86t55 86z" fill="${c}" stroke="#14203f" stroke-width="3"/><path d="M52 9l17 20 17-20" fill="none" stroke="#14203f" stroke-width="3"/><path d="M36 92V58M102 92V58" stroke="#14203f" stroke-width="3" opacity=".45"/></svg>`;
+const PERSON = (name, look, key, mood) => `<div class="person" data-who="${key}">${FACE(look, mood, 'p-' + key, '')}${TORSO(look.shirt)}<b>${name}</b></div>`;
+
+/* A face that stops to look. */
+const STARER = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M-17 50q0-36 17-36t17 36z" fill="${c}"/><circle r="15" fill="#c98c5e"/><path d="M-15-4q2-16 17-14 14 2 13 14-14-8-30 0z" fill="#2a2023"/><g fill="#fff"><circle cx="-5" cy="1" r="4"/><circle cx="6" cy="1" r="4"/></g><g fill="#14203f"><circle cx="-5" cy="1" r="2"/><circle cx="6" cy="1" r="2"/></g><ellipse cy="9" rx="3" ry="2.4" fill="#7a1f22"/></g>`;
+const SHOP = (x, w, wall, a, b) => `<rect x="${x}" y="40" width="${w}" height="190" fill="${wall}"/><rect x="${x + 12}" y="58" width="24" height="28" rx="3" fill="#fff3cf"/><rect x="${x + w - 36}" y="58" width="24" height="28" rx="3" fill="#8ec5e8"/><rect x="${x + 10}" y="128" width="${w - 20}" height="102" fill="#5a3a30"/><rect x="${x + 16}" y="178" width="${w - 32}" height="7" fill="#c79a63"/><g fill="#f2c14e"><circle cx="${x + 28}" cy="170" r="7"/><circle cx="${x + 46}" cy="170" r="7"/><circle cx="${x + 64}" cy="170" r="7"/></g>`
+  + Array.from({length: 6}, (_, i) => `<path d="M${x + i * w / 6} 108h${w / 6}v18q-${w / 12} 12-${w / 6} 0z" fill="${i % 2 ? b : a}"/>`).join('');
+/* On a wide screen the street carries on to both sides. sky: what must be there only once. */
+const WIDE = (sky, street) => innerWidth < 620 ? `<svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky}${street}</svg>`
+  : `<svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" style="overflow:visible" aria-hidden="true">${sky}${[-800, -400, 0, 400, 800].map(x => `<g transform="translate(${x})">${street}</g>`).join('')}</svg>`;
+const STREET = WIDE('<rect x="-1200" y="-200" width="2800" height="540" fill="#ffd9a0"/><circle cx="318" cy="26" r="30" fill="#ffb457"/>', `
+  ${SHOP(0, 132, '#e98d6a', '#fff', '#c2413b')}${SHOP(132, 138, '#f4c069', '#fff', '#1d7a6b')}${SHOP(270, 130, '#7fa6d9', '#fff', '#3f4fb0')}
+  <rect y="230" width="400" height="110" fill="#d9bea0"/><path d="M0 230h400M0 268h400M0 310h400M60 230l-26 110M150 230l-10 110M250 230l10 110M340 230l26 110" stroke="#b99b7d" stroke-width="2" fill="none"/>
+  <path d="M262 30v204" stroke="#2b3358" stroke-width="6"/><path d="M262 34q22-6 26 10h-22z" fill="#2b3358"/>
+  <g class="walker" transform="translate(0 0)"><circle cx="96" cy="164" r="10" fill="#8c5a44"/><path d="M82 228l6-48q8-10 16 0l8 48h-9l-7-26-6 26z" fill="#35508f"/></g>
+  <g class="stare">${STARER(26, 160, '#b4466b')}${STARER(200, 150, '#35508f')}${STARER(372, 164, '#6b7a2f')}</g>`);
+const EVENING = WIDE('<rect x="-1200" y="-200" width="2800" height="540" fill="#283a73"/><circle cx="330" cy="40" r="20" fill="#fdf0c2"/>', `<g fill="#fff"><circle cx="60" cy="34" r="2"/><circle cx="150" cy="60" r="2"/><circle cx="240" cy="28" r="2"/></g>
+  <rect y="92" width="400" height="150" fill="#8a4f3d"/><path d="M0 92h400l-14 34H14z" fill="#d65f3d"/>
+  <g fill="#ffd98a"><rect x="24" y="144" width="74" height="60" rx="6"/><rect x="302" y="144" width="74" height="60" rx="6"/></g>
+  <path d="M200 92v30" stroke="#14203f" stroke-width="3"/><circle cx="200" cy="132" r="12" fill="#ffe9a8"/><circle cx="200" cy="132" r="40" fill="#ffe9a8" opacity=".18"/>
+  <rect y="240" width="400" height="100" fill="#4a2f2a"/><rect y="272" width="400" height="16" fill="#b9814f"/>
+  <g fill="#e9a15a" stroke="#fff" stroke-width="2"><path d="M46 244h30l-4 30H50z"/><path d="M322 244h30l-4 30h-22z"/></g>
+  <g class="steam" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M54 236q-8-10 0-20M68 236q-8-10 0-20M330 236q-8-10 0-20M344 236q-8-10 0-20"/></g>`);
+const SCENE = (bg, people) => `<div class="street" id="street">${bg}<div class="people" id="people">${people}</div></div><div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the corner round the bend, after you have gone. */
+const HEAD = (look, x, y, d, mood) => `<g class="bubble-art"><clipPath id="c${x}"><circle cx="${x}" cy="${y}" r="${d / 2}"/></clipPath><g clip-path="url(#c${x})">${COMIC(look).replace('<svg ', `<svg x="${x - d / 2}" y="${y - d / 2}" width="${d}" height="${d}" `)}</g><circle cx="${x}" cy="${y}" r="${d / 2}" fill="none" stroke="#fff" stroke-width="5"/></g>`;
+const BODY = (x, y, c) => `<path d="M${x - 66} ${y + 130}q0-130 66-130t66 130z" fill="${c}"/>`;
+const DEAD = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-22" y="-42" width="44" height="84" rx="8" fill="#1b2238" stroke="#fff" stroke-width="3"/><rect x="-16" y="-32" width="32" height="60" fill="#7f9ad0"/><path d="M0 -6l-16-18M0 -6l16-22M0 -6l-16 16M0 -6l16 20M0 -6l-4 34" stroke="#fff" stroke-width="2.5" fill="none"/></g>`;
+const LABEL = (x, y, w, text) => BOX(x - w / 2, y - 26, w, 42, '#fff', 21) + TEXT(x, y + 4, 26, text, '#111827', MID + ' ' + SEMI);
+const PICTURE = BOX(0, 0, 800, 600, '#283a73', 0) + '<circle cx="730" cy="66" r="30" fill="#fdf0c2"/>'
+  + BOX(0, 120, 470, 350, '#a8604a', 0) + '<path d="M0 170h470M0 220h470M0 270h470M0 320h470M0 370h470M0 420h470" stroke="#8f4d3b" stroke-width="3"/>'
+  + '<path d="M0 470h800v130H0z" fill="#6b5a55"/><path d="M470 120v350" stroke="#4a2f2a" stroke-width="12"/>'
+  /* The two men */
+  + BODY(130, 262, '#c2502b') + BODY(326, 262, '#2f7d5b') + HEAD(MAN, 130, 220, 124, 'kind') + HEAD(WITNESS, 326, 220, 124, 'kind')
+  + '<g fill="#8fd19e" stroke="#14532d" stroke-width="3"><rect x="192" y="312" width="66" height="34" rx="4" transform="rotate(-10 225 329)"/><rect x="200" y="330" width="66" height="34" rx="4" transform="rotate(8 233 347)"/></g>'
+  + LABEL(228, 130, 180, 'His partner')
+  /* The open bag */
+  + '<path d="M118 470q-6-56 34-56M330 470q6-56-34-56" fill="none" stroke="#14203f" stroke-width="12"/>'
+  + DEAD(170, 458, -20) + DEAD(224, 446, 4) + DEAD(280, 458, 22)
+  + '<path d="M100 468h250l-20 108H120z" fill="#3a3f63" stroke="#14203f" stroke-width="5"/>' + LABEL(225, 534, 230, 'More phones')
+  /* The next person */
+  + '<g fill="#ffe9a8" opacity=".16"><path d="M620 90L520 560h220z"/></g>' + FIGURE(636, 320, 1.9, '#9fb8f2')
+  + '<path d="M604 408l-22 104M668 408l22 104" stroke="#9fb8f2" stroke-width="28" stroke-linecap="round"/>'
+  + LABEL(636, 562, 210, 'Next person');
+
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/guilt-shame-embarrassment/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as the moment unfolds.',
+  hello: {title: 'You are hurrying along a crowded footpath.', text: ['Then you bump into a man, and something hits the ground.', 'Choose what you would really do. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const el = q => x.screen.querySelector(q);
+    const add = (html, where = '#people') => el(where).insertAdjacentHTML('beforeend', html);
+    /* Someone speaks: their face talks and looks the part, and the words appear underneath. */
+    const line = async (who, name, mood, text) => {
+      x.screen.querySelectorAll('.person').forEach(p => {
+        const b = p.querySelector('.bubble'), me = p.dataset.who === who;
+        b.id = me ? 'wave' : 'p-' + p.dataset.who;
+        b.classList.remove('talk');
+        p.classList.toggle('quiet', !me);
+        if (me) b.dataset.mood = mood;
+      });
+      x.$('name').textContent = name;
+      await x.speak(text);
+    };
+    const note = text => { x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+
+    x.scene(SCENE(STREET, ''));
+    note('Evening. You are walking fast to catch your bus.');
+    await x.wait(1500);
+    add(PERSON('The man', MAN, 'man', 'sad'));
+    add(`<div class="drop alone">${CRACKED}</div>`, '#street');
+    x.low();
+    await line('man', 'The man', 'sad', 'Aiyo, my phone! Look at it. You walked right into me.');
+    let c = await x.choose([['Sorry! Are you all right?', 1], ['I barely touched you', 0]]);
+    await line('man', 'The man', 'push', c ? 'Sorry will not fix it. I bought this phone only last month.' : 'Barely touched? The screen is finished! Now you say it is not your fault?');
+    x.trick('Sudden guilt', 'There is a broken phone on the ground before you have had time to think.');
+    await x.choose([['Look around', 1]]);
+
+    add(PERSON('A bystander', WITNESS, 'witness', 'unsure'));
+    el('#street').classList.add('stared');
+    el('.drop').classList.remove('alone');
+    await line('witness', 'A bystander', 'unsure', 'I saw it all. You hit his hand. Just settle it, people are watching.');
+    x.trick('Someone takes his side', 'A “witness” and a few stares. Now it feels like everyone has decided that it was you.');
+    await line('man', 'The man', 'push', 'A new screen is Rs. 3,500. Pay it now and we can both go. Do you want a scene?');
+    x.trick('A quick way out of shame', 'Paying is offered as the way to stop people looking.');
+    c = await x.choose([['Pay Rs. 3,500 and leave', 1], ['Let’s go to a repair shop together', 0]]);
+    let paid = !!c;
+    if (!c) {
+      await line('man', 'The man', 'push', 'Shop? I have no time! Pay here, or I will tell everyone you broke it and ran.');
+      x.trick('Pressure to stay here', 'He does not want anyone to look closely at the phone.');
+      c = await x.choose([['All right, take the money', 1], ['I will pay a shop, not you. Or we ask the police.', 0]]);
+      paid = !!c;
+    }
+    if (paid) {
+      x.low();
+      log.price = 'You paid Rs. 3,500 to make the staring stop.';
+      await line('man', 'The man', 'sly', 'Good. Be careful next time.');
+    } else {
+      log.price = 'You offered to pay a repair shop, and would not be rushed.';
+      await line('witness', 'A bystander', 'unsure', 'Leave it, brother. No need for police. Let it go.');
+      await line('man', 'The man', 'unsure', 'Fine. Forget it. I am getting late.');
+    }
+    await x.choose([['Walk on', 1]]);
+    await x.lapse('An hour later', 'At the tea stall, with a friend');
+
+    x.trick('Now the silence', 'What you do next matters to more people than you.');
+    x.scene(SCENE(EVENING, PERSON('Your friend', FRIEND, 'friend', 'kind')));
+    await line('friend', 'Your friend', 'unsure', paid ? 'You look upset. And you said you had cash for dinner. What happened?' : 'You look shaken. What happened on the way?');
+    c = await x.choose([['Nothing. Just a long day.', 0], ['Something odd happened. Listen.', 1]]);
+    if (c) {
+      log.tell = 'You told your friend.';
+      await line('friend', 'Your friend', 'sad', 'A broken phone on the footpath? My cousin met a man like that near the station. You did nothing to be ashamed of.');
+    } else {
+      log.tell = 'You kept it to yourself.';
+      await line('friend', 'Your friend', 'sad', 'All right. You can tell me any time.');
+    }
+    await x.choose([['See what was really going on', 1]]);
+    return paid ? (c ? 'told' : 'hid') : 'refused';
+  },
+  reveal(how) {
+    const heads = {
+      refused: ['You slowed it down. <em>He gave up.</em>', 'A repair shop or the police would look closely. This is what he did not want seen.'],
+      told: ['You paid, and then <em>you told someone.</em>', 'Paying under all those eyes is very human. Telling your friend was the strong part.'],
+      hid: ['You paid, and <em>carried it alone.</em>', 'There is no shame in this. The whole moment was built to make you feel it.'],
+      skip: ['The broken phone was <em>ready before you arrived.</em>', 'This is what you cannot see in the middle of the footpath.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '28% 76%', zoom: 1.9,
+      spots: [
+        [112, 434, 'The phone was already broken', 'His bag holds more cracked phones. The bump only gave him a moment to drop one.'],
+        [228, 258, 'The witness was his partner', 'He spoke for the man so that you would feel outnumbered. Two voices can feel like a whole crowd.'],
+        [430, 340, 'Your shame did the work', 'He needed you to feel watched and guilty. Then paying felt like the only way out.'],
+        [722, 330, 'Silence helps him find the next one', 'If nobody speaks of it, the next person has no warning. Telling someone is how others learn.'],
+      ],
+      close: ['You can stop, even with people watching', 'Say sorry if you like, but do not pay on the spot. Offer a repair shop or the police, and tell someone afterwards.'],
+      beats: [
+        ['The bump', 'A broken phone appears and you are blamed at once.', 'bump'],
+        ['The witness', 'A stranger takes his side and points to the people watching.', 'witness'],
+        ['The price', 'Do not pay on the spot. Offer to go to a repair shop or the police.', 'price'],
+        ['Afterwards', 'Tell someone you trust. You have nothing to hide.', 'tell'],
+      ],
+      stop: {refused: 2, told: 3, hid: 4, skip: -1}[how],
+      act: {title: 'If this happens to you', text: 'Move somewhere safe and public. Do not hand over money because people are staring. Call 112 if you are threatened or stopped from leaving.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

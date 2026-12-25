@@ -2,185 +2,173 @@
 sidebar_position: 4
 title: "Trust, Familiarity & Social Proof"
 sidebar_label: "Trust, Familiarity & Social Proof"
-description: "How trust is manufactured through repeated contact, fake reviews, and peer pressure - and how to separate familiarity from verified identity."
-tags: [social-engineering, trust, familiarity, social-proof, fake-profiles, warm-up-attacks, peer-pressure, impersonation, manipulation, verification]
+seo_title: "How Scammers Build Trust, and How to Check Someone"
+description: "A friendly face that everyone greets can still be a stranger. How to check someone before you give them money or a key."
+tags: [social-engineering, trust, familiarity, social-proof, doorstep-fraud, neighbours, verification]
+hide_title: true
 ---
 
-# Trust, Familiarity & Social Proof
+<ModuleHero
+  title="Trust, Familiarity &"
+  highlight="Social Proof"
+  image="/img/social-engineering-manipulation-tactics/trust-familiarity-social-proof/trust-hero-crop.webp"
+  focus="50% 25%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-A known name, a mutual friend, or a crowd of happy reviews can make a stranger feel safe. Each of these can be copied or bought. Check the person through a channel you already know.
+Everyone in the building greets him. Does anyone know who he is?
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/social-engineering-manipulation-tactics/trust-familiarity-social-proof/trust-familiarity-social-proof-hero.webp"
-    alt="How trust is manufactured through repeated contact, fake reviews, and peer pressure - and how to separate familiarity from verified identity."
-  />
-</figure>
+</ModuleHero>
+
+<HelpBox title="Gave someone money or a key?" actions={[["Call 1930","tel:1930"],["Call 112","tel:112"]]}>
+
+If you paid online, call 1930 and your bank now. If someone is at your door or has your key and you feel unsafe, call 112.
+
+</HelpBox>
 
 ## Myth Busters
 
-**A familiar name is a verified identity.**  
-Repeated exposure makes someone feel safe without proving who they are.
+<Myths>
+<Myth claim="I see him every week, so I know him.">
 
-**Mutual connections make a request trustworthy.**  
-Connections, endorsements, and profiles can be copied or manufactured.
+Seeing someone often makes them feel familiar. It does not tell you their name, job or employer.
 
-**Many positive reviews prove a service is legitimate.**  
-Reviews can be purchased, coordinated, or generated.
+</Myth>
+<Myth claim="My neighbours greet him, so someone must have checked.">
 
-**If colleagues already complied, the request is safe.**  
-Social proof creates pressure but does not replace independent verification.
+Each neighbour may be thinking the same about you. Ask what they really know.
+
+</Myth>
+<Myth claim="Most of the building has signed up, so it is safe.">
+
+A list shows who said yes. It does not show that anyone checked first.
+
+</Myth>
+<Myth claim="He is kind and helpful, so he means well.">
+
+Many helpful people are honest. Kindness still cannot prove who someone works for.
+
+</Myth>
+</Myths>
 
 ## The Story
 
-**The Setup**  
+Kavya had just moved into a new building. On her first day, a cheerful man carried her heaviest box upstairs. He said he looked after the water filters.
 
-Riya, a new finance executive, accepted a LinkedIn request from “Karan Mehta,” who used her company logo, a senior title, and mutual connections including her manager.
+She kept seeing him. He watered the plant in the lobby. He asked if her mother had reached home safely. Her neighbours greeted him warmly, and one called him a lovely boy.
 
+After nine days he showed her a list of flats that had joined his yearly service. Only hers was missing. Two weeks after they met, he asked for Rs. 6,000 and a spare key, so he could work while she was at her office. Kavya paid and handed over the key. It felt rude to ask for proof.
 
+A week later, nobody had seen him. When Kavya asked around, every neighbour said the same thing. “I thought you knew him.”
 
+<Figures items={[
+  {value: 'Rs. 6,000', label: 'Kavya paid for a service that never happened'},
+  {value: '1', label: 'Spare key now with a stranger'},
+]} />
 
+## Experience It
 
-For two weeks, Karan offered helpful process advice and appeared regularly in her feed. Then he asked her to process a vendor payment, claiming a system migration had delayed the purchase order.
+Now you are Kavya. Spend two weeks in the lobby, meet the friendly man, and decide what to do. It is only practice. Nothing is collected, and you can stop at any time.
 
-Riya had never met him, but his name felt familiar and his social proof looked convincing. She processed the payment. The profile, connections, and helpful behaviour had all been manufactured during her onboarding.
+<Experience src="social-engineering-manipulation-tactics/trust-familiarity-social-proof/the-filter-man.html" title="The Filter Man" />
+
+<p className="bold-label">What the experience shows</p>
+
+No single moment felt risky. Help with a box, a greeting and a list each seemed normal. Together they made a stranger feel like part of the building, so that asking for proof felt unkind.
 
 ## Statistical Evidence
 
-Trust builds through repeated exposure. Attackers manufacture it deliberately.
+<Growth
+  title="People went along with a wrong answer far more often when a group gave it"
+  bars={[
+    {label: 'Answering alone', value: 1, text: 'Under 1% wrong'},
+    {label: 'After a group answered wrongly', value: 36.8, text: '36.8% wrong'},
+  ]}
+>
 
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>7x</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>more likely to comply with requests from someone you've seen before - even if you haven't verified who they are.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>Familiarity feels like safety to the brain. Attackers know this and exploit it.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: Zajonc, R.B., "Attitudinal Effects of Mere Exposure", Journal of Personality and Social Psychology, 1968; confirmed in digital trust studies, 2022-2024</span>
-</div>
+People were asked which of three lines matched another line. The rest of the group had been told to give the wrong answer. With one person who answered correctly beside them, people made the mistake only about a quarter as often.
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Warm-Up Attacks</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Weeks of Setup</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Every interaction is designed to lower your resistance before the actual ask.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: SANS Institute, 2024</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Mutual Connections</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>70% Boost</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Just 2-3 mutual connections increases request acceptance by 70%.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: LinkedIn Security Research, 2025</span>
-    </div>
-  </div>
-</div>
+Source: [Solomon Asch, “Opinions and Social Pressure”, Scientific American, 1955](https://doi.org/10.1038/scientificamerican1155-31)
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Fake Reviews</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>87% Trust Them</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>87% of people trust online reviews as much as personal recommendations.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: BrightLocal, 2024</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #06B6D4', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#06B6D4', fontWeight: 'bold' }}>Peer Pressure</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>The Herd Effect</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>"Your colleagues already did this" is pressure, not information. The herd signal makes non-compliance feel abnormal.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Cialdini, 2021</span>
-    </div>
-  </div>
-</div>
+</Growth>
 
-**The Mere Exposure Effect**  
+<Stats>
+<Stat value="15 classes">
 
-The more you see someone, the more positively you evaluate them - even if nothing about them has changed.
+Four women sat in a university class zero, five, ten or fifteen times without talking to students. Students later liked those who had come more often.
 
-This is why warm-up attacks work on experienced professionals. The brain's trust mechanism doesn't verify whether familiarity was earned or faked.
+Source: [Moreland and Beach, Journal of Experimental Social Psychology, 1992](https://doi.org/10.1016/0022-1031(92)90055-O)
 
-**Liking & Similarity**  
+</Stat>
+<Stat value="A list">
 
-People comply more readily with requests from someone they find likeable or similar to themselves - shared hometown, shared alma mater, shared hobby, even a shared complaint about the weather.
+In field experiments, people shown a list of others who had already agreed were more willing to give.
 
-**Unity - "One of Us" Framing**  
+Source: [Reingen, Journal of Applied Psychology, 1982](https://doi.org/10.1037/0021-9010.67.1.110)
 
-A step beyond similarity: unity works by framing the target and the attacker as sharing an identity, not just a preference.
+</Stat>
+<Stat value="Rs. 18,032">
 
-**Fake Reviews & Social Proof**  
+Money a former water purifier technician is accused of taking from three customers in Pune by selling false service plans.
 
-When you can't independently evaluate something, you trust what others say. The problem: social proof is trivially easy to fake.
+Source: [The Bridge Chronicle, January 2025](https://www.thebridgechronicle.com/amp/story/news/pune-ex-technician-impersonates-eureka-forbes-employee-cheats-customers)
 
-Scam platforms display fake profit screenshots. Fake recruitment agencies post testimonials from people who don't exist. Fraud pages use AI-generated endorsements.
+</Stat>
+</Stats>
 
-Before trusting reviews on an unfamiliar platform:
-- Search the company name + "scam" or "complaint" on independent sites
-- Verify registration with the regulatory body directly
-- Check for reviews on platforms the company doesn't control
-## Experience It
+### How the Manipulation Is Built
 
-Four LinkedIn-style profiles are shown below - two real, two fabricated. Judge each one before the annotated reveal shows exactly which signals give fake profiles away.
+**Trust is borrowed from the people around you.** Each small step makes the next one feel ordinary.
 
-<iframe
-  id="trust-social-proof-iframe"
-  src="/simulations/social-engineering-manipulation-tactics/trust-familiarity-social-proof/fake-profile-spotter.html"
-  width="100%"
-  style={{ height: '700px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="Fake Profile Spotter"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('trust-social-proof-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._trustIframeHandler);
-    window._trustIframeHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Chain steps={[
+  ['Be seen', 'He turns up often, until his face feels normal.'],
+  ['Be useful', 'He carries a box, remembers a detail and waters a plant.'],
+  ['Be greeted', 'Neighbours say hello, and others take it as a sign he is known.'],
+  ['Show the crowd', 'A list suggests everyone else has already said yes.'],
+  ['Ask', 'Money or a key, at a moment when saying no feels rude.'],
+]} />
 
-## What the Experience Shows
+The way out is small. Ask one person, “How do you know him?” Then check with someone who does not depend on his answer, such as the company itself.
 
-**Familiarity is a feeling, not verification.**  
-Your brain treats "I've seen this before" as safety. Attackers manufacture that feeling. It tells you nothing about who they actually are.
-
-**Fake reviews influence you even when you know they exist.**  
-Awareness helps only if you actively verify independently. Passive knowledge isn't enough.
-
-**Context is the weapon.**  
-Karan didn't claim to be CEO. He claimed to be an ordinary colleague with the right internal details. That context is what made the request feel legitimate.
-
-**The ask comes after the trust.**  
-A stranger's request triggers skepticism. The same request from someone familiar triggers compliance. The warm-up period is the entire attack.
 ## Take Control: What Can You Do?
 
-:::info[Familiarity is not verification]
+### How to Check a Friendly Face
 
-A known name, shared contact, or convincing profile can be copied. Confirm unexpected requests using a separate channel.
+**Ask before you give money or a key.** A worker who is honest will not mind waiting while you check.
 
-:::
+<RealOrScam
+  real="A real service visit"
+  scam="A familiar stranger"
+  rows={[
+    ["The company confirms the visit on its own number","Says neighbours can vouch for him"],
+    ["Asks you to pay the company, with a receipt","Asks you to pay a personal account"],
+    ["Comes while someone is home","Asks for a spare key"],
+    ["Gives you time to think","Says only your flat is left"],
+  ]}
+/>
 
+**Find the number yourself.** Use the number on your appliance bill or the company’s official website. Do not use a number he gives you.
 
-**Verify requests through a separate channel.**  
-Someone asks for money, access, or data via LinkedIn? Call your HR department or a known colleague. The message is not proof of identity.
+**Ask your neighbour what they know.** “Who called him here? Have you seen his company card?” If nobody can say, nobody has checked. Tell them, so that they can check too.
 
-**Search for independent reviews before trusting them.**  
-On unfamiliar platforms, search the company name on Google and independent review sites. Only positive reviews on their own site is a red flag.
+### If You Have Already Paid or Given a Key
 
-**Question "everyone else did it."**  
-This is pressure, not information. Verify with the specific people mentioned - not with the person making the claim.
+**If money has gone by phone or online, do not wait. [Call 1930](tel:1930) now.**
 
-**Verify new connections before complying with requests.**  
-Check their employment through your internal directory or a colleague - not through a link they provide.
+<Steps panel>
 
+1. **Stop paying.** Do not send anything more, even for a “refund”.
+2. **Call 1930 and your bank.** You can also file a complaint at [cybercrime.gov.in](https://cybercrime.gov.in). If you paid in cash, go to the police.
+3. **Change the lock.** Tell your landlord if you rent.
+4. **If he comes back, keep the door shut.** Call [112](tel:112) if you feel unsafe.
+5. **Keep the proof.** Save the payment record, his number, any messages and the list.
+6. **Tell your neighbours.** Others may have paid too. It is not your fault that he was friendly.
+
+</Steps>
+
+<OneRule
+  rule="Before you give money or a key, ask: how do we know him?"
+  subtitle="Share this with a neighbour."
+  message="A friendly face that everyone greets can still be a stranger. Before you give money or a key, ask how people know them, and check with the company yourself."
+/>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Lunch Rush Inspection</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .kitchen { position: relative; flex: 1; min-height: 0; background: #f7d9a0; }
+  .kitchen > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* The inspector's head sits on the body drawn in the scene, without its own round background. */
+  .kitchen .bubble { animation: none; }
+  .kitchen .bubble > svg > path:first-of-type, .kitchen .bubble > svg > g:not(.head) { display: none; }
+  .kitchen .you { transition: opacity .4s; }
+  .said .caption { min-height: 3.1em; margin-bottom: 8px; font-size: .95rem; line-height: 1.5; font-weight: 600; text-wrap: pretty; }
+  .said .choices { min-height: 100px; align-content: end; }
+  .said { width: 100%; }
+  .said .caption { text-align: center; }
+  @media (min-width: 620px) { .said .choices { min-height: 46px; grid-template-columns: 1fr 1fr; max-width: 640px; margin: 0 auto; } .said .choices button { text-align: center; } }
+  .kitchen .card-out, .kitchen .gone-note { opacity: 0; transition: opacity .35s; }
+  .kitchen.card .card-out { opacity: 1; }
+  .kitchen #man { transition: transform 1.6s ease-in, opacity 1.6s ease-in; }
+  .kitchen.left #man { transform: translateX(230px); opacity: 0; }
+  .kitchen.left .gone-note { opacity: 1; transition-delay: 1.2s; }
+  .steam { animation: steam 2.4s ease-in-out infinite; }
+  .steam + .steam { animation-delay: -1.1s; }
+  @keyframes steam { 0% { opacity: 0; transform: translateY(8px) } 40% { opacity: .9 } 100% { opacity: 0; transform: translateY(-18px) } }
+  @media (max-width: 380px) { .said .caption { font-size: .9rem; } }
+  html.calm .steam { opacity: .8; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const MAN = {hair: 'neat', colour: '#1f1a17', skin: '#c98d5f', shirt: '#4a5a6e', tie: '#8d2b1f'};
+const INK = 'stroke="#14203f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+const RECT = (x, y, w, h, fill, r = 6, extra = INK) => BOX(x, y, w, h, fill, r, extra);
+const TIFFIN = (x, y) => [0, 1, 2].map(i => RECT(x, y + i * 17, 38, 17, '#dfe6ee', 5)).join('') + `<path d="M${x + 5} ${y}q14-18 28 0" fill="none" ${INK}/>`;
+/* The kitchen at lunch time. The wall is wide, so any screen shape can crop the sides. */
+const KITCHEN = () => `<div class="kitchen" id="kitchen"><svg viewBox="30 22 336 318" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <path d="M-1200 -900h2800v1300h-2800z" fill="#f7d9a0"/>
+  ${Array.from({length: 9}, (_, i) => `<path d="M-1200 ${20 + i * 36}h2800" stroke="#efc67d" stroke-width="2"/>`).join('')}
+  ${Array.from({length: 64}, (_, i) => `<path d="M${-1180 + i * 44} -900v1220" stroke="#efc67d" stroke-width="2"/>`).join('')}
+  <path d="M-1200 320h2800v200h-2800z" fill="#b4693c"/>
+  ${RECT(-196, 74, 116, 250, '#8a5a34', 8)}${RECT(-184, 86, 92, 238, '#bfe6f7', 4)}<circle cx="-112" cy="128" r="16" fill="#ffd65c"/>
+  ${RECT(-58, 150, 80, 9, '#8a5a34', 3)}${[0, 1].map(i => RECT(-52 + i * 36, 120, 30, 30, i ? '#e8894a' : '#dfe6ee')).join('')}
+  ${[[452, '#7a5ea8', '#b97f55'], [548, '#2f7d6b', '#d99a6c']].map(([cx, shirt, skin]) => `<circle cx="${cx}" cy="228" r="24" fill="${skin}" ${INK}/><path d="M${cx - 24} 224q2-28 24-28t24 28q-24-12-48 0z" fill="#1f1a17" ${INK}/><path d="M${cx - 40} 320q0-62 40-62t40 62z" fill="${shirt}" ${INK}/><circle cx="${cx - 8}" cy="230" r="3" fill="#14203f"/><circle cx="${cx + 8}" cy="230" r="3" fill="#14203f"/>`).join('')}
+  ${RECT(416, 100, 160, 62, '#2f4a3a', 8)}${TEXT(496, 127, 18, 'TODAY', '#fff', MID + ' ' + BOLD)}${TEXT(496, 150, 15, 'Meals. Tea.', '#fde68a', MID)}
+  ${RECT(248, 34, 112, 92, '#bfe6f7', 8)}<path d="M304 34v92M248 80h112" ${INK}/><circle cx="335" cy="58" r="13" fill="#ffd65c"/>
+  ${RECT(38, 112, 138, 9, '#8a5a34', 3)}
+  ${RECT(48, 78, 30, 34, '#dfe6ee')}${RECT(46, 71, 34, 9, '#aab7c7', 4)}
+  ${RECT(88, 70, 30, 42, '#e8894a')}${RECT(86, 63, 34, 9, '#8d2b1f', 4)}
+  ${RECT(130, 84, 36, 28, '#dfe6ee')}${RECT(128, 77, 40, 9, '#aab7c7', 4)}
+  <circle cx="214" cy="52" r="22" fill="#fff" ${INK}/><path d="M214 38v14l11 6" fill="none" ${INK}/>
+  <path class="steam" d="M64 204q-12-14 0-28t0-28" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <path class="steam" d="M90 204q12-14 0-28t0-28" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M44 218h66v44q0 14-14 14H58q-14 0-14-14z" fill="#8d97a8" ${INK}/>${RECT(38, 210, 78, 12, '#b8c2d1')}
+  ${RECT(32, 278, 90, 42, '#5b6475')}<path d="M52 278q4-14 10 0q4-18 12 0q4-14 10 0" fill="#ff9a3c"/>
+  <g id="man">
+    <path d="M147 208q48-22 96 0l12 124H135z" fill="#4a5a6e" ${INK}/>
+    <path d="M180 205l15 44 15-44" fill="#fff" ${INK}/><path d="M192 214h6l5 30-8 10-8-10z" fill="#8d2b1f" ${INK}/>
+    <path d="M172 206l19 66M218 206l-19 66" fill="none" stroke="#f2b01e" stroke-width="5"/>
+    ${RECT(182, 268, 30, 38, '#fff', 4)}${RECT(188, 274, 18, 14, '#9db8e8', 2, '')}<path d="M188 294h18M188 300h12" stroke="#475569" stroke-width="3"/>
+    <g transform="rotate(-9 260 270)">${RECT(232, 232, 54, 72, '#9a6a3a', 5)}${RECT(237, 242, 44, 57, '#fff', 2, '')}${RECT(247, 226, 24, 13, '#aab7c7', 3)}<path d="M243 254h32M243 265h32M243 276h24M243 287h30" stroke="#94a3b8" stroke-width="3"/></g>
+    <path d="M240 214q30 18 20 66" fill="none" stroke="#4a5a6e" stroke-width="22" stroke-linecap="round"/><circle cx="257" cy="284" r="11" fill="#c98d5f" ${INK}/>
+    <g class="bubble" id="wave" data-mood="sure"><rect x="107" y="50" width="176" height="176" fill="none"/>${COMIC(MAN).replace('<svg ', '<svg x="111" y="52" width="168" height="168" overflow="visible" ')}</g>
+    <g class="card-out"><path d="M150 222q-40 26-52-6" fill="none" stroke="#4a5a6e" stroke-width="22" stroke-linecap="round"/>
+      <g transform="rotate(-8 98 178)">${RECT(62, 148, 74, 58, '#fff', 6)}${RECT(69, 158, 22, 26, '#9db8e8', 3, '')}<path d="M97 163h30M97 172h30M97 181h20M69 194h58" stroke="#475569" stroke-width="4"/></g><circle cx="100" cy="212" r="11" fill="#c98d5f" ${INK}/></g>
+  </g>
+  <path d="M-1200 318h2800v18h-2800z" fill="#e2a86b" ${INK}/>
+  <path d="M-1200 336h2800v200h-2800z" fill="#9c5a32"/>
+  ${TIFFIN(276, 268)}${TIFFIN(320, 268)}
+  <ellipse cx="150" cy="326" rx="30" ry="7" fill="#fff" ${INK}/><ellipse cx="150" cy="322" rx="17" ry="6" fill="#fff6d8" ${INK}/>
+  <ellipse cx="222" cy="328" rx="30" ry="7" fill="#fff" ${INK}/><path d="M205 326q17-22 34 0z" fill="#e8b23c" ${INK}/>
+  <g class="gone-note">${RECT(116, 150, 158, 74, '#fff', 14)}${TEXT(195, 182, 20, 'He has gone.', '#14203f', MID + ' ' + BOLD)}${TEXT(195, 208, 18, 'Lunch goes on.', '#14203f', MID)}</g>
+</svg></div>
+<div class="foot said"><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: a tailor's dummy wearing his whole office. */
+const L = 'stroke="#14203f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const TAG = (x, y, w, a, b) => BOX(x, y, w, 90, '#fff6d8', 14, L) + TEXT(x + w / 2, y + 38, 32, a, '#14203f', MID + ' ' + BOLD) + TEXT(x + w / 2, y + 74, 30, b, '#b42318', MID + ' ' + SEMI);
+const PICTURE = BOX(0, 0, 800, 600, '#1d2f66', 0) + '<path d="M0 500h800v100H0z" fill="#14214a"/><ellipse cx="400" cy="548" rx="150" ry="22" fill="#0b1433"/>'
+  + `<path d="M392 420h16v110h-16zM340 548l60-30 60 30" fill="#b98a55" ${L}/>`
+  + `<path d="M378 108h44v50h-44z" fill="#e8d3b0" ${L}/><ellipse cx="400" cy="100" rx="34" ry="16" fill="#b98a55" ${L}/>`
+  + `<path d="M300 190q30-46 78-46l22 30 22-30q48 0 78 46l26 190-54 10-16-100 8 140q-64 22-128 0l8-140-16 100-54-10z" fill="#4a5a6e" ${L}/>`
+  + `<path d="M378 144l22 92 22-92-22 26z" fill="#fff" ${L}/>`
+  + `<path d="M372 148l26 130M428 148l-26 130" fill="none" stroke="#f2b01e" stroke-width="10"/>`
+  + BOX(364, 274, 72, 90, '#fff', 8, L) + BOX(378, 288, 44, 34, '#9db8e8', 4) + '<path d="M378 336h44M378 350h30" stroke="#475569" stroke-width="7"/>'
+  /* clipboard and stamp */
+  + `<g transform="rotate(7 615 250)">${BOX(550, 160, 130, 180, '#9a6a3a', 10, L)}${BOX(562, 180, 106, 148, '#fff', 4)}${BOX(585, 146, 60, 30, '#aab7c7', 6, L)}<path d="M576 208h78M576 236h78M576 264h60M576 292h70" stroke="#94a3b8" stroke-width="7"/></g>`
+  + `<path d="M140 340q0-30 20-30-24-22-12-48 22-30 44 0 12 26-12 48 20 0 20 30z" fill="#c98a5c" ${L}/>` + BOX(118, 340, 104, 34, '#8d2b1f', 8, L) + BOX(128, 374, 84, 14, '#14203f', 3)
+  + BOX(150, 30, 500, 56, '#ffd65c', 28, L) + TEXT(400, 70, 36, 'His whole “office”', '#14203f', MID + ' ' + BOLD)
+  + TAG(40, 410, 266, 'Stamp', 'made to order') + TAG(520, 372, 220, 'Clipboard', 'bought')
+  + TAG(64, 160, 190, 'Jacket', 'bought') + TAG(468, 466, 220, 'Card', 'printed');
+
+experience({
+  voices: 'voice/',
+  clips: ['a-door', 'a-card', 'a-fine', 'a-stay', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Each move will be explained here as it is used on you.',
+  hello: {title: 'It is lunch time. Your tiffin kitchen is full.', text: ['Then a man walks in and says he is a food inspector. Answer him as you would in real life.', 'He shouts in places. You can leave at any time, or skip to the reveal.']},
+  async play(x) {
+    const {log} = x;
+    const kitchen = () => x.$('kitchen');
+    x.scene(KITCHEN());
+    await x.wait(700);
+    await x.speak('Food inspection! Move aside. I am checking your kitchen, now!', 'a-door');
+    x.trick('He walks in as if he owns the place', 'A loud voice and an official look make you step back before you think.');
+    let c = await x.choose([['Let him in', 1], ['May I see your identity card?', 0]]);
+    if (c) log.door = 'You let him in, as most people would at a busy counter.';
+    else {
+      log.door = 'You asked for his card.';
+      kitchen().classList.add('card'); x.mood('push');
+      await x.speak('My card? Here! Do not waste my time!', 'a-card');
+      x.trick('A card in a flash', 'He holds it up and takes it back. Seeing a card is different from reading it.');
+      c = await x.choose([['All right, come in', 1], ['Let me read it and note your name', 0]]);
+      log.card = c ? 'You saw a card for a second, and let him in.' : 'You asked to read it. He did not like that.';
+      kitchen().classList.remove('card');
+    }
+    await x.lapse('He looks around for two minutes', 'Then he writes something on his clipboard.', 1800);
+    x.mood('push');
+    await x.speak('This kitchen is dirty! Twelve thousand rupees, spot fine. Pay me now!', 'a-fine');
+    x.trick('A fine that cannot wait', 'Customers are watching. Paying feels like the fastest way to make it stop.');
+    c = await x.choose([['Pay Rs. 12,000 by UPI', 1], ['I will ring the food safety office first', 0]]);
+    if (!c) {
+      x.mood('push');
+      await x.speak('Put that phone down! Pay now, or I shut you down today!', 'a-stay');
+      x.trick('A louder voice and a bigger threat', 'He does not want you to check. That is the moment to check.');
+      c = await x.choose([['Pay, to stop the shouting', 1], ['Ring the office anyway', 0]]);
+      if (c) log.shout = 'You asked to check, then paid when he shouted.';
+    }
+    if (c) {
+      log.fine = log.fine || 'You paid Rs. 12,000.';
+      x.mood('sly');
+      x.trick('Money gone in one tap', 'No written reason, no hearing, and the money went to one person.');
+      await x.lapse('That evening', 'You ring the food safety office. They have no record of a visit.', 2600);
+      return 'paid';
+    }
+    log.ring = 'You found the office number yourself and rang it.';
+    x.mood('unsure');
+    x.trick('He cannot wait for the call', 'You look up the office number yourself. As it rings, he picks up his things.');
+    x.$('caption').textContent = '';
+    await x.wait(900);
+    kitchen().classList.add('left');
+    await x.wait(2800);
+    return 'rang';
+  },
+  reveal(how, log) {
+    const heads = {
+      rang: ['You checked first. <em>He did not stay.</em>', 'You did not have to prove anything to him. Here is what he had brought with him.'],
+      paid: ['His power was <em>all borrowed.</em>', 'There is no shame in paying. A shouting official at a full counter is hard for anyone to face.'],
+      skip: ['A jacket and a card <em>did the work.</em>', 'This is what you cannot see when someone walks in and gives orders.'],
+    };
+    const paid = how === 'paid';
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 45%', zoom: 1.7,
+      spots: [
+        [300, 262, 'A jacket', 'It makes a person look like part of an office. Anyone can buy one, so it proves nothing.'],
+        [400, 392, 'A card', 'It can be printed. Hold it, read it, and check the name with the office yourself.'],
+        [712, 214, 'A clipboard', 'Writing down your faults feels like a real inspection. It makes you feel already guilty.'],
+        [240, 320, 'A stamp', 'It can be made to order. A real penalty is decided in writing, and you can answer it.'],
+      ],
+      close: ['You may ask them to wait', 'Ring the office on a number you find yourself. A real officer can wait for that.'],
+      beats: [
+        ['He walked in', 'A food officer may inspect. You may also ask who they are while they do.', 'door'],
+        ['The card', 'Read the name and note it. A quick flash is not enough.', 'card'],
+        ['The spot fine', 'Do not pay anyone in cash or to a personal UPI at your counter.', 'fine'],
+        ['The shouting', 'Anger is there to stop you from checking.', 'shout'],
+        ['The call', 'Find the office number yourself, not from the visitor.', 'ring'],
+      ],
+      stop: {rang: 4, paid: 5, skip: -1}[how],
+      act: paid ? {title: 'If you have paid', text: 'If you paid by UPI, call 1930 and your bank now. Save the payment record and any video, and report it to the police.'}
+        : {title: 'If this happens to you', text: 'Stay calm, ask for the card, and ring the food safety office yourself. If someone threatens you, call 112.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

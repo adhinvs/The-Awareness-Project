@@ -17,3 +17,18 @@ export default function EmergencyHelp() {
     </aside>
   );
 }
+
+// The same box for any other kind of help. actions: [[label, href]], the most urgent first. Children: one or two short sentences.
+export function HelpBox({title, actions, children}) {
+  return (
+    <aside className={styles.box} aria-label="Where to get help">
+      <p className={styles.title}>{title}</p>
+      <div className={styles.text}>{children}</div>
+      <div className={styles.actions}>
+        {actions.map(([label, href], i) => (
+          <a key={href} className={i ? styles.report : styles.call} href={href} {...(/^http/.test(href) && {target: '_blank', rel: 'noopener noreferrer'})}>{label}</a>
+        ))}
+      </div>
+    </aside>
+  );
+}

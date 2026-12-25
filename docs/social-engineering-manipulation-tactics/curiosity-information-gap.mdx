@@ -2,216 +2,149 @@
 sidebar_position: 7
 title: "Curiosity & the Information Gap"
 sidebar_label: "Curiosity & the Information Gap"
-description: "How open loops and curiosity traps are engineered into email, physical objects, and free downloads."
-tags: [social-engineering, curiosity, phishing, usb-drop, qr-codes, free-tools, bait]
+seo_title: "Curiosity Traps: Why We Click Suspicious Links"
+description: "Why half an answer is so hard to leave alone, what a found pen drive can do, and what to do if you have already plugged one in or clicked."
+tags: [social-engineering, curiosity, information-gap, pen-drive, usb-drop, phishing, qr-codes, students]
+hide_title: true
 ---
 
-# Curiosity & the Information Gap
+<ModuleHero
+  title="Curiosity & the"
+  highlight="Information Gap"
+  image="/img/social-engineering-manipulation-tactics/curiosity-information-gap/curiosity-hero-crop.webp"
+  focus="50% 40%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-An unfinished story is hard to leave alone. Messages such as "is this you in this video?" give you half the information and hide the rest behind a link. You can stay curious and still open the app or site yourself.
+You are told just enough to wonder. The rest is one click or one plug away.
+
+</ModuleHero>
 
 ## Myth Busters
 
-**A message sent by mistake is probably harmless.**  
-Accidental-looking messages are often designed to make you open or click.
+<Myths>
+<Myth claim="I only want to find the owner, so plugging it in is safe.">
 
-**Curiosity is too small to be a security risk.**  
-A few seconds of curiosity can expose credentials or trigger malware.
+The computer faces the same risk, whatever your reason. Hand the drive in instead.
 
-**A QR code is safer than a link.**  
-A QR code hides the destination and can redirect to a malicious site.
+</Myth>
+<Myth claim="Nothing happened on the screen, so nothing happened.">
 
-**A found USB drive is just a storage device.**  
-Physical bait can deliver malware before you open a file.
+Harm to a computer may show no sign. Tell someone who can check it.
+
+</Myth>
+<Myth claim="Only careless people would plug in a found drive.">
+
+In a university study, many people did it hoping to return the drive.
+
+</Myth>
+<Myth claim="A tag saying “do not share” tells me it is real.">
+
+Anyone can write a tag. It is a claim nobody has checked.
+
+</Myth>
+</Myths>
 
 ## The Story
 
-**The Email She Was Never Supposed to See**  
+Ishita was in her final year, and placements were all anyone talked about.
 
-Priya, a careful finance employee, received an email with the subject “Fwd: Do not share outside core team - Q3 restructuring list.” It appeared to come from a senior manager and said it had been sent to the wrong group.
+One afternoon she sat down in the college computer lab and found a pen drive beside the keyboard. A paper tag hung from it: “Placement shortlist, do not share.”
 
+She looked around. Nobody seemed to be searching for it. She told herself it was none of her business and opened her own work.
 
+Her eyes kept going back to the tag. Was her name on the list? Was her friend’s? Had the college decided already? If she looked for a minute, who would know? She could even find out whose drive it was, and return it.
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/social-engineering-manipulation-tactics/curiosity-information-gap/curiosity-information-gap-visual.webp"
-    alt="A minimal illustration of a person pausing before clicking an unknown email link, showing curiosity and caution."
-    style={{ width: '100%', maxWidth: '760px', borderRadius: '18px' }}
-  />
-</figure>
+The computer was right there. Her own work was still waiting, and she had not typed a word. She picked up the drive and turned it over in her hand.
 
-The message contained a link labelled “confidential documents.” Priya knew she should not open it, but the apparent mistake and fear of missing important information overpowered her caution. She clicked, entered her company credentials, and approved a phone prompt.
+## Experience It
 
-The page was a credential-harvesting site. The sender was spoofed, the document did not exist, and the “wrong group” message was the bait. The attacker did not need to create trust. Curiosity created the opening.
+Now you are the one in the lab. Choose what you would really do. It is only practice, and you can stop at any time.
+
+<Experience src="social-engineering-manipulation-tactics/curiosity-information-gap/the-pen-drive.html" title="The Pen Drive" />
+
+<p className="bold-label">What the experience shows</p>
+
+The tag told you there was a list and held back the names. Asking around did not close the question, so it pulled harder. Wanting to find the owner is kind, but it leads to the same plug. The lab desk let you act without answering the question yourself.
 
 ## Statistical Evidence
 
-Curiosity is not a weakness. It is how every human brain works.
+<People title="About 9 in 20 found drives had a file opened" filled={9} total={20}>
 
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>3.4B</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>phishing emails are sent every day - each one engineered around a subject line designed to make you open before thinking.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>The subject line is not the message. It is the trigger. Everything else follows from the click.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: Cisco Annual Cybersecurity Report, 2024</span>
-</div>
+Researchers left 297 drives around a university campus in the United States. Files were opened on 135 of them, or 45%. The files were harmless and only reported that they had been opened. The first drive was connected within six minutes.
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', borderLeft: '4px solid #2563EB', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#2563EB', fontWeight: 'bold' }}>Fast Reaction</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.2rem', fontWeight: '700' }}>3-Second Judgement</h3>
-        <p style={{ fontSize: '0.92rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.6' }}>Most people decide whether to open an email within 3 seconds.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Nielsen Norman Group Email Open Rate Study, 2024 (latest available)</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', borderLeft: '4px solid #1E40AF', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#1E40AF', fontWeight: 'bold' }}>Spear Phishing</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.2rem', fontWeight: '700' }}>66% of Breaches</h3>
-        <p style={{ fontSize: '0.92rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.6' }}>Personalised spear-phishing represents just 0.1% of all phishing emails, but accounts for 66% of all confirmed breaches.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Barracuda Networks Spear Phishing Report, 2024</span>
-    </div>
-  </div>
-</div>
+Source: [Tischer and others, IEEE Symposium on Security and Privacy, 2016](https://zakird.com/papers/usb.pdf)
 
-**Clickbait Engineering**  
+</People>
 
-A phishing subject line is not written.
+<Stats>
+<Stat value="68% and 18%">
 
-> *"Action required on your account"*
+Finders who answered a survey mostly said they connected the drive to find its owner (68%). Others said curiosity (18%).
 
-Which account? The vagueness is deliberate. An ambiguous message forces you to open it just to find out if it applies to you.
+Source: [the same study](https://zakird.com/papers/usb.pdf)
 
-> *"Fwd: Internal only - please do not distribute"*
+</Stat>
+<Stat value="50% vs 45%">
 
-Makes you feel like you received something by accident. The sense of accidental access is the hook.
+Drives tagged “Confidential” or with exam labels had files opened 50% of the time, against 45% with no tag. The gap was too small to count. A plain drive can draw people in too.
 
-These attacks are now automated, personalised, and assembled from public information in seconds. The subject line in your inbox may have been built for you specifically.
+Source: [the same study](https://zakird.com/papers/usb.pdf)
 
-**USB Drop Attacks and Malicious QR Codes**  
+</Stat>
+</Stats>
 
-Not every attack arrives in an inbox. Some are left on the ground.
+### How the Manipulation Is Built
 
-A USB drop attack is when an attacker leaves a storage device somewhere it is likely to be found.
+**An information gap is the space between what you know and what you want to know.** The researcher George Loewenstein [described curiosity this way](https://doi.org/10.1037/0033-2909.116.1.75). Noticing the gap is uncomfortable, and we want to close it.
 
-Malicious QR codes work on the same principle. Attackers print fake QR codes and stick them over legitimate ones on restaurant menus, parking machines, and noticeboards.
+<Chain steps={[
+  ['A piece of the story', 'A tag, a subject line, a photo you might be in.'],
+  ['A missing part that matters to you', 'Your name, your marks, your money or your friends.'],
+  ['One easy way to get it', 'Plug this in, tap this link, scan this code.'],
+  ['A good reason to do it', 'Only a quick look, or helping the owner.'],
+  ['The risky step', 'The drive goes in, or you sign in on a page you did not go looking for.'],
+]} />
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--12">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', borderLeft: '4px solid #D97706', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#D97706', fontWeight: 'bold' }}>Physical Lures</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.2rem', fontWeight: '700' }}>Curiosity still wins</h3>
-        <p style={{ fontSize: '0.92rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.6' }}>Nearly half of people plugged in a found USB drive.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Tischer et al., "Users Really Do Plug in USB Drives They Find", IEEE Security & Privacy, 2016</span>
-    </div>
-  </div>
-</div>
+The same shape can arrive as a message sent to you “by mistake” or a QR code with no explanation.
 
-**Forbidden Knowledge Appeals**  
-
-When people are told they cannot access something, they want it more. Psychologists call this reactance - the urge to push back when something feels restricted or off-limits.
-
-Subject lines like:
-
-> *"This message will self-delete in 24 hours"*
-
-**or**  
-
-> *"Leaked: Internal document not for public release"*
-
-are not careless phrasing. The restriction is the advertisement.
-
-The same mechanic drives lure documents - files named *"Confidential - Do Not Share.pdf"* or *"Employees Under Review - PRIVATE.docx"* placed in shared drives or emailed to group lists.
-
-> In controlled studies, messages framed as "restricted" or "not for everyone" recorded click-through rates up to 3x higher than identical messages with neutral framing.
->
-> Source: Cialdini, R.B., Influence: The Psychology of Persuasion, updated research edition, 2021
-**Free Tools and Reports**  
-
-Free things are powerful lures because the perceived risk feels low and the perceived value feels high. *"Download our free threat report." "Free invoice template - instant download." "Install our free VPN."* The real cost.
-
-Free PDFs can contain embedded scripts that run the moment the file opens. Free browser extensions can record every password you type.
-
-The attacker has built a product. You are not the customer. You are what is being sold.
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--12">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', borderLeft: '4px solid #059669', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#059669', fontWeight: 'bold' }}>Free Offers</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.2rem', fontWeight: '700' }}>Gifts That Cost You More</h3>
-        <p style={{ fontSize: '0.92rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.6' }}>Over 40% of malicious files arrive as free or pirated tools, documents, and browser extensions.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Kaspersky Security Bulletin, 2024 (latest available)</span>
-    </div>
-  </div>
-</div>
-## Experience It
-
-A lure is a structure, not an accident. Once you can name the structure, the pull loses power.
-
-<div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', borderLeft: '4px solid #2563EB', marginBottom: '20px', background: '#FFFFFF', border: '1px solid #E2E8F0' }}>
-  <h3 style={{ margin: '0 0 10px 0', fontSize: '1.1rem', fontWeight: '700' }}>Try the Curiosity Check</h3>
-  <p style={{ margin: 0, fontSize: '0.95rem', opacity: '0.85', lineHeight: '1.7' }}>Choose how you respond to each lure and see which psychological trigger is being used. The best defense is the moment you pause.</p>
-</div>
-
-<iframe
-  id="curiosity-simulator-iframe"
-  src="/simulations/social-engineering-manipulation-tactics/curiosity-information-gap/curiosity-information-gap-simulator.html"
-  width="100%"
-  style={{ height: '640px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '8px' }}
-  title="Curiosity Check"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('curiosity-simulator-iframe');
-        if (el) {
-          el.style.height = e.data.iframeHeight + 'px';
-          if (e.data.scrollToTop) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }
-      }
-    };
-    window.removeEventListener('message', window._curiosityIframeHandler);
-    window._curiosityIframeHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
-
-*The simulation shows how simple choices can stop the trap before it starts.*
-
-## What the Experience Shows
-
-**Curiosity is not a flaw. It is a surface.**  
-Every lure exploits something genuinely useful - the desire to stay informed, to not miss something important. The goal is not to stop being curious. The goal is to notice when that curiosity is being steered by someone else.
-
-**The trigger comes before the thought.**  
-The click, the scan, the plug-in almost always happens before conscious evaluation begins. The information gap creates urgency. That urgency suppresses caution. This sequence is predictable - which means it is also interruptible.
-
-**The label is the attack.**  
-With USB drives, QR codes, and lure documents, the harm starts the moment a label creates enough curiosity to act. Asking "why does this exist, and where did it come from?" before touching it stops the attack before it starts.
-
-**Training does not make you immune.**  
-The information gap fires in trained professionals the same way it fires in everyone else. Priya had sat through three security sessions. She still opened the email in under five seconds. The mechanism operates before knowing begins.
 ## Take Control: What Can You Do?
 
-**Ask one question before you click.**  
-When something creates an immediate urge to open, click, or scan, pause and ask: *"Did I go looking for this, or did it come to me?"* If it came unsolicited, verify the source first. This single question interrupts the automatic sequence most attacks depend on.
+### How to Stay Curious and Stay Safe
 
-**Never enter your login credentials from a link someone sent you.**  
-If an email, QR code, or pop-up takes you to a login page, close it. Open a new browser tab and type the address yourself. This defeats the majority of phishing attacks entirely. The address bar is the one thing an attacker cannot fake.
+**Get the answer by your own route.** Ask the placement office, check the notice board, or type the official address yourself. A real list will still be there.
 
-**Treat found physical objects the same way you treat found food.**  
-A USB drive in a car park is an unknown object from an unknown source. Do not plug it in. Hand it to your IT team or a security desk. The label on it is not information. It is bait.
+<RealOrScam
+  real="An answer you can go and get"
+  scam="A hook that holds it back"
+  rows={[
+    ["Says the point up front", "Tells half and hides the rest"],
+    ["Comes from an office or site you can check", "Turns up as a found drive or an odd link"],
+    ["Is on the official site or notice board", "Needs you to plug in, tap or scan"],
+    ["Still makes sense after you check", "Pushes you to look right now"],
+  ]}
+/>
 
-**Verify free downloads before opening them.**  
-Scan any unsolicited free tool, template, or report at virustotal.com before opening it. If the file asks you to enable macros or disable security settings, close it immediately.
+**Never plug in a drive you found.** The government’s Cyber Swachhta Kendra gives the same advice: [never connect unknown USB drives to your system](https://www.csk.gov.in/announcements/tip16.html). Keep it out of your phone too.
 
+### If You Already Plugged It In or Clicked
+
+It helps to speak up early, and you have nothing to be ashamed of.
+
+<Steps panel>
+
+1. **Stop there.** Open nothing more, and do not sign in to anything on that device.
+2. **Tell the IT team or lab desk at once.** Say what you plugged in, opened or typed, and when.
+3. **Cut the connection if nobody can help yet.** Turn off Wi-Fi or pull out the network cable.
+4. **Change any password you typed.** Use a different device, and turn on two-step verification.
+5. **Give them the drive or the message.** Do not test it again at home.
+6. **Lost money?** Do not wait. Call your bank and [1930](tel:1930), and report it at [cybercrime.gov.in](https://cybercrime.gov.in).
+
+</Steps>
+
+<OneRule
+  rule="Let the question wait."
+  subtitle="Hand it in, and get your answer from the official source."
+  message="Found a pen drive with a tempting tag? Do not plug it in. Hand it in, and get your answer from the official source."
+/>
