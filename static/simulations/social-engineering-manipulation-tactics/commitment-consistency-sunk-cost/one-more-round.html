@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One More Round</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  /* A stage that reaches both sides at any width. */
+  .hall { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; background: radial-gradient(ellipse at 50% 70%, #6b4bb0, #2c2266 55%, #171445); }
+  .valance { flex: none; align-self: stretch; height: 20px; position: relative; z-index: 3; background: radial-gradient(circle at 50% 0, #c92f3c 17px, #8f1b2c 19px, transparent 20px) 0 0 / 36px 20px repeat-x; }
+  .valance::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: #f2c14e; }
+  .curtain { position: absolute; top: 0; bottom: 0; width: clamp(22px, 11%, 110px); z-index: 2; background: repeating-linear-gradient(90deg, #7f1728 0 7px, #c92f3c 14px 18px, #7f1728 26px); box-shadow: 0 0 18px rgba(0,0,0,.45); }
+  .curtain.l { left: 0; border-bottom-right-radius: 70% 24%; } .curtain.r { right: 0; border-bottom-left-radius: 70% 24%; }
+  .beam { position: absolute; top: 0; width: 46%; height: 100%; background: linear-gradient(rgba(255,240,190,.34), rgba(255,240,190,.04)); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); }
+  .beam.a { left: 8%; transform: skewX(-12deg); } .beam.b { right: 8%; transform: skewX(12deg); }
+  .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: repeating-linear-gradient(90deg, transparent 0 62px, rgba(60,30,10,.35) 62px 64px), linear-gradient(#c98a4b, #8a5528); border-top: 4px solid #f2c14e; }
+  .lights { position: absolute; left: 0; right: 0; bottom: 6px; height: 12px; z-index: 3; background: radial-gradient(circle, #fff6c9 0 3px, rgba(255,214,92,.6) 4px, transparent 7px) 0 0 / 34px 12px repeat-x; }
+  .stars { position: absolute; inset: 20px 0 44px; background: radial-gradient(circle, #ffe9a8 0 2px, transparent 3px) 0 0 / 97px 83px, radial-gradient(circle, rgba(255,255,255,.6) 0 1.5px, transparent 2.5px) 41px 37px / 113px 71px; animation: twinkle 1.8s ease-in-out infinite alternate; }
+  @keyframes twinkle { to { opacity: .35; } }
+  .amp { position: absolute; bottom: 30px; width: 70px; height: 120px; display: none; border-radius: 10px; border: 3px solid #0b1433; background: radial-gradient(circle at 50% 30%, #64748b 0 8px, #0f172a 9px 17px, #475569 18px 20px, transparent 21px), radial-gradient(circle at 50% 72%, #64748b 0 10px, #0f172a 11px 24px, #475569 25px 27px, transparent 28px), #1e293b; }
+  .amp.l { left: calc(clamp(22px, 11%, 110px) + 24px); } .amp.r { right: calc(clamp(22px, 11%, 110px) + 24px); }
+  @media (min-width: 620px) { .amp { display: block; } }
+  .board { position: relative; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 6px 24px 0; }
+  .chip { padding: 2px 12px; border-radius: 999px; background: #fff; color: #172554; font-size: .82rem; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .chip.paid { background: #ffd65c; font-variant-numeric: tabular-nums; }
+  .chip.paid.up { animation: bump .6s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes bump { 50% { transform: scale(1.18); } }
+  .medals { position: relative; z-index: 1; display: flex; justify-content: center; gap: 3px; height: 46px; margin-top: 4px; }
+  .medals svg { width: 30px; height: 44px; transform-origin: 50% 0; animation: swing .9s cubic-bezier(.3,1.4,.5,1) both; }
+  @keyframes swing { from { opacity: 0; transform: translateY(-20px) rotate(35deg); } }
+  .singer { position: relative; z-index: 1; margin-top: auto; margin-bottom: 14px; display: flex; flex-direction: column; align-items: center; }
+  .singer .bubble { position: relative; z-index: 1; width: 108px; height: 108px; }
+  .singer .torso { display: block; width: 128px; height: 66px; margin-top: -10px; }
+  .singer .you { position: absolute; bottom: 4px; z-index: 2; padding: 1px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; }
+  .mic { position: absolute; left: -34px; bottom: 0; width: 40px; height: 104px; z-index: 2; }
+  .note-up { position: absolute; top: 40px; color: #ffe9a8; font-size: 1.7rem; font-style: normal; line-height: 1; opacity: 0; z-index: 3; }
+  .note-up:nth-of-type(1) { left: -44px; } .note-up:nth-of-type(2) { right: -30px; animation-delay: .5s !important; } .note-up:nth-of-type(3) { right: -54px; animation-delay: 1s !important; }
+  .singing .note-up { animation: note 1.6s ease-out infinite; }
+  @keyframes note { 20% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -46px) rotate(14deg); } }
+  .chat { background: #fff; }
+  .from { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+  .from .bubble { width: 64px; height: 64px; box-shadow: 0 0 0 2px #7c2d92; }
+  .says { flex: 1; min-width: 0; min-height: 5.6em; padding: 8px 12px; border-radius: 4px 16px 16px 16px; background: #f1eafc; font-size: .9rem; line-height: 1.45; overflow-wrap: break-word; }
+  .says b { display: block; font-size: .82rem; font-weight: 600; color: #6b21a8; }
+  .says p { animation: rise .3s both; }
+  @media (min-width: 620px) {
+    .singer .bubble { width: 132px; height: 132px; } .singer .torso { width: 160px; height: 82px; } .mic { left: -40px; height: 128px; }
+    .medals svg { width: 36px; height: 46px; } .medals { gap: 14px; }
+    .chat .from { max-width: 640px; margin-left: auto; margin-right: auto; } .says { min-height: 3.8em; font-size: 1rem; }
+    .chat .choices { grid-auto-flow: column; grid-auto-columns: minmax(0, 320px); justify-content: center; }
+    .chat .choices button { text-align: center; }
+  }
+  @media (max-width: 380px) {
+    .singer .bubble { width: 88px; height: 88px; } .singer .torso { width: 108px; height: 54px; } .mic { height: 86px; left: -30px; }
+    .from .bubble { width: 52px; height: 52px; } .says { font-size: .86rem; padding: 7px 10px; } .chat .choices button { font-size: .86rem; min-height: 44px; padding: 7px 12px; }
+    .medals svg { width: 26px; height: 40px; }
+  }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const ORG = {hair: 'side', colour: '#1e1a22', skin: '#d99a6c', shirt: '#7c2d92', tie: '#f2c14e', bg: '#ffd65c', dots: '#f5b92e'};
+const SINGER = {hair: 'neat', colour: '#23181a', skin: '#b97a52', shirt: '#9a8a55', bg: '#9fd8ff', dots: '#7cc5f5'};
+const TORSO = `<svg class="torso" viewBox="0 0 128 66" aria-hidden="true"><path d="M8 66q0-62 56-62t56 62z" fill="${SINGER.shirt}" stroke="#14203f" stroke-width="3"/><path d="M48 7l16 18 16-18M64 25v41" fill="none" stroke="#14203f" stroke-width="3"/><path d="M24 40h20v12H24z" fill="none" stroke="#14203f" stroke-width="2.5"/></svg>`;
+const MIC = `<svg class="mic" viewBox="0 0 40 110" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M14 30v76M2 108h26" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/><path d="M14 30L28 14" stroke="#cbd5e1" stroke-width="5"/><ellipse cx="30" cy="12" rx="9" ry="11" transform="rotate(40 30 12)" fill="#1f2937" stroke="#e5e7eb" stroke-width="3"/></svg>`;
+const MEDAL = `<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M6 0h10l6 20h-8zM30 0H20l-6 20h8z" fill="#3b82f6" stroke="#0b1433" stroke-width="1.5"/><circle cx="18" cy="30" r="14" fill="#f6c445" stroke="#8a5a0a" stroke-width="2.5"/><path d="M18 21l2.8 5.8 6.2.8-4.6 4.3 1.2 6.2-5.6-3-5.6 3 1.2-6.2-4.6-4.3 6.2-.8z" fill="#fff3c4"/></svg>`;
+const rs = n => 'Rs. ' + n.toLocaleString('en-IN');
+
+const SCENE = `<div class="hall" id="hall"><div class="stars"></div><div class="beam a"></div><div class="beam b"></div><div class="floor"></div><div class="amp l"></div><div class="amp r"></div><div class="lights"></div><div class="curtain l"></div><div class="curtain r"></div><div class="valance"></div>
+  <div class="board"><span class="chip" id="round">Free audition</span><span class="chip paid" id="paid">Paid: Rs. 0</span></div>
+  <div class="medals" id="medals" role="img" aria-label="No medals yet"></div>
+  <div class="singer" id="singer"><i class="note-up" aria-hidden="true">&#9834;</i><i class="note-up" aria-hidden="true">&#9835;</i><i class="note-up" aria-hidden="true">&#9834;</i>${FACE(SINGER, 'sure', 'you', '')}${TORSO}${MIC}<span class="you">You</span></div></div>
+  <div class="foot chat"><div class="from">${FACE(ORG, 'kind', 'org', '')}<div class="says"><b>Contest organiser</b><p id="msg">Sing when you are ready.</p></div></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the curtain opens on a brick wall. */
+const BRICKS = Array.from({length: 14}, (_, r) => Array.from({length: 11}, (_, c) => BOX(c * 80 - (r % 2) * 40, r * 34, 76, 30, (r + c) % 3 ? '#a4523d' : '#94442f', 3)).join('')).join('');
+const CURTAIN = `<path d="M0 0h150q-20 130-52 220q-36 100-10 380H0z" fill="#a01f31"/><path d="M28 0q4 200-6 300t6 300M76 0q0 120-26 230t-8 370M118 0q-12 130-48 220" fill="none" stroke="#6f1020" stroke-width="12"/>`;
+const SLIP = (x, y, w, h, amount) => `<g transform="translate(${x} ${y})">${BOX(-w / 2, 0, w, h, '#fffaf0', 6, 'stroke="#14203f" stroke-width="3"')}<circle cx="0" cy="2" r="6" fill="#f2c14e" stroke="#14203f" stroke-width="2"/>${TEXT(0, 40, 26, amount, '#111827', MID + ' ' + SEMI)}<path d="M${-w / 2 + 14} ${h - 16}h${w - 28}" stroke="#94a3b8" stroke-width="4"/></g>`;
+const DISC = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f6c445" stroke="#8a5a0a" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r * .5}" fill="#fde28a"/>`;
+const PILE = [[250,392],[288,382],[326,394],[364,376],[402,390],[440,374],[478,392],[516,380],[552,394],[270,362],[310,354],[348,346],[388,356],[426,342],[464,356],[502,348],[532,364],[332,320],[372,314],[410,308],[448,320],[486,326],[392,282],[430,288]].map(([x, y]) => DISC(x, y, 23)).join('');
+const PICTURE = BOX(0, 0, 800, 600, '#8a3b29', 0) + BRICKS
+  + BOX(0, 512, 800, 88, '#6b4226', 0) + '<path d="M0 512h800" stroke="#f2c14e" stroke-width="6"/>'
+  /* the crate of medals */
+  + PILE + BOX(218, 396, 366, 140, '#c99358', 8, 'stroke="#5b3413" stroke-width="5"') + '<path d="M218 430h366M218 502h366M252 396v140M550 396v140" stroke="#5b3413" stroke-width="4"/>'
+  + BOX(272, 444, 258, 46, '#fff', 8, 'stroke="#14203f" stroke-width="3"') + TEXT(401, 477, 30, 'Finalist medals', '#111827', MID + ' ' + SEMI)
+  + BOX(304, 246, 192, 46, '#14203f', 23) + TEXT(400, 278, 28, 'No stage', '#fff', MID + ' ' + SEMI)
+  + CURTAIN + `<g transform="translate(800) scale(-1 1)">${CURTAIN}</g>` + BOX(0, 0, 800, 34, '#8f1b2c', 0) + BOX(0, 0, 800, 10, '#f2c14e', 0)
+  /* a garland of receipts, growing */
+  + '<path d="M95 70Q400 210 705 70" fill="none" stroke="#f2c14e" stroke-width="5"/>'
+  + SLIP(176, 102, 88, 74, '1,500') + SLIP(280, 132, 96, 80, '5,000') + SLIP(396, 142, 112, 88, '10,000') + SLIP(516, 133, 116, 98, '15,000') + SLIP(636, 101, 118, 110, '30,000')
+  + `<g class="bubble-art"><clipPath id="host"><circle cx="694" cy="430" r="66"/></clipPath><g clip-path="url(#host)">${COMIC(ORG).replace('<svg ', '<svg x="628" y="364" width="132" height="132" ')}</g><circle cx="694" cy="430" r="66" fill="none" stroke="#fff" stroke-width="5"/></g>`;
+
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/commitment-consistency-sunk-cost/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as the contest goes on.',
+  hello: {title: 'You love to sing.', text: ['A singing contest is holding a free audition. The organiser will chat with you between rounds.', 'Do what you would really do. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x, $ = x.$;
+    let paid = 0, medals = 0, warned = false;
+    const mood = m => { $('org').dataset.mood = m; };
+    const say = async (m, text) => {
+      mood(m);
+      $('msg').textContent = '';
+      $('org').classList.add('talk');
+      await x.wait(350);
+      $('msg').textContent = text; x.pop(); x.say(text);
+      await x.wait(Math.min(1100, text.length * 9));
+      $('org').classList.remove('talk');
+    };
+    const sing = async () => {
+      $('singer').classList.add('singing'); $('you').classList.add('talk'); x.blip();
+      await x.wait(1500);
+      $('singer').classList.remove('singing'); $('you').classList.remove('talk');
+      $('medals').insertAdjacentHTML('beforeend', MEDAL);
+      $('medals').setAttribute('aria-label', ++medals + (medals > 1 ? ' medals' : ' medal'));
+      x.ring();
+    };
+    const pay = n => { paid += n; const p = $('paid'); p.textContent = 'Paid: ' + rs(paid); void p.offsetWidth; p.classList.add('up'); setTimeout(() => p.classList.remove('up'), 700); };
+    /* The reader tries to stop. The first time after paying, the organiser pushes back. Returns true if they stop. */
+    const stopping = async () => {
+      if (!paid || warned) return true;
+      warned = true;
+      x.trick('Your own money, used on you', `You are reminded of the ${rs(paid)}, so that stopping feels like throwing it away.`);
+      await say('sad', `Now? After coming so far? Your ${rs(paid)} will be wasted. I believed in you.`);
+      return !await x.choose([['I am still stopping', 0], ['All right, I will continue', 1]]);
+    };
+
+    x.scene(SCENE);
+    await x.choose([['Sing at the free audition', 1]]);
+    await sing();
+    log.free = 'You sang, and won your first medal.';
+    await say('kind', 'What a voice! You are selected. Very few people get through.');
+    x.trick('A free yes first', 'It cost nothing. Now you see yourself as a contestant who is doing well.');
+    await x.choose([['Thank you! What happens next?', 1]]);
+
+    const ROUNDS = [
+      {name: 'Round 2', fee: 1500, mood: 'kind', text: 'A small fee of Rs. 1,500 holds your place in the next round. Shall I book it?',
+        note: ['A small first fee', 'It is easy to pay. It also turns a free try into something you have spent on.']},
+      {name: 'Semi-final', fee: 5000, mood: 'kind', text: 'The judges loved you! The semi-final has a voice coach. The fee is Rs. 5,000.',
+        ask: ['Is this the last fee?', 'Do not think about fees. Think about your voice. Only the final is left.', 'sure'],
+        note: ['Praise before the price', 'The warm words come first, so the fee sounds like a reward.']},
+      {name: 'Final round', fee: 10000, mood: 'sure', text: 'You are in the final round! Stage and band charges are Rs. 10,000.',
+        note: ['A final that keeps moving', 'You were told the final was next. Each time, one more step appears.']},
+      {name: 'Grand final', fee: 15000, mood: 'kind', text: 'Superb! You are in the grand final. The video and costume fee is Rs. 15,000.',
+        ask: ['Can you take it from the prize money?', 'Sorry, rules are rules. Everyone at your level pays first.', 'unsure'],
+        note: ['Bigger each time', 'After the earlier fees, a larger one feels like the natural next step.']},
+      {name: 'Super final', fee: 30000, mood: 'push', text: 'Truly the last one. The TV super final is Rs. 30,000. Seats close tonight.',
+        note: ['Almost there', 'The more you have paid, the harder it is to walk away this close to the prize.']},
+    ];
+    let stopped = -1;
+    for (let i = 0; i < ROUNDS.length; i++) {
+      const r = ROUNDS[i];
+      if (i) await x.lapse('Two weeks later', 'A new message from the organiser');
+      $('round').textContent = r.name;
+      await say(r.mood, r.text);
+      let asked = !r.ask, c;
+      for (;;) {
+        c = await x.choose([[`Pay ${rs(r.fee)}`, 'pay'], ...(asked ? [] : [[r.ask[0], 'ask']]), ['Stop here', 'stop']]);
+        if (c === 'ask') { asked = true; await say(r.ask[2], r.ask[1]); continue; }
+        if (c === 'stop' && !await stopping()) c = 'pay';
+        break;
+      }
+      if (c === 'stop') { stopped = i; break; }
+      pay(r.fee);
+      x.trick(...r.note);
+      await sing();
+      await say('kind', i < 4 ? 'Beautiful! Here is your medal. I knew you would do it.' : 'Magical! Another medal for you, superstar.');
+      if (!i) log.first = 'You paid the first fee of Rs. 1,500.';
+      await x.choose([['Wait for news', 1]]);
+    }
+
+    let ending = 'more';
+    if (stopped < 0) {
+      await x.lapse('One week later', 'No show has been announced');
+      $('round').textContent = 'Mega final';
+      x.trick('One more last round', 'There is always another stage to pay for. Paying does not bring the end closer.');
+      await say('sure', 'Big news! You are chosen for the Mega Final. One last fee of Rs. 40,000.');
+      const c = await x.choose([['I will borrow and pay it', 1], ['No. I am stopping now', 0]]);
+      log.more = `You paid ${rs(paid)} in five fees.`;
+      if (c) { log.last = 'You started arranging a loan for one more fee.'; await say('kind', 'Wonderful. I knew you were not a quitter. Send it soon.'); }
+      else { ending = 'late'; await say('sad', 'So it was all for nothing? Think about it.'); }
+    } else if (!paid) {
+      ending = 'none';
+      log.first = 'You said no to the first fee.';
+      await say('sad', 'Such a talent, going home. As you wish.');
+    } else {
+      ending = stopped < 4 ? 'early' : 'late';
+      log.more = `You had paid ${rs(paid)}.`;
+      log.last = `You refused the next fee.`;
+      await say('sad', 'As you wish. There are no refunds.');
+    }
+    log.paid = paid;
+    await x.choose([['See what was really going on', 1]]);
+    return ending;
+  },
+  reveal(how, log) {
+    const heads = {
+      none: ['You stopped <em>at the first fee.</em>', 'A free audition did not make you owe a paid round. That is a sound choice.'],
+      early: [`You paid, and then <em>you stopped.</em>`, 'The money already paid was not a reason to pay more. Stopping was the right move.'],
+      late: ['You came a long way, <em>and still stopped.</em>', 'That is very hard to do. It kept the next fee in your hands.'],
+      more: ['You kept going <em>so it would not be wasted.</em>', 'There is no shame in this. Stopping hurts most when you have already given a lot.'],
+      skip: ['The final was always <em>one payment away.</em>', 'This is what is hard to see from inside the contest.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 62%', zoom: 1.8,
+      spots: [
+        [400, 72, 'The fees grew', 'Rs. 1,500, then 5,000, 10,000, 15,000 and 30,000. Together that is Rs. 61,500.'],
+        [228, 372, 'Medals are cheap to hand out', 'In this story there are hundreds. Anyone who pays can be called a finalist.'],
+        [258, 266, 'No stage behind the curtain', 'No show was waiting. The next round existed so that there was a next fee.'],
+        [694, 352, 'Praise came before each price', 'The organiser was warm when you paid and hurt when you stopped. Both kept you in.'],
+      ],
+      close: ['Judge the next fee by itself', 'Ask if you would pay it had you paid nothing before. Money already gone does not need more to follow it.'],
+      beats: [
+        ['The free audition', 'An easy yes that costs nothing.', 'free'],
+        ['The first small fee', 'Ask what it pays for, and check who is asking, before any money.', 'first'],
+        ['The bigger fees', 'Each new fee is a new decision. You may say no to any of them.', 'more'],
+        ['The next last round', 'Stop, keep the proof and report it.', 'last'],
+      ],
+      stop: {none: 1, early: 2, late: 3, more: 4, skip: -1}[how],
+      act: {title: 'If you have paid a contest like this', text: 'Pay nothing more, even to get money back. Keep receipts and chats. Call 1930 or report it at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>.'},
+    };
+  },
+});
+</script>
+</body>
+</html>

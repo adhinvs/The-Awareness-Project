@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{"type": "host", "value": "www.theawarenessproject.in"}],
+      "destination": "https://theawarenessproject.in/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/blog/10-essential-cybersecurity-habits-to-protect-your-digital-life",
+      "destination": "/docs/your-digital-protection-habits",
+      "permanent": true
+    }
+  ]
+}

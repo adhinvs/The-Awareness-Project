@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Switch Wall</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  /* The app screen at the start */
+  .appwrap { flex: 1; min-height: 0; display: grid; place-items: center; padding: 14px; background: #dbe6fd; }
+  .app { width: min(330px, 100%); border-radius: 22px; border: 6px solid #22304f; background: #fff; overflow: hidden; box-shadow: 0 12px 30px rgba(15,25,70,.25); }
+  .app h4 { margin: 0; padding: 12px 16px; background: #eaf0fe; font-size: .95rem; font-weight: 600; }
+  .app ul { list-style: none; margin: 0; padding: 0; }
+  .app li { display: flex; justify-content: space-between; gap: 8px; padding: 10px 16px; border-top: 1px solid #e3eafc; font-size: .9rem; }
+  .app li::after { content: '\203A'; color: #64748b; font-weight: 700; }
+
+  /* The room */
+  .den { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #f3d9b4; }
+  .view { flex: 1 1 0; min-height: 72px; position: relative; }
+  .view > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .blind { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(.3); transition: transform .9s cubic-bezier(.4,0,.2,1); }
+  .shutnow .blind { transform: scaleY(1); }
+  .rattle .blind { animation: rattle .5s ease-in-out; }
+  @keyframes rattle { 25% { transform: scaleY(.46) } 55% { transform: scaleY(.2) } 80% { transform: scaleY(.36) } }
+  .prop { opacity: 0; }
+  .prop.on { opacity: 1; animation: drop .45s cubic-bezier(.3,1.5,.6,1) both; }
+  @keyframes drop { from { transform: translateY(-26px); opacity: 0 } }
+  .pinbob { animation: bob 1.4s ease-in-out infinite alternate; }
+  @keyframes bob { to { transform: translateY(-6px) } }
+  .shutnow .pinbob { visibility: hidden; }
+  .board { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding: 7px; background: #8a5a35; border-block: 4px solid #5d3a1f; }
+  .sw { display: flex; align-items: center; gap: 6px; min-height: 46px; padding: 4px 6px 4px 8px; border-radius: 9px; border: 2px solid #5d3a1f; background: #fff7e6; color: #111827; text-align: left; font-size: .8125rem; font-weight: 600; line-height: 1.25; box-shadow: 0 2px 0 rgba(40,20,5,.45); }
+  .sw span { flex: 1; min-width: 0; }
+  .sw i { flex: none; width: 28px; height: 16px; border-radius: 99px; background: #2563eb; position: relative; transition: background .2s; }
+  .sw i::after { content: ''; position: absolute; top: 2px; left: 14px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .sw[aria-pressed=false] i { background: #94a3b8; }
+  .sw[aria-pressed=false] i::after { left: 2px; }
+  .sw.found { border-color: #1d4ed8; box-shadow: 0 0 0 3px #ffd65c; background: #fff0b8; }
+  @media (min-width: 620px) { .board { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 12px; } .sw { min-height: 62px; font-size: .9rem; padding-inline: 12px; } }
+  .said .caption { flex: none; min-height: 4.6em; margin-bottom: 8px; font-size: .9rem; line-height: 1.45; overflow-wrap: break-word; }
+  .said .choices { grid-template-columns: 1fr 1fr; align-content: end; gap: 6px; min-height: 94px; }
+  .said .choices button { min-height: 44px; padding: 5px 10px; line-height: 1.3; font-size: .85rem; text-align: center; }
+  .said .choices button:only-child, .said .choices button:nth-child(3) { grid-column: 1 / -1; }
+  @media (min-width: 620px) { .said .caption { min-height: 3em; font-size: 1rem; } .said .choices { grid-template-columns: 1fr 1fr 1fr; min-height: 46px; } .said .choices button:nth-child(3) { grid-column: auto; } .said .choices button:only-child { grid-column: 1 / -1; } }
+  .sheet .choices button.big { background: #2563eb; color: #fff; text-align: center; font-weight: 700; font-size: 1.05rem; min-height: 56px; }
+  .sheet .choices button.tiny { border: 0; background: none; color: #475569; text-align: center; font-size: .82rem; text-decoration: underline; min-height: 44px; }
+  .find { margin: 10px 0 8px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid #94a3b8; font-size: .9rem; }
+  .hit b { display: block; font-weight: 600; }
+
+  /* Back in the app, in the reveal */
+  .back { margin-top: 14px; max-width: 420px; border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--raise); }
+  .back small { display: block; padding: 8px 14px; background: var(--card); border-bottom: 1px solid var(--line); font-size: .82rem; color: var(--soft); }
+  .back div { padding: 10px 14px; }
+  .back div + div { border-top: 1px solid var(--line); }
+  .back b { display: block; font-weight: 600; }
+  .back span { font-size: .88rem; color: var(--soft); }
+  /* Steps already taken are marked in blue. Red would read as blame. */
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+/* name, small print, what happens when switched off, thing that lands on the sill */
+const SWITCHES = [
+  ['Smart picks', 'Puts items you may like first.', 'The shop now shows mops and party hats side by side.', 'hat'],
+  ['Stay in the loop', 'Sends you offers and news.', 'A toy horn falls off the shelf. No more offer alerts.', 'horn'],
+  ['Stay in sync', 'Keeps your cart the same on all your devices.', 'One odd sock drops in. Your cart is on its own now.', 'sock'],
+  ['Better experience', 'Uses signals from your device, including where you are, also when the app is closed.', '', ''],
+  ['Personal touch', 'Greets you by name on the home page.', 'A rubber duck arrives. The app forgets to say hello.', 'duck'],
+  ['Smooth start', 'Plays a short video when the app opens.', 'A balloon floats in. No more opening video.', 'balloon'],
+  ['Help us improve', 'Sends a report when the app crashes.', 'A spanner clatters down. No more crash reports.', 'spanner'],
+  ['Easy view', 'Uses larger text and pictures.', 'Everything shrinks a little. A magnifying glass appears.', 'glass'],
+];
+const INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const PROP = (name, x, body) => `<g transform="translate(${x} 132)"><g class="prop" id="p-${name}" ${INK}>${body}</g></g>`;
+const PROPS = PROP('hat', 122, '<path d="M-10 0L0-26 10 0z" fill="#e4572e"/><circle cy="-27" r="4" fill="#ffd65c"/>')
+  + PROP('horn', 148, '<path d="M-12-6h8l14-10v26L-4 0h-8z" fill="#ffd65c"/>')
+  + PROP('sock', 176, '<path d="M-6-24h12v16l10 6q0 8-10 6L-6-6z" fill="#7b4fb8"/>')
+  + PROP('duck', 224, '<path d="M-14-10q2 12 16 12 14-2 12-14-6 4-12 2 6-14-6-14-10 2-6 14z" fill="#ffcf33"/><path d="M-6-20l-8 2 8 4z" fill="#f08a24"/>')
+  + PROP('balloon', 252, '<path d="M0 0q-6-8 0-16" fill="none"/><ellipse cy="-30" rx="12" ry="15" fill="#e4572e"/>')
+  + PROP('spanner', 278, '<path d="M-14-2l18-10q2-10 12-8l-6 6 4 6 8-4q-2 12-14 10L-10 6z" fill="#aab3c8"/>')
+  + PROP('glass', 200, '<circle cy="-18" r="11" fill="#bfe3f7"/><path d="M8-10l8 10" stroke-width="6"/>');
+/* The window, 400 by 160. Early evening outside. */
+const WINDOW = `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <rect x="96" y="6" width="208" height="128" rx="6" fill="#f7b98a" ${INK}/>
+  <circle cx="270" cy="70" r="14" fill="#ffd65c"/>
+  <path d="M98 133V96h26V78h24v26h22V88h30v45zM210 133v-30h26V84h22v26h20v-14h24v37z" fill="#5d5a8a"/>
+  <g class="pinbob"><path d="M184 118q-20-22-20-34a20 20 0 0140 0q0 12-20 34z" fill="#d92d20" ${INK}/><circle cx="184" cy="84" r="7" fill="#fff"/></g>
+  <g class="blind" id="blind">${Array.from({length: 9}, (_, i) => `<rect x="98" y="${8 + i * 14}" width="204" height="12" rx="2" fill="#e9eef8" stroke="#64748b" stroke-width="1.5"/>`).join('')}</g>
+  <rect x="96" y="6" width="208" height="128" rx="6" fill="none" stroke="#7a5330" stroke-width="7"/>
+  <rect x="84" y="132" width="232" height="11" rx="3" fill="#a8693c" ${INK}/>
+  <path d="M96 4q-24 10-20 70l-14 58h34zM304 4q24 10 20 70l14 58h-34z" fill="#2f8f7a" ${INK}/>
+  ${PROPS}</svg>`;
+
+const APP = `<div class="appwrap"><div class="app"><h4>Shop settings</h4><ul><li>Account</li><li>Orders and returns</li><li>Payments</li><li>Language</li><li>App experience</li></ul></div></div>
+  <div class="foot said"><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+const ROOM = () => `<div class="den" id="den"><div class="view">${WINDOW}</div><div class="board" id="board">${SWITCHES.map((s, i) => `<button class="sw" aria-pressed="true" data-i="${i}"><span>${s[0]}</span><i aria-hidden="true"></i></button>`).join('')}</div></div>
+  <div class="foot said"><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the switchboard opened. */
+const WORD = (x, y, t, fill = '#111827', size = 26) => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+const PLATE = (x, y, w, t, fill, ink) => BOX(x, y, w, 56, fill, 10, 'stroke="#14203f" stroke-width="4"') + WORD(x + w / 2, y + 37, t, ink);
+const WIRE = (d, c) => `<path d="${d}" fill="none" stroke="#14203f" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+const PIN = (x, y, t, dx = 0, dy = 34) => `<path d="M${x} ${y}q-14-16-14-24a14 14 0 0128 0q0 8-14 24z" fill="#d92d20" stroke="#14203f" stroke-width="3"/><circle cx="${x}" cy="${y - 24}" r="5" fill="#fff"/>` + WORD(x + dx, y + dy, t, '#111827', 24);
+const PICTURE = BOX(0, 0, 800, 600, '#3b2a22', 0) + BOX(14, 14, 772, 572, '#6b4a33', 18)
+  /* The window with the map */
+  + BOX(400, 28, 372, 284, '#7a5330', 8) + BOX(412, 40, 348, 260, '#f6edd6', 4)
+  + '<path d="M412 130q120-30 348 30M520 40q10 120 60 260M412 244q180-20 348-60" fill="none" stroke="#d8c9a3" stroke-width="12"/>'
+  + '<path d="M470 118Q560 60 662 108C745 112 748 200 694 230Q596 168 502 230" fill="none" stroke="#2563eb" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/>'
+  + PIN(470, 122, 'Home') + PIN(668, 110, 'Work') + PIN(692, 238, 'Tea stall', -10) + PIN(500, 236, 'Parents')
+  /* The wires */
+  + WIRE('M162 116C162 140 162 140 162 156', '#f04438') + WIRE('M290 184C340 184 350 150 412 140', '#f04438')
+  + WIRE('M290 378C390 378 400 455 500 455', '#53b1fd') + WIRE('M290 455C390 455 400 378 500 378', '#fdb022') + WIRE('M290 532C380 532 420 532 500 532', '#47cd89')
+  + PLATE(34, 58, 256, 'Better experience', '#ffe08a') + PLATE(34, 156, 256, 'Your location', '#ffd5cf', '#7a1a12')
+  /* The last question, as it was asked */
+  + BOX(34, 232, 256, 104, '#fff', 12, 'stroke="#14203f" stroke-width="4"') + BOX(46, 242, 232, 46, '#2563eb', 23) + WORD(162, 274, 'Keep it better', '#fff')
+  + WORD(162, 322, 'Stop', '#64748b', 24)
+  + PLATE(34, 350, 256, 'Stay in sync', '#fff7e6') + PLATE(34, 427, 256, 'Stay in the loop', '#fff7e6') + PLATE(34, 504, 256, 'Help us improve', '#fff7e6')
+  + PLATE(500, 350, 260, 'Offer alerts', '#dcefe4') + PLATE(500, 427, 260, 'Keeps your cart', '#dcefe4') + PLATE(500, 504, 260, 'Crash reports', '#dcefe4');
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/distraction-misdirection-obfuscation/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as you look.',
+  hello: {title: 'Where is the location switch?', text: ['Jatin wants a shopping app to stop following where he goes. You help him look.', 'Guess, read the small print, or ask for the switch list. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const note = text => { x.$('caption').textContent = text; x.say(text); };
+    x.scene(APP);
+    note('Jatin opens the shop’s settings. Nothing here says “location”.');
+    await x.choose([['Open “App experience”', 1]]);
+    log.menu = 'You went looking under “App experience”.';
+    x.scene(ROOM());
+    x.trick('Friendly names', 'Each switch says what you might gain. Few say what it takes.');
+    note('Now it feels like this. The blind will not shut, and one of these switches holds its cord.');
+
+    const den = x.$('den'), keys = [...x.$('board').children];
+    let reading = false, listed = false, printed = false, kept = false, wrong = 0;
+    const rest = () => keys.forEach(k => { k.onclick = null; k.disabled = true; });
+    /* Waits for one tap, on a switch or on a button under the caption. */
+    const tap = options => x.until(done => {
+      let ready = true;
+      /* A switch waits only while a tap is wanted, and stays still once it is off. */
+      const once = v => { if (!ready) return; ready = false; x.$('choices').innerHTML = ''; rest(); done(v); };
+      keys.forEach(k => k.disabled = k.getAttribute('aria-pressed') === 'false');
+      keys.forEach((k, i) => k.onclick = () => { x.pop(); once(i); });
+      x.choose(options).then(once);
+    });
+
+    for (;;) {
+      const c = await tap([[reading ? 'Stop reading small print' : 'Read the small print', 'print'], ['Ask for the switch list', 'list'], ['Leave it for today', 'gave']]);
+      if (c === 'gave') {
+        log.name = 'You left the switch on for today.';
+        note('Many people stop here. The blind stays open.');
+        await x.wait(900);
+        await x.choose([['See behind the wall', 1]]);
+        return 'gave';
+      }
+      if (c === 'print') {
+        reading = !reading;
+        note(reading ? 'Tap any switch to read its small print first.' : 'Tap a switch to flip it.');
+        continue;
+      }
+      if (c === 'list') {
+        listed = true;
+        const go = await x.sheet('<h3>All switches</h3><div class="find">Search: location</div><div class="hit"><b>Better experience</b><span class="muted">Uses where you are, also when the app is closed.</span></div>', [['Show me that switch', 1], ['Close the list', 0]]);
+        if (go) { keys[3].classList.add('found'); note('The list found it. The switch is lit up.'); x.trick('Search cuts through', 'Searching for a plain word can skip past the pleasant names.'); }
+        continue;
+      }
+      const [name, small, gag, prop] = SWITCHES[c], key = keys[c];
+      if (reading) {
+        printed = true;
+        note(name + ': ' + small);
+        x.trick('Small print', 'The line under a name often says more than the name.');
+        const flip = await x.choose([['Switch this off', 1], ['Look at others', 0]]);
+        if (!flip) { note('Tap another switch to read it.'); continue; }
+      }
+      if (c !== 3) {
+        key.setAttribute('aria-pressed', 'false');
+        wrong++;
+        x.$('p-' + prop).classList.add('on');
+        den.classList.remove('rattle'); void den.offsetWidth; den.classList.add('rattle');
+        x.blip();
+        note(gag + ' The blind is still up.');
+        if (wrong === 2) x.trick('A crowded wall', 'Many switches with vague names make the one you want harder to find.');
+        continue;
+      }
+      /* The right switch asks one more question. */
+      if (!kept) x.trick('A trick question', 'The bright button keeps things as they were. The other one is small.');
+      /* The box catches Jatin once. The second time, the switch simply goes off. */
+      const sure = kept || await x.sheet('<h3>Are you sure you want a worse experience?</h3><p class="muted">Your experience may not feel as special.</p>', [['Keep it better', 0, 'big'], ['Stop', 1, 'tiny']]);
+      if (!sure) {
+        kept = true;
+        note('The big button left it on. Tap the switch again.');
+        continue;
+      }
+      key.setAttribute('aria-pressed', 'false');
+      key.classList.add('found');
+      den.classList.add('shutnow');
+      x.blip();
+      log.name = 'You found “Better experience” and switched it off.';
+      if (kept) log.box = 'You pressed the big button once, then came back.';
+      else log.box = 'You chose the small “Stop”.';
+      note('The blind comes down. The switch was called “Better experience”.');
+      await x.wait(1100);
+      await x.choose([['See behind the wall', 1]]);
+      return listed ? 'list' : printed ? 'print' : 'guess';
+    }
+  },
+  reveal(how) {
+    const heads = {
+      guess: ['You found it, <em>behind a pleasant name.</em>', 'The name did not say what it did. Guessing works, but it can take a while.'],
+      print: ['The small print <em>said more than the name.</em>', 'One line under the label told you what the switch was for.'],
+      list: ['Searching <em>took you straight there.</em>', 'A plain word can get past a wall of pleasant ones.'],
+      gave: ['Stopping here <em>is very common.</em>', 'A confusing menu can tire anyone. The phone itself offers a shorter way.'],
+      skip: ['The switch was called <em>“Better experience”.</em>', 'It sounded like a gain. It was the switch for location.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '20% 14%', zoom: 2.1,
+      spots: [
+        [326, 70, 'A pleasant name', '“Better experience” was the switch for location. The name talks of a gain and leaves out what is shared.'],
+        [412, 40, 'The wire out of the window', 'In this story it carried a map of Jatin’s day: home, work, the tea stall and his parents’ flat.'],
+        [322, 266, 'The last question', 'The big button said “Keep it better”. To stop, there was only the small word under it.'],
+        [400, 416, 'The other switches', 'Some names are only vague. Not every confusing menu is planned, so check what a switch does.'],
+      ],
+      close: ['Go round the menu', 'Your phone’s own settings list what each app may use, in plain words. Look there for location.'],
+      beats: [
+        ['The menu', 'Nothing on the first screen said “location”.', 'menu'],
+        ['The name', 'A friendly label can cover a plain fact.', 'name'],
+        ['The question', 'Read both choices before you press either.', 'box'],
+        ['The shorter way', 'The phone has its own location setting for each app.', 'end'],
+      ],
+      stop: 9,
+      middle(el) {
+        el.innerHTML = '<h3>Back on Jatin’s screen</h3><div class="back"><small>Settings › App experience</small><div><b>Better experience</b><span>What it meant: let the app use my location.</span></div><div><b>Keep it better / Stop</b><span>What it meant: leave location on, or turn it off.</span></div></div>';
+      },
+      act: {title: 'Now try your own phone', text: 'Open the phone’s Settings, find one shopping app and look at its location permission. Choose the least it needs.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

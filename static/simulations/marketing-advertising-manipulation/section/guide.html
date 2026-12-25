@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Quick Guide to This Section</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .show { position: relative; height: 392px; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #1d4ed8, #172a63 60%, #0b1433); color: #fff; }
+  .show :focus-visible { outline-color: #fff !important; }
+  .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 16px 14px; animation: fade .5s both; }
+  .slide h3 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
+  .slide > p { text-align: center; color: #e3ebff; font-size: .95rem; text-wrap: balance; }
+  .slide .btn { width: 100%; max-width: 320px; margin: 0 auto; }
+  .show .go { background: #fff; color: #1d4ed8; } .show .go:hover { background: #dbe7ff; }
+  .show .ghost { border-color: #93b4fb; color: #fff; } .show .ghost:hover { background: rgba(255,255,255,.12); }
+
+  /* Bharati's walk: a street of painted walls at dusk that passes behind her, one wall on each slide. */
+  .slide { gap: 10px; padding: 12px; }
+  .slide h3 { font-size: 1.12rem; }
+  .scene { position: relative; width: 100%; max-width: 420px; aspect-ratio: 360 / 200; margin: 0 auto; flex: none; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+  .scene.start { max-width: 330px; }
+  .scene > svg { display: block; width: 100%; height: 100%; }
+  .scene .bubble { position: absolute; height: auto; aspect-ratio: 1; border-width: 3px; }
+  .scene .add { opacity: 0; transition: opacity .4s; }
+  .scene .add.on { opacity: 1; }
+  .street { transform: translateX(-360px); animation: walk 1.5s ease-in-out both; }
+  @keyframes walk { from { transform: translateX(0); } }
+
+  .tiles { width: 100%; max-width: 420px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .tile { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 14px; background: rgba(255,255,255,.08); color: #fff; font-weight: 600; font-size: .9rem; line-height: 1.25; text-decoration: none; transition: background .4s, color .4s, border-color .4s; }
+  a.tile:hover { border-color: #fff; color: #fff; }
+  .tile small { display: block; font-size: .84rem; font-weight: 500; opacity: .85; }
+  .tile::after { content: '\203A'; margin-left: auto; font-size: 1.4rem; }
+  .tile.on, a.tile.on:hover { background: #fde68a; border-color: #fde68a; color: #5b2f06; }
+
+  .words { min-height: 5.8em; padding: 14px 2px 4px; font-size: 1.05rem; font-weight: 500; line-height: 1.5; text-wrap: pretty; }
+  .player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .player button { min-height: 44px; }
+  .player .main { min-width: 104px; padding: 0 18px; border: 0; border-radius: 999px; background: #2563eb; color: #fff; font-weight: 600; font-size: .92rem; }
+  .player .main:hover { background: #1d4ed8; }
+  .player .side { padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--raise); font-weight: 500; font-size: .84rem; }
+  .player .next { border: 1.5px solid var(--blue); color: var(--link); font-weight: 600; }
+  .step { flex-basis: 100%; font-size: .84rem; color: var(--soft); }
+  .player .side:hover { border-color: var(--blue); }
+  .parts { display: flex; flex: 1 1 100%; }
+  .parts button { flex: 1; min-width: 0; min-height: 44px; padding: 0 2px; border: 0; background: none; }
+  .parts span { display: block; height: 7px; border-radius: 9px; background: var(--line); overflow: hidden; }
+  .parts b { display: block; width: 0; height: 100%; background: var(--blue); }
+  .parts button:hover span { box-shadow: 0 0 0 2px var(--link); }
+  .groups { display: grid; gap: 10px; margin-top: 22px; }
+  .group { padding: 14px 16px 8px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--raise); transition: border-color .4s; }
+  .group.now { border-color: var(--link); }
+  .group h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
+  .group p { color: var(--soft); font-size: .92rem; line-height: 1.5; }
+  .group ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  .group a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-top: 1px solid var(--line); color: var(--link); font-size: .94rem; font-weight: 500; line-height: 1.35; text-decoration: none; }
+  .group a::after { content: '\203A'; padding-left: 10px; font-size: 1.3rem; }
+  .group a:hover { text-decoration: underline; }
+  .group li.now a { font-weight: 700; background: color-mix(in srgb, var(--blue) 12%, transparent); padding: 0 8px; border-radius: 8px; }
+  @media (min-width: 620px) {
+    .groups { grid-template-columns: 1fr 1fr; }
+    .slide h3 { font-size: 1.35rem; }
+    .words { min-height: 3.6em; }
+    .parts { flex: 1 1 240px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .show *, .group { animation: none !important; transition: none !important; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<div class="frame">
+  <div class="show" id="show"></div>
+  <p class="words" id="words" hidden></p>
+  <div class="player" id="player" hidden>
+    <button class="main" id="play">Pause</button>
+    <button class="side next" id="next">Skip this part</button>
+    <button class="side" id="again">Restart</button>
+    <button class="side" id="sound">Sound: on</button>
+    <div class="parts" id="parts"></div>
+    <p class="step" id="step"></p>
+  </div>
+  <div class="groups" id="groups"></div>
+</div>
+<script>
+const PAGE = '/docs/marketing-advertising-manipulation/', VOICE = '/simulations/marketing-advertising-manipulation/section/voice/';
+const BHARATI = {hair: 'older', colour: '#4a4750', grey: true, skin: '#b9804f', shirt: '#0f766e', bg: '#ffe0b0', dots: '#f8c877'};
+
+/* ---------- The drawings, each 360 by 200 ---------- */
+const R = (x, y, w, h, fill, r = 0, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${more}/>`;
+const C = (cx, cy, r, fill, more = '') => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${more}/>`;
+const P = (d, fill = 'none', more = '') => `<path d="${d}" fill="${fill}" ${more}/>`;
+const T = (x, y, text, size = 20, fill = '#14203f', anchor = 'middle') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" text-anchor="${anchor}" fill="${fill}">${text}</text>`;
+const INK = 'stroke="#14203f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const LINE = (w = 3, c = '#14203f') => `stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+/* Shown from sentence number "at" (counted from 0). */
+const ADD = (at, art) => `<g class="add" data-at="${at}">${art}</g>`;
+/* One painted wall of the street: plaster, a tiled top, and the words painted across it. */
+const WALL = (plaster, head, art) => R(120, 22, 234, 150, plaster, 3, INK) + R(114, 14, 246, 14, '#a4553a', 5, INK) + P('M134 164h22M318 40h20M326 48h14', 'none', 'stroke="#000" stroke-opacity=".16" stroke-width="3"') + T(237, 55, head, 21) + art;
+/* A phone painted on a wall. */
+const PHONE = (x, y, inside) => R(x, y, 62, 94, '#14203f', 10) + R(x + 5, y + 7, 52, 80, '#fff', 5) + inside;
+const SHOE = (x, y) => P(`M${x} ${y}v18h40q2-12-14-13l-10-9-5 6z`, '#2563eb', INK);
+const PAN = (x, y) => C(x + 15, y + 9, 15, '#8a94ab', INK) + P(`M${x + 29} ${y + 9}h14`, 'none', LINE(6));
+const CLOUD = (x, y, w, word) => R(x, y, w, 36, '#fff', 12, INK) + P(`M${x + 18} ${y + 35}l-4 12 16-12z`, '#fff', INK) + T(x + w / 2, y + 25, word, 19);
+
+const WALLS = {
+  start: WALL('#ffe3b0', 'FRESH TEA', P('M208 84h56v30q0 22-28 22t-28-22z', '#c2603a', INK) + P('M264 92q22 0 16 16-5 12-18 9', 'none', LINE(5)) + P('M222 76q-8-8 0-14M242 76q-8-8 0-14', 'none', LINE(3)) + ADD(1, T(237, 160, 'For everyone', 20, '#8a3b12'))),
+  targeting: WALL('#d6e4ff', 'For you', PHONE(150, 68, SHOE(161, 98)) + PHONE(262, 68, ADD(1, PAN(271, 101))) + ADD(1, P('M220 112h34', 'none', LINE(3) + ' stroke-dasharray="2 7"'))),
+  political: WALL('#e7e4dc', 'A promise', ADD(0, CLOUD(130, 66, 100, 'Water!') + CLOUD(244, 66, 100, 'Parks!')) + ADD(2, R(168, 126, 138, 34, '#14203f', 17) + T(237, 149, 'Who paid?', 19, '#fff'))),
+  influencer: WALL('#ffd9d2', '“I love it!”', C(190, 94, 20, '#c98a5c', INK) + P('M172 92q0-24 20-22t18 22q-18-4-22-14-4 10-16 14z', '#2a1a12') + C(183, 96, 2.5, '#14203f') + C(197, 96, 2.5, '#14203f') + P('M182 104q8 8 16 0', 'none', LINE(2.5)) + P('M160 164q0-40 30-40t30 40z', '#7c3aed', INK) + R(246, 92, 46, 62, '#fff', 8, INK) + R(252, 80, 34, 12, '#2563eb', 3, INK) + C(269, 122, 12, '#fde047', INK) + ADD(2, R(296, 68, 48, 32, '#14203f', 7) + T(320, 91, 'Ad', 20, '#fff'))),
+  fear: WALL('#e3d9ff', 'Shine!', C(190, 110, 40, '#c9e4ff', INK) + P('M190 150v16', 'none', LINE(8)) + C(177, 104, 3, '#14203f') + C(203, 104, 3, '#14203f') + P('M178 126q12-4 24 0', 'none', LINE(3)) + ADD(0, `<g transform="rotate(-5 290 92)">` + R(246, 72, 92, 38, '#fde68a', 4, INK) + T(292, 98, 'Dull?', 20) + '</g>') + ADD(1, `<g transform="rotate(4 290 140)">` + R(244, 120, 98, 38, '#bbf7d0', 4, INK) + T(293, 146, 'Be a star', 19) + '</g>')),
+  children: WALL('#cdeedd', 'New friend!', R(154, 82, 166, 60, '#f97316', 14, INK) + R(154, 82, 166, 16, '#fbbf24', 8, INK) + C(237, 122, 17, '#fff', INK) + C(231, 119, 3, '#14203f') + C(243, 119, 3, '#14203f') + P('M228 128q9 8 18 0', 'none', LINE(2.5)) + ADD(1, P('M184 110l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1zM292 110l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z', '#fde047', INK)) + ADD(2, T(237, 165, 'Look together', 19))),
+  gambling: WALL('#d9dde6', 'Money games', R(150, 68, 174, 66, '#9aa3b8', 4, INK) + P('M150 81h174M150 94h174M150 107h174M150 120h174', 'none', 'stroke="#6b7390" stroke-width="3"') + ADD(1, R(182, 84, 110, 34, '#fff', 8, INK) + T(237, 108, 'Banned', 20, '#b42318')) + ADD(2, T(237, 161, 'Help: 14416', 20))),
+  attention: WALL('#ffdcae', 'Free!', R(140, 70, 108, 68, '#475a8c', 10, INK) + P('M183 88l28 16-28 16z', '#fff') + C(300, 102, 34, '#fff', INK) + P('M300 102v23M300 102l12-13', 'none', LINE(4)) + P('M300 73v5M329 102h-5M300 131v-5M271 102h5', 'none', LINE(2.5)) + ADD(2, T(237, 164, 'Advertisers pay', 19))),
+  end: WALL('#ffe3b0', 'Who is it for?', T(237, 100, 'Who paid?', 22, '#8a3b12') + P('M160 112q77 12 154 0', 'none', LINE(4, '#c2603a')) + ADD(2, R(182, 126, 110, 34, '#2563eb', 17) + T(237, 150, '1915', 21, '#fff'))),
+};
+/* The sky at dusk and the pavement stay still. The walls pass behind her. */
+const SKY = R(0, 0, 360, 200, '#6d76b8') + R(0, 70, 360, 60, '#a983b0') + R(0, 118, 360, 82, '#f3ad78') + C(92, 30, 13, '#ffe9a8')
+  + P('M0 140v-30l24-16 24 16v12h22v-24h30v24l20-14 18 14v18z', '#4a4677') + R(78, 108, 8, 9, '#ffd66b') + R(14, 118, 8, 9, '#ffd66b');
+const PAVE = R(0, 172, 360, 28, '#7b6a80') + P('M0 172h360', 'none', INK) + P('M40 186h40M150 190h46M270 184h50', 'none', 'stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"');
+/* Her shoulders, under the comic head. */
+const BODY = P('M20 200q-2-58 44-62 46 4 44 62z', '#0f766e', INK) + P('M44 142q18 24 8 58h22q14-34-8-58z', '#f59e0b', INK);
+const still = art => art.replace(/class="add" data-at="\d+"/g, '');
+
+/* The seven topics, in the order of her walk. faces: her mood at each sentence. */
+const DAY = [
+  {wall: 'targeting', head: 'Two phones', group: 0, page: 'how-advertising-targeting-really-works', topic: 'Advertising Targeting', named: 1, mood: ['kind', 'unsure', 'unsure'],
+    alt: 'A painted wall says For you. Two painted phones show different adverts, a shoe on one and a pan on the other.'},
+  {wall: 'political', head: 'Two promises', group: 0, page: 'political-advertising-microtargeting-electoral-manipulation', topic: 'Political Advertising', named: 0, mood: ['kind', 'unsure', 'sure'],
+    alt: 'A painted wall shows two different promises, water and parks, and asks who paid.'},
+  {wall: 'influencer', head: 'A friendly face', group: 1, page: 'influencer-marketing-sponsored-content-disclosure-deception', topic: 'Influencers', named: 1, mood: ['kind', 'kind', 'sure'],
+    alt: 'A painted person holds up a jar and says I love it. A label marked Ad appears.'},
+  {wall: 'fear', head: 'A mirror', group: 1, page: 'fear-desire-identity-based-selling', topic: 'Fear, Desire and Identity', named: 0, mood: ['unsure', 'unsure'],
+    alt: 'A painted mirror with two notes beside it, one asking Dull and one saying Be a star.'},
+  {wall: 'children', head: 'A pencil box', group: 2, page: 'predatory-marketing-children-vulnerable-audiences', topic: 'Children and Vulnerable People', named: 1, mood: ['kind', 'unsure', 'kind'],
+    alt: 'A painted pencil box has a smiling cartoon face and says New friend.'},
+  {wall: 'gambling', head: 'Stop here', group: 2, page: 'gambling-betting-fantasy-sports-manipulation', topic: 'Gambling and Betting', named: 0, mood: ['unsure', 'unsure', 'kind'],
+    alt: 'A wall about money games, with a closed shutter marked Banned, with the helpline number 14416.'},
+  {wall: 'attention', head: 'A free page', group: 3, page: 'the-attention-economy-you-are-the-product', topic: 'The Attention Economy', named: 1, mood: ['kind', 'unsure', 'sure'],
+    alt: 'A painted wall says Free, with a video, a clock and the words Advertisers pay.'},
+];
+/* The four groups, in the order of the list. */
+const GROUPS = [
+  ['How adverts find you', 'What you do, and who a message is for.', ['how-advertising-targeting-really-works', 'political-advertising-microtargeting-electoral-manipulation']],
+  ['How adverts win you over', 'A familiar face, a worry or a wish.', ['influencer-marketing-sponsored-content-disclosure-deception', 'fear-desire-identity-based-selling']],
+  ['When adverts do the most harm', 'When it is harder to stop and weigh them.', ['predatory-marketing-children-vulnerable-audiences', 'gambling-betting-fantasy-sports-manipulation']],
+  ['Who pays for “free”', 'Your time can be what a page earns from.', ['the-attention-economy-you-are-the-product']],
+];
+const NAMES = Object.fromEntries(DAY.map(d => [d.page, d.topic]));
+/* What the narrator says. */
+const PARTS = [
+  {"name":"Welcome","say":["Meet Bharati, who painted shop walls for forty years.","A painted wall says the same thing to everyone who passes.","It does not know who is looking.","This evening she walks down her street, and looks at what has changed."]},
+  {"name":"Find you: targeting","say":["First, how adverts find you.","Advertising Targeting means that what you do on a screen can help choose your adverts.","Two people can open the same page and see different ones."]},
+  {"name":"Find you: politics","say":["Political Advertising can work this way too.","A campaign may show different messages to different people.","It helps to compare what you were shown, and to see who paid."]},
+  {"name":"Win you over: influencers","say":["Next, how adverts win you over.","Influencers are people you follow, and some are paid to praise things.","A clear label should tell you so."]},
+  {"name":"Win you over: feelings","say":["Fear, Desire and Identity are about how an advert makes you feel.","It may point to a worry, or show the person you would like to be."]},
+  {"name":"Most harm: children","say":["Then, when adverts do the most harm.","Children and Vulnerable People may find it harder to see what an advert wants.","Looking together can help."]},
+  {"name":"Most harm: betting","say":["Gambling and Betting adverts can cost people dearly.","Online money games are banned in India.","If an urge to play is hard to manage, call Tele-MANAS on 14416."]},
+  {"name":"Who pays for free","say":["Last, who pays for free.","The Attention Economy is the trade behind many free pages.","Advertisers pay, and a page can earn more when you stay longer."]},
+  {"name":"The walk home","say":["Many adverts are honest work, as Bharati’s walls were.","Before you act on one, ask who it is for and who paid.","If a seller will not put things right, call 1915.","You can tell the Advertising Standards Council about an advert.","If money has gone to a scam, call 1930.","Now choose a topic below."]},
+];
+/* The second at which each sentence starts, then the length. Paste the recorder's timings here. */
+const TIMES = /*TIMES*/[[0,4.08,8.43,11.38,16.03],[0,2.63,9.07,13.49],[0,3.21,7.37,11.76],[0,2.85,7.64,10.13],[0,4.9,9.73],[0,2.87,8.06,9.5],[0,3.39,6.47,12.55],[0,2.33,6.55,10.84],[0,4.06,9.15,14.49,19.03,23.89,25.62]]/*END*/;
+
+const $ = id => document.getElementById(id), show = $('show');
+const tile = d => `<a class="tile" href="${PAGE}${d.page}" target="_top" data-at="${d.named}"><span><small>${GROUPS[d.group][0]}</small>${d.topic}</span></a>`;
+const spot = (x, y, size, i = 0) => FACE(BHARATI, 'kind', 'who' + i, '').replace('<span', `<span style="left:${x / 3.6}%;top:${y / 2}%;width:${size / 3.6}%"`);
+/* The wall before slides away as the next one arrives. */
+const scene = (wall, alt, before) => `<div class="scene${wall === 'start' && !before ? ' start' : ''}" role="img" aria-label="${alt}"><svg viewBox="0 0 360 200" aria-hidden="true">${SKY}<g class="${before ? 'street' : ''}">${before ? `<g transform="translate(0 0)">${still(WALLS[before])}</g><g transform="translate(360 0)">${WALLS[wall]}</g>` : WALLS[wall]}</g>${PAVE}${BODY}</svg>${spot(22, 56, 84)}</div>`;
+const wallOf = n => n === 0 ? 'start' : n === PARTS.length - 1 ? 'end' : DAY[n - 1].wall;
+function slide(n) {
+  if (n === 0) return `<h3>Bharati’s evening walk</h3>${scene('start', 'Bharati stands before a wall she might have painted, with a cup of tea and the words Fresh tea.')}<p>One wall, the same for all.</p>`;
+  const before = wallOf(n - 1);
+  if (n === PARTS.length - 1) return `<h3>The walk home</h3>${scene('end', 'Bharati stands before a wall that asks who an advert is for and who paid.', before)}<a class="btn go" href="tel:1915" target="_top">Seller not helping? Call 1915</a><button class="btn ghost" id="tolist">See the 7 topics</button>`;
+  const d = DAY[n - 1];
+  return `<h3>${d.head}</h3>${scene(d.wall, d.alt, before)}<div class="tiles">${tile(d)}</div>`;
+}
+/* Until the recordings are timed, a guess from the number of words keeps the captions moving. */
+const WHEN = TIMES.length ? TIMES : PARTS.map(p => p.say.reduce((at, s) => [...at, at[at.length - 1] + s.split(' ').length * .37 + .7], [0]));
+
+$('groups').innerHTML = GROUPS.map(([title, text, pages], g) => `<section class="group" data-group="${g}"><h3>${title}</h3><p>${text}</p><ul>${pages.map(p => `<li data-page="${p}"><a href="${PAGE}${p}" target="_top">${NAMES[p]}</a></li>`).join('')}</ul></section>`).join('');
+$('parts').innerHTML = PARTS.map((p, i) => `<button aria-label="Part ${i + 1}: ${p.name}" title="${p.name}"><span><b></b></span></button>`).join('');
+
+/* ---------- Playing ---------- */
+/* Each part is one recording. If it cannot load, a clock takes its place, so the captions and pictures still run. */
+const audio = PARTS.map((_, i) => { const a = new Audio(); a.preload = 'none'; a.src = `${VOICE}g${i + 1}.mp3`; return a; });
+const length = i => WHEN[i][WHEN[i].length - 1];
+let now = -1, playing = false, muted = false, clock = 0, last = 0, silent = [], shown = -1, beat;
+/* Seconds into the part, on the same scale as TIMES even if a recording is a little longer or shorter. */
+const time = () => silent[now] ? clock : audio[now].currentTime * (audio[now].duration > 0 && isFinite(audio[now].duration) ? length(now) / audio[now].duration : 1);
+function setPlaying(on) {
+  playing = on;
+  $('play').textContent = on ? 'Pause' : now === PARTS.length - 1 && time() >= length(now) - .1 ? 'Play again' : 'Play';
+  clearInterval(beat);
+  if (on) { last = performance.now(); beat = setInterval(tick, 100); }
+}
+function run() {
+  const i = now, a = audio[i];
+  setPlaying(true);
+  if (silent[i]) return;
+  a.muted = muted;
+  const p = a.play();
+  if (p) p.catch(e => { if (i !== now || e.name === 'AbortError') return; e.name === 'NotAllowedError' ? setPlaying(false) : (silent[i] = true); });
+  if (audio[i + 1]) audio[i + 1].preload = 'auto';
+}
+function go(n, start = true) {
+  if (now >= 0) audio[now].pause();
+  now = n; shown = -1; clock = 0;
+  try { audio[n].currentTime = 0; } catch (e) { /* not loaded yet */ }
+  $('words').hidden = $('player').hidden = false;
+  show.innerHTML = `<div class="slide">${slide(n)}</div>`;
+  if ($('tolist')) $('tolist').onclick = () => { $('groups').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); document.querySelector('.group a').focus({preventScroll: true}); };
+  const moment = DAY[n - 1];
+  document.querySelectorAll('.group').forEach(g => g.classList.toggle('now', !!moment && +g.dataset.group === moment.group));
+  document.querySelectorAll('.group li').forEach(l => l.classList.toggle('now', !!moment && l.dataset.page === moment.page));
+  [...$('parts').children].forEach((b, i) => { b.firstChild.firstChild.style.width = i < n ? '100%' : 0; i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+  $('step').textContent = `Part ${n + 1} of ${PARTS.length}: ${PARTS[n].name}`;
+  $('next').disabled = n === PARTS.length - 1; $('next').style.visibility = $('next').disabled ? 'hidden' : '';
+  draw();
+  if (start) run();
+}
+/* Shows the sentence being said, and lights up what it is about. */
+function draw() {
+  const t = time(), at = WHEN[now], say = PARTS[now].say;
+  let s = 0; while (s + 1 < say.length && t >= at[s + 1] - .05) s++;
+  if (s !== shown) { shown = s; $('words').textContent = say[s]; }
+  /* Things in the drawing and the topic link appear as their sentence is reached. */
+  show.querySelectorAll('[data-at]').forEach(e => e.classList.toggle('on', +e.dataset.at <= s));
+  /* The faces follow the story. */
+  const m = DAY[now - 1] ? DAY[now - 1].mood : now ? ['kind', 'sure', 'kind'] : ['kind', 'kind', 'unsure'];
+  $('who0').dataset.mood = m[Math.min(s, m.length - 1)];
+  $('parts').children[now].firstChild.firstChild.style.width = Math.min(100, t / length(now) * 100) + '%';
+}
+function tick() {
+  const p = performance.now();
+  if (silent[now]) clock += (p - last) / 1000;
+  last = p;
+  draw();
+  if (silent[now] ? clock >= length(now) : audio[now].ended) {
+    if (now + 1 < PARTS.length) go(now + 1);
+    else setPlaying(false);
+  }
+}
+audio.forEach((a, i) => a.addEventListener('error', () => { silent[i] = true; }));
+function sound(on) { muted = !on; audio.forEach(a => { a.muted = muted; }); $('sound').textContent = `Sound: ${on ? 'on' : 'off'}`; }
+function first() {
+  if (now >= 0) audio[now].pause();
+  now = -1; clearInterval(beat); playing = false;
+  $('words').hidden = $('player').hidden = true;
+  document.querySelectorAll('.group, .group li').forEach(g => g.classList.remove('now'));
+  show.innerHTML = `<div class="slide"><h3>One street, many walls</h3>${scene('start', 'Bharati, who painted shop walls, stands before a painted wall in her street at dusk.')}<p>Seven topics in four groups.</p><button class="btn go" id="start">Play the guide</button><button class="btn ghost" id="quiet">Play without sound</button></div>`;
+  $('start').onclick = () => begin(true);
+  $('quiet').onclick = () => begin(false);
+}
+function begin(on) {
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  sound(on); go(0); $('play').focus({preventScroll: true});
+}
+$('play').onclick = () => {
+  if (playing) { audio[now].pause(); setPlaying(false); }
+  else if ($('play').textContent === 'Play again') go(0);
+  else run();
+};
+/* Leaves out the rest of this part only, and carries on from the next one. */
+$('next').onclick = () => { if (now + 1 < PARTS.length) go(now + 1); if ($('next').disabled) $('play').focus({preventScroll: true}); };
+$('again').onclick = () => { first(); $('start').focus({preventScroll: true}); };
+$('sound').onclick = () => sound(muted);
+[...$('parts').children].forEach((b, i) => { b.onclick = () => go(i, true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { audio[now].pause(); setPlaying(false); } });
+first();
+</script>
+</body>
+</html>

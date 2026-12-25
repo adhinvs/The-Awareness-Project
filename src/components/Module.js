@@ -77,7 +77,7 @@ export function People({title, filled, total, children}) {
   return (
     <figure className={s.growth}>
       <p className={s.growthTitle}>{title}</p>
-      <div className={s.people} role="img" aria-label={`${filled} in ${total}`}>
+      <div className={s.people} style={{gridTemplateColumns: `repeat(${Math.min(total, 10)}, minmax(0, 56px))`}} role="img" aria-label={`${filled} in ${total}`}>
         {Array.from({length: total}, (_, i) => (
           <svg key={i} viewBox="0 0 40 52" className={i < filled ? s.on : undefined}><circle cx="20" cy="13" r="11" /><path d="M1 52q0-25 19-25t19 25z" /></svg>
         ))}
@@ -133,7 +133,7 @@ export function Stat({value, children}) {
 
 // The INDUCE–DECODE framework by Adhin V S. Each list has six [move, mirrored line, example] entries.
 // Write each pair so that the DECODE line answers the INDUCE line. Children go in the closing Delay panel.
-export function InduceDecode({induce, decode, children}) {
+export function InduceDecode({induce, decode, theirs = 'The scammer’s move', children}) {
   const cell = ([move, line, example]) => (
     <div><b aria-hidden="true">{move[0]}</b><p><small>{move}</small><strong>{line}</strong><span>{example}</span></p></div>
   );
@@ -141,7 +141,7 @@ export function InduceDecode({induce, decode, children}) {
     <div className={s.induce}>
       <table>
         <thead>
-          <tr><th scope="col">INDUCE<small>The scammer’s move</small></th><th scope="col">DECODE<small>Your move</small></th></tr>
+          <tr><th scope="col">INDUCE<small>{theirs}</small></th><th scope="col">DECODE<small>Your move</small></th></tr>
         </thead>
         <tbody>
           {induce.map((move, i) => <tr key={move[0]}><td>{cell(move)}</td><td>{cell(decode[i])}</td></tr>)}

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Three New Roads</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .stall { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 8px 10px; background: #f1e6d0; }
+  .stall > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stall { container-type: size; }
+  .notice { position: relative; flex: none; max-width: 460px; margin-bottom: auto; padding: 6px 12px; border-radius: 4px; background: #fffaf0; border: 2px solid #6b4a2f; color: #241a10; font-size: .84rem; line-height: 1.35; text-align: center; box-shadow: 0 3px 8px rgba(50,30,10,.28); animation: pop .35s both; }
+  .notice b { display: block; font-weight: 700; }
+  .pair { position: relative; display: flex; justify-content: center; gap: 10px; width: min(640px, 100%); }
+  .pair > div { flex: 1; min-width: 0; max-width: 230px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .pair > div:last-child { margin-left: auto; }
+  .stall .bubble.small { width: 70px; height: 70px; }
+  .name { padding: 0 10px; border-radius: 999px; background: #3f2d1e; color: #fff; font-size: .82rem; font-weight: 600; line-height: 1.6; }
+  .msgcard { width: 100%; min-height: 3.6em; padding: 6px 8px; border-radius: 12px; background: #fff; color: #111827; border: 1.5px solid #a89478; font-size: .84rem; font-weight: 600; line-height: 1.3; text-align: center; display: grid; place-content: center; box-shadow: 0 3px 8px rgba(50,30,10,.22); animation: pop .35s both; }
+  .msgcard small { display: block; font-size: .8125rem; font-weight: 500; color: #5b4a36; }
+  .msgcard.shut2 { background: #e9e0cf; }
+  .mine { position: relative; flex: none; width: min(330px, 100%); padding: 7px 12px; border-radius: 14px; border: 5px solid #111827; background: #fff; color: #111827; font-size: .88rem; font-weight: 600; line-height: 1.35; text-align: center; box-shadow: 0 8px 18px rgba(40,25,10,.35); }
+  .mine small { display: block; font-size: .8125rem; font-weight: 500; color: #4b5563; }
+  .first { position: relative; margin: auto; width: min(250px, 90%); padding: 20px 16px; border: 8px solid #111827; border-radius: 30px; background: #fff; color: #111827; text-align: center; box-shadow: 0 10px 24px rgba(40,25,10,.4); animation: pop .35s both; }
+  .first small { display: block; font-size: .8125rem; color: #4b5563; font-weight: 500; }
+  .first b { display: block; margin: 8px 0; font-size: 1.2rem; line-height: 1.3; font-weight: 700; }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; line-height: 1.3; min-height: 1.3em; }
+  .said .caption { flex: none; min-height: 4.4em; margin-bottom: 8px; font-size: .92rem; line-height: 1.45; overflow-wrap: break-word; }
+  .said .choices { min-height: 154px; align-content: end; gap: 6px; }
+  .said .choices button { min-height: 44px; padding-block: 6px; }
+  /* None of the choices is dangerous, so none is marked red. */
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (min-width: 620px) { .said .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 62px; align-content: stretch; } .said .choices > :only-child { grid-column: 1 / -1; text-align: center; } .said .caption { min-height: 3em; font-size: 1.02rem; } .stall .bubble.small { width: 92px; height: 92px; } .msgcard { font-size: .95rem; } .notice { font-size: .95rem; } }
+  @media (max-width: 380px) { .said .caption { font-size: .86rem; } .said .choices button { font-size: .84rem; line-height: 1.3; } .stall .bubble.small { width: 58px; height: 58px; } }
+  @container (max-height: 290px) { .stall .bubble.small { width: 44px; height: 44px; } .stall { gap: 4px; padding-block: 4px 6px; } .msgcard small, .mine small { display: inline; margin-right: 4px; } .name { line-height: 1.4; } .pair > div { gap: 2px; } .notice { padding: 2px 10px; line-height: 1.25; } .msgcard { min-height: 2.9em; padding: 3px 6px; line-height: 1.2; } .mine { padding: 2px 10px; border-width: 4px; line-height: 1.25; } .first { padding: 10px 12px; border-width: 6px; } .first b { margin: 4px 0; font-size: 1.05rem; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const FARMER = {hair: 'older', colour: '#4a4038', grey: true, skin: '#a96c43', shirt: '#e8dcc4', bg: '#e9d9bd', dots: '#ddc9a5'};
+const TEACHER = {hair: 'long', colour: '#2a1f1c', skin: '#c98d62', shirt: '#7a4f5c', glasses: true, bg: '#e4ddd2', dots: '#d5ccbd'};
+
+const INK = 'stroke="#3a2716" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const GLASS = x => `<g transform="translate(${x} 252)" ${INK}><path d="M-9 -26h18l-3 26H-6z" fill="#fff" opacity=".85"/><path d="M-7 -18h14l-2 16H-5z" fill="#b9773f" stroke="none"/></g>`;
+/* The tea stall, 1000 by 360. Morning light, plain creams and browns. */
+const STALL = `<svg viewBox="0 0 1000 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="1000" height="360" fill="#f1e6d0"/>
+  <path d="M0 58h1000M0 118h1000M0 178h1000M0 238h1000" stroke="#e3d3b5" stroke-width="3"/>
+  <path d="M0 0h1000v30q-31 26-62 0-31 26-62 0-31 26-62 0-31 26-62 0-31 26-62 0-31 26-62 0-31 26-62 0-31 26-62 0-31 26-62 0-31 26-62 0-31 26-62 0-31 26-62 0-31 26-62 0-31 26-62 0-31 26-62 0-31 26-70 0z" fill="#8c6a4c" ${INK}/>
+  <path d="M60 30v260M940 30v260" stroke="#7a5638" stroke-width="16"/>
+  <path d="M90 252h170M740 252h170" stroke="#7a5638" stroke-width="10"/>
+  ${GLASS(115)}${GLASS(145)}${GLASS(175)}
+  <g ${INK}><path d="M790 250q-8-52 34-56 46 2 40 56z" fill="#b9b2a6"/><path d="M790 232l-30-24M806 196q18-30 38 0" fill="none"/></g>
+  <path class="steam" d="M752 196q-12-16 0-30t0-28" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+  <rect y="296" width="1000" height="64" fill="#b98b5e"/><rect y="286" width="1000" height="20" rx="6" fill="#8a5a32" ${INK}/></svg>`;
+
+const PERSON = (id, look, name) => `<div>${FACE(look, 'kind', id, 'small')}<span class="name">${name}</span><div class="msgcard shut2" id="card-${id}">Message not read out</div></div>`;
+const SCENE = `<div class="stall">${STALL}<div id="board" style="display:contents"></div>
+  <div class="pair">${PERSON('farmer', FARMER, 'Farmer')}${PERSON('teacher', TEACHER, 'Teacher')}</div>
+  <div class="mine" id="mine"><small>Your message</small>New road to the bus stand</div></div>
+  <div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+const FIRST = `<div class="stall">${STALL}<div class="first"><small>Campaign message, on your phone</small><b>Prakash ji, we will build a new road to the bus stand.</b><small>Good for your tea stall</small></div></div>
+  <div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: a wooden model of the town, one gap and three road pieces. */
+const LINE = 'stroke="#4a2f18" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const W = (x, y, size, t, fill = '#111827', extra = SEMI) => TEXT(x, y, size, t, fill, `${MID} ${extra}`);
+const PIECE = (y, name) => BOX(352, y, 420, 68, '#5d5750', 10, LINE)
+  + `<path d="M368 ${y + 13}h388M368 ${y + 55}h388" stroke="#f3e9d6" stroke-width="4" stroke-dasharray="20 16" fill="none"/>`
+  + W(562, y + 45, 32, name, '#fff');
+const PICTURE = BOX(0, 0, 800, 600, '#eee7da', 0)
+  + BOX(16, 14, 768, 316, '#d9b27f', 22, LINE)
+  + `<path d="M34 196q190-12 380 0t352-4M34 312q220-10 420 2t312-6" stroke="#c79c67" stroke-width="3" fill="none"/>`
+  /* bus stand, fields, school */
+  + `<g ${LINE}><rect x="90" y="52" width="140" height="76" rx="14" fill="#f3e3c3"/><path d="M104 66h30v28h-30zM146 66h30v28h-30zM188 66h28v28h-28z" fill="#c9bda8"/><circle cx="122" cy="130" r="14" fill="#6b5a48"/><circle cx="198" cy="130" r="14" fill="#6b5a48"/></g>`
+  + `<g ${LINE}><rect x="326" y="56" width="148" height="88" rx="10" fill="#b98b5e"/><path d="M340 76h120M340 100h120M340 124h120" stroke="#f3e3c3" stroke-width="10" fill="none" stroke-dasharray="4 12"/></g>`
+  + `<g ${LINE}><path d="M572 84l68-48 68 48z" fill="#a9764a"/><rect x="584" y="84" width="112" height="60" fill="#f3e3c3"/><rect x="626" y="106" width="28" height="38" fill="#8a6a4c"/><circle cx="640" cy="66" r="9" fill="#f3e3c3"/></g>`
+  + W(160, 182, 32, 'Bus stand') + W(400, 182, 32, 'Fields') + W(640, 182, 32, 'School')
+  + BOX(190, 222, 420, 70, '#9a7248', 10, 'stroke="#4a2f18" stroke-width="4" stroke-dasharray="14 10"')
+  + W(400, 268, 32, 'Room for one road', '#fff')
+  /* the phone, returning from the first moment */
+  + BOX(26, 346, 290, 240, '#111827', 30) + BOX(40, 360, 262, 212, '#fff', 18)
+  + W(171, 400, 30, 'Your message', '#4b5563') + W(171, 456, 34, 'A new road') + W(171, 500, 34, 'to the') + W(171, 544, 34, 'bus stand')
+  + PIECE(346, 'To the bus stand') + PIECE(432, 'To the fields') + PIECE(518, 'To the school');
+
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/political-advertising-microtargeting-electoral-manipulation/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as the talk goes on.',
+  hello: {title: 'A message at the tea stall.', text: ['You are Prakash, and this is your tea stall. A farmer and a teacher are on the bench. A campaign has sent you a message you like.', 'You will choose what to do. The town is invented. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const next = label => x.choose([[label, 1]]);
+    const face = (id, m) => { x.$(id).dataset.mood = m; };
+    const you = text => { x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+    const talk = async (id, who, text) => { x.$('name').textContent = who; x.$(id).classList.add('talk'); await x.speak(text); x.$(id).classList.remove('talk'); };
+    const open = (id, road) => { const c = x.$('card-' + id); c.className = 'msgcard'; c.innerHTML = `<span><small>New road to</small>${road}</span>`; x.pop(); };
+    x.scene(FIRST);
+    you('Your phone buzzes. The message is about your own street, and it pleases you.');
+    await next('Look up at the bench');
+    x.scene(SCENE);
+    you('The farmer and the teacher are having their morning tea.');
+    const first = await x.choose([['Share it with the town group', 'share'], ['Keep quiet and enjoy it', 'quiet'], ['Ask them to read theirs aloud', 'ask']]);
+    if (first === 'share') {
+      log.first = 'You shared your message.';
+      x.$('mine').innerHTML = '<small>Shared with the town group</small>New road to the bus stand';
+      x.trick('It felt like news for everyone', 'What reached you may not be what reached your neighbour.');
+      face('farmer', 'kind');
+      await talk('farmer', 'Farmer', 'Good for your stall. I got one too. Listen.');
+    } else if (first === 'quiet') {
+      log.first = 'You kept quiet at first.';
+      x.trick('Each message stays on its own phone', 'While nobody reads theirs out, nobody can compare.');
+      await talk('farmer', 'Farmer', 'You are smiling, Prakash. Did you get one too? Mine is very good.');
+    } else {
+      log.first = 'You asked them to read theirs aloud.';
+      x.trick('Now they can be compared', 'Messages sent one by one are now side by side.');
+      await talk('farmer', 'Farmer', 'Happily. Mine is very good.');
+    }
+    open('farmer', 'the fields');
+    await talk('farmer', 'Farmer', 'A new road to the fields. My vegetables will reach the market sooner!');
+    await next('Turn to the teacher');
+    face('teacher', 'kind');
+    open('teacher', 'the school');
+    await talk('teacher', 'Teacher', 'Mine says a new road to the school. No more mud for the children!');
+    await next('Look at the town notice');
+    x.$('board').innerHTML = '<div class="notice" style="margin-bottom:auto"><b>Town office notice</b>Money and land for one new road only</div>';
+    x.low(); face('farmer', 'unsure'); face('teacher', 'unsure');
+    x.trick('Three promises, one road', 'Each could be kept alone. All three cannot.');
+    await talk('teacher', 'Teacher', 'Only one? Then which road are they going to build?');
+    await talk('farmer', 'Farmer', 'I was sure it was mine. Weren’t you, Prakash?');
+    const q = await x.choose([['Ask together: which one road, and where is it written?', 'shared'], ['Ask only about your own road', 'own'], ['Leave it for today', 'leave']]);
+    face('farmer', 'kind'); face('teacher', 'kind');
+    if (q === 'shared') {
+      log.q = 'You asked one shared question.';
+      x.$('mine').innerHTML = '<small>Sent from all three of you, in public</small>Which one new road, and where is it written?';
+      await talk('teacher', 'Teacher', 'Put my name under it too. One question, one answer, for all of us.');
+    } else if (q === 'own') {
+      log.q = 'You asked only about your own road.';
+      x.$('mine').innerHTML = '<small>Sent by you, in private</small>Will you build the bus stand road?';
+      await talk('farmer', 'Farmer', 'They may say yes to you, and yes to me as well. Let us also ask together.');
+    } else {
+      log.q = 'You left it for the day.';
+      await talk('farmer', 'Farmer', 'No hurry. Tomorrow, over tea, we can ask them together.');
+    }
+    x.$('name').textContent = '';
+    you('The tea is finished, and you are all still friends.');
+    await next('See what was really going on');
+    return first === 'ask' && q === 'shared' ? 'open' : q === 'shared' ? 'asked' : 'later';
+  },
+  reveal(how) {
+    const heads = {
+      open: ['You put the messages <em>side by side.</em>', 'That is how the three promises could be seen together. Then you asked one question for everyone.'],
+      asked: ['One question <em>for all three of you.</em>', 'A message that pleases you is easy to pass on or keep. You still compared and asked together.'],
+      later: ['Each promise sounded fine <em>on its own.</em>', 'It is natural to like a message about your own need. You can still compare and ask, today or later.'],
+      skip: ['Three neighbours, <em>three different roads.</em>', 'A campaign sent each of them a promise of a new road. There is money and land for only one.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 45%', zoom: 1.7,
+      spots: [
+        [316, 348, 'Your message', 'It spoke about what you care about. That alone is normal. Campaigns may speak to different people about different needs.'],
+        [648, 257, 'One gap', 'The money and land are enough for one new road. Any one of the three pieces fits.'],
+        [774, 500, 'Three pieces', 'Together they cannot fit. This shows up when the three messages are side by side.'],
+        [58, 257, 'One shared question', 'Ask where everyone can see: which road, and where is it written? All of you then get the same answer to check.'],
+      ],
+      close: ['Read it aloud, then ask', 'See who paid, compare with a neighbour and ask together. How anyone votes stays their own choice.'],
+      beats: [
+        ['Your message', 'A new road to the bus stand.'],
+        ['At the bench', 'The farmer was promised a road to the fields.', 'first'],
+        ['The third message', 'The teacher was promised a road to the school.'],
+        ['The notice', 'Money and land for one new road only.'],
+        ['The question', 'Which one road, and where is it written?', 'q'],
+      ],
+      stop: 9,
+      act: {title: 'Next time a message pleases you', text: 'Ask a neighbour what theirs says. Look for who paid, and look for the same promise in the campaign’s published plans.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

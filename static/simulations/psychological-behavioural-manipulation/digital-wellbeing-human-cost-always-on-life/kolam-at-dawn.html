@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Kolam at Dawn</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .dawn { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; background: #f7c9a0; }
+  .dawn > svg.house { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note-area { position: relative; min-height: 100px; padding: 8px 10px 0; display: flex; justify-content: center; align-items: center; }
+  .ping { display: flex; align-items: center; gap: 10px; width: min(430px, 100%); animation: rise .35s both; }
+  .ping .words { min-width: 0; flex: 1; padding: 7px 12px; border-radius: 16px 16px 16px 4px; background: #fff; color: #111827; font-size: .84rem; line-height: 1.4; box-shadow: 0 5px 14px rgba(60,30,20,.3); overflow-wrap: break-word; }
+  .ping .words b { display: block; font-size: .8125rem; font-weight: 600; color: #1d4ed8; }
+  .ping .words em { display: block; margin-top: 3px; font-style: normal; color: #166534; font-weight: 500; }
+  .ping.buzz { animation: rise .35s both, shake .12s .35s 6 alternate; }
+  @keyframes shake { from { transform: translateX(-3px) } to { transform: translateX(3px) } }
+  .quiet { display: flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; background: #fffaf0; color: #111827; font-size: .8125rem; font-weight: 500; box-shadow: 0 3px 8px rgba(60,30,20,.25); }
+  .quiet svg { width: 34px; height: 30px; flex: none; }
+  .ground { position: relative; flex: 1; min-height: 0; container-type: size; display: grid; place-items: end center; padding-bottom: 6px; }
+  .rangoli { position: relative; width: min(86cqw, 117cqh); aspect-ratio: 10.4 / 8.4; }
+  .rangoli svg { display: block; width: 100%; height: 100%; }
+  .line { fill: none; stroke: #fffdf4; stroke-width: .17; stroke-linecap: round; stroke-linejoin: round; }
+  .line.new { stroke-dasharray: 1; animation: draw .7s ease-out both; }
+  @keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+  .dot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+  .dot::after { content: ''; width: 24px; height: 24px; border-radius: 50%; background: #ffd65c; border: 4px solid #fff; box-shadow: 0 0 0 3px #1d4ed8; animation: beat .8s ease-in-out infinite alternate; }
+  @keyframes beat { to { transform: scale(1.25) } }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  .said .caption { flex: none; min-height: 3.1em; margin-bottom: 8px; font-size: .92rem; overflow-wrap: break-word; }
+  .said .choices { min-height: 46px; align-content: end; }
+  .said .choices:has(> :nth-child(3)) button { min-height: 44px; padding-block: 5px; }
+  .said .choices:has(> :only-child) button { text-align: center; }
+  @media (min-width: 620px) {
+    .said .caption { min-height: 2.2em; font-size: 1.02rem; }
+    .said .choices:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr 1fr; }
+    .dawn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+    .note-area { padding: 12px; align-items: flex-end; }
+    .ping { width: min(440px, 100%); }
+    .ping .bubble { width: 84px; height: 84px; }
+    .ping .words { font-size: .92rem; }
+    #far { transform: translateX(-230px); }
+    .rangoli { width: min(94cqw, 120cqh); }
+    .ground { height: 100%; }
+  }
+  @media (max-width: 380px) { .ping .bubble { width: 58px; height: 58px; } .said .caption { font-size: .86rem; min-height: 2.9em; } .said .choices { gap: 6px; } .said .choices button { font-size: .84rem; line-height: 1.3; min-height: 44px; padding-block: 5px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const HEMA = {hair: 'long', colour: '#33201a', skin: '#c68a5a', shirt: '#7a3f9d', bg: '#bfe8d8', dots: '#8fd3ba'};
+
+/* The kolam: one closed line that loops round a grid of dots, 8 units wide and 6 high. */
+const POINTS = (() => {
+  let x = 1, y = 0, dx = 1, dy = 1; const out = [];
+  for (let i = 0; i < 48; i++) {
+    out.push([x === 0 ? -.45 : x === 8 ? 8.45 : x, y === 0 ? -.45 : y === 6 ? 6.45 : y]);
+    x += dx; y += dy;
+    if (x === 0 || x === 8) dx = -dx;
+    if (y === 0 || y === 6) dy = -dy;
+  }
+  return out;
+})();
+const P = i => POINTS[(i + 48) % 48];
+const HALF = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+const PATH = (from, to) => { let d = 'M' + HALF(P(from - 1), P(from)); for (let i = from; i < to; i++) d += 'Q' + P(i) + ' ' + HALF(P(i), P(i + 1)); return d; };
+const DOTS = [];
+for (let y = 1; y < 6; y++) for (let x = 1; x < 8; x++) if (x % 2 === y % 2) DOTS.push([x, y]);
+const DOTART = r => DOTS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe9a8"/>`).join('');
+/* Where each of the nine parts of the line ends. */
+const CUTS = [0, 6, 11, 16, 22, 27, 32, 38, 43, 48];
+/* A break: the line is picked up again a little further on. */
+const SMUDGE = i => { const [x, y] = HALF(P(i - 1), P(i)); return `<g fill="#fffdf4" opacity=".55"><circle cx="${x + .12}" cy="${y + .1}" r=".09"/><circle cx="${x - .18}" cy="${y + .2}" r=".06"/><circle cx="${x + .3}" cy="${y - .08}" r=".05"/></g>`; };
+
+const PHONE = '<svg viewBox="0 0 34 30" aria-hidden="true"><rect x="10" y="2" width="14" height="26" rx="3" fill="#22304f"/><rect x="12" y="5" width="10" height="17" rx="1" fill="#8fa3c9"/></svg>';
+const DRAWER = '<svg viewBox="0 0 34 30" aria-hidden="true"><g stroke="#14203f" stroke-width="2" stroke-linejoin="round"><rect x="2" y="3" width="30" height="24" rx="2" fill="#b9793f"/><path d="M5 8h24v9H5z" fill="#d49a5f"/><path d="M13 12.500h8M13 22h8" fill="none" stroke-linecap="round"/></g></svg>';
+
+/* The doorstep at dawn, 1000 by 520. */
+const HOUSE = `<svg class="house" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d93c9"/><stop offset=".6" stop-color="#f4b3a0"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient></defs>
+  <rect width="1000" height="230" fill="url(#sky)"/>
+  <circle cx="880" cy="196" r="44" fill="#ffd45c"/>
+  <path d="M0 230v-44l60-26 70 34 60-20 80 56z" fill="#6c5a86"/>
+  <path d="M800 230c-10-60 0-110 14-150M814 80q-50-22-76 10 40-8 76-10q-30-48-74-36 44 8 74 36q6-52 56-58-38 24-56 58q44-34 80-2-42-10-80 2" fill="#3f6d52" stroke="#3f6d52" stroke-width="7" stroke-linecap="round"/>
+  <rect y="228" width="1000" height="292" fill="#c99872"/><g id="far"><rect x="270" y="34" width="460" height="196" fill="#f3d9a4"/><path d="M248 44l26-34h452l26 34z" fill="#b8503a"/>
+  <rect x="440" y="78" width="120" height="152" fill="#4a2b1d"/><path d="M440 78l-44 12v128l44 12z" fill="#2f8577"/><path d="M560 78l44 12v128l-44 12z" fill="#2f8577"/>
+  <path d="M430 70q70 22 140 0" fill="none" stroke="#3c8b4f" stroke-width="7" stroke-dasharray="4 8"/>
+  <g fill="#2f8577" stroke="#7a5330" stroke-width="5"><rect x="306" y="96" width="58" height="66"/><rect x="636" y="96" width="58" height="66"/></g>
+  <rect x="380" y="218" width="240" height="20" fill="#a8745a"/><rect x="350" y="236" width="300" height="18" fill="#946049"/>
+  <g stroke="#14203f" stroke-width="3"><path d="M300 224h46l-7 34h-32z" fill="#c9643a"/><path d="M658 224h46l-7 34h-32z" fill="#c9643a"/></g>
+  <g fill="#2f8f5b"><circle cx="323" cy="208" r="22"/><circle cx="681" cy="208" r="22"/></g></g></svg>`;
+
+const FLOOR = `<svg viewBox="-1.2 -1.2 10.4 8.4" aria-hidden="true"><rect x="-1.05" y="-1.05" width="10.1" height="8.1" rx=".8" fill="#8a3b2a" stroke="#6f2d20" stroke-width=".15"/><g id="ink"></g>${DOTART(.19)}</svg>`;
+const SCENE = `<div class="dawn">${HOUSE}<div class="note-area" id="area"></div><div class="ground"><div class="rangoli" id="rangoli">${FLOOR}</div></div></div>
+  <div class="foot said"><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the same kolam on two mornings. */
+const KOLAM = (left, top, broken) => {
+  const k = 33, gaps = broken ? [11, 22, 32] : [];
+  let line = '', from = 0;
+  if (broken) { gaps.forEach(g => { line += `<path d="${PATH(from, g)}"/>`; from = g + 2; }); line += `<path d="${PATH(from, 48)}"/>`; }
+  else line = `<path d="${PATH(0, 49)}"/>`;
+  return `<g transform="translate(${left + 1.2 * k} ${top + 1.2 * k}) scale(${k})"><rect x="-1.05" y="-1.05" width="10.1" height="8.1" rx=".8" fill="#8a3b2a"/>`
+    + `<g fill="none" stroke="#fffdf4" stroke-width=".2" stroke-linecap="round">${line}</g>${DOTART(.2)}`
+    + gaps.map(g => { const [x, y] = HALF(P(g), P(g + 1)); return `<circle cx="${x}" cy="${y}" r=".85" fill="none" stroke="#ffd65c" stroke-width=".14" stroke-dasharray=".3 .24"/>`; }).join('') + '</g>';
+};
+const MSG = (y, text) => BOX(172, y, 330, 46, '#fff', 20) + TEXT(192, y + 32, 26, text);
+const PICTURE = BOX(0, 0, 800, 600, '#fbe3c6', 0) + BOX(0, 0, 800, 62, '#f4b3a0', 0)
+  + TEXT(400, 42, 30, 'One kolam, two mornings', '#111827', MID + ' ' + SEMI)
+  + KOLAM(34, 78, false) + KOLAM(423, 78, true)
+  + TEXT(205, 392, 30, 'No breaks', '#111827', MID + ' ' + SEMI) + TEXT(595, 392, 30, 'Three breaks', '#111827', MID + ' ' + SEMI)
+  + `<g class="bubble-art" data-mood="kind">${COMIC(HEMA).replace('<svg ', '<svg x="36" y="424" width="116" height="116" ')}</g>`
+  + TEXT(94, 574, 26, 'Hema', '#111827', MID + ' ' + SEMI)
+  + MSG(416, '“No hurry.”') + MSG(474, '“When you’re free.”') + MSG(532, '“No rush at all.”')
+  + `<g stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="550" y="414" width="214" height="128" rx="8" fill="#b9793f"/><path d="M530 468h254l-18 46H548z" fill="#d49a5f"/><rect x="622" y="448" width="66" height="36" rx="8" fill="#22304f" transform="rotate(-8 655 466)"/><path d="M548 514h218v14H548z" fill="#a8693c"/><path d="M632 496h50" fill="none"/></g>`
+  + TEXT(657, 578, 28, 'In a drawer', '#111827', MID + ' ' + SEMI);
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/digital-wellbeing-human-cost-always-on-life/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here while you draw.',
+  hello: {title: 'A kolam at your door.', text: ['You are Usha. It is dawn, and you are drawing the kolam you have drawn since childhood. Your phone is beside you.', 'Tap the glowing dot, or use the button. No drawing skill is needed. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    let breaks = 0, drawer = false, waited = 0, dot;
+    const note = text => { x.$('caption').textContent = text; x.say(text); };
+    const quiet = (art, text) => { x.$('area').innerHTML = `<div class="quiet">${art}<span>${text}</span></div>`; };
+    const ping = text => {
+      x.$('area').innerHTML = `<div class="ping buzz">${FACE(HEMA, 'kind', 'face', 'small')}<div class="words"><b>Hema, from your office</b>${text}<span id="reply"></span></div></div>`;
+      x.say('Message from Hema. ' + text);
+      x.blip();
+    };
+
+    x.scene(SCENE);
+    const ink = x.$('ink');
+    quiet(PHONE, 'Your phone is quiet');
+    note('The step is swept. The dots are in place. Draw the line round them.');
+
+    dot = document.createElement('button');
+    dot.className = 'dot'; dot.setAttribute('aria-label', 'Draw to this dot');
+    x.$('rangoli').append(dot);
+
+    let skip = 0;
+    const draw = async n => {
+      const end = P(CUTS[n + 1] - 1), near = DOTS.reduce((a, b) => Math.hypot(b[0] - end[0], b[1] - end[1]) < Math.hypot(a[0] - end[0], a[1] - end[1]) ? b : a);
+      dot.style.left = (near[0] + 1.2) / 10.4 * 100 + '%'; dot.style.top = (near[1] + 1.2) / 8.4 * 100 + '%';
+      dot.hidden = false;
+      const chosen = x.choose([['Draw to the next dot', 1]]);
+      const button = x.$('choices').firstChild;
+      dot.onclick = () => button.click();
+      await chosen;
+      dot.hidden = true; dot.onclick = null;
+      ink.querySelectorAll('.new').forEach(e => e.classList.remove('new'));
+      /* The last part closes the loop, unless the line has breaks in it. */
+      const to = n === 8 ? 49 : CUTS[n + 1];
+      ink.insertAdjacentHTML('beforeend', `<path class="line new" pathLength="1" d="${PATH(CUTS[n] + skip, to)}"/>`);
+      skip = 0; x.pop();
+      await x.wait(500);
+    };
+
+    const messages = [
+      ['Good morning! Could you send me yesterday’s list? No hurry.', 'Sure, sending it now.'],
+      ['Which day suits you for the review? Tell me when you’re free.', 'Let me check my week. Thursday?'],
+      ['One small thing. Is the file in the shared folder? No rush at all.', 'Looking now. Yes, it is there.'],
+    ];
+    let next = 0;
+    for (let n = 0; n < 9; n++) {
+      await draw(n);
+      if (n === 0) note('The line is flowing. Your hand knows the way.');
+      if (drawer || ![1, 3, 5].includes(n)) continue;
+      const i = next++;
+      dot.hidden = true;
+      ping(messages[i][0]);
+      note(['The phone buzzes. Your hand stops.', 'It buzzes again.', 'And again.'][i]);
+      const c = await x.choose([['Answer Hema', 'answer'], ['Let it wait', 'wait'], ['Put the phone in a drawer', 'drawer']]);
+      const key = 'm' + (i + 1);
+      if (c === 'answer') {
+        log[key] = 'You answered.';
+        x.$('reply').innerHTML = `<em>You: ${messages[i][1]}</em>`;
+        note('You wipe your hand, type, and send.');
+        await x.wait(1900);
+        breaks++; skip = 2;
+        ink.insertAdjacentHTML('beforeend', SMUDGE(CUTS[n + 1] + 1));
+        quiet(PHONE, 'Sent');
+        note('Now, where was the line? You pick it up a little further on.');
+        x.trick('A small break', 'The reply was short. Finding your place again is one more thing to do.');
+      } else if (c === 'wait') {
+        log[key] = 'You let it wait.';
+        waited++;
+        quiet(PHONE, 'One message waiting');
+        note('The screen goes dark. The message will be there after the kolam.');
+        x.trick('It can wait', 'Hema said there was no hurry. You took her at her word.');
+      } else {
+        log[key] = 'You put the phone in a drawer.';
+        drawer = true;
+        quiet(DRAWER, 'The phone is in a drawer');
+        note('The drawer closes. Now there is only the step, the dots and you.');
+        x.trick('Out of reach for a while', 'This suits a short stretch when nothing urgent is expected, or when people can still ring someone near you.');
+      }
+    }
+    dot.remove();
+    note(breaks ? `The kolam is drawn, with ${['one break', 'two breaks', 'three breaks'][breaks - 1]} in it.` : 'The kolam is drawn, one unbroken line all the way round.');
+    log.end = breaks ? 'Your line had ' + (breaks === 1 ? 'a break.' : breaks + ' breaks.') : 'Your line stayed whole.';
+    await x.wait(900);
+    await x.choose([['See the two mornings', 1]]);
+    return breaks ? 'answered' : drawer ? 'drawer' : 'waited';
+  },
+  reveal(how) {
+    const heads = {
+      answered: ['Each reply was small. <em>The breaks stayed.</em>', 'Answering a polite colleague is a normal thing to do. It still stops what you were doing.'],
+      waited: ['The message waited, <em>and the line held.</em>', 'Letting it wait is not always easy. An agreed time to reply can make it easier.'],
+      drawer: ['A closed drawer gave you <em>a quiet stretch.</em>', 'It helps to agree first how someone can reach you if it is urgent.'],
+      skip: ['A polite message can <em>still stop your hand.</em>', 'This is the same kolam, drawn without stops and with three of them.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '74% 40%', zoom: 1.9,
+      spots: [
+        [56, 96, 'The unbroken line', 'Nothing else asks for you, so the hand can follow the dots from start to finish.'],
+        [744, 96, 'The three breaks', 'Each gap marks a place where a message came first. One alone looks very small.'],
+        [516, 439, '“No hurry”', 'Hema was polite and meant no harm. A message on a lit screen can still feel like it needs you now.'],
+        [744, 420, 'The drawer', 'The phone is out of reach for a short while. Urgent things need one agreed way through.'],
+      ],
+      close: ['Choose one quiet stretch.', 'Say when you will reply, and how to reach you if it is urgent.'],
+      beats: [
+        ['The first message', 'A request can be gentle and still arrive at a bad moment.', 'm1'],
+        ['The second message', 'You can read “when you’re free” as it is written.', 'm2'],
+        ['The third message', 'Small things add up when the day has no closing time.', 'm3'],
+        ['The kolam', 'A quiet stretch is easier to keep when others know about it.', 'end'],
+      ],
+      stop: 9,
+      act: {title: 'One small change to try', call: false, text: 'Tomorrow, pick one short time that is yours, such as your first half hour. If work needs you then, ask politely, in writing, for one way to reach you if it is urgent. If worry, low mood or poor sleep are troubling you, speak to a doctor. India’s Tele-MANAS line, 14416, is open day and night.'},
+    };
+  },
+});
+</script>
+</body>
+</html>

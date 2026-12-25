@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Reading Room</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .place { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #cfe8fb; }
+  .place > svg { position: absolute; inset: 0; width: 100%; height: 100%; font-family: Poppins, system-ui, sans-serif; font-weight: 600; }
+  .place svg .in { animation: rise .45s both; }
+  .place svg .glow { animation: glow 2.4s ease-in-out infinite alternate; }
+  .place svg .fall { animation: rise .5s both; }
+  @keyframes glow { from { opacity: .35 } to { opacity: .8 } }
+  .said .caption { flex: none; min-height: 4.6em; margin-bottom: 8px; font-size: .94rem; overflow-wrap: break-word; }
+  .said .choices { min-height: 100px; align-content: end; }
+  .said .choices:has(> :nth-child(3)) button { min-height: 44px; padding-block: 5px; }
+  @media (min-width: 620px) { .said .choices { grid-template-columns: 1fr 1fr; min-height: 66px; } .said .choices:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr 1fr; } .said .choices:has(> :only-child) { grid-template-columns: 1fr; } .said .caption { min-height: 3em; font-size: 1.02rem; } }
+  @media (max-width: 380px) { .said .caption { font-size: .9rem; } .said .choices button { font-size: .85rem; line-height: 1.3; min-height: 44px; padding-block: 6px; } }
+  /* None of these choices is dangerous, so the steps are marked in blue. */
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const INK = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const T = (x, y, size, t, fill = '#14203f', extra = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" ${extra}>${t}</text>`;
+const R = (x, y, w, h, fill, rx = 8, extra = INK) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
+/* Every view is 1000 by 500 and stands on its floor. Only the middle 332 units are sure to show, and backgrounds run wider for laptops. */
+const VIEW = (body, bg = '#cfe8fb') => `<div class="place" style="background:${bg}"><svg viewBox="336 0 332 500" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${body}</svg></div>`;
+const SHOW = art => art + '<div class="foot said"><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>';
+
+/* 1. The real screen: a news page with its cookie banner. */
+const SCREEN = VIEW(`<rect x="-1000" width="3000" height="500" fill="#dbe4f5"/>
+  ${R(348, 16, 304, 468, '#fff', 30)}
+  ${R(368, 44, 264, 34, '#1f3a8a', 6, '')}${T(500, 69, 22, 'Daily News', '#fff')}
+  ${R(368, 94, 264, 82, '#f2c9a0', 8, '')}<path d="M368 176l80-50 60 30 50-44 74 64z" fill="#c98a5e"/>
+  <g fill="#c6cfdf">${[196, 216].map((y, i) => `<rect x="368" y="${y}" width="${[264, 210][i]}" height="10" rx="5"/>`).join('')}</g>
+  <rect x="352" y="232" width="296" height="248" fill="#0b1433" opacity=".35"/>
+  <g class="in">${R(360, 246, 280, 224, '#fff', 18)}
+  ${T(500, 284, 24, 'We use cookies')}${T(500, 313, 19, 'We and our partners', '#4b5563')}${T(500, 336, 19, 'use your data.', '#4b5563')}
+  ${R(384, 356, 232, 54, '#2563eb', 27, '')}${T(500, 391, 24, 'Accept all', '#fff')}
+  ${T(500, 447, 20, 'Manage', '#4b5563', 'text-decoration="underline"')}</g>`, '#dbe4f5');
+
+/* 2. The same choice as a building. */
+const SKY = `<rect x="-1000" width="3000" height="500" fill="#bfe1fa"/><circle cx="660" cy="34" r="22" fill="#ffd25a"/><g fill="#fff"><ellipse cx="300" cy="40" rx="54" ry="16"/><ellipse cx="335" cy="30" rx="34" ry="16"/></g>`;
+const ENTRANCE = VIEW(`${SKY}
+  <rect x="-1000" y="430" width="3000" height="70" fill="#c8b59c"/>
+  ${R(200, 74, 600, 360, '#d98a5b', 6)}${R(186, 60, 628, 30, '#8c4a30', 6)}
+  <g stroke="#b56c42" stroke-width="3">${[130, 170, 210].map(y => `<path d="M204 ${y}h136M660 ${y}h136"/>`).join('')}</g>
+  ${[230, 710].map(x => R(x, 240, 62, 90, '#bfe3f7', 30)).join('')}
+  ${R(342, 98, 316, 46, '#fff5df', 8)}${T(500, 130, 27, 'Reading Room')}
+  <path class="glow" d="M346 430l-40 70h240l-42-70z" fill="#ffe28a"/>
+  ${R(344, 178, 164, 254, '#ffe9a6', 10)}
+  <path d="M426 190v236" stroke="#d9a63a" stroke-width="4"/><path d="M344 188l-30 20v236l30-12zM508 188l30 20v236l-30-12z" fill="#a8603a" ${INK}/>
+  ${R(358, 153, 136, 40, '#2563eb', 20)}${T(426, 181, 22, 'Accept all', '#fff')}
+  <path d="M572 230h96v202h-96z" fill="#7a3f28" ${INK}/><path d="M590 254l60 14v140l-60 24z" fill="#5b2d1c"/>
+  <path d="M608 292l30 6v96l-30 9z" fill="#caa77c" ${INK}/><circle cx="632" cy="348" r="3.5" fill="#14203f"/>
+  ${R(570, 204, 100, 30, '#fff', 6)}${T(620, 226, 20, 'Manage')}
+  <path d="M528 432l8-28M562 432l-8-28" ${INK}/>${R(518, 360, 54, 52, '#fffdf5', 6)}${T(545, 396, 30, 'i', '#2563eb')}`);
+
+/* 3. The notice on the board. */
+const NOTICE = VIEW(`<rect x="-1000" width="3000" height="500" fill="#d98a5b"/>
+  ${R(348, 24, 304, 452, '#8c5a34', 18)}${R(362, 38, 276, 424, '#fffdf5', 8, '')}
+  ${T(500, 82, 24, 'Before you come in')}
+  <g class="in">${T(500, 126, 18, 'Walking in means', '#4b5563')}${T(500, 150, 18, 'you accept all.', '#4b5563')}
+  ${[['We and our partners', 'keep cookies'], ['to measure visits', 'and shape adverts'], ['across other sites', 'and apps.']].map(([a, b], i) => T(500, 200 + i * 62, 19, a) + T(500, 224 + i * 62, 19, b)).join('')}
+  ${R(392, 394, 216, 44, '#e5edff', 22, '')}${T(500, 423, 19, 'Partner list: long', '#1d4ed8')}</g>`, '#d98a5b');
+
+/* 4. The side door, with its switches. */
+const SWITCH = (y, name) => R(372, y, 256, 56, '#fff', 14) + T(450, y + 36, 19, name) + R(550, y + 14, 58, 28, '#c3cbdc', 14, '') + `<circle cx="564" cy="${y + 28}" r="11" fill="#fff"/>`;
+const SIDE = VIEW(`<rect x="-1000" width="3000" height="500" fill="#8c4a30"/>
+  <path d="M0 0l350 30v440L0 500zM1000 0L650 30v440l350 30z" fill="#a8603a"/>
+  ${R(350, 30, 300, 440, '#caa77c', 14)}
+  ${T(500, 72, 23, 'The side door')}
+  ${SWITCH(92, 'Analytics')}${SWITCH(160, 'Personal')}${SWITCH(228, 'Adverts')}
+  ${R(372, 298, 256, 56, '#eef2f9', 14)}${T(500, 334, 19, 'Necessary: on', '#4b5563')}
+  ${R(390, 376, 220, 56, '#2563eb', 28, '')}${T(500, 412, 24, 'Reject all', '#fff')}`, '#a8603a');
+
+/* 5. Inside the reading room. */
+const BOOKS = x => [120, 200, 280].map((y, r) => R(x, y, 150, 12, '#7a5330', 3) + [0, 1, 2, 3, 4, 5].map(i => R(x + 8 + i * 23, y - 58 + (i + r) % 3 * 7, 19, 58 - (i + r) % 3 * 7, ['#2563eb', '#c2503c', '#14776a', '#e0a020', '#7b4fb8'][(i + r * 2) % 5], 3, 'stroke="#14203f" stroke-width="3"')).join('')).join('');
+const ROOM = slip => VIEW(`<rect x="-1000" width="3000" height="500" fill="#f8e3bd"/><rect x="-1000" y="400" width="3000" height="100" fill="#b98763"/>
+  ${BOOKS(-20)}${BOOKS(150)}${BOOKS(700)}${BOOKS(870)}${BOOKS(318)}${BOOKS(532)}
+  <path class="glow" d="M470 92l-110 250h280L530 92z" fill="#fff3b0"/><path d="M500 0v60M452 96q4-40 48-40t48 40z" fill="#14776a" ${INK}/>
+  <path d="M350 372h300v24H350zM374 396v84M626 396v84" fill="#a8693c" ${INK}/>
+  <path d="M500 372q-50-30-126-8l14-130q70-20 112 10 42-30 112-10l14 130q-76-22-126 8z" fill="#fffdf5" ${INK}/>
+  ${T(444, 268, 18, 'Your')}${T(444, 290, 18, 'article')}<g stroke="#9aa6bd" stroke-width="5" stroke-linecap="round">${[312, 332].map(y => `<path d="M408 ${y}h72M520 ${y}h72"/>`).join('')}<path d="M520 262h72M520 287h62"/></g>
+  <g class="fall">${R(382, 416, 236, 56, '#fff', 10)}${T(500, 451, 19, slip)}</g>`, '#f8e3bd');
+
+/* 6. Some days later, somewhere else. */
+const LATER = lines => VIEW(`<rect x="-1000" width="3000" height="500" fill="#dbe4f5"/>
+  ${R(348, 16, 304, 468, '#fff', 30)}${R(368, 40, 264, 34, '#6d28d9', 6, '')}${T(500, 64, 20, 'Another app', '#fff')}
+  ${lines.map(([top, sub, hot], i) => `<g class="fall" style="animation-delay:${i * .35}s">${R(368, 92 + i * 128, 264, 114, hot ? '#fff1d6' : '#f1f4fb', 14)}${T(500, 128 + i * 128, 19, 'Advert', '#6b7280')}${T(500, 160 + i * 128, 20, top)}${T(500, 186 + i * 128, 19, sub, '#4b5563')}</g>`).join('')}`, '#dbe4f5');
+
+/* The reveal: the building from above, with the real banner below it. */
+const SLIP = (x, y, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})">${R(-19, -24, 38, 48, '#fff', 4, 'stroke="#14203f" stroke-width="3"')}<path d="M-10 -11h20M-10 0h20M-10 11h12" stroke="#2563eb" stroke-width="3"/></g>`;
+const PICTURE = R(0, 0, 800, 600, '#9ec9a2', 0, '')
+  /* the reading room */
+  + R(30, 18, 740, 176, '#f8e3bd', 10) + T(400, 62, 32, 'Reading room')
+  + [190, 340, 490].map(x => R(x, 92, 110, 62, '#a8693c', 8) + R(x + 34, 104, 42, 36, '#fffdf5', 3, '')).join('')
+  + `<g ${INK}><path d="M662 92h72l-9 76h-54z" fill="#c9ced8"/><path d="M652 92h92" fill="none"/></g>` + SLIP(698, 110, 12)
+  /* the wide way, lit, with hatches */
+  + R(122, 194, 292, 250, '#ffe9a6', 0) + [236, 310, 384].map((y, i) => R(30, y - 32, 92, 64, '#c2503c', 6) + SLIP(76, y, (i - 1) * 9) + `<path d="M168 ${y}h-38m0 0l14-10m-14 10l14 10" fill="none" stroke="#b42318" stroke-width="5" stroke-linecap="round"/>`).join('')
+  + T(292, 292, 30, 'Copy') + T(292, 328, 30, 'hatches')
+  /* the narrow way */
+  + R(588, 194, 116, 250, '#e8edf8', 0) + T(646, 300, 27, 'Side') + T(646, 334, 27, 'way')
+  + `<g fill="none" stroke="#2563eb" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"><path d="M268 430V350M268 270V206M646 430V352M646 270V206"/></g>`
+  /* the real screen */
+  + R(30, 444, 740, 140, '#fff', 20) + T(495, 490, 26, 'We use', '#4b5563') + T(495, 524, 26, 'cookies', '#4b5563')
+  + R(122, 468, 292, 92, '#2563eb', 46, '') + T(268, 525, 34, 'Accept all', '#fff')
+  + R(588, 488, 148, 54, '#fff', 27, 'stroke="#64748b" stroke-width="3"') + T(662, 524, 26, 'Manage', '#4b5563');
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/consent-manipulation-privacy-tricks/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as you go.',
+  hello: {title: 'You want to read one article.', text: ['A cookie banner is in the way. Here it becomes the entrance to a reading room.', 'You choose how to get in. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const note = text => { x.$('caption').textContent = text; x.say(text); };
+    const view = (art, text) => { x.scene(SHOW(art)); note(text); };
+    const next = label => x.choose([[label, 1]]);
+
+    x.scene(SHOW(SCREEN));
+    note('One article, and a banner over it. This is the screen you know.');
+    await next('See it as a building');
+
+    let seen = false, tried = false, how;
+    view(ENTRANCE, 'A wide door stands open and lit. A small door waits down a side passage. A sign stands between them.');
+    x.trick('Two doors, unequal', 'One way is big, bright and first. The other is easy to miss.');
+    while (!how) {
+      const options = [['Walk in through the wide door', 'walk']];
+      if (!seen) options.push(['Read the sign', 'sign']);
+      options.push(['Look for the other way', 'side']);
+      const c = await x.choose(options);
+      if (c === 'sign') {
+        seen = true; log.door = 'You stopped to read the sign.';
+        view(NOTICE, 'The sign says that walking in accepts everything, for the room and for its partners.');
+        x.trick('The words are there', 'They are true to read, but they sit beside an open door.');
+        await next('Back to the doors');
+        view(ENTRANCE, 'You are back at the entrance. Which way now?');
+      } else if (c === 'side') {
+        tried = true;
+        view(SIDE, 'Behind the small door are switches. Optional ones can be refused, and the room stays open.');
+        x.trick('Extra steps', 'When saying no takes longer, it is easier to stop at yes.');
+        const s = await x.choose([['Reject all, then go in', 'side'], ['It is too slow. Use the wide door', 'walk']]);
+        how = s === 'side' ? 'rejected' : 'walked';
+      } else how = 'walked';
+    }
+
+    const walked = how === 'walked';
+    log.door = (seen ? 'You read the sign. ' : '') + (walked ? tried ? 'You looked at the side door, then took the wide one.' : 'You walked in through the wide door.' : 'You found the side door.');
+    log.way = walked ? 'Walking in counted as Accept all.' : 'You rejected the optional cookies.';
+    x.scene(SHOW(ROOM(walked ? 'Accept all: given' : 'Optional: refused')));
+    note('You are in. The article is the same one either way.');
+    x.trick('It feels finished', 'The banner is gone and you have your article. Nothing seems to have happened.');
+    await next('Read, then leave');
+    await x.lapse('A few days later', 'You open a different app.');
+    view(walked ? LATER([['About that', 'same illness', 1], ['More on', 'that illness', 1], ['Still about', 'that illness', 1]]) : LATER([['New shoes', 'this week'], ['Phone plans', 'compared'], ['Sofa sale', 'ends soon']]),
+      walked ? 'Adverts about the illness in the article keep appearing. You only read about it once.' : 'Adverts still appear. In this story, they are not built from that visit.');
+    log.end = walked ? 'Adverts about the article followed you.' : 'The adverts did not come from the optional cookies.';
+    await next('See what was really going on');
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      walked: ['You took the wide door, <em>as most doors invite.</em>', 'This is a normal thing to do. The way past the hatches was the bright, easy one.'],
+      rejected: ['You found <em>the other way in.</em>', 'It led to the same room, without the optional hatches.'],
+      skip: ['Two doors, <em>one reading room.</em>', 'The difference is what you pass on the way.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '34% 78%', zoom: 1.9,
+      spots: [
+        [122, 468, 'The wide door', 'This is the Accept all button. It is big and first, so it gets tapped.'],
+        [122, 206, 'The copy hatches', 'Accepting can let other companies set cookies, and link your visit with what you do elsewhere.'],
+        [704, 222, 'The side way', 'Manage, or Reject all, reaches the same room. Cookies the site needs to work can still stay.'],
+        [736, 90, 'The slip bin', 'You can change your mind. Clear the site’s cookies, or change your choice in its privacy settings.'],
+      ],
+      close: ['Look for the other way', 'Before you tap the big button, look for Reject all or Manage.'],
+      beats: [
+        ['At the entrance', 'One door was made easier to see than the other.', 'door'],
+        ['Your choice', 'A tap on a banner decides which cookies are allowed.', 'way'],
+        ['Inside', 'The article does not tell you what was copied.', 'room'],
+        ['Afterwards', 'Adverts can be shaped by what was collected.', 'end'],
+      ],
+      stop: 9,
+      act: {title: 'At the next banner', text: 'Tap Reject all, or open Manage and switch off what you do not want. Already accepted? Clear cookies in your browser and block third-party cookies.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

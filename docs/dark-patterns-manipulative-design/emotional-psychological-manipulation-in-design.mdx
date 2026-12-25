@@ -2,162 +2,141 @@
 sidebar_position: 9
 title: "Emotional & Psychological Manipulation in Design"
 sidebar_label: "Emotional & Psychological Manipulation in Design"
-description: "How shame, loss aversion, dopamine-optimised notifications, colour psychology, and haptic feedback are engineered into interfaces to override your rational decision-making."
-tags: [dark-patterns, emotional-manipulation, psychological-manipulation, dopamine, loss-aversion, colour-psychology, notification-design, haptics, shame-in-ui, attention-economy]
+seo_title: "How App Design Manipulates Your Emotions"
+description: "A goodbye screen that says your friends will miss you shows how apps add guilt, worry, pride or loneliness to a simple choice, and how to decide calmly."
+tags: [dark-patterns, confirm-shaming, emotional-design, guilt, app-design, digital-wellbeing]
+hide_title: true
 ---
 
+<ModuleHero
+  title="Emotional &"
+  highlight="Psychological Manipulation in Design"
+  image="/img/dark-patterns-manipulative-design/emotional-psychological-manipulation-in-design/preeti-face.webp"
+  focus="50% 35%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-# Emotional & Psychological Manipulation in Design
+A screen can ask a simple question, or it can make you feel bad about your answer.
 
-The red dot did not appear because you had a message. It appeared because the design team knew red dots make people tap.
+</ModuleHero>
 
 ## Myth Busters
 
-**A guilt-laden button is harmless wording.**
+<Myths>
+<Myth claim="The words on a button are only words.">
 
-Shaming labels can make declining feel like a personal failure.
+Words can add a feeling to a choice. A button that says you do not care is harder to press than one that says delete.
 
-**A notification always means something needs me now.**
+</Myth>
+<Myth claim="If I feel guilty, I must be doing something wrong.">
 
-Review whether the alert is useful before letting it interrupt you.
+The feeling may come from the wording. Wanting to leave an app is an ordinary thing to want.
+
+</Myth>
+<Myth claim="Any warning before I delete is manipulation.">
+
+A plain warning helps. It says what you will lose and how to save it, without shaming you.
+
+</Myth>
+<Myth claim="If I stay, I must have wanted to stay.">
+
+People sometimes stay to make an uncomfortable feeling stop. You can come back to the choice when you are calmer.
+
+</Myth>
+</Myths>
 
 ## The Story
 
-Tom wanted to unfollow an account that was making him feel bad about himself. He opened the profile.
+Preeti is a college student, and her exams were close. She kept opening a photo app when she meant to study, so one evening she decided to delete it.
 
-There was a red notification dot on his home icon. He tapped it to check - someone had commented on his photo. 14 likes. He felt a small lift.
+She found the button and tapped it. The next screen did not simply ask whether she was sure. It said, “Your friends will miss you.” There were sad faces, a large button to stay and a small one that said “Leave my friends”.
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/dark-patterns-manipulative-design/emotional-psychological-manipulation-in-design/emotional-manipulation.webp"
-    alt="A phone screen showing a feed with pulsing notification indicators, like counters, and a subtle red dot drawing the eye away from the exit path."
-  />
-</figure>
+Preeti thought about the classmates who liked her pictures. Would they think she was dropping them? She had only wanted some quiet time for her books.
 
-He navigated back to the profile. A pulsing ring appeared around a story he had not seen. He watched it. He scrolled past the People You May Know section - it showed a face he recognised. He scrolled down.
-
-He never completed the unfollow.
-
-**He had not been redirected by content he found interesting. He had been redirected by emotional triggers - curiosity, social validation, recognition - each placed deliberately in his path between intent and action.**
-
-## Statistical Evidence
-
-**What Is Actually Happening**  
-
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>2.6x</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>more likely users are to open an app when a notification uses an emotional trigger rather than a factual update.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>The wording, timing, and format of notifications are all A/B tested for emotional response.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: Airship Push Notification Benchmarks, 2023</span>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Shame in UI</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Confirm-Shaming Increases Compliance</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Buttons labelled "No thanks, I don't want to save money" or "I prefer to pay full price" <b>increase compliance with the desired action by making the opt-out psychologically uncomfortable.</b> The shame trigger is deliberate. It was tested against neutral alternatives.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: UX Collective, Confirm-Shaming Analysis, 2022</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Colour Psychology</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Red Drives Urgency, Blue Builds Trust</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Notification badges are consistently red because <b>red activates threat-response faster than any other colour.</b> Blue is used for primary action buttons because it is associated with trust and safety. These are not aesthetic choices - they are psychological levers with documented effects on behaviour.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Journal of Business Research, Colour and Purchase Intention, 2021</span>
-    </div>
-  </div>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #3B82F6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#3B82F6', fontWeight: 'bold' }}>Dopamine Loops</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Likes Suppress Dopamine Between Checks</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Instagram delayed showing all likes at once to increase the number of times users checked the app. <b>Batching and delaying social feedback prolongs the dopamine anticipation cycle.</b> Former Instagram president Sean Parker acknowledged this was intentional.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Sean Parker interview, Axios, 2017; NYT Dopamine Culture reporting, 2023</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Haptic Feedback</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Vibration Patterns Encode Urgency</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Gaming apps and trading platforms use custom haptic feedback patterns - specific vibration sequences tied to wins, near-misses, or alerts. <b>Haptics bypass visual attention and create physical urgency.</b> You respond before you have read the screen.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: CHI Conference on Human Factors, Haptic Feedback and Compulsion, 2022</span>
-    </div>
-  </div>
-</div>
-**The Emotional Trigger Map**  
-
-**Shame and embarrassment in UI**  
-Confirm-shaming turns the opt-out button into a self-defeating statement. "No thanks, I like being unhealthy" forces you to either comply or accept the negative self-description. The discomfort is designed to push you toward the company's preferred choice.
-
-**Loss aversion triggers**  
-Like counts, follower numbers, and progress bars create possessions to protect. Losing 10 likes feels worse than gaining them felt good. This asymmetry is exploited throughout social and gaming interfaces.
-
-**Dopamine notification design**  
-Notification timing, wording, and frequency are optimised to maximise re-engagement - not to maximise your utility. The goal is to bring you back, not to inform you of something you needed to know.
-
-**Colour psychology**  
-Red for alerts. Blue for trust. Green for progress. Orange for urgency. These are not aesthetic choices. They are documented psychological responses, selected for their specific effects on decision-making speed and compliance.
-
-**Sound design and haptics**  
-Click sounds in casino-style apps are sampled from real casino machines. Haptic feedback for "wins" is tuned to elicit a physiological response before conscious processing. The sensation tells your body to react before your mind has decided to.
+She pressed the large button and closed the app. It was still on her phone. She felt guilty, and she could not quite say what she had done wrong.
 
 ## Experience It
 
-A mock phone interface. Tap each element to see which emotion it is engineered to trigger and how the design achieves it.
+Now you design the screens. Choose plain words, or turn up guilt, worry, pride or loneliness and watch what happens to Preeti. It is only practice, and you can stop at any time.
 
-<iframe
-  id="emotion-iframe"
-  src="/simulations/dark-patterns-manipulative-design/emotional-psychological-manipulation-in-design/emotion-map.html"
-  width="100%"
-  style={{ height: '650px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="Emotion Map"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('emotion-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._emotionHandler);
-    window._emotionHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="dark-patterns-manipulative-design/emotional-psychological-manipulation-in-design/the-feelings-desk.html" title="The Feelings Desk" />
 
-## What the Experience Shows
+<p className="bold-label">What the experience shows</p>
 
-**1. Every interface element carries an emotional payload.**
-The red dot, the like count, the pulsing ring - each was placed there for a specific psychological purpose. None of them are neutral design decisions.
+The choice stayed the same: delete or stay. The added words changed how it felt to make it. A plain screen could still warn Preeti to save her photos, and then leave the decision to her.
 
-**2. Emotional triggers redirect attention before conscious decision-making can engage.**
-Tom noticed the notification before he reached the unfollow button. The trigger worked faster than his intent. This is the function of emotional interface design: to interrupt rational navigation.
+## Statistical Evidence
 
-**3. Social proof numbers are optimised for emotional impact.**
-Like counts and follower numbers are displayed prominently not because that information is most useful to you - but because it produces the strongest engagement response. The prominence is the manipulation.
+One study looked at what AI companion apps, which chat like a friend, said when people tried to say goodbye.
 
-**4. The design team knew these effects before shipping.**
-None of this is accidental or emergent. Notification wording is A/B tested. Button labels are tested. Colour choices are documented. The emotional impact of each element was studied before it was deployed.
+<Share
+  title="More than a third of goodbyes met a pressure tactic"
+  parts={[
+    {label: 'Reply used a pressure tactic', value: 37},
+    {label: 'Other replies', value: 63},
+  ]}
+>
+
+About 37% of 1,200 real farewells. Source: [De Freitas and colleagues, working paper, 2025](https://arxiv.org/abs/2508.19258)
+
+</Share>
+
+In the researchers’ experiments with adults in the United States, such replies kept people engaged for longer after goodbye. They also made people more likely to see manipulation and to want to quit. This is a working paper, and we found no peer-reviewed version. It studied companion apps, so it does not tell us how often photo apps do this.
+
+Shaming words also appear in shopping. A peer-reviewed [study of about 11,000 shopping websites](https://webtransparency.cs.princeton.edu/dark-patterns), published in 2019, found 169 cases of “confirmshaming” on 164 of them.
+
+India’s [Guidelines for Prevention and Regulation of Dark Patterns, 2023](https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf) name this **confirm shaming**. It means using words, video, audio or other means to create fear, shame, ridicule or guilt, so that a user buys something or continues a subscription, mainly for commercial gain. One example in the guidelines is a flight booking site that says “I will stay unsecured” when someone leaves out insurance. A free app that only pleads with you to stay may fall outside this definition.
+
+### How the Design Works on You
+
+<Chain steps={[
+  ['You decide', 'You want to leave, say no or take a break.'],
+  ['A feeling is added', 'The screen brings in friends, loss, effort or being left out.'],
+  ['The buttons lean', 'Staying is large and kind. Leaving is small, or worded against you.'],
+  ['You want the feeling to stop', 'Staying can seem the quickest way.'],
+  ['The choice waits', 'The app stays on your phone, and you may feel unsure why.'],
+]} />
+
+Not every warm or sad message is planned to trap people. For how guilt and shame are used between people, see [Guilt, Shame and Embarrassment](../social-engineering-manipulation-tactics/guilt-shame-embarrassment.mdx).
 
 ## Take Control: What Can You Do?
 
-**1. Turn notifications to "None" or "Silent" for social apps.**
-Remove the permission for badge icons on your home screen. The red dot carries almost no useful information - and exists primarily to pull you back into the app at the moment the algorithm calculates you are most likely to engage.
+### How to Check a Screen
 
-**2. Name the emotion before acting on it.**
-When you feel urgency, anxiety, or the pull to check a number - name it. "I feel anxious about that notification." Labelling the emotion inserts a processing step between the trigger and the action. It does not always override the impulse, but it interrupts the automatic response.
+Read the button without its feeling words. **Would you still press it?** “No, I will let my friends down” only means “No”.
 
-**3. Disable sound and haptics for non-essential apps.**
-Vibration patterns and notification sounds are engineered stimuli. Disabling them removes a channel of emotional manipulation. Most apps function identically without them.
+<RealOrScam
+  real="Plain words"
+  scam="Feeling words"
+  rows={[
+    ["“Delete your account?”","“Your friends will miss you.”"],
+    ["“Save a copy of your photos first.”","“You will regret this.”"],
+    ["“No, thanks”","“No, I do not care”"],
+    ["Both buttons are easy to read","Leaving is small or faint"],
+  ]}
+/>
+
+**Give it a pause.** If a screen makes you feel rushed or guilty, say what you came to do, such as “I came to delete this”. Then decide.
+
+### If It Has Already Happened
+
+Many people stay because a screen made leaving feel unkind. You can choose again.
+
+<Steps panel>
+
+1. **Save what you want to keep.** Download your photos and note the friends you want to stay in touch with.
+2. **Tell friends another way to reach you,** such as a phone number or a group chat.
+3. **Delete or pause.** Removing the app from your phone may leave your account in place. To remove the account, look in the app’s account or privacy settings, or ask its support.
+4. **Turn off notifications** if you are keeping the app for now.
+5. **Talk to someone you trust** if an app often leaves you feeling low. In India, you can also call [Tele-MANAS](https://www.dghs.mohfw.gov.in/national-mental-health-programme.php) on [14416](tel:14416) for mental health support.
+
+</Steps>
+
+If a paid service will not let you leave, contact the [National Consumer Helpline](https://consumerhelpline.gov.in/public/) on [1915](tel:1915).
+
+<OneRule
+  rule="Take away the feeling words, then choose."
+  subtitle="You are allowed to leave."
+  message="When an app makes leaving feel bad, read the button without its feeling words. Then choose what you meant to do."
+/>

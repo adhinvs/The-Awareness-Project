@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Quick Guide to This Section</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .show { position: relative; height: 392px; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #1d4ed8, #172a63 60%, #0b1433); color: #fff; }
+  .show :focus-visible { outline-color: #fff !important; }
+  .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 16px 14px; animation: fade .5s both; }
+  .slide h3 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
+  .slide > p { text-align: center; color: #e3ebff; font-size: .95rem; text-wrap: balance; }
+  .slide .btn { width: 100%; max-width: 320px; margin: 0 auto; }
+  .show .go { background: #fff; color: #1d4ed8; } .show .go:hover { background: #dbe7ff; }
+  .show .ghost { border-color: #93b4fb; color: #fff; } .show .ghost:hover { background: rgba(255,255,255,.12); }
+
+  /* Yamini's Saturday: her list, then one phone screen on each slide, with her comic head beside it. */
+  .slide { gap: 10px; padding: 12px; }
+  .slide h3 { font-size: 1.12rem; }
+  .scene { position: relative; width: 100%; max-width: 420px; aspect-ratio: 360 / 200; margin: 0 auto; flex: none; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+  .scene.list { max-width: 320px; }
+  .scene > svg { display: block; width: 100%; height: 100%; }
+  .scene .bubble { position: absolute; height: auto; aspect-ratio: 1; border-width: 3px; }
+  .scene .add { opacity: 0; transition: opacity .4s; }
+  .scene .add.on { opacity: 1; }
+  .grow { transform-box: fill-box; transform-origin: left; animation: grow 1.6s .4s ease-out both; }
+  @keyframes grow { from { transform: scaleX(0); } }
+
+  .tiles { width: 100%; max-width: 420px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .tile { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 14px; background: rgba(255,255,255,.08); color: #fff; font-weight: 600; font-size: .9rem; line-height: 1.25; text-decoration: none; transition: background .4s, color .4s, border-color .4s; }
+  a.tile:hover { border-color: #fff; color: #fff; }
+  .tile small { display: block; font-size: .84rem; font-weight: 500; opacity: .85; }
+  .tile::after { content: '\203A'; margin-left: auto; font-size: 1.4rem; }
+  .tile.on, a.tile.on:hover { background: #fde68a; border-color: #fde68a; color: #5b2f06; }
+
+  .words { min-height: 5.8em; padding: 14px 2px 4px; font-size: 1.05rem; font-weight: 500; line-height: 1.5; text-wrap: pretty; }
+  .player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .player button { min-height: 44px; }
+  .player .main { min-width: 104px; padding: 0 18px; border: 0; border-radius: 999px; background: #2563eb; color: #fff; font-weight: 600; font-size: .92rem; }
+  .player .main:hover { background: #1d4ed8; }
+  .player .side { padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--raise); font-weight: 500; font-size: .84rem; }
+  .player .next { border: 1.5px solid var(--blue); color: var(--link); font-weight: 600; }
+  .step { flex-basis: 100%; font-size: .84rem; color: var(--soft); }
+  .player .side:hover { border-color: var(--blue); }
+  .parts { display: flex; flex: 1 1 100%; }
+  .parts button { flex: 1; min-width: 0; min-height: 44px; padding: 0 2px; border: 0; background: none; }
+  .parts span { display: block; height: 7px; border-radius: 9px; background: var(--line); overflow: hidden; }
+  .parts b { display: block; width: 0; height: 100%; background: var(--blue); }
+  .parts button:hover span { box-shadow: 0 0 0 2px var(--link); }
+  .groups { display: grid; gap: 10px; margin-top: 22px; }
+  .group { padding: 14px 16px 8px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--raise); transition: border-color .4s; }
+  .group.now { border-color: var(--link); }
+  .group h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
+  .group p { color: var(--soft); font-size: .92rem; line-height: 1.5; }
+  .group ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  .group a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-top: 1px solid var(--line); color: var(--link); font-size: .94rem; font-weight: 500; line-height: 1.35; text-decoration: none; }
+  .group a::after { content: '\203A'; padding-left: 10px; font-size: 1.3rem; }
+  .group a:hover { text-decoration: underline; }
+  .group li.now a { font-weight: 700; background: color-mix(in srgb, var(--blue) 12%, transparent); padding: 0 8px; border-radius: 8px; }
+  @media (min-width: 620px) {
+    .groups { grid-template-columns: 1fr 1fr; }
+    .slide h3 { font-size: 1.35rem; }
+    .words { min-height: 3.6em; }
+    .parts { flex: 1 1 240px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .show *, .group { animation: none !important; transition: none !important; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<div class="frame">
+  <div class="show" id="show"></div>
+  <p class="words" id="words" hidden></p>
+  <div class="player" id="player" hidden>
+    <button class="main" id="play">Pause</button>
+    <button class="side next" id="next">Skip this part</button>
+    <button class="side" id="again">Restart</button>
+    <button class="side" id="sound">Sound: on</button>
+    <div class="parts" id="parts"></div>
+    <p class="step" id="step"></p>
+  </div>
+  <div class="groups" id="groups"></div>
+</div>
+<script>
+const PAGE = '/docs/dark-patterns-manipulative-design/', VOICE = '/simulations/dark-patterns-manipulative-design/section/voice/';
+const YAMINI = {hair: 'long', colour: '#22160f', skin: '#c98a5c', shirt: '#7c3aed', bg: '#ffe0b0', dots: '#f8c877'};
+
+/* ---------- The drawings, each 360 by 200 ---------- */
+const R = (x, y, w, h, fill, r = 0, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${more}/>`;
+const C = (cx, cy, r, fill, more = '') => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${more}/>`;
+const P = (d, fill = 'none', more = '') => `<path d="${d}" fill="${fill}" ${more}/>`;
+const T = (x, y, text, size = 19, fill = '#14203f', anchor = 'middle') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" text-anchor="${anchor}" fill="${fill}">${text}</text>`;
+const INK = 'stroke="#14203f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+/* Shown from sentence number "at" (counted from 0). */
+const ADD = (at, art) => `<g class="add" data-at="${at}">${art}</g>`;
+/* A button on the drawn screen. */
+const KEY = (y, text, fill, ink = '#fff', x = 162, w = 168, h = 32) => R(x, y, w, h, fill, h / 2) + T(x + w / 2, y + h / 2 + 6.5, text, 18, ink);
+/* A wall of the room, the job from her list, and her phone held large beside her. */
+const JOB = (wall, job, screen) => R(0, 0, 360, 200, wall) + P('M0 172h132v28h-132z', '#000', 'opacity=".14"')
+  + R(16, 14, 100, 32, '#fff', 8, INK) + T(66, 37, job, 19)
+  + R(136, 4, 220, 192, '#14203f', 22) + R(144, 12, 204, 176, '#fff', 14) + screen;
+const COOKER = (x, y) => P(`M${x - 34} ${y}h68v24q0 12-14 12h-40q-14 0-14-12z`, '#aab4c8', INK) + R(x - 38, y - 8, 76, 10, '#8a94ab', 5, INK) + R(x - 5, y - 18, 10, 10, '#14203f', 3) + P(`M${x + 36} ${y - 3}h26`, 'none', INK.replace('2.5', '8'));
+const STARS = (x, y) => [0, 1, 2, 3, 4].map(i => P(`M${x + i * 16} ${y - 7}l2.2 4.6 5 .6-3.7 3.5 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.5 5-.6z`, '#f59e0b')).join('');
+const SWITCH = (y, label) => T(158, y + 6, label, 18, '#14203f', 'start') + R(290, y - 11, 46, 24, '#16a34a', 12) + C(323, y + 1, 9, '#fff');
+const FLAME = (x, y) => P(`M${x} ${y - 44}q34 30 30 56-4 24-30 24t-30-24q-2-20 14-34 0 14 9 18-6-20 7-40z`, '#f97316', INK) + P(`M${x} ${y}q14 12 10 24-3 8-10 8t-10-8q-3-12 10-24z`, '#fde047');
+const PLANT = (x, y) => P(`M${x} ${y}q0-22-4-30`, 'none', 'stroke="#3f7d4a" stroke-width="5" stroke-linecap="round"') + P(`M${x - 4} ${y - 28}q-28-8-30 16 22 4 30-16zM${x - 4} ${y - 28}q14-22 30-4-10 18-30 4z`, '#6fae57', INK) + P(`M${x - 22} ${y}h44l-6 26h-32z`, '#c2603a', INK) + C(x - 7, y + 10, 2, '#14203f') + C(x + 7, y + 10, 2, '#14203f') + P(`M${x - 7} ${y + 20}q7-6 14 0`, 'none', 'stroke="#14203f" stroke-width="2"');
+
+/* The eleven things she meets, in the order of her Saturday. faces: her mood at each sentence. */
+const DAY = [
+  {job: 'Book', head: 'A free month', group: 0, page: 'subscription-traps-hidden-charges', topic: 'Subscription Traps',
+    alt: 'Yamini is booking two film tickets. A large button offers a free month, with the monthly price in small words.', mood: ['kind', 'kind', 'sure', 'unsure'],
+    art: () => JOB('#cfe0ff', 'Book', T(246, 48, '2 tickets', 19) + T(246, 76, '₹400', 24) + ADD(2, KEY(94, 'Free month!', '#2563eb')) + ADD(3, T(246, 154, 'then ₹99', 18, '#5b6478') + T(246, 175, 'every month', 18, '#5b6478')))},
+  {job: 'Book', head: 'One more line', group: 0, page: 'e-commerce-marketplace-deception', topic: 'E-Commerce Deception',
+    alt: 'On the last page a booking fee of 60 rupees is added to 400, making 460.', mood: ['kind', 'unsure', 'sad'],
+    art: () => JOB('#cfe0ff', 'Book', T(246, 42, 'Last page', 19) + T(158, 78, 'Tickets', 18, '#14203f', 'start') + T(334, 78, '₹400', 18, '#14203f', 'end') + ADD(1, T(158, 110, 'Fee', 18, '#b42318', 'start') + T(334, 110, '₹60', 18, '#b42318', 'end')) + P('M158 126h176', 'none', INK) + ADD(2, T(158, 156, 'Total', 22, '#14203f', 'start') + T(334, 156, '₹460', 22, '#14203f', 'end')))},
+  {job: 'Book', head: 'Pay later', group: 0, page: 'financial-gamification-bnpl-shadow-debt', topic: 'Pay Later Debt',
+    alt: 'A pay later button shows 115 rupees to pay today. The other 345 rupees come later.', mood: ['kind', 'sure', 'unsure'],
+    art: () => JOB('#cfe0ff', 'Book', T(246, 44, 'Total ₹460', 19) + KEY(62, 'Pay later', '#7c3aed') + ADD(1, T(246, 130, '₹115 today', 24, '#15803d')) + ADD(2, R(160, 146, 172, 32, '#fff1c2', 8, INK) + T(246, 168, '₹345 later', 19)))},
+  {job: 'Buy', head: 'Five minutes left', group: 1, page: 'manufactured-urgency-artificial-scarcity', topic: 'Manufactured Urgency',
+    alt: 'A page selling a pressure cooker shows a countdown clock.', mood: ['kind', 'kind', 'unsure'],
+    art: () => JOB('#ffe3b8', 'Buy', COOKER(236, 58) + T(246, 126, '₹1,899', 24) + ADD(1, T(246, 178, 'Her plan: ₹1,500', 18, '#5b6478')) + ADD(2, KEY(134, 'Ends in 04:59', '#b42318', '#fff', 162, 168, 28)))},
+  {job: 'Buy', head: 'So many stars', group: 1, page: 'social-proof-fake-reviews-manufactured-credibility', topic: 'Fake Reviews',
+    alt: 'Three five star reviews of the cooker all use the same words.', mood: ['sure', 'unsure', 'kind'],
+    art: () => JOB('#ffe3b8', 'Buy', [0, 1, 2].map(i => R(154, 20 + i * 45, 184, 40, '#f1f4fb', 8) + STARS(174, 33 + i * 45) + ADD(1, T(246, 55 + i * 45, '“Best ever!”', 18))).join('') + ADD(2, KEY(155, 'Paid ₹1,899', '#15803d', '#fff', 162, 168, 28)))},
+  {job: 'Cancel', head: 'Accept all?', group: 2, page: 'consent-manipulation-privacy-tricks', topic: 'Consent Tricks',
+    alt: 'A box covers the page, with a large Accept all button and a tiny Manage link.', mood: ['kind', 'kind', 'unsure'],
+    art: () => JOB('#cdeedd', 'Cancel', T(246, 44, 'Stop offers', 19) + T(246, 68, 'Goal: 2 min', 18, '#5b6478') + ADD(2, R(152, 80, 188, 102, '#eef2ff', 12, INK) + KEY(92, 'Accept all', '#2563eb', '#fff', 162, 168, 42) + T(246, 168, 'Manage', 18, '#8a93a8')))},
+  {job: 'Cancel', head: 'Already on', group: 2, page: 'nudging-defaults-assumption-abuse', topic: 'Defaults',
+    alt: 'Three switches for emails, texts and sharing with partners are already on.', mood: ['unsure', 'sad'],
+    art: () => JOB('#cdeedd', 'Cancel', T(246, 42, 'Offers', 19) + SWITCH(76, 'Emails') + SWITCH(118, 'Texts') + SWITCH(160, 'Partners'))},
+  {job: 'Cancel', head: 'Where is the switch?', group: 2, page: 'distraction-misdirection-obfuscation', topic: 'Hidden Settings',
+    alt: 'The switch is three menus deep: Account, then More, then Your choices. Twenty minutes pass.', mood: ['unsure', 'sad'],
+    art: () => JOB('#cdeedd', 'Cancel', KEY(22, 'Account ›', '#e5eaf6', '#14203f') + KEY(62, 'More ›', '#e5eaf6', '#14203f') + KEY(102, 'Your choices ›', '#e5eaf6', '#14203f') + ADD(1, T(246, 168, '20 minutes', 22, '#b42318')))},
+  {job: 'Relax', head: 'Day 30', group: 3, page: 'gamification-streaks-compulsion-loops', topic: 'Streaks',
+    alt: 'A puzzle game shows a flame and a count of thirty days in a row.', mood: ['kind', 'sure', 'unsure'],
+    art: () => JOB('#c9c4f2', 'Relax', T(246, 40, 'Puzzle', 19) + ADD(1, FLAME(246, 96) + T(246, 164, '30 days', 24) + T(246, 184, 'in a row', 18, '#5b6478')))},
+  {job: 'Relax', head: 'The next one', group: 3, page: 'infinite-scroll-autoplay-stopping-points', topic: 'Infinite Scroll',
+    alt: 'Short videos play one after another, the next already starting.', mood: ['kind', 'unsure'],
+    art: () => JOB('#c9c4f2', 'Relax', R(154, 20, 184, 76, '#475a8c', 10) + P('M236 42l28 16-28 16z', '#fff') + ADD(1, R(154, 104, 184, 76, '#0f766e', 10) + T(246, 134, 'Next one', 19, '#fff') + P('M236 146l24 13-24 13z', '#fff')))},
+  {job: 'Relax', head: 'Leaving so soon?', group: 3, page: 'emotional-psychological-manipulation-in-design', topic: 'Emotional Design',
+    alt: 'A sad little plant asks if she is leaving so soon, above a large Stay button and a tiny Close.', mood: ['kind', 'sad', 'sad'],
+    art: () => JOB('#c9c4f2', 'Relax', ADD(1, T(246, 36, 'Leaving so soon?', 18) + PLANT(246, 80) + KEY(120, 'Stay', '#2563eb') + T(246, 176, 'Close', 18, '#8a93a8')) + ADD(2, T(184, 90, '10:10', 18, '#b42318')))},
+];
+/* The four groups, in the order of the list. */
+const GROUPS = [
+  ['It costs more than you saw', 'Fees, repeat charges and payments for later.', ['subscription-traps-hidden-charges', 'e-commerce-marketplace-deception', 'financial-gamification-bnpl-shadow-debt']],
+  ['It rushes or reassures you', 'A ticking clock, or a crowd of stars.', ['manufactured-urgency-artificial-scarcity', 'social-proof-fake-reviews-manufactured-credibility']],
+  ['It says yes for you', 'Big buttons, ticked boxes and buried switches.', ['consent-manipulation-privacy-tricks', 'nudging-defaults-assumption-abuse', 'distraction-misdirection-obfuscation']],
+  ['It keeps you there', 'Flames, endless feeds and sad faces.', ['gamification-streaks-compulsion-loops', 'infinite-scroll-autoplay-stopping-points', 'emotional-psychological-manipulation-in-design']],
+];
+const NAMES = {
+  'subscription-traps-hidden-charges': 'Subscription Traps & Hidden Charges',
+  'e-commerce-marketplace-deception': 'E-Commerce & Marketplace Deception',
+  'financial-gamification-bnpl-shadow-debt': 'Financial Gamification & BNPL Shadow Debt',
+  'manufactured-urgency-artificial-scarcity': 'Manufactured Urgency & Artificial Scarcity',
+  'social-proof-fake-reviews-manufactured-credibility': 'Social Proof, Fake Reviews & Manufactured Credibility',
+  'consent-manipulation-privacy-tricks': 'Consent Manipulation & Privacy Tricks',
+  'nudging-defaults-assumption-abuse': 'Nudging, Defaults & Assumption Abuse',
+  'distraction-misdirection-obfuscation': 'Distraction, Misdirection & Obfuscation',
+  'gamification-streaks-compulsion-loops': 'Gamification, Streaks & Compulsion Loops',
+  'infinite-scroll-autoplay-stopping-points': 'Infinite Scroll, Autoplay & Stopping Points',
+  'emotional-psychological-manipulation-in-design': 'Emotional & Psychological Manipulation in Design',
+};
+/* What the narrator says. */
+const PARTS = [
+  {"name":"Welcome","say":["Welcome. Meet Yamini, with a free Saturday and a phone.","She has four small jobs: book, buy, cancel and relax.","Watch what each one takes."]},
+  {"name":"Book: a free month","say":["First, she books two film tickets.","They cost two hundred rupees each.","A bright button offers her a free month of a film club, and she taps it.","After that month, it is ninety-nine rupees, every month."]},
+  {"name":"Book: one more line","say":["She thinks the total is four hundred rupees.","On the last page, a booking fee of sixty rupees appears.","Now it is four hundred and sixty."]},
+  {"name":"Book: pay later","say":["Under the total, a friendly button says pay later.","Only one hundred and fifteen rupees today.","The other three hundred and forty-five will still be due."]},
+  {"name":"Buy: the clock","say":["Next, she wants a pressure cooker.","She plans to compare, and to spend fifteen hundred rupees.","A clock says this one, at eighteen hundred and ninety-nine, is a deal for five more minutes."]},
+  {"name":"Buy: the stars","say":["Under it are rows of five stars.","Several reviews use the very same words.","She feels sure enough, and pays."]},
+  {"name":"Cancel: accept all","say":["Then she wants the shop to stop sending her offers.","It should take two minutes.","A box covers the page. Accept all is big, and Manage is tiny."]},
+  {"name":"Cancel: already on","say":["Inside, emails, texts and sharing with partners are already on.","She did not turn any of them on."]},
+  {"name":"Cancel: the switch","say":["The way to stop it all is under Account, then More, then Your choices.","Twenty minutes pass before she finds it."]},
+  {"name":"Relax: the flame","say":["At nine, she opens a puzzle game for ten minutes.","A flame shows thirty days in a row.","She is tired, but she does not want to lose it."]},
+  {"name":"Relax: the next one","say":["Under the puzzle, short videos begin.","Before she has chosen, the next one is playing."]},
+  {"name":"Relax: leaving so soon","say":["At last, she moves to close the app.","A sad little plant asks, “Leaving so soon?”","She stays a while longer. It is ten past ten."]},
+  {"name":"Her list","say":["Look at her list now. Every line grew.","Each screen made one path easy and another harder, and that is not her fault.","A second look can help, though it will not catch everything.","If a company will not put things right, call 1915.","If money has gone to a scam, call 1930.","Now pick the screen you have met."]},
+];
+/* The second at which each sentence starts, then the length. Paste the recorder's timings here. */
+const TIMES = /*TIMES*/[[0,4.98,9.39,11.13],[0,2.95,5.87,12.24,15.83],[0,3.42,8.11,10.6],[0,4,7.27,10.85],[0,2.82,7.01,13.08],[0,3.06,6,8.4],[0,4.11,6.47,11.71],[0,4.59,6.86],[0,5.32,7.64],[0,3.82,7.15,10.73],[0,2.92,5.89],[0,3.19,6.57,10.45],[0,4.39,10.44,14.8,20.12,24.97,27.43]]/*END*/;
+
+const $ = id => document.getElementById(id), show = $('show');
+const tile = d => `<a class="tile" href="${PAGE}${d.page}" target="_top" data-at="${PARTS[DAY.indexOf(d) + 1].say.length - 1}"><span><small>${GROUPS[d.group][0]}</small>${d.topic}</span></a>`;
+const spot = (x, y, size, i = 0) => FACE(YAMINI, 'kind', 'who' + i, '').replace('<span', `<span style="left:${x / 3.6}%;top:${y / 2}%;width:${size / 3.6}%"`);
+const scene = d => `<div class="scene" role="img" aria-label="${d.alt}"><svg viewBox="0 0 360 200" aria-hidden="true">${d.art()}</svg>${spot(16, 66, 100)}</div>`;
+/* Her Saturday as a list. Each line is what she meant; at night each line has grown. */
+const LIST = [['Book', '₹400', '₹460', 62], ['Buy', '₹1,500', '₹1,899', 76], ['Cancel', '2 min', '20 min', 132], ['Relax', '10 min', '70 min', 118]];
+function list(grown, label) {
+  const rows = LIST.map(([job, meant, took, more], i) => { const y = 14 + i * 46;
+    return T(22, y + 16, job, 18, '#14203f', 'start') + T(246, y + 16, grown ? `${meant} → ${took}` : meant, 18, grown ? '#b42318' : '#14203f', 'end')
+      + R(22, y + 24, 84, 9, '#2563eb', 4) + (grown ? R(106, y + 24, more, 9, '#e8622c', 4, 'class="grow"') : ''); }).join('');
+  return `<div class="scene list" role="img" aria-label="${label}"><svg viewBox="0 0 360 200" aria-hidden="true">${R(0, 0, 360, 200, grown ? '#2b2f5e' : '#4f6fb5')}${R(10, 6, 248, 188, '#fffdf4', 10, INK)}${rows}</svg>${spot(264, 56, 90)}</div>`;
+}
+const MEANT = 'Her list: book, 400 rupees. Buy, 1,500 rupees. Cancel, 2 minutes. Relax, 10 minutes.';
+const TOOK = 'Every line grew. Book, 400 to 460 rupees. Buy, 1,500 to 1,899 rupees. Cancel, 2 to 20 minutes. Relax, 10 to 70 minutes.';
+function slide(n) {
+  if (n === 0) return `<h3>Yamini’s Saturday list</h3>${list(false, MEANT)}<p>Four small jobs.</p>`;
+  if (n === PARTS.length - 1) return `<h3>Saturday night</h3>${list(true, TOOK)}<a class="btn go" href="tel:1915" target="_top">Company not helping? Call 1915</a><button class="btn ghost" id="tolist">See the 11 topics</button>`;
+  const d = DAY[n - 1];
+  return `<h3>${d.job} · ${d.head}</h3>${scene(d)}<div class="tiles">${tile(d)}</div>`;
+}
+/* Until the recordings are timed, a guess from the number of words keeps the captions moving. */
+const WHEN = TIMES.length ? TIMES : PARTS.map(p => p.say.reduce((at, s) => [...at, at[at.length - 1] + s.split(' ').length * .37 + .7], [0]));
+
+$('groups').innerHTML = GROUPS.map(([title, text, pages], g) => `<section class="group" data-group="${g}"><h3>${title}</h3><p>${text}</p><ul>${pages.map(p => `<li data-page="${p}"><a href="${PAGE}${p}" target="_top">${NAMES[p]}</a></li>`).join('')}</ul></section>`).join('');
+$('parts').innerHTML = PARTS.map((p, i) => `<button aria-label="Part ${i + 1}: ${p.name}" title="${p.name}"><span><b></b></span></button>`).join('');
+
+/* ---------- Playing ---------- */
+/* Each part is one recording. If it cannot load, a clock takes its place, so the captions and pictures still run. */
+const audio = PARTS.map((_, i) => { const a = new Audio(); a.preload = 'none'; a.src = `${VOICE}g${i + 1}.mp3`; return a; });
+const length = i => WHEN[i][WHEN[i].length - 1];
+let now = -1, playing = false, muted = false, clock = 0, last = 0, silent = [], shown = -1, beat;
+/* Seconds into the part, on the same scale as TIMES even if a recording is a little longer or shorter. */
+const time = () => silent[now] ? clock : audio[now].currentTime * (audio[now].duration > 0 && isFinite(audio[now].duration) ? length(now) / audio[now].duration : 1);
+function setPlaying(on) {
+  playing = on;
+  $('play').textContent = on ? 'Pause' : now === PARTS.length - 1 && time() >= length(now) - .1 ? 'Play again' : 'Play';
+  clearInterval(beat);
+  if (on) { last = performance.now(); beat = setInterval(tick, 100); }
+}
+function run() {
+  const i = now, a = audio[i];
+  setPlaying(true);
+  if (silent[i]) return;
+  a.muted = muted;
+  const p = a.play();
+  if (p) p.catch(e => { if (i !== now || e.name === 'AbortError') return; e.name === 'NotAllowedError' ? setPlaying(false) : (silent[i] = true); });
+  if (audio[i + 1]) audio[i + 1].preload = 'auto';
+}
+function go(n, start = true) {
+  if (now >= 0) audio[now].pause();
+  now = n; shown = -1; clock = 0;
+  try { audio[n].currentTime = 0; } catch (e) { /* not loaded yet */ }
+  $('words').hidden = $('player').hidden = false;
+  show.innerHTML = `<div class="slide">${slide(n)}</div>`;
+  if ($('tolist')) $('tolist').onclick = () => { $('groups').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); document.querySelector('.group a').focus({preventScroll: true}); };
+  const moment = DAY[n - 1];
+  document.querySelectorAll('.group').forEach(g => g.classList.toggle('now', !!moment && +g.dataset.group === moment.group));
+  document.querySelectorAll('.group li').forEach(l => l.classList.toggle('now', !!moment && l.dataset.page === moment.page));
+  [...$('parts').children].forEach((b, i) => { b.firstChild.firstChild.style.width = i < n ? '100%' : 0; i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+  $('step').textContent = `Part ${n + 1} of ${PARTS.length}: ${PARTS[n].name}`;
+  $('next').disabled = n === PARTS.length - 1; $('next').style.visibility = $('next').disabled ? 'hidden' : '';
+  draw();
+  if (start) run();
+}
+/* Shows the sentence being said, and lights up what it is about. */
+function draw() {
+  const t = time(), at = WHEN[now], say = PARTS[now].say;
+  let s = 0; while (s + 1 < say.length && t >= at[s + 1] - .05) s++;
+  if (s !== shown) { shown = s; $('words').textContent = say[s]; }
+  /* Things in the drawing and the topic link appear as their sentence is reached. */
+  show.querySelectorAll('[data-at]').forEach(e => e.classList.toggle('on', +e.dataset.at <= s));
+  /* The faces follow the story. */
+  const m = DAY[now - 1] ? DAY[now - 1].mood : now ? ['unsure', 'unsure', 'kind'] : ['kind'];
+  $('who0').dataset.mood = m[Math.min(s, m.length - 1)];
+  $('parts').children[now].firstChild.firstChild.style.width = Math.min(100, t / length(now) * 100) + '%';
+}
+function tick() {
+  const p = performance.now();
+  if (silent[now]) clock += (p - last) / 1000;
+  last = p;
+  draw();
+  if (silent[now] ? clock >= length(now) : audio[now].ended) {
+    if (now + 1 < PARTS.length) go(now + 1);
+    else setPlaying(false);
+  }
+}
+audio.forEach((a, i) => a.addEventListener('error', () => { silent[i] = true; }));
+function sound(on) { muted = !on; audio.forEach(a => { a.muted = muted; }); $('sound').textContent = `Sound: ${on ? 'on' : 'off'}`; }
+function first() {
+  if (now >= 0) audio[now].pause();
+  now = -1; clearInterval(beat); playing = false;
+  $('words').hidden = $('player').hidden = true;
+  document.querySelectorAll('.group, .group li').forEach(g => g.classList.remove('now'));
+  show.innerHTML = `<div class="slide"><h3>Four small jobs on a Saturday</h3>${list(false, MEANT)}<p>Eleven topics in four groups.</p><button class="btn go" id="start">Play the guide</button><button class="btn ghost" id="quiet">Play without sound</button></div>`;
+  $('start').onclick = () => begin(true);
+  $('quiet').onclick = () => begin(false);
+}
+function begin(on) {
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  sound(on); go(0); $('play').focus({preventScroll: true});
+}
+$('play').onclick = () => {
+  if (playing) { audio[now].pause(); setPlaying(false); }
+  else if ($('play').textContent === 'Play again') go(0);
+  else run();
+};
+/* Leaves out the rest of this part only, and carries on from the next one. */
+$('next').onclick = () => { if (now + 1 < PARTS.length) go(now + 1); if ($('next').disabled) $('play').focus({preventScroll: true}); };
+$('again').onclick = () => { first(); $('start').focus({preventScroll: true}); };
+$('sound').onclick = () => sound(muted);
+[...$('parts').children].forEach((b, i) => { b.onclick = () => go(i, true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { audio[now].pause(); setPlaying(false); } });
+first();
+</script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All Agreed?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .grove { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #bfe3f5; }
+  .grove > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .leaves { animation: sway 5s ease-in-out infinite alternate; transform-origin: 500px 120px; }
+  @keyframes sway { from { transform: rotate(-.7deg); } to { transform: rotate(.7deg); } }
+  .ring { position: absolute; inset: 0; width: min(100%, 700px); margin: 0 auto; container-type: size; }
+  .w { position: absolute; width: calc(min(18.5cqw, 19cqh) * var(--s)); transform: translate(-50%, -50%); transition: filter .25s, opacity .25s; }
+  .w svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .w b { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); padding: 0 8px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .8125rem; font-weight: 500; line-height: 1.45; white-space: nowrap; }
+  .w .m { display: none; }
+  .w[data-mood=calm] .m-calm, .w[data-mood=smile] .m-smile, .w[data-mood=unsure] .m-unsure { display: inline; }
+  .w[data-mood=side] .m-calm { display: inline; }
+  .w[data-mood=side] .eyes { transform: translateX(2.6px); }
+  .eyes { transition: transform .3s; }
+  .w.seen { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 8px #ffd65c); }
+  .w.nod .hd { animation: nod .55s ease-in-out 2; }
+  .w.speaks { filter: drop-shadow(0 0 4px #2563eb) drop-shadow(0 0 7px #fff); }
+  @keyframes nod { 50% { transform: translateY(6px); } }
+  .box { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(34cqw, 170px); text-align: center; }
+  .box svg { display: block; width: 74%; margin: 0 auto -4px; height: auto; }
+  .box span { display: inline-block; padding: 3px 8px; border-radius: 8px; background: #fffaf0; border: 1.5px solid #7a5330; font-size: .8125rem; font-weight: 600; line-height: 1.25; color: #111827; }
+  .day { position: absolute; left: 8px; top: 8px; padding: 1px 10px; border-radius: 999px; background: #fffaf0; font-size: .8125rem; font-weight: 600; color: #111827; }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; }
+  .said .caption { flex: none; min-height: 4.6em; margin-bottom: 8px; font-size: .94rem; overflow-wrap: break-word; }
+  .said .choices { grid-template-columns: 1fr 1fr; min-height: 96px; align-content: end; }
+  .said .choices button:only-child { grid-column: 1 / -1; }
+  .said .choices button:nth-child(3):last-child { grid-column: 1 / -1; }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (min-width: 620px) { .ring { width: min(100%, 760px); } .w { width: calc(min(16cqw, 20cqh) * var(--s)); } .said .choices { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); min-height: 50px; } .said .choices button:nth-child(3):last-child { grid-column: auto; } .said .choices button:only-child { grid-column: 1 / -1; } .said .caption { min-height: 3em; font-size: 1.02rem; } }
+  @media (max-width: 380px) { .said .caption { font-size: .9rem; } .said .choices button { font-size: .85rem; line-height: 1.3; min-height: 44px; padding-block: 6px; } }
+  .room .think { animation: think .45s cubic-bezier(.2,.8,.2,1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes think { from { opacity: 0; transform: scale(.3); } }
+  :root.calm .leaves, :root.calm .think, :root.calm .w.nod .hd { animation: none; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const INK = 'stroke="#14203f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+/* Twelve women. hair: bun, plait, short, cover (the end of the saree over the head) or loose. */
+const LOOKS = [
+  {hair: 'bun', hc: '#8d8f9c', skin: '#b9784c', top: '#c2334d', edge: '#f7c948', glasses: true, lines: true},
+  {hair: 'plait', hc: '#211816', skin: '#d99c6c', top: '#14776a', edge: '#ffd27a'},
+  {hair: 'short', hc: '#2c2226', skin: '#a9693f', top: '#5b4bc4', edge: '#c9c1ff', glasses: true},
+  {hair: 'cover', hc: '#211816', skin: '#e3ad7e', top: '#e4772f', edge: '#fff1b8'},
+  {hair: 'loose', hc: '#241a1d', skin: '#c6855a', top: '#2563eb', edge: '#bfe3f7'},
+  {hair: 'bun', hc: '#211816', skin: '#8f5636', top: '#d9a514', edge: '#7b2d26'},
+  {hair: 'plait', hc: '#2c2226', skin: '#c98d60', top: '#7b2d8e', edge: '#f2c14e'},
+  {hair: 'bun', hc: '#d5d7df', skin: '#c6855a', top: '#eef1f8', edge: '#2f6f4f', lines: true},
+  {hair: 'loose', hc: '#3a241c', skin: '#e3ad7e', top: '#d9577f', edge: '#ffe0ea'},
+  {hair: 'cover', hc: '#5a5661', skin: '#a9693f', top: '#2f8f5b', edge: '#d8f3b0', lines: true},
+  {hair: 'short', hc: '#6d6a76', skin: '#d99c6c', top: '#b4532a', edge: '#ffd9a8', glasses: true},
+  {hair: 'plait', hc: '#181214', skin: '#b9784c', top: '#1e7fa8', edge: '#ffd65c'},
+];
+/* Seats go round the circle. Seat 0 is the leader at the back, seat 6 is you, nearest. */
+const LEADER = 0, YOU = 6;
+const WOMAN = l => {
+  const h = {
+    bun: `<circle cx="50" cy="12" r="12" fill="${l.hc}" ${INK}/>`,
+    plait: `<path d="M71 34q18 14 6 56" fill="none" stroke="#14203f" stroke-width="13" stroke-linecap="round"/><path d="M71 34q18 14 6 56" fill="none" stroke="${l.hc}" stroke-width="8" stroke-linecap="round" stroke-dasharray="7 2"/>`,
+    short: `<path d="M19 62q-10-52 31-52t31 52z" fill="${l.hc}" ${INK}/>`,
+    cover: `<path d="M12 92q-4-86 38-86t38 86z" fill="${l.top}" ${INK}/>`,
+    loose: `<path d="M20 82q-12-72 30-72t30 72z" fill="${l.hc}" ${INK}/>`,
+  }[l.hair];
+  return `<svg viewBox="0 0 100 112" aria-hidden="true">
+  <path d="M6 112q2-42 44-42t44 42z" fill="${l.top}" ${INK}/><path d="M22 112q14-30 52-38" fill="none" stroke="${l.edge}" stroke-width="7"/>
+  <g class="hd">${h}<path d="M42 62h16v13l-8 7-8-7z" fill="${l.skin}" ${INK}/>
+  <path d="M25 40q0-27 25-27t25 27v8q0 24-25 25-25-1-25-25z" fill="${l.skin}" ${INK}/>
+  <path d="M24 46q-2-34 26-34t26 34q-5-4-7-18-14 0-20-9-5 11-18 12-2 9-7 15z" fill="${l.hc}" ${INK}/>
+  ${l.hair === 'cover' ? `<path d="M22 46q0-38 28-38t28 38" fill="none" stroke="${l.edge}" stroke-width="4"/>` : `<g fill="#f2c14e"><circle cx="25" cy="56" r="3"/><circle cx="75" cy="56" r="3"/></g>`}
+  <g class="eyes" fill="#14203f"><circle cx="39" cy="45" r="4"/><circle cx="61" cy="45" r="4"/></g>
+  <g fill="none" stroke="#14203f" stroke-width="2.6" stroke-linecap="round"><path d="M33 37q6-3 12 0M55 37q6-3 12 0"/>
+    <path class="m m-calm" d="M42 61q8 4 16 0"/><path class="m m-unsure" d="M42 62q4-4 8 0t8-1"/></g>
+  <path class="m m-smile" d="M39 58q11 15 22 0z" fill="#fff" ${INK}/>
+  <circle cx="50" cy="30" r="2.6" fill="#b42318"/>
+  ${l.glasses ? '<g fill="none" stroke="#14203f" stroke-width="2.4"><circle cx="39" cy="45" r="9"/><circle cx="61" cy="45" r="9"/><path d="M48 44h4"/></g>' : ''}
+  ${l.lines ? '<path d="M30 55q2 4 5 6M70 55q-2 4-5 6" fill="none" stroke="#14203f" stroke-width="1.6" opacity=".55"/>' : ''}
+  </g></svg>`;
+};
+const SEATS = LOOKS.map((l, i) => {
+  const a = i * Math.PI / 6, x = 50 + 40 * Math.sin(a), y = 48 - 35.5 * Math.cos(a), s = .84 + .38 * (y - 12.5) / 71;
+  return `<div class="w" id="w${i}" data-mood="calm" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;z-index:${Math.round(y)};--s:${s.toFixed(2)}">${WOMAN(l)}${i === YOU ? '<b>You</b>' : i === LEADER ? '<b>Leader</b>' : ''}</div>`;
+}).join('');
+
+const TREE = `<svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="1000" height="420" fill="#bfe3f5"/>
+  <circle cx="850" cy="70" r="30" fill="#ffd65c"/>
+  <path d="M0 150q180-60 360-10t340-20 300 20v290H0z" fill="#a9cf7a"/>
+  <path d="M0 190q260-40 520 0t480-6v236H0z" fill="#d9a96b"/>
+  <path d="M470 230q14-90-6-150l-50-44 66 26q8-30 4-62h34q-6 34 4 60l62-30-48 48q-16 60 4 152z" fill="#8a5a33" stroke="#5b3a20" stroke-width="5" stroke-linejoin="round"/>
+  <g class="leaves"><g fill="#3f8f4e"><circle cx="330" cy="30" r="90"/><circle cx="450" cy="-10" r="110"/><circle cx="590" cy="6" r="105"/><circle cx="690" cy="40" r="80"/><circle cx="240" cy="20" r="55"/><circle cx="780" cy="14" r="50"/></g>
+  <g fill="#56a75b"><circle cx="360" cy="10" r="46"/><circle cx="500" cy="30" r="55"/><circle cx="640" cy="18" r="42"/><circle cx="290" cy="62" r="30"/><circle cx="700" cy="68" r="28"/></g></g>
+  <ellipse cx="500" cy="300" rx="250" ry="92" fill="#b5523e"/><ellipse cx="500" cy="300" rx="222" ry="76" fill="none" stroke="#ffd27a" stroke-width="5" stroke-dasharray="14 9"/>
+</svg>`;
+const BOXART = `<svg viewBox="0 0 90 56" aria-hidden="true"><g stroke="#14203f" stroke-width="3" stroke-linejoin="round"><path d="M10 22h70v30H10z" fill="#9aa9bd"/><path d="M10 22l8-14h54l8 14z" fill="#c9d3e0"/><path d="M38 22h14v14H38z" fill="#f2c14e"/></g></svg>`;
+const SCENE = `<div class="grove">${TREE}<div class="ring">${SEATS}<div class="box">${BOXART}<span>Savings<br>Rs.&nbsp;1.2 lakh</span></div></div><span class="day" id="day">Monday meeting</span></div>
+  <div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the same circle, with what each woman was thinking. 800 by 600. */
+const AT = [[304, 88], [496, 88], [688, 100], [700, 236], [700, 378], [688, 524], [496, 524], [304, 524], [112, 524], [100, 378], [100, 236], [112, 100]];
+const WHO = (x, y, i) => `<g transform="translate(${x - 34} ${y - 22})">${WOMAN(LOOKS[i]).replace('<svg ', '<svg width="68" height="76" ').replace(/<path class="m m-(calm|smile)"[^>]*>/g, '')}</g>`;
+const CLOUD = (x, y, n) => `<g class="think" style="animation-delay:${n * 90}ms"><rect x="${x - 82}" y="${y - 84}" width="164" height="58" rx="25" fill="#fff" stroke="#14203f" stroke-width="2.5"/><circle cx="${x + 22}" cy="${y - 20}" r="5" fill="#fff" stroke="#14203f" stroke-width="2"/>${TEXT(x, y - 60, 24, 'I’m not', '#111827', MID + ' ' + SEMI)}${TEXT(x, y - 34, 24, 'sure either.', '#111827', MID + ' ' + SEMI)}</g>`;
+const TAG = (x, y, t) => BOX(x - 46, y - 16, 92, 32, '#0b1433', 16) + TEXT(x, y + 8, 24, t, '#fff', MID + ' ' + SEMI);
+const PICTURE = BOX(0, 0, 800, 600, '#d9b47c', 0)
+  + '<ellipse cx="400" cy="304" rx="212" ry="150" fill="#b5523e"/><ellipse cx="400" cy="304" rx="188" ry="128" fill="none" stroke="#ffd27a" stroke-width="5" stroke-dasharray="14 9"/>'
+  + BOX(292, 236, 216, 140, '#fffaf0', 14, 'stroke="#7a5330" stroke-width="4"')
+  + TEXT(400, 274, 26, 'Not yet said', '#111827', MID + ' ' + BOLD) + TEXT(400, 312, 24, 'Who runs it?', '#111827', MID) + TEXT(400, 342, 24, 'Can we leave?', '#111827', MID)
+  + AT.map(([x, y], n) => WHO(x, y, n)).join('') + AT.map(([x, y], n) => CLOUD(x, y, n)).join('')
+  + TAG(304, 150, 'Leader') + TAG(496, 582, 'You');
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/manipulation-that-only-works-in-crowds/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as the meeting goes on.',
+  hello: {title: 'All agreed?', text: ['You are Parvati, at your savings group’s meeting under a tree. Twelve women sit in the circle, and you are one of them.', 'You choose what to do. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const w = i => x.$('w' + i);
+    const others = [...Array(12).keys()].filter(i => i !== YOU);
+    const moodAll = m => others.forEach(i => w(i).dataset.mood = m);
+    const lit = i => others.concat(YOU).forEach(n => w(n).classList.toggle('speaks', n === i));
+    const note = text => { lit(-1); x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+    const says = async (i, who, text) => { lit(i); x.$('name').textContent = who; await x.speak(text); };
+    const leader = async (mood, text) => { w(LEADER).dataset.mood = mood; await says(LEADER, 'The group leader', text); };
+    const next = label => x.choose([[label, 1]]);
+
+    async function asked() {
+      w(YOU).dataset.mood = 'unsure';
+      await says(YOU, 'You', 'Who runs this scheme, and how do we get our money back?');
+      moodAll('side');
+      await leader('unsure', 'That is a fair question. I do not know yet. We should find out before we decide.');
+      await next('Carry on');
+      w(9).dataset.mood = 'smile'; w(2).dataset.mood = 'smile';
+      await says(9, 'A woman beside you', 'I wanted to ask that too.');
+      await x.wait(700);
+      await says(2, 'A woman across the circle', 'So did I. I did not want to be the only one.');
+      x.trick('One question opens the door', 'Once one person asks, others may find it easier to speak.');
+    }
+    async function week() {
+      w(YOU).dataset.mood = 'unsure';
+      await says(YOU, 'You', 'Can we have one week before we decide?');
+      moodAll('side');
+      await leader('smile', 'I had hoped to settle it today. But yes, it is our money. Let us take a week.');
+      await next('Carry on');
+      w(4).dataset.mood = 'smile'; w(7).dataset.mood = 'smile';
+      await says(7, 'An older member', 'Good. I would like to read the paper at home.');
+      await x.wait(700);
+      await says(4, 'A woman near you', 'And I will ask what happens if we want to leave.');
+      x.trick('Time gives room', 'A week lets people read, ask and say what they could not say in the circle.');
+    }
+
+    x.scene(SCENE);
+    note('Your group has saved Rs. 1.2 lakh together. Today there is something new to decide.');
+    await x.wait(2200);
+    await leader('smile', 'Sisters, I have found a new scheme. I think our savings could grow. Shall we put in our Rs. 1.2 lakh?');
+    await next('Carry on');
+    await leader('smile', 'So, all agreed?');
+    x.trick('A quiet circle', 'The question is asked in front of everyone, and nobody has objected yet.');
+
+    const ALL = [['Look around', 'look'], ['Nod', 'nod'], ['Ask one question', 'ask'], ['Ask for a week', 'week']];
+    let c = await x.choose(ALL);
+    if (c === 'look') {
+      log.look = 'You looked around the circle first.';
+      note('You look from face to face.');
+      for (const i of [8, 9, 10, 11, 1, 2, 3, 4]) { w(i).classList.add('seen'); await x.wait(260); w(i).classList.remove('seen'); }
+      note('Calm faces. Nobody frowns and nobody speaks. From here, you cannot tell what any of them thinks.');
+      x.trick('Faces hide doubt', 'A calm face can sit over a worried mind. Each woman may be looking at you in the same way.');
+      c = await x.choose(ALL.slice(1));
+    }
+
+    let how;
+    if (c === 'ask') { log.answer = 'You asked one question.'; await asked(); how = 'asked'; }
+    else if (c === 'week') { log.answer = 'You asked for a week.'; await week(); how = 'week'; }
+    else {
+      log.answer = 'You nodded.';
+      others.concat(YOU).forEach(i => w(i).classList.add('nod'));
+      note('You nod. Around the circle, other heads nod too.');
+      await x.wait(1600);
+      others.concat(YOU).forEach(i => w(i).classList.remove('nod'));
+      await leader('smile', 'Thank you for trusting me. I will put the money in on Friday.');
+      x.trick('Each nod feeds the next', 'Your nod may now look like a sure “yes” to the woman beside you.');
+      const late = await x.choose([['Speak before you leave', 1], ['Go home quietly', 0]]);
+      if (late) {
+        log.end = 'You spoke up after nodding.';
+        w(YOU).dataset.mood = 'unsure';
+        await says(YOU, 'You', 'I nodded too soon. I still have a question. Can we see the terms first?');
+        await leader('unsure', 'I am glad you said it. I have not read them closely either. The money can wait.');
+        w(9).dataset.mood = 'smile';
+        await next('Carry on');
+        await says(9, 'A woman beside you', 'I was worried too.');
+        how = 'late';
+      } else {
+        x.$('day').textContent = 'Friday';
+        moodAll('calm');
+        note('The money goes into the scheme. Nobody yet knows how it will turn out.');
+        log.end = 'You went home without speaking.';
+        how = 'in';
+      }
+    }
+    await next('See what each woman was thinking');
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      asked: ['You asked, <em>and others spoke too.</em>', 'Your question showed that doubt was allowed.'],
+      week: ['You asked for time, <em>and the circle got it.</em>', 'A week gives each woman room to read and ask.'],
+      late: ['You spoke after nodding. <em>It was not too late.</em>', 'A first “yes” can be taken back.'],
+      in: ['The money went in, <em>with doubts unspoken.</em>', 'Staying quiet in a calm circle is very common. You can still ask.'],
+      skip: ['A calm circle can hide <em>a lot of doubt.</em>', 'Each woman can see the faces around her, but not the thoughts.'],
+    };
+    const acts = {
+      asked: ['Keep the question open', 'Before the group decides, get the answer in writing. Read it together, and let anyone who is unsure say so.'],
+      week: ['Use the week well', 'Ask who runs the scheme, where the money is held, how it can be taken out and what could be lost. Check the answers somewhere outside the circle.'],
+      late: ['Now get the answers', 'Ask for the papers and the rules for taking money out. Ask that nothing moves until every member has had a chance to speak.'],
+      in: ['It is not too late to ask', 'Tell the group, “I agreed, and I still have questions.” Ask for the receipt, the papers and the rules for taking the money out. If you find you have been cheated, call 1930.'],
+      skip: ['In your own group', 'When all seem to agree, ask one question, or ask for time. Others may be waiting for someone to begin.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 80%', zoom: 1.8,
+      spots: [
+        [552, 544, 'Your own doubt', 'You had a doubt. The calm faces made it feel as if you were the only one.'],
+        [248, 544, 'The woman beside you', 'She was unsure too. She looked at your face and saw someone calm.'],
+        [358, 108, 'The leader', 'She meant well. She was not sure either, and the silence sounded to her like support.'],
+        [508, 236, 'The questions not yet said', 'When “All agreed?” was asked, no one had said these aloud. One of them can start the talk.'],
+      ],
+      close: ['Silence is not the same as yes.', 'When each person thinks only she is unsure, the whole group can go along with something few are sure of.'],
+      beats: [
+        ['The question to the circle', '“All agreed?” was asked in front of everyone.', 'ask'],
+        ['The calm faces', 'Faces gave no sign of the doubts behind them.', 'look'],
+        ['Your answer', 'A question or a pause lets others know that doubt is welcome.', 'answer'],
+        ['Before the money moves', 'A “yes” can still be reopened.', 'end'],
+      ],
+      stop: 9,
+      act: {title: acts[how][0], text: acts[how][1], call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

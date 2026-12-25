@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Last Ferry</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .jetty { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #f7b98a; display: flex; flex-direction: column; }
+  .jetty > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .jetty .night { transition: opacity 1.6s; }
+  .jetty .sun { transition: transform 1.6s; }
+  .toprow { position: relative; display: flex; align-items: flex-start; justify-content: center; gap: clamp(8px, 4vw, 48px); padding: 6px 8px 0; }
+  .me { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .me .bubble { width: 56px; height: 56px; border-width: 3px; }
+  .pill { padding: 0 9px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .8125rem; font-weight: 500; white-space: nowrap; }
+  .clock { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .clock svg { width: 56px; height: 56px; display: block; }
+  .clock line { transform-origin: 30px 30px; transition: transform .9s; }
+  .board { min-width: 128px; padding: 4px 10px 6px; border-radius: 8px; background: #1d5c63; border: 3px solid #8a5a33; color: #fff; text-align: center; font-size: .8125rem; line-height: 1.45; }
+  .board b { display: block; font-weight: 700; }
+  .board .lines { display: block; }
+  .board .paint i { display: block; height: 5px; margin: 6px auto; width: 82%; border-radius: 4px; background: #cfe8e4; opacity: .7; }
+  .board.read { box-shadow: 0 0 0 3px #ffd65c; }
+  .board .paint.open { font-weight: 600; color: #fff3c4; }
+  .water { position: relative; flex: 1; min-height: 40px; }
+  .boat { position: absolute; bottom: 3px; left: 8%; width: clamp(96px, 26vw, 190px); transition: transform 3s ease-in; }
+  .boat svg { display: block; width: 100%; height: auto; animation: bob 2.4s ease-in-out infinite alternate; }
+  .boat.gone { transform: translateX(150vw); }
+  @keyframes bob { to { transform: translateY(2px) rotate(1deg); } }
+  .pad { position: relative; width: min(440px, calc(100% - 16px)); margin: 0 auto 8px; border-radius: 16px; background: #fff; border: 4px solid #14203f; overflow: hidden; box-shadow: 0 8px 18px rgba(10,20,50,.35); }
+  .pad header { padding: 1px 10px; background: #eaf0fe; font-size: .8125rem; font-weight: 600; color: #1d4ed8; }
+  .video { display: flex; align-items: flex-end; justify-content: space-around; gap: 6px; padding: 14px 6px 4px; background: #ffe7c2; min-height: 92px; transition: background .6s; }
+  .video.off { align-items: center; justify-content: center; font-size: .9rem; font-weight: 500; text-align: center; }
+  .cook { display: flex; flex-direction: column; align-items: center; position: relative; }
+  .cook .bubble { width: 58px; height: 58px; border-width: 3px; transition: transform .3s; transform-origin: 50% 100%; }
+  .cook .hat { position: absolute; top: -13px; left: 50%; width: 42px; margin-left: -21px; z-index: 2; }
+  .cook small { font-size: .8125rem; font-weight: 600; line-height: 1.3; margin-top: 6px; color: #111827; }
+  .cook.on .bubble { box-shadow: 0 0 0 4px #e4572e; }
+  .bowl { width: 70px; align-self: center; }
+  .loud1 { background: #ffd8a8; } .loud2 { background: #ffc09a; }
+  .loud1 .cook.on .bubble { transform: scale(1.08); animation: shake .25s infinite alternate; }
+  .loud2 .cook.on .bubble { transform: scale(1.16); animation: shake .14s infinite alternate; }
+  @keyframes shake { from { rotate: -4deg } to { rotate: 4deg } }
+  .strip { display: flex; justify-content: space-between; gap: 8px; padding: 2px 10px; font-size: .8125rem; line-height: 1.45; color: #4b5563; border-top: 1px dashed #c3d2f5; }
+  .strip span:first-child { color: #7a4a00; font-weight: 600; }
+  .said .who2 { display: block; min-height: 1.4em; font-size: .82rem; font-weight: 600; color: #b4481f; line-height: 1.4; }
+  .said .caption { flex: none; min-height: 3.2em; margin-bottom: 8px; font-size: .94rem; line-height: 1.45; }
+  .said .caption.loud { font-weight: 700; }
+  .said .choices { grid-template-columns: 1fr 1fr; min-height: 100px; align-content: end; gap: 6px; }
+  .said .choices button { min-height: 46px; padding: 5px 10px; font-size: .85rem; line-height: 1.3; }
+  .said .choices button:only-child { grid-column: 1 / -1; }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (min-width: 620px) { .said .choices { min-height: 46px; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 1fr; } .said .caption { min-height: 1.6em; font-size: 1.02rem; } .me .bubble { width: 80px; height: 80px; } .clock svg { width: 80px; height: 80px; } .board { min-width: 190px; font-size: .92rem; } .cook .bubble { width: 96px; height: 96px; } .cook .hat { width: 66px; margin-left: -33px; top: -20px; } .bowl { width: 120px; } .video { min-height: 150px; padding-top: 24px; } .pad { width: 560px; } }
+  @media (max-width: 380px) { .board { min-width: 112px; padding-inline: 6px; } .bowl { width: 56px; } .said .caption { font-size: .9rem; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const SAVITRI = {hair: 'wavy', colour: '#3a2b2a', skin: '#c98a5c', shirt: '#7a3f8c', bg: '#bfe6fb', dots: '#9fd4f5', glasses: true};
+const RED = {hair: 'neat', colour: '#1f1a18', skin: '#c68a5a', shirt: '#c6362c', bg: '#ffd65c', dots: '#f5b92e'};
+const GREEN = {hair: 'older', colour: '#4a3a30', skin: '#e0a676', shirt: '#23803f', bg: '#cdeec0', dots: '#a9dd9a'};
+const HAT = '<svg class="hat" viewBox="0 0 40 24" aria-hidden="true"><path d="M8 23v-8Q0 14 3 7q4-6 10-3 3-5 9-3 6 1 6 5 8-3 9 4 0 6-7 6v7z" fill="#fff" stroke="#14203f" stroke-width="2" stroke-linejoin="round"/></svg>';
+const BOWL = '<svg class="bowl" viewBox="0 0 100 70" aria-hidden="true"><g stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 34h80q-4 30-40 30T10 34z" fill="#c9ced8"/><ellipse cx="50" cy="34" rx="40" ry="10" fill="#8fbf4a"/><path d="M58 32L86 6" fill="none" stroke-width="6"/><path d="M28 20q-8-8 0-16M46 18q-8-8 0-16" fill="none" stroke="#fff" opacity=".8"/></g></svg>';
+const COOK = (id, look, name) => `<div class="cook" id="${id}">${HAT}${FACE(look, 'kind', id + 'f', '')}<small>${name}</small></div>`;
+
+/* Sky, far bank, water and jetty. 1000 by 420, sliced; the important things are HTML on top. */
+const SKY = `<svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8fd8"/><stop offset=".55" stop-color="#f7b98a"/><stop offset=".75" stop-color="#ffd9a0"/></linearGradient></defs>
+  <rect width="1000" height="420" fill="url(#sk)"/><circle class="sun" id="sun" cx="640" cy="190" r="34" fill="#ffb13d"/>
+  <path d="M0 224q90-34 190-8 110-44 230-6 120-30 230 2 140-40 350-4v40H0z" fill="#3f4a7a"/>
+  <rect y="238" width="1000" height="182" fill="#4a7fa8"/>
+  <path d="M60 268h90M250 292h120M560 262h80M720 300h130M880 270h70M120 330h100M640 340h90" stroke="#bfe3f7" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+  <rect class="night" id="night" width="1000" height="420" fill="#0b1433" opacity="0"/>
+  <g fill="#ffd65c"><circle cx="90" cy="222" r="4"/><circle cx="210" cy="218" r="4"/><circle cx="420" cy="216" r="4"/><circle cx="790" cy="214" r="4"/><circle cx="905" cy="222" r="4"/></g>
+  <rect y="352" width="1000" height="68" fill="#8a5a33"/><path d="M0 372h1000M0 396h1000M140 352v20M420 372v24M700 352v20M860 372v24M270 396v24M580 396v24" stroke="#5e3b20" stroke-width="3"/>
+  <g fill="#5e3b20"><rect x="24" y="318" width="16" height="44" rx="5"/><rect x="960" y="318" width="16" height="44" rx="5"/></g></svg>`;
+const BOAT = `<svg viewBox="0 0 180 80" aria-hidden="true"><g stroke="#14203f" stroke-width="3" stroke-linejoin="round"><path d="M6 46h168l-20 28H28z" fill="#fff"/><path d="M6 46h168l-5 8H12z" fill="#d9573b"/><path d="M32 20h104v26H32z" fill="#ffd65c"/><path d="M26 20h118l-8-10H40z" fill="#1d5c63"/><g fill="#bfe3f7"><rect x="42" y="27" width="17" height="13"/><rect x="66" y="27" width="17" height="13"/><rect x="90" y="27" width="17" height="13"/><rect x="114" y="27" width="13" height="13"/></g></g></svg>`;
+const CLOCK = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#fffaf0" stroke="#8a5a33" stroke-width="5"/><path d="M30 7v5M30 48v5M7 30h5M48 30h5" stroke="#14203f" stroke-width="3"/><line id="hh" x1="30" y1="30" x2="30" y2="17" stroke="#14203f" stroke-width="4.5" stroke-linecap="round"/><line id="mh" x1="30" y1="30" x2="30" y2="10" stroke="#14203f" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="30" r="3" fill="#d9573b"/></svg>`;
+const SCENE = `<div class="jetty">${SKY}<div class="toprow">
+    <div class="me">${FACE(SAVITRI, 'kind', 'savi', '')}<span class="pill">You</span></div>
+    <div class="clock">${CLOCK}<span class="pill" id="time"></span></div>
+    <div class="board" id="board"><b>Ferry times</b><span class="paint" id="paint"><i></i><i></i></span></div></div>
+  <div class="water"><div class="boat" id="boat">${BOAT}</div></div>
+  <div class="pad"><header>Harbour page, free</header><div class="video off" id="video">Looking for the ferry times…</div><div class="strip"><span id="ad">Advert: soap</span><span id="mine"></span></div></div></div>
+  <div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the jetty clock cut like a cake. Minute 18 to minute 40 of the face. */
+const CX = 400, CY = 262;
+const PT = (deg, r) => [CX + r * Math.sin(deg * Math.PI / 180), CY - r * Math.cos(deg * Math.PI / 180)].map(n => +n.toFixed(1));
+const SLICE = (from, mins, colour, pull) => {
+  const a = from * 6, b = (from + mins) * 6, m = (a + b) / 2 * Math.PI / 180;
+  return `<path transform="translate(${(pull * Math.sin(m)).toFixed(1)} ${(-pull * Math.cos(m)).toFixed(1)})" d="M${CX} ${CY}L${PT(a, 140)}A140 140 0 0 1 ${PT(b, 140)}z" fill="${colour}" stroke="#14203f" stroke-width="3" stroke-linejoin="round"/>`;
+};
+const RECEIPT = (x, y, colour, mins, ad) => `<path d="M${x} ${y}h170v104l-17-9-17 9-17-9-17 9-17-9-17 9-17-9-17 9-17-9-17 9z" fill="#fffdf6" stroke="#14203f" stroke-width="3" stroke-linejoin="round"/><rect x="${x + 2}" y="${y + 2}" width="166" height="14" fill="${colour}"/>`
+  + TEXT(x + 85, y + 54, 34, mins, '#111827', MID + ' ' + BOLD) + TEXT(x + 85, y + 84, 25, ad, '#374151', MID + ' ' + SEMI);
+const C = ['#b42318', '#f08a24', '#f2c230', '#2f8f5b', '#3b64d8'];
+const PICTURE = BOX(0, 0, 800, 600, '#182a5c', 0)
+  + `<circle cx="${CX}" cy="${CY}" r="208" fill="#fff6e0" stroke="#8a5a33" stroke-width="14"/>`
+  + Array.from({length: 12}, (_, i) => { const [x, y] = PT((i + 1) * 30, 180); return TEXT(x, y + 10, 28, i + 1, '#111827', MID + ' ' + BOLD); }).join('')
+  + SLICE(18, 1, C[0], 18) + SLICE(19, 6, C[1], 12) + SLICE(25, 5, C[2], 12) + SLICE(30, 7, C[3], 12) + SLICE(37, 3, C[4], 12)
+  + TEXT(CX, 190, 40, '22 minutes', '#111827', MID + ' ' + BOLD) + TEXT(CX, 228, 26, '6:18 to 6:40', '#374151', MID + ' ' + SEMI)
+  + TEXT(95, 52, 26, 'Rent paid by', '#fff', MID + ' ' + SEMI) + TEXT(95, 84, 26, 'advertisers', '#fff', MID + ' ' + SEMI) + TEXT(705, 196, 28, 'Ferry time', '#ffd65c', MID + ' ' + BOLD)
+  + RECEIPT(620, 214, C[0], '1 min', 'Soap ad') + RECEIPT(620, 372, C[1], '6 min', 'Cooker ad') + RECEIPT(315, 486, C[2], '5 min', 'Phone ad')
+  + RECEIPT(10, 372, C[3], '7 min', 'Sandal ad') + RECEIPT(10, 214, C[4], '3 min', 'Biscuit ad');
+
+const ROUNDS = [
+  {at: 19, ad: 'Advert: pressure cookers', red: 'My chutney has tamarind. That is the right way.', green: 'Tamarind? In a coconut chutney? Oh no!', tip: ['Something is already playing', 'You came for a time. A lively video arrived first.']},
+  {at: 24, ad: 'Advert: phone plans', red: 'You put in SIX green chillies! Six!', green: 'And you hid a spoon of sugar. I saw it!', tip: ['A new advert beside it', 'The longer you stay, the more adverts the page can show.']},
+  {at: 28, ad: 'Advert: sandals', red: 'MY CHUTNEY HAS WON A STEEL CUP!', green: 'IT WAS A CONTEST WITH ONE CHUTNEY!', tip: ['Louder each time', 'A quarrel with no answer yet can make you wait for one.']},
+];
+
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/the-attention-economy-you-are-the-product/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here while you wait at the jetty.',
+  hello: {title: 'When does the last ferry home leave?', text: ['You are Savitri, waiting at a jetty at dusk. A free page has the answer.', 'You choose what to do. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const time = m => { x.$('time').textContent = '6:' + String(m).padStart(2, '0') + ' pm'; x.$('mh').style.transform = `rotate(${m * 6}deg)`; x.$('hh').style.transform = `rotate(${180 + m / 2}deg)`; };
+    const dusk = d => { x.$('night').setAttribute('opacity', d); x.$('sun').style.transform = `translateY(${d * 130}px)`; };
+    const me = m => { x.$('savi').dataset.mood = m; };
+    const note = text => { x.$('name').textContent = ''; x.$('caption').className = 'caption'; x.$('caption').textContent = text; x.say(text); };
+    const cook = async (id, name, text, level) => {
+      ['red', 'green'].forEach(k => { x.$(k).classList.toggle('on', k === id); x.$(k + 'f').classList.toggle('talk', k === id); x.$(k + 'f').dataset.mood = level ? 'push' : 'unsure'; });
+      x.$('name').textContent = name; x.$('caption').className = 'caption' + (level > 1 ? ' loud' : '');
+      await x.speak(text);
+      x.$(id + 'f').classList.remove('talk');
+    };
+    x.scene(SCENE); time(18);
+    note('You open a free page to check the last ferry.');
+    await x.wait(1700);
+    const video = x.$('video');
+    video.className = 'video'; video.innerHTML = COOK('red', RED, 'Red apron') + BOWL + COOK('green', GREEN, 'Green apron');
+    let out = null, reading = false;
+    for (let i = 0; i < 3 && !out; i++) {
+      const r = ROUNDS[i];
+      time(r.at); dusk([.06, .2, .32][i]); me(i ? 'unsure' : 'kind');
+      video.className = 'video loud' + i; x.$('ad').textContent = r.ad;
+      x.trick(...r.tip);
+      await cook('red', 'Cook in the red apron', r.red, i);
+      await x.wait(600);
+      await cook('green', 'Cook in the green apron', r.green, i);
+      await x.wait(300);
+      const options = [['Watch the quarrel', 'watch'], ['Reply to them', 'reply'], ['Close the page', 'close']];
+      if (!reading) options.push(['Read the painted board', 'board']);
+      let c = await x.choose(options);
+      if (c === 'board') {
+        reading = true;
+        const p = x.$('paint'); p.className = 'paint open lines'; p.innerHTML = '5:30 and 6:00<br>Last: 6:30';
+        x.$('board').classList.add('read');
+        log.board = 'You read the painted board.';
+        note(`Painted on the board: the last ferry leaves at 6:30. It is 6:${r.at} now.`);
+        x.trick('A fact with no video around it', 'The board gives the time and then leaves you alone.');
+        c = await x.choose([['Close the page', 'close'], ['Go back to the quarrel', 'watch']]);
+      }
+      if (c === 'close') { out = 'closed'; log.end = 'You closed the page.'; }
+      else {
+        log.stayed = c === 'reply' ? 'You joined the quarrel with a reply.' : 'You kept watching.';
+        if (c === 'reply') {
+          x.$('mine').textContent = 'Your reply is posted';
+          note(`You type, “${['Tamarind, of course.', 'Six is too many!', 'Show us the cup.'][i]}” Many others are replying too.`);
+          await x.wait(2000);
+        }
+      }
+    }
+    ['red', 'green'].forEach(k => { x.$(k) && x.$(k).classList.remove('on'); });
+    if (out) {
+      me('sure'); video.className = 'video off'; video.textContent = 'Page closed'; x.$('ad').textContent = ''; x.$('mine').textContent = '';
+      note('You close the page. The last ferry is still at the jetty.');
+      x.trick('You chose the stop', 'The page offered more. You went back to what you came for.');
+      await x.wait(1800);
+      time(30); dusk(.38); x.$('boat').classList.add('gone');
+      note('6:30. The ferry pulls out, with you on board.');
+    } else {
+      await x.lapse('The next video starts', 'The cooks meet again, with a grinding stone.', 2200);
+      time(40); dusk(.62); me('sad'); x.$('boat').classList.add('gone');
+      video.className = 'video off'; video.textContent = 'Up next: the cooks, part two'; x.$('ad').textContent = 'Advert: biscuits';
+      note('You look up. It is 6:40. The 6:30 ferry has gone.');
+      x.trick('No natural end', 'One video led to another, and the time slipped past.');
+      log.end = 'You looked up at 6:40.';
+      out = 'missed';
+    }
+    await x.wait(600);
+    await x.choose([['See what was really going on', 1]]);
+    return out;
+  },
+  reveal(how) {
+    const heads = {
+      closed: ['You closed it, <em>and caught the ferry.</em>', 'In the story, Savitri stayed. Here is where her 22 minutes went.'],
+      missed: ['The ferry left <em>while the page earned.</em>', 'This can happen to anyone. Here is where Savitri’s 22 minutes went.'],
+      skip: ['She came for a time. <em>She stayed 22 minutes.</em>', 'Savitri opened a free page to find the last ferry. Here is where the minutes went.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 44%', zoom: 1.7,
+      spots: [
+        [705, 112, 'The ferry time: 1 minute', 'The thing she came for got the thinnest slice. Then the video began.'],
+        [705, 540, 'The quarrel: 11 minutes', 'Two slices, six minutes and five. The cooks grew louder and new adverts appeared.'],
+        [95, 540, 'The replies: 7 minutes', 'Reading what others wrote, and answering, kept her on the page.'],
+        [95, 170, 'The next video: 3 minutes', 'It started on its own. All the slices together make 22 minutes.'],
+      ],
+      close: ['Who pays for a free page?', 'Often advertisers do. “You are the product” is a saying, not a law. It means your time and attention help to pay.'],
+      beats: [
+        ['You come for one thing', 'Here it was the time of the last ferry.', 'board'],
+        ['Something lively is there first', 'A quarrel is easy to start watching and hard to leave half way.', 'stayed'],
+        ['Adverts run beside it', 'The page can earn while you look. That money can also pay for useful things, such as timetables.', 'ad'],
+        ['You choose the stop', 'Say what you came for. Get it, then close.', 'end'],
+      ],
+      stop: how === 'closed' ? 3 : 9,
+      act: {title: 'Next time, before you open a free page', text: 'Say what you came for, such as “the ferry time”. Keep facts you often need in a photo or a bookmark. A lost half hour is not a failure.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

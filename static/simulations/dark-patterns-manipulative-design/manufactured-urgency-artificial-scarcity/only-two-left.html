@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Only 2 Left</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .shop { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; }
+  .addr { flex: none; display: flex; align-items: center; gap: 8px; padding: 7px 12px; background: #eaf0fe; border-bottom: 1px solid #d6e2fb; font-size: .82rem; color: #374151; }
+  .addr span { flex: 1; padding: 2px 12px; border-radius: 999px; background: #fff; border: 1px solid #d6e2fb; }
+  .item { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .item > .art { min-height: 0; background: linear-gradient(#fdf0da 72%, #e8c99a 72%); }
+  .art svg { display: block; width: 100%; height: 100%; }
+  .info { padding: 8px 12px 9px; display: grid; gap: 6px; align-content: center; }
+  .info h2 { font-size: 1rem; font-weight: 600; line-height: 1.3; }
+  .price { font-size: 1.6rem; font-weight: 700; line-height: 1.15; }
+  .warns { display: grid; gap: 5px; }
+  .warn { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 11px; border-radius: 10px; font-size: .86rem; font-weight: 500; line-height: 1.4; }
+  .warn.time { background: #fde4e0; color: #8f1c13; }
+  .warn.time b { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .warn.stock { background: #fdeccb; color: #78350f; }
+  .warn.view { background: #e8edfb; color: #1e3a8a; }
+  .foot .told { font-size: .88rem; line-height: 1.45; margin-bottom: 8px; color: #111827; font-weight: 500; }
+  .foot .told:empty { display: none; }
+  .street { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #f7b977; }
+  .street > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .done { flex: 1; min-height: 0; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 18px; text-align: center; background: #f3f6ff; }
+  .done i { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: #15803d; color: #fff; font-style: normal; font-size: 1.8rem; animation: pop .35s both; }
+  .done h2 { font-size: 1.25rem; line-height: 1.3; }
+  .done p { font-size: .9rem; color: #4b5563; max-width: 34ch; }
+  @media (min-width: 620px) {
+    .item { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+    .info { padding: 16px 22px; gap: 10px; }
+    .info h2 { font-size: 1.2rem; } .price { font-size: 2.1rem; }
+    .warn { padding: 8px 14px; font-size: .95rem; }
+    .foot .choices { grid-auto-flow: column; grid-auto-columns: 1fr; }
+    .foot .choices button { text-align: center; }
+  }
+  @media (max-width: 380px) { .info { gap: 4px; padding-block: 6px; } .price { font-size: 1.35rem; } .warn { font-size: .82rem; padding-block: 2px; } .foot .choices button { min-height: 44px; padding-block: 5px; font-size: .85rem; } .foot .told { font-size: .82rem; } .foot { padding-block: 8px; } }
+  /* Steps already taken are marked in blue. None of these choices is a fault. */
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+/* The study table, drawn around 0,0. About 200 wide and 130 high. */
+const DESK = `<g ${INK}><path d="M-92 -18h16l-4 82h-12zM76 -18h16v82h-12z" fill="#a0622d"/><rect x="24" y="-16" width="52" height="52" fill="#c8843f"/><path d="M24 10h52M44 -3h12M44 23h12" fill="none"/><rect x="-102" y="-34" width="204" height="18" rx="5" fill="#e0a35c"/><rect x="-74" y="-48" width="52" height="14" fill="#2563eb"/><rect x="-70" y="-59" width="46" height="11" fill="#f4c542"/><path d="M50 -34v-34l-22-14" fill="none"/><path d="M14 -74l24 -20 14 18-22 14z" fill="#15803d"/></g>`;
+const ITEM = `<svg viewBox="-130 -108 260 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><ellipse cy="66" rx="118" ry="9" fill="#14203f" opacity=".14"/>${DESK}</svg>`;
+
+/* The street at dusk. The middle 360 shows on the smallest phone. */
+const STREET = `<svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true" font-family="Poppins,system-ui,sans-serif">
+  <rect width="1000" height="420" fill="#f7b977"/><rect width="1000" height="120" fill="#e99a86"/><circle cx="650" cy="62" r="24" fill="#ffd98a"/>
+  <g ${INK}><rect x="40" y="96" width="220" height="250" fill="#8fc1b5"/><rect x="740" y="70" width="220" height="276" fill="#d8906a"/>
+    <g fill="#ffe7a3"><rect x="70" y="130" width="50" height="60"/><rect x="170" y="130" width="50" height="60"/><rect x="775" y="110" width="55" height="60"/><rect x="870" y="110" width="55" height="60"/><rect x="775" y="210" width="55" height="60"/></g>
+    <rect x="316" y="92" width="368" height="254" fill="#f4dcae"/>
+    <rect x="338" y="182" width="324" height="164" fill="#7a4a2a"/><rect x="348" y="190" width="304" height="156" fill="#ffe9b8"/>
+    <path d="M304 154h392l-14 42q-24 14-48 0-24 14-50 0-24 14-48 0-24 14-48 0-24 14-48 0-24 14-48 0-24 14-28-4z" fill="#c9433a"/>
+    <rect x="368" y="102" width="264" height="44" rx="8" fill="#1d3fb8"/></g>
+  <text x="500" y="133" font-size="27" font-weight="700" fill="#fff" text-anchor="middle">FURNITURE</text>
+  <g transform="translate(478 298) scale(.82)">${DESK}</g>
+  <g ${INK}><path d="M548 270l20-14" fill="none"/><g><rect x="524" y="212" width="112" height="46" rx="8" fill="#fff"/></g></g>
+  <text x="580" y="243" font-size="22" font-weight="700" fill="#111827" text-anchor="middle">Rs. 1,250</text>
+  <rect y="346" width="1000" height="74" fill="#8d8a94"/><rect y="346" width="1000" height="16" fill="#c9b9a6"/>
+  <path d="M0 398h1000" stroke="#f5e7c8" stroke-width="6" stroke-dasharray="40 34"/>
+  <g ${INK}><path d="M286 346V150" stroke-width="8" fill="none"/><circle cx="286" cy="146" r="13" fill="#fff1b0"/><path d="M714 346v-60" stroke-width="10" fill="none"/><circle cx="714" cy="262" r="42" fill="#2f8f5b"/></g></svg>`;
+
+const PAGE = `<div class="shop"><div class="addr" aria-hidden="true"><span>A shopping page</span></div>
+  <div class="item"><div class="art">${ITEM}</div><div class="info"><h2>Study table for children</h2><div class="price">Rs. 1,850</div>
+  <div class="warns"><div class="warn time">Offer ends in <b id="clock">00:40</b></div><div class="warn stock">Only 2 left in stock!</div><div class="warn view"><span id="view">14 people are viewing this</span></div></div></div></div></div>
+  <div class="foot"><p class="told" id="told"></p><div class="choices" id="choices"></div></div>`;
+const PLACE = `<div class="street">${STREET}</div><div class="foot"><p class="told" id="told"></p><div class="choices" id="choices"></div></div>`;
+const DONE = `<div class="done"><i aria-hidden="true">&#10003;</i><h2>Order placed: Rs. 1,850</h2><p>This is practice. No money has moved, and no card details were asked for.</p></div><div class="foot"><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the seller's warehouse, seen by torchlight. */
+const SMALL = (x, y) => `<g transform="translate(${x} ${y}) scale(.42)">${DESK}</g>`;
+let stacks = '';
+for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) stacks += SMALL(70 + c * 94 + (r % 2) * 22, 172 + r * 52);
+const PICTURE = BOX(0, 0, 800, 600, '#3a2f4d', 0)
+  + `<path d="M0 40L400 8l400 32" fill="none" stroke="#8a6a4a" stroke-width="16"/><path d="M26 30v570M774 30v570" stroke="#8a6a4a" stroke-width="14"/>`
+  + Array.from({length: 8}, (_, r) => BOX(26, 199 + r * 52, 748, 7, '#8a6a4a', 2)).join('') + stacks
+  + `<defs><radialGradient id="torch" gradientUnits="userSpaceOnUse" cx="300" cy="300" r="430"><stop offset="0" stop-color="#fff2b0" stop-opacity=".28"/><stop offset=".45" stop-color="#fff2b0" stop-opacity=".06"/><stop offset=".62" stop-color="#0b1028" stop-opacity=".5"/><stop offset="1" stop-color="#0b1028" stop-opacity=".82"/></radialGradient></defs>`
+  + '<rect width="800" height="600" fill="url(#torch)"/>'
+  /* The counter for viewers */
+  + `<g ${INK}><rect x="44" y="40" width="210" height="112" rx="12" fill="#fff"/><rect x="100" y="52" width="46" height="56" rx="6" fill="#22304f"/><rect x="152" y="52" width="46" height="56" rx="6" fill="#22304f"/></g>`
+  + TEXT(123, 93, 38, '1', '#fff', MID + ' ' + BOLD) + TEXT(175, 93, 38, '4', '#fff', MID + ' ' + BOLD) + TEXT(149, 138, 24, '“viewing”', '#111827', MID + ' ' + SEMI)
+  /* The kitchen timer on the wall */
+  + `<g ${INK}><circle cx="660" cy="112" r="68" fill="#d9443a"/><circle cx="660" cy="112" r="48" fill="#fff"/><path d="M660 112L636 88" stroke-width="7" fill="none"/><path d="M660 70v10M660 144v10M618 112h10M692 112h10" fill="none"/><circle cx="660" cy="112" r="6" fill="#14203f"/></g>`
+  + '<path d="M578 138q-28-50 12-96" fill="none" stroke="#ffd65c" stroke-width="8" stroke-linecap="round"/><path d="M572 62l22-28 8 34z" fill="#ffd65c"/>'
+  /* The page you saw */
+  + `<g ${INK}><rect x="534" y="362" width="222" height="216" rx="24" fill="#22304f"/><rect x="546" y="382" width="198" height="174" rx="10" fill="#fff"/></g>`
+  + `<g transform="translate(645 428) scale(.48)">${DESK}</g>`
+  + BOX(558, 468, 174, 36, '#fdeccb', 8) + TEXT(645, 494, 24, 'Only 2 left', '#78350f', MID + ' ' + BOLD)
+  + BOX(558, 510, 174, 36, '#fde4e0', 8) + TEXT(645, 536, 24, '00:40', '#8f1c13', MID + ' ' + BOLD)
+  /* The torch and its beam */
+  + '<path d="M124 512L236 214q96-30 168 84L150 530z" fill="#fff2b0" opacity=".2"/>'
+  + `<g ${INK}><path d="M20 560l96-56 26 44-96 56z" fill="#c9ced8"/><path d="M108 490l40-22 40 68-40 22z" fill="#e4e8f0"/></g>`;
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/manufactured-urgency-artificial-scarcity/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around the page</b>Short notes will appear here as you choose.',
+  hello: {title: 'Your son needs a study table.', text: ['It is evening. You are Bindu, and you have found one online.', 'Choose what to do. No card details are asked for. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    let secs = 40, viewers = 14, reloaded = false, walked = false, told = '';
+    const tell = t => { told = t; x.$('told').textContent = t; x.say(t); };
+    const show = () => { x.$('clock').textContent = '00:' + String(secs).padStart(2, '0'); x.$('view').textContent = viewers + ' people are viewing this'; };
+    for (;;) {
+      x.scene(PAGE); show(); if (told) tell(told);
+      /* The clock takes nothing away. At zero it simply starts again. With motion off it stands still. */
+      const stop = x.every(1000, () => {
+        if (x.calm() || document.hidden) return;
+        if (secs === 0) { secs = 40; tell('The clock reached zero. Nothing changed, and it started again.'); x.trick('The clock started again', 'You can take as long as you like. A timer that resets is a strong sign the deadline is not real.'); }
+        else { secs--; x.pop(); }
+        show();
+      });
+      const options = [['Pay Rs. 1,850 now', 'pay']];
+      if (!reloaded) options.push(['Reload the page', 'reload']);
+      if (!walked) options.push(['Walk to the shop on your street', 'walk']);
+      if (options.length < 3) options.push(['Close the page for now', 'close']);
+      const c = await x.choose(options);
+      stop();
+      if (c === 'reload') {
+        reloaded = true;
+        await x.lapse('Loading the page again', '', 900);
+        secs = 40; viewers = 19;
+        told = 'The clock is back at 40 seconds. It still says only 2 left. The 14 viewers are now 19.';
+        x.trick('A second look', 'A timer that starts again is a strong sign, though not proof. Some stock counts and viewer numbers are real.');
+        log.reload = 'You reloaded the page and looked again.';
+        continue;
+      }
+      if (c === 'walk') {
+        walked = true;
+        await x.lapse('Down your street', 'The furniture shop is still open.', 1300);
+        x.scene(PLACE);
+        tell('The same study table is here for Rs. 1,250. You can see it, touch it and ask questions.');
+        x.trick('Another place to look', 'One other price gives you something to compare. This one is Rs. 600 lower.');
+        log.walk = 'You walked to the shop and saw the price.';
+        const s = await x.choose([['Buy it here for Rs. 1,250', 'buy'], ['Go back to the page', 'back']]);
+        if (s === 'back') { told = 'You are back on the page. The shop had the table for Rs. 1,250.'; continue; }
+        log.end = 'You bought it from the shop for Rs. 1,250.';
+        tell('You take the table home. You paid Rs. 600 less than the page asked.');
+        await x.choose([['See what was behind the page', 1]]);
+        return 'shop';
+      }
+      if (c === 'close') {
+        log.end = 'You closed the page without paying.';
+        return 'left';
+      }
+      log.end = 'You paid Rs. 1,850 on the page.';
+      x.blip(); x.scene(DONE);
+      await x.choose([['Later, open the page again', 1]]);
+      secs = 40; viewers = 14;
+      x.scene(PAGE); show();
+      tell('It still says “Only 2 left”, and the clock is full again.');
+      x.trick('After the hurry', 'Looking again, with nothing to buy, can show what was hard to see before.');
+      await x.choose([['See what was behind the page', 1]]);
+      return 'paid';
+    }
+  },
+  reveal(how) {
+    const heads = {
+      paid: ['You paid <em>before the clock ran out.</em>', 'The page gave you little room to look around. Many people would do the same.'],
+      shop: ['You found the same table <em>for Rs. 600 less.</em>', 'The shop on your street had no clock. One other price was enough to compare.'],
+      left: ['You closed the page <em>and kept your time.</em>', 'A table can be bought tomorrow, after you have compared.'],
+      skip: ['A clock and a count <em>can hurry anyone.</em>', 'In this story, neither one was true.'],
+    };
+    const paid = 'Check the return and cancellation terms today. Ask in writing, and keep screenshots that show the time. If the company does not put it right, call the National Consumer Helpline on 1915.';
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '82% 78%', zoom: 2.3,
+      spots: [
+        [400, 250, 'Only 2 left?', 'In this story, the seller had hundreds of the same table, stacked to the roof.'],
+        [718, 170, 'The kitchen timer', 'Each time it rang, someone turned it back. The offer did not end.'],
+        [254, 152, '14 people viewing', 'No shoppers were counted here. The number was made up to make you hurry.'],
+        [534, 372, 'The page you saw', 'It showed you a low count and a clock. It could not show you this room.'],
+      ],
+      close: ['Some warnings are true', 'Shops do run out, and real sales do end. A timer that starts again is a strong sign, not proof. Compare before you pay.'],
+      beats: [
+        ['The warnings', 'A clock, a low count and a crowd of viewers all asked you to hurry.', 'start'],
+        ['The reload', 'Loading the page again can show whether a clock starts over.', 'reload'],
+        ['The shop', 'Another price shows whether this one is worth hurrying for.', 'walk'],
+        ['Your choice', 'Look at the full price and the return terms, then decide.', 'end'],
+      ],
+      stop: 9,
+      act: how === 'paid' ? {title: 'If this has happened to you', text: paid, call: false}
+        : {title: 'The next time a page hurries you', text: 'Take a screenshot, load the page again and look at one other shop. If you have already paid, check the return and cancellation terms, ask in writing, and call 1915 if the company does not put it right.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

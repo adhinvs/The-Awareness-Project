@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Smaller Room</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .view { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #2f3b66; }
+  .view > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #visit { display: none; }
+  #visit.on { display: block; animation: rise .45s both; }
+  #room { transform-origin: 500px 390px; transition: transform 1.1s ease; }
+  .thumb { opacity: 0; transition: opacity .5s; }
+  .thumb.on { opacity: 1; }
+  .steam { animation: steam 2.6s ease-in-out infinite; }
+  @keyframes steam { 0%, 100% { opacity: .25; transform: translateY(2px); } 50% { opacity: .9; transform: translateY(-4px); } }
+  .calm .steam { animation: none; }
+  .calm #room, .calm .thumb { transition: none; }
+  .said .talk { display: flex; flex-direction: row; text-align: left; gap: 10px; align-items: center; margin-bottom: 8px; min-height: 92px; }
+  .said .talk .bubble { flex: none; width: 76px; height: 76px; margin: 0; }
+  .said .words { flex: 1; min-width: 0; }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; }
+  [data-theme="dark"] .said .who2 { color: #93c5fd; }
+  .said .caption { margin: 0; flex: none; min-height: 0; font-size: .94rem; line-height: 1.45; overflow-wrap: break-word; text-align: left; }
+  .said .choices { min-height: 100px; align-content: end; }
+  .said .choices:has(> :nth-child(3)) button { min-height: 44px; padding-block: 5px; }
+  @media (min-width: 620px) { .said .talk { min-height: 100px; max-width: 700px; margin-inline: auto; } .said .talk .bubble { width: 96px; height: 96px; } .said .caption { font-size: 1.02rem; } .said .choices { min-height: 56px; } .said .choices:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr 1fr; } }
+  @media (max-width: 380px) { .said .talk { gap: 8px; min-height: 96px; } .said .talk .bubble { width: 60px; height: 60px; } .said .caption { font-size: .875rem; } .said .choices button { font-size: .85rem; line-height: 1.3; min-height: 44px; padding-block: 6px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const OMKAR = {hair: 'side', colour: '#1f1a22', skin: '#b87a4e', shirt: '#2f7d6b', bg: '#ffe0a0', dots: '#f8c95f'};
+const CHARU = {hair: 'long', colour: '#261a18', skin: '#c58a5e', shirt: '#b8336a', bg: '#ffd0c2', dots: '#f7ab97'};
+const INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const G = body => `<g ${INK}>${body}</g>`;
+const R = (x, y, w, h, fill, r = 6) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+const P = (d, fill = 'none') => `<path d="${d}" fill="${fill}"/>`;
+const C = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+
+/* Omkar's room, inside x 300 to 700, y 60 to 390. */
+const ROOM = G(R(300, 60, 400, 330, '#f6cd8e', 8)
+  + R(300, 312, 400, 78, '#a96f47', 0) + P('M300 340h400M300 366h400M380 312l-14 78M520 312v78M640 312l12 78')
+  + R(326, 108, 108, 104, '#aee0fb', 4) + C(406, 134, 13, '#ffd65c') + P('M326 190q28-26 54-6t54-10v38H326z', '#6fbf7a') + P('M380 108v104M326 160h108')
+  + P('M318 98h40q-12 62 8 124h-48zM442 98h-40q12 62-8 124h48z', '#e0603f') + P('M312 96h136')
+  + P('M556 148h116', '#8a5a37') + R(566, 112, 14, 36, '#3b64d8', 2) + R(580, 106, 14, 42, '#2f8f5b', 2) + R(594, 116, 14, 32, '#e4772f', 2) + R(626, 108, 40, 40, '#fff', 4) + C(646, 122, 7, '#b87a4e') + P('M634 146q12-18 24 0', '#2f7d6b')
+  + P('M500 60v34') + P('M478 118q22-44 44 0z', '#ffd65c') + C(500, 122, 7, '#fff6c2')
+  + R(328, 282, 214, 46, '#7b4fb8', 10) + R(328, 270, 214, 26, '#f08a5d', 10) + P('M356 270v26M392 270v26M428 270v26M464 270v26M500 270v26') + R(336, 244, 62, 30, '#fff3d6', 12) + R(402, 248, 52, 26, '#3fa7a0', 12) + P('M344 328v24M528 328v24')
+  + R(560, 300, 56, 10, '#8a5a37', 3) + P('M570 310l-6 44M606 310l6 44') + R(576, 280, 24, 20, '#fff', 5) + P('M600 284q12 4 0 12')
+  + R(636, 312, 40, 44, '#c9643a', 6) + P('M656 312q-36-22-24-64 28 18 24 64zM656 312q36-30 26-74-32 26-26 74zM656 312v-44', '#2f8f5b')
+  + '<ellipse cx="480" cy="372" rx="92" ry="11" fill="#d9573b"/>') + '<path class="steam" d="M584 270q-8-10 0-18M595 272q8-10 0-20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
+const SOFA = G(R(348, 236, 304, 84, '#1d5f86', 22) + R(330, 282, 340, 72, '#2a7fa8', 20) + R(362, 262, 90, 46, '#5fb3d6', 14) + R(454, 262, 92, 46, '#5fb3d6', 14) + R(548, 262, 90, 46, '#5fb3d6', 14) + R(322, 268, 36, 92, '#1d5f86', 16) + R(642, 268, 36, 92, '#1d5f86', 16) + R(376, 270, 44, 36, '#ffd65c', 10) + P('M340 354v18M660 354v18'));
+
+/* The other homes, each drawn 400 by 300. */
+const HOMES = [
+  /* Charu's new flat */
+  ['#fbe9d4', '#d8c0a2', G(R(20, 34, 176, 176, '#bfe3f7', 4) + P('M20 160l30-40 26 30 30-56 36 50 24-28 30 34v60H20z', '#8fa6d8') + P('M108 34v176M20 100h176')
+    + P('M300 0v30') + P('M262 52q38-50 76 0', '#ffd65c') + C(272, 60, 7, '#fff6c2') + C(300, 66, 7, '#fff6c2') + C(328, 60, 7, '#fff6c2')
+    + R(236, 90, 130, 74, '#fff', 4) + P('M244 154l34-42 24 26 20-18 36 34z', '#e4772f')
+    + R(84, 170, 260, 66, '#0f6b63', 20) + R(66, 206, 296, 54, '#178a7e', 16) + R(100, 184, 70, 40, '#2bb3a3', 12) + R(176, 184, 70, 40, '#2bb3a3', 12) + R(252, 184, 70, 40, '#2bb3a3', 12) + R(112, 190, 36, 30, '#ffd65c', 8) + P('M86 260v14M340 260v14')
+    + R(368, 216, 28, 48, '#fff', 6) + P('M382 216q-36-30-18-76 24 26 18 76zm0 0q30-40 14-92-22 40-14 92z', '#2f8f5b') + '<ellipse cx="206" cy="284" rx="90" ry="10" fill="#e9b949"/>')],
+  /* A friend's kitchen */
+  ['#dfeee8', '#b9a48a', G(R(16, 30, 114, 78, '#fff', 4) + R(136, 30, 114, 78, '#fff', 4) + P('M118 62v18M148 62v18') + R(270, 34, 116, 216, '#c9d3df', 10) + P('M270 112h116M290 70v26M290 130v40')
+    + R(16, 176, 236, 82, '#2d4a6b', 4) + R(8, 164, 252, 18, '#f4f1ec', 4) + P('M94 182v76M172 182v76') + R(38, 138, 42, 26, '#d9482b', 8) + P('M50 138v-8h18v8') + C(212, 150, 14, '#ffb13d') + C(192, 156, 9, '#d9482b')
+    + P('M70 0v10M196 0v10') + P('M300 0v0') + P('M52 24q18-24 36 0z', '#e9b949') + P('M178 24q18-24 36 0z', '#e9b949'))],
+  /* A home tour on the phone */
+  ['#e9ddf6', '#8d7aa8', G(R(14, 20, 372, 210, '#ffc48a', 6) + C(280, 130, 42, '#ffe27a') + P('M14 176q70-42 150-10t222-22v86H14z', '#7d6bb5') + P('M106 20v210M200 20v210M294 20v210')
+    + P('M62 244q10-66 92-56t66-2q86-10 112 58z', '#fff') + R(52, 236, 290, 34, '#f2ede6', 17) + C(128, 214, 17, '#e85d8a') + P('M356 270v-76') + P('M330 196q26-46 52 0z', '#ffd65c'))
+    + '<g stroke="none"><rect x="14" y="272" width="112" height="26" rx="13" fill="#14203f"/><path d="M36 293l-9-9a6 6 0 019-8 6 6 0 019 8z" fill="#ff5c7a"/><rect x="54" y="281" width="58" height="8" rx="4" fill="#fff"/></g>'],
+];
+
+/* Behind the room: an evening street. */
+const DUSK = '<rect x="-800" y="-800" width="2600" height="1600" fill="#35416e"/>'
+  + [[-300, 170, 90], [-190, 110, 80], [-96, 200, 84], [1010, 140, 80], [1104, 210, 90], [1208, 100, 74], [0, 190, 90], [96, 130, 74], [176, 220, 96], [728, 210, 82], [816, 120, 90], [912, 180, 88]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${400 - y}" fill="#27315a"/>` + Array.from({length: 8}, (_, i) => `<rect x="${x + 14 + (i % 2) * (w - 42)}" y="${y + 16 + Math.floor(i / 2) * 36}" width="14" height="18" rx="2" fill="${i % 3 ? '#ffd97a' : '#55639a'}"/>`).join('')).join('')
+  + '<circle cx="232" cy="72" r="24" fill="#fff1c4"/><rect x="-800" y="388" width="2600" height="300" fill="#1c2444"/>';
+const THUMB = (i, x, y, s, turn) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})"><rect x="-14" y="-14" width="428" height="328" rx="20" fill="#fff" stroke="#14203f" stroke-width="7"/><rect width="400" height="300" fill="${HOMES[i][0]}"/><rect y="250" width="400" height="50" fill="${HOMES[i][1]}"/>${HOMES[i][2]}</g>`;
+const MINE = `<svg id="mine" viewBox="280 0 440 400" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Your room">${DUSK}<g id="room">${ROOM}<g id="sofa"></g></g>
+  ${[[298, 16, -5], [436, 6, 2], [578, 16, 6]].map((p, i) => `<g class="thumb" id="t${i}">${THUMB(i, p[0], p[1], .3, p[2])}</g>`).join('')}</svg>`;
+/* A visit: the home fills the picture. */
+const VISIT = i => `<rect x="-800" y="-800" width="2600" height="1600" fill="${HOMES[i][0]}"/><rect x="-800" y="320" width="2600" height="300" fill="${HOMES[i][1]}"/>
+  <g ${INK}>${R(96, 90, 112, 150, '#fff', 4) + P('M106 230l34-60 26 34 20-22 14 48z', '#8fa6d8') + R(800, 250, 56, 80, '#fff', 8) + P('M828 250q-58-46-30-124 40 42 30 124zm0 0q50-64 22-150-38 66-22 150z', '#2f8f5b')}</g>
+  <g transform="translate(300 70)">${HOMES[i][2]}</g>`;
+const SCENE = `<div class="view">${MINE}<svg id="visit" viewBox="280 0 440 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></div>
+  <div class="foot said"><div class="talk"><span id="who"></span><div class="words"><b class="who2" id="name"></b><div class="caption" id="caption"></div></div></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the same room, the same tape, before and after. */
+const SMALL = (dx, dy) => `<g transform="translate(${dx} ${dy}) translate(40 -33) scale(.72)">${ROOM}</g>`;
+const TAPE = y => `<g ${INK}><rect x="256" y="${y}" width="288" height="36" rx="4" fill="#ffd23f"/><path d="${Array.from({length: 17}, (_, i) => `M${272 + i * 16} ${y}v${i > 3 && i < 13 ? 0 : i % 4 ? 8 : 13}`).join('')}"/><path d="M256 ${y - 8}v52M544 ${y - 8}v52" stroke-width="6"/></g>`
+  + TEXT(400, y + 27, 28, '12 feet', '#14203f', MID + ' ' + BOLD);
+const PILL = (x, y, w, t) => BOX(x, y, w, 42, '#14203f', 21) + TEXT(x + w / 2, y + 30, 26, t, '#fff', MID + ' ' + SEMI);
+/* The room is 340 by 280 here: x 230 to 570. */
+const PICTURE = BOX(0, 0, 800, 298, '#cfe3f5', 0) + SMALL(0, 0) + TAPE(254) + PILL(20, 20, 130, 'Before')
+  + BOX(0, 302, 800, 298, '#35416e', 0) + SMALL(0, 300) + THUMB(0, 24, 372, .4, -6) + THUMB(1, 26, 486, .34, 4) + THUMB(2, 612, 420, .4, 6) + TAPE(554) + PILL(650, 320, 130, 'After');
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/fomo-status-anxiety-social-comparison/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as your day goes on.',
+  hello: {title: 'You love your little room.', text: ['You are Omkar. Today your cousin Charu is showing everyone a new home.', 'You will visit, come back, and then decide about a new sofa. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    x.scene(SCENE);
+    const face = (who, mood) => { x.$('who').innerHTML = FACE(who, mood, 'wave', 'small'); x.$('name').textContent = who === CHARU ? 'Charu' : 'You'; };
+    const think = (mood, text) => { face(OMKAR, mood); x.$('caption').textContent = text; x.say(text); };
+    const next = label => x.choose([[label, 1]]);
+    const size = s => { x.$('room').style.transform = `scale(${s})`; };
+    const go = i => { x.$('visit').innerHTML = VISIT(i); x.$('visit').classList.add('on'); x.blip(); };
+    const home = (i, s) => { x.$('visit').classList.remove('on'); x.$('t' + i).classList.add('on'); size(s); };
+
+    think('kind', 'Your room. The window, the cot, a cup of tea. You like it here.');
+    await next('Go to Charu’s housewarming');
+
+    go(0); face(CHARU, 'sure');
+    await x.speak('You came! Sit, sit. This is the new sofa. Is it not lovely?');
+    await x.choose([['Admire the sofa', 1], ['Admire the big window', 2]]);
+    x.mood('sad'); x.$('caption').textContent = '(You look away. For a moment, Charu looks very tired.)'; x.say('You look away. For a moment, Charu looks very tired.');
+    x.trick('A home on show', 'A housewarming shows a home at its best. It does not show the bills or the tired evenings.');
+    await next('Go back to your room');
+    home(0, .86); think('unsure', 'Was your room always this small?');
+    await next('Visit a friend’s new flat');
+
+    go(1); think('unsure', 'A shining kitchen. A fridge taller than you.');
+    await next('Go back to your room');
+    home(1, .72); think('unsure', 'Your one shelf and your one stool look so plain.');
+    await next('Lie down and open your phone');
+
+    go(2); think('sad', 'A home tour. A white sofa, a sunset, thousands of likes.');
+    x.trick('One picture after another', 'A phone can show you more fine homes in one evening than you might visit in a year.');
+    await next('Put the phone down');
+    home(2, .58); think('sad', 'Now the room feels tiny. A shop has a sofa for Rs. 85,000, or 24 payments of Rs. 4,000.');
+
+    const c = await x.choose([['Order the sofa tonight', 'bought'], ['Wait one week', 'waited'], ['Ask what you need', 'asked']]);
+    if (c === 'bought') {
+      x.$('sofa').innerHTML = SOFA; x.blip();
+      think('unsure', 'It is handsome. It also fills the room, and Rs. 4,000 is due every month for two years.');
+      x.trick('What instalments add up to', '24 payments of Rs. 4,000 come to Rs. 96,000.');
+      log.end = 'You ordered the sofa on instalments.';
+    } else if (c === 'waited') {
+      size(.86);
+      think('kind', 'A week later the room looks roomier. The sofa can still be bought if you want it.');
+      x.trick('Time helps', 'The strong wanting after a visit often has time to settle.');
+      log.end = 'You waited a week.';
+    } else {
+      size(1);
+      think('kind', 'What do I need? A seat for a friend. One good chair would do that.');
+      x.trick('Your own measure', 'A need of your own gives you something to compare with, besides other homes.');
+      log.end = 'You asked what you needed.';
+    }
+    await next('See what changed');
+    return c;
+  },
+  reveal(how) {
+    const heads = {
+      bought: ['Your room <em>never got smaller.</em>', 'Wanting a nice sofa is fine. The rush came from three other homes, and there are still kind ways forward.'],
+      waited: ['A week let your room <em>look like itself.</em>', 'It was the same size all along. Now you can choose without the rush.'],
+      asked: ['You measured with <em>your own needs.</em>', 'That is a steady ruler. Your room was the same size all along.'],
+      skip: ['The room stayed <em>the same size.</em>', 'Only the homes around it changed.'],
+    };
+    const acts = {
+      bought: 'Ask the seller today if the order can be cancelled or changed, and what it would cost. If you keep it, note the monthly date and check that the money is there. Enjoy your sofa.',
+      waited: 'When the week ends, measure your space and check your month’s money. Buy it if you still want it and it fits both.',
+      asked: 'Write your need in one line, such as “a seat for a friend”. Set a price you can pay, and look only for that.',
+      skip: 'Before a big buy that follows a visit or a scroll, give it a week. Then write down what you need and what you can pay.',
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 28%', zoom: 1.9,
+      spots: [
+        [566, 272, 'The same tape', 'Your room measures twelve feet before the visits, and twelve feet after them.'],
+        [196, 372, 'Charu’s home', 'You saw a proud evening and a new sofa. You could not see what it had cost, or how tired Charu was.'],
+        [752, 420, 'The home tour', 'It was picked and tidied for the camera. It shows one corner at its best.'],
+        [400, 392, 'Your room', 'It has your window, your cot and your tea. These were good yesterday, and they are still here.'],
+      ],
+      close: ['What changed was the comparison', 'Ask what you need before you measure your home against another.'],
+      beats: [
+        ['Your room', 'It felt good before you went anywhere.', 'start'],
+        ['Three homes', 'Each one gave you a new thing to measure against.', 'visits'],
+        ['The wanting', 'Your room seemed smaller, so buying seemed like the way to fix it.', 'want'],
+        ['Your choice', 'A pause and a question about your own needs bring the measure back to you.', 'end'],
+      ],
+      stop: 9,
+      act: {title: how === 'bought' ? 'If the sofa is ordered' : 'Try this at home', text: acts[how], call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

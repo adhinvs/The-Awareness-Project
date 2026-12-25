@@ -2,161 +2,139 @@
 sidebar_position: 7
 title: "Nudging, Defaults & Assumption Abuse"
 sidebar_label: "Nudging, Defaults & Assumption Abuse"
-description: "How pre-selected options, opt-out defaults, and third-party data sharing settings are designed to assume your consent without asking for it."
-tags: [dark-patterns, defaults, nudging, opt-out, data-sharing, pre-selected, consent, privacy, assumption-abuse]
+seo_title: "Pre-Ticked Boxes and Defaults: How Apps Assume Consent"
+description: "Bhavna paid Rs. 1,140 for extras she never chose. See how pre-ticked boxes and defaults work, what India's rules say, and how to check before you pay."
+tags: [dark-patterns, defaults, pre-ticked-boxes, basket-sneaking, online-booking, consumer-rights]
+hide_title: true
 ---
 
+<ModuleHero
+  title="Nudging, Defaults &"
+  highlight="Assumption Abuse"
+  image="/img/dark-patterns-manipulative-design/nudging-defaults-assumption-abuse/bhavna-face.webp"
+  focus="50% 40%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-# Nudging, Defaults & Assumption Abuse
+A ticked box can choose for you before you have read the question.
 
-You never agreed. You just did not disagree fast enough.
+</ModuleHero>
 
 ## Myth Busters
 
-**A checked box means I agreed after reading.**
+<Myths>
+<Myth claim="If the box was already ticked, I must have agreed.">
 
-Preselected choices can enrol you without an active decision.
+You did not tick it. India's e-commerce rules say that consent to a purchase needs a clear action from you.
 
-**The default must be the safest choice.**
+</Myth>
+<Myth claim="Every default is a trick.">
 
-Compare the available options against what you actually want.
+Some defaults help, such as a phone that locks itself. It matters who gains and whether you can easily change it.
+
+</Myth>
+<Myth claim="Extras added at checkout are always a waste.">
+
+Travel insurance or a donation may be a good choice. The choice should be yours to make.
+
+</Myth>
+<Myth claim="Only careless people miss a ticked box.">
+
+The lines are often small and sit beside a large button. Anyone in the middle of a task can pass them by.
+
+</Myth>
+</Myths>
 
 ## The Story
 
-Sam downloaded a free photo editing app. The install flow had six screens.
+Bhavna was booking flights for her parents. The fare for two tickets was Rs. 8,600, and she was glad to find a flight on the day they wanted.
 
-He tapped "Continue" on each one. They all looked the same - a headline, some small text, a blue button.
+She filled in their names and kept tapping the large button. She paid.
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/dark-patterns-manipulative-design/nudging-defaults-assumption-abuse/defaults.webp"
-    alt="A person tapping through a series of identical-looking app setup screens, each with a pre-selected toggle they do not notice."
-  />
-</figure>
+Later she opened the receipt. It said Rs. 9,740. Travel insurance, chosen seats and a donation had been added. Each had a box that was ticked before she reached it. Another ticked box allowed her number to be shared with partners for offers.
 
-He did not read screens 2, 3, or 4. Screen 2 was marketing emails - opted in by default. Screen 3 was location sharing with advertising partners - opted in by default. Screen 4 was contact list upload - opted in by default.
+She might have chosen some of these herself. Nobody had asked her. Each had a small “remove” link that she had not seen.
 
-Screen 5 was the app's actual setup. Screen 6 was "You're ready."
-
-**He had shared his location, contacts, and email without deciding to. The app had assumed his consent by making every privacy-costly option the default - and by making all six screens look identical.**
-
-## Statistical Evidence
-
-**What Is Actually Happening**  
-
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>95%</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>of users accept default settings without changing them during app onboarding.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>Whoever controls the default controls the outcome for 19 out of 20 users.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: Nielsen Norman Group, Defaults and Decision-Making, 2022</span>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Opt-Out vs Opt-In</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Opt-Out Drives 10x More Enrolment</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Research on organ donation programmes found opt-out countries achieved participation rates of 85-98%, versus 4-28% for opt-in countries. <b>The default, not the decision, determines the outcome</b> for the overwhelming majority of people.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Johnson & Goldstein, Science, 2003 - applied to digital contexts</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Pre-Selected Options</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Insurance Add-Ons Pre-Ticked at 70%</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>A 2023 EU consumer survey found <b>70% of travel booking sites pre-selected optional insurance add-ons.</b> Pre-ticked checkboxes add revenue automatically from users who do not notice them - and many jurisdictions have banned the practice.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: EU Consumer Affairs, Online Booking Dark Patterns Survey, 2023</span>
-    </div>
-  </div>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #3B82F6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#3B82F6', fontWeight: 'bold' }}>Third-Party Sharing</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Default = Shared with Hundreds</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Default settings for most major social and shopping apps share data with between 100 and 600 advertising and data partners. <b>The user never selects these partners individually.</b> They are all included in one default "personalisation" toggle that ships switched on.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Norwegian Consumer Council, Out of Control, 2020 (updated findings 2023)</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Hidden Default Power</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Windows Telemetry Case</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>When Windows 10 launched with enhanced telemetry on by default, <b>fewer than 3% of users changed the setting</b> even after media coverage. The default setting continued determining data collection for the other 97%.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Microsoft Privacy Dashboard; Electronic Frontier Foundation Analysis, 2016</span>
-    </div>
-  </div>
-</div>
-**The Default as a Decision**  
-
-Defaults are choices. The company made them before you arrived.
-
-**Opt-out instead of opt-in**  
-When a setting ships switched on, the company assumed your consent. You are enrolled until you actively un-enrol. Most people never do, because they do not know the setting exists.
-
-**Pre-selected options**  
-A pre-ticked checkbox is a false default. You did not select it - but the interface looks as if you did. Travel insurance, marketing emails, and newsletter subscriptions frequently ship this way. In many countries, pre-ticked consent for data processing is now illegal.
-
-**Default settings that expose your data**  
-Background location, contact list access, microphone access, and advertising data sharing all ship enabled in many apps. The user accepts them by not changing them - without knowing they were ever set.
-
-**Defaulting to third-party sharing**  
-A single "personalisation" toggle can represent data-sharing agreements with hundreds of advertising partners. There is no individual list visible. You share with all of them by default.
+<Figures items={[
+  {value: 'Rs. 640', label: 'Travel insurance'},
+  {value: 'Rs. 450', label: 'Chosen seats'},
+  {value: 'Rs. 50', label: 'Donation'},
+  {value: 'Rs. 1,140', label: 'Never chosen by her'},
+]} />
 
 ## Experience It
 
-Walk through a fictional app installation and see exactly what you agree to by just tapping Continue.
+Now you are Bhavna, and the booking has become a suitcase. Zip it, open it, or take things out. You can change your mind until you hand it over.
 
-<iframe
-  id="defaults-iframe"
-  src="/simulations/dark-patterns-manipulative-design/nudging-defaults-assumption-abuse/default-audit.html"
-  width="100%"
-  style={{ height: '600px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="The Default Audit"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('defaults-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._defaultsHandler);
-    window._defaultsHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="dark-patterns-manipulative-design/nudging-defaults-assumption-abuse/suitcase-already-packed.html" title="The Suitcase That Came Half Packed" />
 
-## What the Experience Shows
+<p className="bold-label">What the experience shows</p>
 
-**1. All six screens looked the same.**
-There was no visual distinction between a screen asking for app permissions and one sharing your data with advertising partners. Uniformity is intentional - it produces uniform tapping behaviour.
+A default is what happens if you do nothing. Here, doing nothing meant paying more and sharing a number. Opening the bag did not make any extra good or bad. It gave you the chance to decide about each one.
 
-**2. Every default was set to maximum sharing.**
-Background location, partner marketing, advertising data, contact upload, ambient microphone. Every single one was enabled. No individual sharing decision was minimal or off.
+## Statistical Evidence
 
-**3. Opting out required knowing the settings existed.**
-You had to read every screen to find the toggles. Most users do not. Most installs produce the same outcome: full data sharing, zero user awareness.
+In 2019, researchers brought together studies of how defaults affect decisions.
 
-**4. 95% of users accept this.**
-Not because they want to share their data - but because they are completing a task (installing an app) and the defaults get accepted as part of the flow.
+<Figures items={[
+  {value: '58', label: 'studies of defaults, taken together'},
+  {value: '73,675', label: 'people taking part in them'},
+]} />
+
+On average, the default had a considerable effect on what people chose. It was not the same everywhere. Most studies found that the default pushed choices its way, while some found no clear effect or the opposite. Defaults about buying things tended to work more strongly than defaults about the environment. Source: [Jachimowicz and others, Behavioural Public Policy, 2019](https://www.cambridge.org/core/journals/behavioural-public-policy/article/when-and-why-defaults-influence-decisions-a-metaanalysis-of-default-effects/67AF6972CFB52698A60B6BD94B70C2C0).
+
+India has clear words for this. The [Consumer Protection (E-Commerce) Rules, 2020](https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf) say consent to a purchase must come from an explicit and affirmative action. It must not be recorded automatically, including through pre-ticked checkboxes.
+
+The [Guidelines for Prevention and Regulation of Dark Patterns, 2023](https://ccpa.doca.gov.in/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf) name **basket sneaking**: adding things such as products, services or a donation at checkout without your consent, so that you pay more. One example they give is travel insurance added automatically to a flight booking.
+
+### How the Design Works on You
+
+<Chain steps={[
+  ['You have a task', 'You want to finish the booking.'],
+  ['The box is ticked', 'The extra is already in.'],
+  ['The button is large', 'Carrying on is the easiest thing to do.'],
+  ['The way out is small', 'Removing an extra takes noticing and effort.'],
+  ['You pay for it', 'The default has decided.'],
+]} />
 
 ## Take Control: What Can You Do?
 
-**1. Slow down on install screens that have toggles.**
-Any screen during app setup that shows a toggle or checkbox deserves a full read. These are the screens where defaults are most consequential and most likely to be set against your interests.
+### How to Check Before You Pay
 
-**2. Review app permissions after installation.**
-Go to your device's Settings > Privacy or Permissions. Review what each recently installed app can access. Most access requests that were defaulted on can be revoked without affecting core app function.
+**Stop at the booking summary.** Read every line under the price. Ask of each extra, “Would I have added this myself?”
 
-**3. Treat pre-ticked checkboxes as a warning sign.**
-On any checkout or sign-up flow, scroll to the bottom before clicking the final button. Look for pre-ticked boxes below the visible fold. Unchecking them is legal in most jurisdictions - the company knows this, which is why they pre-tick them.
+**Look for small words.** “Remove”, “No thanks” and “Skip” may be much fainter than the main button. Check again if you go back a page.
+
+<RealOrScam
+  real="A choice you made"
+  scam="A choice made for you"
+  rows={[
+    ["An empty box that you tick", "A box that is ticked when you arrive"],
+    ["The price of each extra shown clearly", "A total that grows as you go along"],
+    ["Yes and no that are equally easy to see", "A large yes and a faint way to decline"],
+    ["Sharing your details only if you agree", "Sharing switched on unless you switch it off"],
+  ]}
+/>
+
+**Check settings in apps too.** After installing, look at permissions and sharing choices, and switch off what the app does not need.
+
+### If It Has Already Happened
+
+It is an easy thing to miss. You may still be able to remove the extra or get the money back, so look before you travel.
+
+<Steps panel>
+
+1. **Open the booking summary.** Note each extra and its price.
+2. **Ask the site in writing** to remove it or refund it before travel. Keep the reply.
+3. **Check the insurance cancellation terms.** Look for the last date and any charge.
+4. **Keep screenshots** of the booking, the ticked boxes if you can still see them, and the payment.
+5. **Call the National Consumer Helpline on [1915](tel:1915)** if the company does not put it right. You can also [register a complaint online](https://consumerhelpline.gov.in/public/).
+
+</Steps>
+
+<OneRule
+  rule="Before you pay, ask who ticked that box."
+  subtitle="If it was not you, decide again."
+  message="Before you pay, ask who ticked that box. Read the booking summary and remove any extra you did not choose."
+/>

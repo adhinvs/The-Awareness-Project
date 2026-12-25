@@ -2,172 +2,149 @@
 sidebar_position: 0
 title: "Deceptive Communication"
 sidebar_label: "Section Overview"
-description: "How messages and content lie to you - across email, SMS, calls, websites, QR codes, deepfakes, and fake credentials - and one process that works against all of them."
+seo_title: "How to Tell If a Message, Call or Website Is Fake"
+description: "How messages, calls, websites, QR codes, deepfakes and fake credentials borrow your trust, and how to check in your own way before you act."
 tags: [phishing, smishing, vishing, deepfakes, misinformation, fake-websites, quishing, impersonation, deceptive-communication, media-literacy, verification, social-engineering]
+hide_title: true
 ---
 
 import DocCardList from '@theme/DocCardList';
 
-# Deceptive Communication
+<ModuleHero
+  title="Deceptive"
+  highlight="Communication"
+  image="/img/deceptive-communication/section/section-banner.webp"
+  focus="50% 40%"
+  action="Play the guide"
+  href="#a-quick-guide-to-this-section"
+>
 
-How messages and content lie to you - across email, SMS, calls, websites, QR codes, deepfakes, and fake credentials - and one process that works against all of them.
+A name, a website or a face can look familiar and still belong to someone else.
+
+</ModuleHero>
+
+<HelpBox title="Sent money, or shared a password or code?" actions={[["Call 1930","tel:1930"]]}>
+
+If money has gone to a scam, call 1930 and your bank straight away. Then follow the [steps below](#if-it-has-already-happened).
+
+</HelpBox>
 
 ## Myth Busters
 
-**A convincing message must come from its named sender.**
+<Myths>
+<Myth claim="It shows their name, so they sent it.">
 
-Display names, branding, and voice can be imitated.
+A sender name can be copied, and a real account can be taken over. Check another way.
 
-**A link is safe because it matches the message's story.**
+</Myth>
+<Myth claim="A padlock means the website is safe.">
 
-Open the service through an address or app you already trust.
+The padlock is about the connection. It does not show that the seller is honest.
+
+</Myth>
+<Myth claim="I saw the face and heard the voice, so it was them.">
+
+Faces and voices can be faked. Call the person back on a number you already have.
+
+</Myth>
+<Myth claim="So many people forwarded it that it must be true.">
+
+Forwarding is not checking. Look for where the message started.
+
+</Myth>
+</Myths>
 
 ## The Story
 
-Rajan managed accounts for a mid-sized company in Pune.
+Mohan carried letters for thirty-two years. He often told his granddaughter that the name on the back of an envelope proves very little. Anyone can write any name there.
 
-One Tuesday morning, an email arrived from his CEO. The display name, the signature, the tone - all correct. The subject line read: "Urgent wire - needs to go today." The message explained that a new supplier deal was closing and required a same-day transfer. It asked him not to discuss it with others until the deal was confirmed.
+One afternoon a message reached his phone. “Your pension record is incomplete,” it said. It carried the pension office’s name and a link. The page had a neat crest. On it, a video of a friendly officer asked him to pay a small fee today.
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/deceptive-communication/section/deceptive-communication-hero.webp"
-    alt="A calm illustration of a person at a desk looking at a message on their screen, with faint overlapping layers suggesting the message is not what it appears."
-  />
-</figure>
+Mohan’s thumb hovered over the button. He worried about next month’s pension. Then he thought of the envelopes.
 
-Rajan had processed transfers on request before. He had worked with this CEO for four years. He recognised the writing style. He did not notice that the email address was `ceo@rajan-company.co` instead of `ceo@rajancompany.co` - one hyphen that changed everything.
+A sender writes their own name. A web page can copy a crest. Even the officer’s face might not be real.
 
-**He transferred ₹27 lakh.**
+He closed the page and walked to the pension office he had visited for years. At the counter, they told him there was no fee and nothing missing.
 
-He found out two hours later when he mentioned it to a colleague. The real CEO had sent no such email. The account was spoofed. The money was gone.
+“Same old envelope,” he told his granddaughter. “It only looks smarter.”
 
-The email looked exactly right because it was designed to. The only flaw was in a part most people never look at.
+<Figures items={[
+  {value: '3', label: 'Things that looked official: a name, a page and a face'},
+  {value: '1', label: 'Visit to a counter Mohan already knew'},
+]} />
+
+## A Quick Guide to This Section
+
+Listen to the guide, or go straight to the four groups below it. All six topics are there.
+
+<Experience src="deceptive-communication/section/guide.html" title="A Quick Guide to This Section" />
 
 ## Statistical Evidence
 
-**What Is Actually Happening: The Formats Are Different. The Method Is the Same.**  
+<People title="About 1 in 5 complaints to the FBI were about phishing or faked senders" filled={1} total={5}>
 
-Deceptive communication arrives in six formats: email, SMS, voice calls, websites, QR codes, and media content. Each looks different. Each exploits the same thing.
+The United States agency received 10,08,597 internet crime complaints in 2025. Of these, 1,91,561 were about phishing or spoofing, more than any other type. Phishing tries to get your details or money with a false message. Spoofing fakes a sender, number or address. Source: [FBI Internet Crime Report, 2025](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf)
 
-**We trust what is familiar.** A recognised name, a known logo, an expected format - each of these creates a moment of reduced scrutiny. Deceptive communication is designed to fit inside that moment before scepticism has time to engage.
+</People>
 
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>4.7 billion</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>phishing emails are sent every single day.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>That is more than half the world's population, daily. The volume alone means even a very low success rate produces millions of victims.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: SlashNext Annual Phishing Intelligence Report, 2026</span>
-</div>
+<Stats>
+<Stat value="58%">
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Business Email Fraud</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>$3.1 Billion Lost to CEO Fraud Annually</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Business email compromise - where attackers impersonate executives to authorise wire transfers - cost organisations <b>$3.1 billion in 2024</b>. The average loss per incident exceeded $137,000. Most victims noticed nothing wrong until the transfer had cleared.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: FBI Internet Crime Complaint Center (IC3) Annual Report, 2025</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Deepfakes in Fraud</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>A 40x Rise in Deepfake Fraud Since 2022</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Deepfake fraud incidents increased <b>40-fold between 2022 and 2025</b>. In one documented case, a finance employee in Hong Kong transferred $25 million after a video call with deepfake versions of the company's CFO and colleagues - none of whom were real.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Sumsub Identity Fraud Report, 2025</span>
-    </div>
-  </div>
-</div>
+People in a 2026 Indian survey who were concerned about fake news and misinformation online. The survey covered mainly English speakers who read news online, so it does not speak for all of India.
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>The Padlock Problem</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>87% of Phishing Sites Now Use HTTPS</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>The padlock icon means a connection is encrypted. It does not mean the site is legitimate. <b>87% of phishing websites now display a padlock.</b> Treating HTTPS as a safety signal is one of the most widespread and exploited misconceptions in digital security.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Anti-Phishing Working Group (APWG) Phishing Trends Report, Q3 2025</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #06B6D4', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#06B6D4', fontWeight: 'bold' }}>Misinformation Speed</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>False News Travels Six Times Faster Than True News</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>A landmark MIT study found that false information spreads <b>six times faster than accurate information</b> on social media. The mechanism is emotional: false stories are more novel and more outrage-inducing, which drives shares. Accuracy rarely competes with emotional resonance for reach.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Vosoughi, Roy & Aral, Science (MIT), 2018</span>
-    </div>
-  </div>
-</div>
+Source: [Reuters Institute, July 2026](https://reutersinstitute.politics.ox.ac.uk/news/alarm-bells-are-ringing-my-brain-our-digital-news-report-india-launch-panel-low-trust-and)
 
-## Experience It
+</Stat>
+</Stats>
 
-The tool below works as a practice exercise - and as a real-time reference you can return to the next time something feels off.
+### How the Deception Is Built
 
-Select the format you received. The kit walks you through 4 verification steps built specifically for that communication type. At the end, it generates a checklist you can save and use.
+**Something you already trust is borrowed, and then you are asked to act.** Not every false story is meant to trick. Many people pass one on to help.
 
-<iframe
-  id="verif-kit-iframe"
-  src="/simulations/deceptive-communication/section/verification-kit.html"
-  width="100%"
-  style={{ height: '700px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="60-Second Verification Kit"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('verif-kit-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._verifKitHandler);
-    window._verifKitHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Chain steps={[
+  ['A familiar sign', 'A name, a logo, a web address, a face or a title.'],
+  ['A reason that matters', 'Your money, your work, your family or your safety.'],
+  ['A push', 'Today, tonight, before it is too late.'],
+  ['Their way in', 'Their link, their QR code, their number or their call.'],
+  ['Your action', 'You pay, sign in, share a code or pass the message on.'],
+]} />
 
-*Select each format once. The scenarios and checklists are different for every type.*
+## Modules in This Section
 
-## What the Experience Shows
+Choose the one that is closest to what you are facing.
 
-**1. The display name and the actual address are different things.**  
-
-Rajan saw the right name. He did not check the actual sending address. In every email client, the display name is a free-text field that anyone can set to anything. **The only reliable part of an email's origin is the domain after the @ symbol.** One character changed in that domain is enough to send the message to a completely different server - and a completely different person.
-
-**2. The padlock does not mean safe. It means encrypted.**  
-
-HTTPS tells you that the connection between your browser and the server is encrypted. It says nothing about who operates the server. A criminal can acquire an SSL certificate for a fake site in minutes. **Checking HTTPS is not a verification step. Checking the exact domain name is.**
-
-**3. Every format has one weak point that is always the same.**  
-
-For email: the domain. For SMS: the sender ID or number. For calls: who initiated it and whether you can hang up to verify. For websites: the domain. For QR codes: who placed it there. For social media: account age and verification status. Each format has a different surface, but **the same underlying question: can I confirm the source through a channel I already trust, independently of the one I am looking at?**
-
-**4. Urgency is a mechanism, not a fact.**  
-
-"Your account will be suspended in 24 hours." "The offer expires in one hour." "Do not discuss this with anyone until it is done." These are not descriptions of real deadlines. They are instructions to prevent verification. **Any communication that creates pressure not to pause is a communication that cannot survive verification.** That is why the pressure is there.
-
-**5. Deepfakes have changed the threshold for trusting what you see and hear.**  
-
-A voice call from a family member's real number. A video call with a familiar face. These were once reliable signals. They are no longer sufficient on their own. **Verification now requires an independently confirmed contact** - a message sent to a number you saved, a call placed through a channel you initiated, a check through the official app. The content of a communication is no longer proof of its source.
+<DocCardList />
 
 ## Take Control: What Can You Do?
 
-**1. Look at the actual address, not just the name.**  
+### How to Check Before You Act
 
-For every email that asks you to take an action, hover over or tap the sender name to reveal the actual email address. Check the domain - the part after the @ symbol - against what you know the real domain to be. Do this once for every unusual email until it becomes automatic. **It takes four seconds and it breaks the most common format of CEO fraud, bank phishing, and credential harvesting.**
+**Treat the name as a claim.** A logo, a title, a face or a familiar number still needs checking when money, details or a warning are involved.
 
-**2. Make verification a separate step from response.**  
+**Go your own way.** Type the address yourself, open the app you already use, or call a number you saved before.
 
-When a message or call requests action - any action involving money, credentials, or personal information - treat verification and response as two separate events. Respond only after you have confirmed the source through a channel you initiated independently. This does not need to take long. A 90-second check is enough to break most deceptive communications.
+**Read before you pay.** Check the web address, or the name on the payment screen. Ask the seller if it is not the one you expect.
 
-**3. Teach one person in your household the padlock fact.**  
+**Ask where a story started.** Check it with an official source or a trusted news report before you forward it.
 
-The HTTPS padlock misconception is one of the most widely shared and most consequential false beliefs in everyday digital safety. **Most people believe the padlock means a site is safe.** Find one person in your household or immediate network and explain the distinction this week. That conversation has a measurable effect on the people around you.
+### If It Has Already Happened
 
-### Modules in This Section
+**If money has gone, do not wait. [Call 1930](tel:1930) now.**
 
-<DocCardList />
+<Steps panel>
+
+1. **Stop the contact.** Do not pay, sign in or send anything more, even if they threaten you.
+2. **Call your bank** if money or bank details were given. Ask them to stop the payment or block the card or account.
+3. **Secure your accounts.** Change any password you typed, using the real app or website. Sign out other devices and turn on two-step verification.
+4. **Save the proof.** Keep messages, numbers, web addresses, screenshots and payment records.
+5. **Report it** at [cybercrime.gov.in](https://cybercrime.gov.in) or to the police. Report the fake account or page to the app too. If you are in danger, call 112.
+6. **Warn others.** Tell the person or office that was copied. If you forwarded something false, send a short correction.
+7. **Talk to someone you trust.** If someone threatens you with a picture, real or fake, it is not your fault. Do not pay. Keep the proof and report it.
+
+</Steps>
+
+<OneRule
+  rule="A name or a face is not proof. Check your own way."
+  subtitle="A real message can wait while you check."
+  message="Anyone can put a familiar name or face on a message. Before you pay, sign in or forward, check in a way that you choose yourself."
+/>

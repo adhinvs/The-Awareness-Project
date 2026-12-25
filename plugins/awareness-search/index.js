@@ -31,11 +31,30 @@ function entry(file, docsDir) {
   const route = relative.endsWith('/index') ? relative.slice(0, -6) : relative;
   return {
     title: value('title') || body.match(/^#\s+(.+)$/m)?.[1] || route,
+    seoTitle: value('seo_title'),
+    section: relative.includes('/') ? relative.split('/')[0] : '',
+    isSection: relative.endsWith('/index'),
     description: value('description'),
     tags,
     body: clean(body),
     url: `/docs/${route}`,
   };
+}
+
+// A plain list of every guide, for AI tools that look for one: https://llmstxt.org
+function llmsTxt(guides, {url, title}) {
+  const line = guide => `- [${guide.seoTitle || guide.title}](${url}${guide.url}): ${guide.description}`;
+  const sections = guides.filter(guide => guide.isSection).sort((a, b) => a.title.localeCompare(b.title));
+  return [
+    `# ${title}`,
+    '> Free, India-focused guides to online scams, privacy, manipulation and digital safety, published by The Blue Signal. No login is needed.',
+    'In India, report online financial fraud by calling 1930 or at https://cybercrime.gov.in. In an emergency, call 112.',
+    ...sections.map(section => [
+      `## ${section.title}\n`,
+      line(section),
+      ...guides.filter(guide => guide.section === section.section && !guide.isSection).map(line),
+    ].join('\n')),
+  ].join('\n\n') + '\n';
 }
 
 export default function awarenessSearch(context) {
@@ -50,6 +69,9 @@ export default function awarenessSearch(context) {
     },
     async contentLoaded({content, actions}) {
       await actions.createData('search-index.json', JSON.stringify(content));
+    },
+    async postBuild({content, outDir, siteConfig}) {
+      fs.writeFileSync(path.join(outDir, 'llms.txt'), llmsTxt(content, siteConfig));
     },
   };
 }

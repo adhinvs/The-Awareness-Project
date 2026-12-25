@@ -2,159 +2,155 @@
 sidebar_position: 3
 title: "Quishing & Physical-Digital Attack Convergence"
 sidebar_label: "Quishing & Physical-Digital Attack Convergence"
-description: "How attackers embed malicious links in QR codes placed in physical spaces - parking meters, restaurant tables, and transit stops - and how to scan safely."
-tags: [quishing, qr-codes, deceptive-communication, physical-digital, verification, payment-fraud]
+seo_title: "QR Code Scams (Quishing): How to Scan Safely"
+description: "A second code stuck over a seller's own can send your payment to a stranger. How to check before you pay, and what to do if it has happened."
+tags: [quishing, qr-codes, qr-code-scams, upi-fraud, deceptive-communication, verification, payment-fraud, india-cyber-fraud]
+hide_title: true
 ---
 
+<ModuleHero
+  title="Quishing &"
+  highlight="Physical-Digital Attack Convergence"
+  image="/img/deceptive-communication/quishing-physical-digital-attack-convergence/quishing-face.webp"
+  focus="35% 45%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-# Quishing & Physical-Digital Attack Convergence
+A QR code can look as if it belongs where you find it, and still lead to a stranger.
 
-We have spent years learning not to click suspicious email links. Attackers responded by moving the links into the physical world.
+</ModuleHero>
+
+<EmergencyHelp />
 
 ## Myth Busters
 
-**A QR code on a physical sign must belong to the venue.**
+<Myths>
+<Myth claim="The code is on the seller’s counter, so it must be the seller’s.">
 
-A code can be replaced or covered; check the destination before paying or signing in.
+Someone can stick another code over it. Read the name your payment app shows before you pay.
 
-**Scanning a code is safer than typing a web address.**
+</Myth>
+<Myth claim="My screen says paid, so the seller has the money.">
 
-The code simply opens a destination you should verify like any other link.
+It shows that money left your account. Check who it went to, and whether the seller received it.
+
+</Myth>
+<Myth claim="I would feel a sticker if there was one.">
+
+A sticker can be flat and neat, and a whole sign can be swapped. Touch alone will not catch every one.
+
+</Myth>
+<Myth claim="I have to scan a code and enter my PIN to receive money.">
+
+No. Scanning and entering your UPI PIN is for paying, not for receiving, says [the body that runs UPI](https://www.npci.org.in/fraud-awareness).
+
+</Myth>
+</Myths>
 
 ## The Story
 
-Sarah was running late for a meeting. She found a spot, rushed to the parking meter, and saw a bright yellow sticker in the centre: **"Pay Faster. Scan to Park."**
+Lata sells fruit at an evening market. Her code stands beside the guavas, and most people pay with their phones.
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/deceptive-communication/quishing-physical-digital-attack-convergence/quishing-parking-meter.webp"
-    alt="A person scanning a QR code sticker on a parking meter, with a URL preview visible on their phone screen."
-    style={{ width: '100%', height: 'auto', borderRadius: '16px', border: '1px solid #E5E7EB' }}
-  />
-</figure>
+One evening was busy. Customers scanned, showed her the word “paid”, took their fruit and left. Her little payment speaker, which reads out each amount, said nothing.
 
-She scanned it. A page appeared that matched the city's parking portal exactly. She entered her card details, paid $4.00, and left.
+At first Lata blamed the network. She thought the messages would arrive later. The queue kept moving, so she kept packing.
 
-By evening, **$2,400 in unauthorized charges had appeared on her card.**
+When the crowd thinned, she checked her account. Not one of those payments was there.
 
-The sticker had been placed on the meter at 2am. The page was a clone. The QR code is invisible to the eye - there is no way to read its destination without scanning. And the physical context - a government meter, a familiar location - disabled every skeptical instinct she had.
+Then a customer stopped at the payment screen. “Who is Vikas?” he asked. Lata did not know any Vikas.
 
-## Statistical Evidence
+She picked up her code stand and looked closely. A second code had been stuck over her own. It was the same size, with the same white edge. All evening, her customers had been paying a stranger.
 
-**What Is Actually Happening**  
-
-A QR code is a visual URL. It goes wherever the creator pointed it. Physical placement gives it authority the URL does not earn.
-
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>Look before you scan</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>A printed QR code can feel safer than an email link, but it can lead to the same fake page.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>The physical object creates unearned trust. A parking meter, a restaurant table, a transit sign - each transfers credibility to whatever is attached to it.</p>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Quishing Rise</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>587% Increase in QR Code Phishing in 2024</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Quishing attacks rose <b>587% in H1 2024</b> compared to the same period in 2023. Parking meters, EV chargers, and restaurant menus are the most targeted physical locations.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: ReliaQuest Threat Intelligence Report, 2024</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Bypass Rate</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Physical QR Codes Avoid Email Filters</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>A QR code on a physical surface reaches your personal phone directly. <b>Workplace email filters never see it</b>, because it was never sent by email.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Urgency Factor</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Stress Makes Checking Harder</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>At a parking meter or transit stop your attention is split. Trying to avoid a penalty or a delay makes it easier to skip checking the URL.</p>
-      </div>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #06B6D4', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#06B6D4', fontWeight: 'bold' }}>Common Locations</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Parking, EV Chargers, Restaurants, Transit</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>The FBI has issued warnings specifically about <b>fake QR codes on parking meters and EV charging stations</b>. Restaurant menus and public notice boards are also active attack surfaces.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: FBI Public Service Announcement I-011823, 2023; updated 2024</span>
-    </div>
-  </div>
-</div>
-**Where Physical Trust Becomes a Vulnerability**  
-
-**Parking meters and EV chargers:** Attackers print stickers that overlay the legitimate QR code. The physical context - a government or corporate asset - makes the scan feel safe.
-
-**Restaurant tables and menus:** QR menus became common during the pandemic. Fake codes on restaurant tables redirect to credential-stealing "Free WiFi" portals or cloned ordering pages.
-
-**Public transit and posters:** Fake "Scan to win" stickers on bus stops and lampposts use curiosity as the trigger. They cast a wide net, relying on high foot traffic rather than contextual trust.
-
-**Delivery parcels:** QR codes printed on fake delivery notices are placed in letterboxes. Victims scan to "reschedule delivery" and enter personal details on a harvesting page.
-
-**The core mechanic is the same in every location:** the physical object lends authority to the QR code. The moment you scan, you have left the physical environment and entered a digital one with no visible signals of where you actually are.
+<Figures items={[
+  {value: 'Rs. 2,140', label: 'Paid by Lata’s customers that evening'},
+  {value: 'Rs. 0', label: 'That reached Lata'},
+]} />
 
 ## Experience It
 
-Six QR codes in real-world contexts. For each one, decide: safe to scan, scan with caution, or skip. The risk level and documented attack cases are revealed after each choice.
+Now you are the customer at Lata’s stall, with people waiting behind you. Choose what you would really do. It is only practice, no money moves, and you can stop at any time.
 
-<iframe
-  id="quishing-iframe"
-  src="/simulations/deceptive-communication/quishing-physical-digital-attack-convergence/quishing-simulator.html"
-  width="100%"
-  style={{ height: '700px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="Quishing Simulator"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('quishing-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._quishingHandler);
-    window._quishingHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="deceptive-communication/quishing-physical-digital-attack-convergence/the-covered-code.html" title="The Covered Code" />
 
-## What the Experience Shows
+<p className="bold-label">What the experience shows</p>
 
-**1. Physical context overrides digital skepticism.**
-A QR code on a parking meter feels different from a link in an email - even though both go to the same place. The physical object provides trust the URL has not earned.
+The stall and the seller were real. Only the code was not, and your eyes could easily miss that. The name on the payment screen was the clue you had before the money left. Asking the seller turned that clue into an answer.
 
-**2. The URL preview is the only check available.**
-Before the tap, your phone shows a URL preview. That is your one window to verify where you are going. A city parking domain should match exactly - not a variant, not a redirect.
+## Statistical Evidence
 
-**3. Urgency is always a component.**
-Every high-yield quishing location - parking, transit, delivery - carries time pressure. That pressure is not incidental. It is what makes the attack work.
+These reports from India show how little it takes: a printed code and a moment when nobody is looking.
+
+<Stats>
+<Stat value="12+">
+
+Shopkeepers in Khajuraho, Madhya Pradesh, whose codes were reported swapped in January 2025. One shop owner spotted it when a stranger’s name came up during a payment.
+
+Source: [Free Press Journal, January 2025](https://www.freepressjournal.in/bhopal/fraudsters-replace-qr-codes-of-dozens-shopkeepers-to-redirect-payment-in-their-bank-accounts-in-mps-khajuraho)
+
+</Stat>
+<Stat value="2 months">
+
+How long, Mumbai police said, a man had been pasting his own code over those at shops and stalls before his arrest in July 2025.
+
+Source: [Free Press Journal, July 2025](https://www.freepressjournal.in/mumbai/mumbai-crime-22-year-old-security-guard-arrested-for-qr-code-fraud-diverts-shopkeepers-payments-to-own-accounts)
+
+</Stat>
+</Stats>
+
+### How the Scam Is Built
+
+**The scam borrows the trust you already have in a place.** You trust the seller, so you trust the code beside them.
+
+<Chain steps={[
+  ['A place you trust', 'A stall, a shop counter or a sign where a code is expected.'],
+  ['A second code', 'A printed sticker or a new sign takes the place of the real one.'],
+  ['A busy moment', 'People are waiting, so scanning and paying feels like one step.'],
+  ['A screen that says paid', 'You believe the job is done, and the seller may believe you.'],
+  ['A late discovery', 'The seller finds out only when they check their account.'],
+]} />
 
 ## Take Control: What Can You Do?
 
-:::caution[Preview a QR link before opening it]
+### How to Check Before You Pay
 
-Check the destination shown by your camera or QR reader. Do not enter credentials or payment details if the domain is unfamiliar.
+**Read the name on the payment screen, every time.** Do this before you enter your PIN. Ask the seller, “What name should come up?” If it is different, or close but not quite right, do not pay.
 
-:::
+<RealOrScam
+  real="Safe to go on"
+  scam="Stop and check"
+  rows={[
+    ["The name is the one the seller expects","The name is strange to you or the seller"],
+    ["You are sending money","You are told to scan to receive money"],
+    ["The seller sees the money arrive","The seller got nothing"],
+    ["The code opens what you expected","It asks you to sign in or install an app"],
+  ]}
+/>
 
+**If you sell,** check your code stand when you open and through the day. Make a small test payment and read the name. Wait for your own speaker or account before you count a sale.
 
-**1. Run your fingernail over any QR code at a payment terminal.**
-If a sticker has been placed over an original code, the edge is detectable. This takes two seconds and catches most parking meter and EV charger attacks.
+**Codes in emails, posters and parcels** may open a web page. Read the address your camera shows before opening it. Do not enter a password, card number or PIN there. Go to the company’s own app or website instead. The US FBI has warned about [unwanted parcels with codes inside](https://www.ic3.gov/PSA/2025/PSA250731) that ask for personal details or load harmful software.
 
-**2. Read the URL preview before tapping.**
-When you scan with your phone's camera, a preview URL appears. Stop and read it. City parking, restaurant, or courier domains should exactly match what you expect. Any mismatch: close it.
+### If You Have Already Paid or Shared Details
 
-**3. Use the official app instead of the code.**
-For parking, transit payments, and deliveries: open the known official app directly. Use nothing from the physical surface. This eliminates the attack entirely.
+**If money has gone, do not wait.** Call your bank, then [call 1930](tel:1930).
+
+<Steps panel>
+
+1. **Have not paid yet?** Close the payment screen and tell the seller.
+2. **Paid the wrong person?** Tell your bank at once, using its app or the number on your card. Note the complaint number.
+3. **Report it.** Call 1930 or file a complaint at [cybercrime.gov.in](https://cybercrime.gov.in). Money already sent may not come back, but reporting fast gives a better chance.
+4. **Keep the proof.** Save the payment record with its transaction number, and photograph the code if it is safe to do so.
+5. **Tell the seller.** They can take the false code down, keep it for the police and check their other codes.
+6. **Typed a password or card number after scanning?** Change the password from the real app or website, and ask your bank to block the card.
+7. **Not solved?** If your bank does not settle your complaint, you can go to the [RBI Ombudsman](https://cms.rbi.org.in/).
+
+</Steps>
+
+A code that fooled you was made to look ordinary. There is no shame in that, and telling someone quickly helps the next person too.
+
+<OneRule
+  rule="Read the name before you pay."
+  subtitle="If it is not the seller’s, stop and ask."
+  message="Before you pay by QR code, read the name on your payment screen. If it is not the seller’s name, stop and ask."
+/>

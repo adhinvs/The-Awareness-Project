@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Kitchen Table</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .home { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #f7d9b0; display: flex; flex-direction: column; justify-content: flex-end; gap: 0; }
+  .home > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .person { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; margin: 4px auto 0; }
+  .person .bubble { position: relative; z-index: 1; width: 110px; height: 110px; }
+  .person .torso { display: block; width: 140px; height: 54px; margin-top: -10px; }
+  .person b { position: absolute; bottom: 4px; z-index: 2; padding: 1px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; }
+  .table { position: relative; z-index: 2; background: repeating-linear-gradient(90deg, #a9693b 0 70px, #b17040 70px 140px); border-top: 8px solid #7a4a28; padding: 10px 8px 12px; }
+  .bills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 760px; margin: 0 auto; }
+  .bill { position: relative; font: inherit; color: #111827; background: #fffdf6; border: 2px solid #fffdf6; border-radius: 8px; padding: 6px 6px 6px 8px; text-align: left; line-height: 1.3; min-height: 74px; box-shadow: 0 4px 8px rgba(50,25,5,.35); transform: rotate(var(--r)); transition: transform .4s, border-color .3s; }
+  .bill span { display: block; font-size: .8125rem; color: #374151; }
+  .bill b { display: block; font-size: 1.02rem; font-weight: 700; }
+  .bill em { display: block; font-style: normal; font-size: .8125rem; font-weight: 600; color: #1d4ed8; }
+  .bill:disabled { cursor: default; }
+  .bills.pick .bill:disabled:not(.done) { border-color: transparent; background: #e9e2d2; }
+  .bills.pick .bill { cursor: pointer; border-color: #2563eb; }
+  .bill.done { transform: none; border-color: #15803d; }
+  .bill i { position: absolute; top: -7px; right: -5px; width: 24px; height: 24px; border-radius: 50%; background: #15803d; color: #fff; font-style: normal; font-size: .82rem; font-weight: 700; display: grid; place-items: center; animation: pop .3s both; }
+  .bill.wait { animation: nudge .4s; }
+  @keyframes nudge { 25% { translate: -5px 0 } 75% { translate: 5px 0 } }
+  .total { max-width: 760px; margin: 8px auto 0; border-radius: 8px; background: #0b1433; color: #fff; text-align: center; padding: 6px 8px; font-size: .85rem; line-height: 1.4; animation: rise .4s both; }
+  .total:empty { display: none; }
+  .total b { display: block; font-size: 1rem; font-weight: 700; }
+  .app { position: absolute; inset: 0; z-index: 5; background: #0b1433; display: grid; place-items: center; padding: 10px; animation: fade .3s both; }
+  .shop { width: min(300px, 100%); border-radius: 18px; background: #fff; padding: 12px 14px 14px; text-align: center; color: #111827; animation: rise .4s both; }
+  .shop small { display: block; font-size: .8125rem; color: #4b5563; line-height: 1.4; }
+  .shop svg { width: 46px; height: 72px; margin: 2px auto; display: block; }
+  .shop strong { display: block; font-size: 1.15rem; line-height: 1.35; }
+  .shop .later { display: block; margin: 8px 0 6px; padding: 11px 10px; border-radius: 999px; background: #2563eb; color: #fff; font-weight: 600; font-size: .95rem; line-height: 1.35; }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; min-height: 1.3em; }
+  .said .caption { flex: none; min-height: 4.6em; margin-bottom: 6px; font-size: .94rem; overflow-wrap: break-word; }
+  .said .choices { min-height: 96px; align-content: end; }
+  .said .choices:has(> :nth-child(3)) button { min-height: 44px; padding-block: 4px; }
+  /* The total needs room, so Rehana sits a little smaller. */
+  @media (max-width: 619px) { .home:has(.total:not(:empty)) .person .bubble { width: 76px; height: 76px; } .home:has(.total:not(:empty)) .person .torso { width: 100px; height: 30px; } }
+  /* Choices here are not dangerous, so their dots are not red. */
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (min-width: 620px) { .bills { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .person .bubble { width: 132px; height: 132px; } .person .torso { width: 170px; height: 62px; } .said .choices { grid-template-columns: 1fr 1fr; min-height: 56px; } .said .choices:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr 1fr; } .said .choices:has(> :only-child) { grid-template-columns: 1fr; } .said .caption { min-height: 3em; font-size: 1.02rem; } .total b { display: inline; margin-right: 8px; } }
+  @media (min-width: 381px) and (max-width: 619px) { .person .bubble { width: 84px; height: 84px; } .person .torso { width: 112px; height: 36px; } }
+  @media (max-width: 380px) { .person .bubble { width: 80px; height: 80px; } .person .torso { width: 104px; height: 36px; } .said .caption { font-size: .9rem; } .said .choices button { font-size: .85rem; line-height: 1.3; min-height: 44px; padding-block: 5px; } .bill { min-height: 66px; padding-block: 3px; } .table { padding-block: 8px; } .total { font-size: .8125rem; margin-top: 6px; padding-block: 3px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const REHANA = {hair: 'long', colour: '#1d1720', skin: '#c98a62', shirt: '#6d4bb8', bg: '#cfe0ff', dots: '#b3ccfb'};
+const TORSO = '<svg class="torso" viewBox="0 0 138 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M10 70q4-66 59-66t59 66z" fill="#6d4bb8" stroke="#14203f" stroke-width="3"/><path d="M48 8q21 22 42 0" fill="none" stroke="#ffd65c" stroke-width="5"/></svg>';
+
+/* The kitchen at eight in the evening: dark window, lamp lit, clock at eight. 1000 by 340. */
+const KITCHEN = `<svg viewBox="0 0 1000 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  <rect width="1000" height="340" fill="#f7d9b0"/>
+  <path d="M0 0h1000v10H0z" fill="#e8bd88"/>
+  <g stroke="#e9c291" stroke-width="2">${Array.from({length: 20}, (_, i) => `<path d="M${i * 52} 150v190" fill="none"/>`).join('')}<path d="M0 150h1000M0 202h1000" fill="none"/></g>
+  <g stroke="#7a4a28" stroke-width="4" stroke-linejoin="round">
+    <rect x="352" y="24" width="84" height="104" rx="6" fill="#182a5e"/><path d="M394 24v104M352 76h84" fill="none"/>
+    <rect x="230" y="40" width="80" height="92" rx="6" fill="#2f8f8a"/><path d="M270 40v92M258 80v14M282 80v14" fill="none"/>
+    <circle cx="608" cy="62" r="31" fill="#fff"/>
+    <path d="M680 112h130v10H680z" fill="#a9693b"/>
+    <rect x="694" y="80" width="26" height="32" rx="5" fill="#f2b84b"/><rect x="732" y="70" width="28" height="42" rx="5" fill="#d9573b"/><rect x="772" y="86" width="24" height="26" rx="5" fill="#7fb77e"/>
+  </g>
+  <circle cx="416" cy="48" r="11" fill="#fff2b8"/><circle cx="372" cy="100" r="2.5" fill="#fff"/><circle cx="410" cy="108" r="2" fill="#fff"/>
+  <path d="M608 62L590 72M608 62V40" stroke="#14203f" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M570 0v0" /></svg>`;
+
+const BILLS = [
+  ['phone', 'Phone', 'Rs. 3,000', '12 Jan', 4, -2],
+  ['shoes', 'Shoes', 'Rs. 600', '28 Dec', 1, 2.5],
+  ['jacket', 'Jacket', 'Rs. 1,200', '7 Jan', 3, 1.5],
+  ['heads', 'Headphones', 'Rs. 900', '3 Jan', 2, -2.5],
+];
+const SCENE = `<div class="home">${KITCHEN}<div class="person">${FACE(REHANA, 'unsure', 'wave', '')}${TORSO}<b>Rehana</b></div>
+  <div class="table"><div class="bills" id="bills">${BILLS.map(b => `<button class="bill" id="b-${b[0]}" style="--r:${b[5]}deg" data-n="${b[4]}" disabled><span>${b[1]}</span><b>${b[2]}</b><em>Due ${b[3]}</em></button>`).join('')}</div>
+  <div class="total" id="total"></div></div></div>
+  <div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+const APP = `<div class="app" id="app"><div class="shop"><small>Rehana’s phone, 12 December</small>
+  <svg viewBox="0 0 46 72" aria-hidden="true"><rect x="2" y="2" width="42" height="68" rx="8" fill="#22304f"/><rect x="6" y="10" width="34" height="50" rx="3" fill="#bfe3f7"/></svg>
+  <strong>Phone, Rs. 12,000</strong><span class="later">Pay later: only Rs. 3,000 today</span><small>Then 3 payments of Rs. 3,000</small></div></div>`;
+
+/* The reveal: coming pay envelopes, each with a corner torn off. */
+const INK = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const W = (x, y, t, size = 30, fill = '#111827') => TEXT(x, y, size, t, fill, MID + ' ' + BOLD);
+const ENVELOPE = (x, month, sum) => `<g ${INK}><path d="M${x} 400h150l10 26 22-6 8 30 26-2 9 24h15v122H${x}z" fill="#f4d79a"/><path d="M${x} 400l98 56q17 9 34 0l24-14" fill="none"/><path d="M${x + 188} 378l46 8-8 42-22-12-22-2z" fill="#f4d79a" transform="rotate(8 ${x + 210} 400)"/></g>`
+  + W(x + 120, 508, month, 30) + W(x + 120, 550, sum, 34, '#991b1b');
+const PICTURE = BOX(0, 0, 800, 600, '#16285c', 0) + BOX(0, 585, 800, 15, '#7a4a28', 0)
+  /* the app screen */
+  + `<g ${INK}><rect x="30" y="22" width="230" height="236" rx="30" fill="#22304f"/><rect x="44" y="40" width="202" height="200" rx="14" fill="#fff"/></g>`
+  + W(145, 92, 'Pay later', 30) + BOX(58, 112, 174, 112, '#2563eb', 20) + W(145, 147, 'only', 28, '#fff') + W(145, 183, 'Rs. 3,000', 32, '#fff') + W(145, 213, 'today', 28, '#fff')
+  /* the dates */
+  + BOX(310, 22, 466, 146, '#fff', 18) + W(505, 68, 'Due every month', 30)
+  + [3, 7, 12, 28].map((d, i) => `<circle cx="${366 + i * 92}" cy="122" r="33" fill="#dbe6fd" stroke="#2563eb" stroke-width="4"/>` + W(366 + i * 92, 133, d, 30)).join('')
+  /* the late fee */
+  + BOX(310, 190, 390, 68, '#ffe3dc', 14, 'stroke="#b42318" stroke-width="4"') + W(505, 234, 'Late fee Rs. 250', 32, '#991b1b')
+  /* the total */
+  + BOX(60, 286, 680, 70, '#ffd65c', 16) + W(372, 332, 'Four buys: Rs. 22,800', 36)
+  + ENVELOPE(22, 'Jan pay', '5,700 gone') + ENVELOPE(278, 'Feb pay', '5,700 gone') + ENVELOPE(534, 'Mar pay', '5,100 gone');
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/financial-gamification-bnpl-shadow-debt/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as you go.',
+  hello: {title: 'Your flatmate has gone quiet.', text: ['It is Saturday, 26 December. Rehana sits at the kitchen table with four “pay later” bills.', 'You choose what to say and what to do. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const note = text => { x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+    const rehana = async (mood, text) => { x.mood(mood); x.$('name').textContent = 'Rehana'; await x.speak(text); };
+    const next = label => x.choose([[label, 1]]);
+
+    x.scene(SCENE);
+    x.screen.querySelector('.home').insertAdjacentHTML('beforeend', APP);
+    note('Each of the four began with a screen like this one.');
+    x.blip();
+    x.trick('A small first number', 'The big button shows today’s part. The full price is Rs. 12,000.');
+    await next('Go to the kitchen');
+    x.$('app').remove();
+
+    await rehana('unsure', 'Four reminders. Each one looked so small when I bought it.');
+    let c = await x.choose([['Shall we look at them together?', 'gentle'], ['How could you spend so much?', 'scold']]);
+    if (c === 'scold') {
+      x.trick('Shame hides the bills', 'When someone feels judged, it is harder to show the numbers.');
+      x.$('bills').style.visibility = 'hidden';
+      await rehana('sad', 'I know. Forget it. I will manage.');
+      note('She sweeps the bills into her lap. You can try again.');
+      await next('Sorry. Shall we look together?');
+      x.$('bills').style.visibility = '';
+    }
+    log.talk = c === 'scold' ? 'You scolded first, then said sorry and offered to look together.' : 'You asked gently.';
+
+    await rehana('unsure', 'All right. Which one comes first?');
+    note('Tap the bill that is due soonest, then the next one.');
+    x.trick('Dates on top of each other', 'Four plans mean four dates to remember every month.');
+    const bills = x.$('bills');
+    bills.classList.add('pick');
+    const all = [...bills.children];
+    all.forEach(b => b.disabled = false);
+    let n = 1;
+    await x.until(done => all.forEach(b => b.onclick = () => {
+      if (+b.dataset.n !== n) {
+        b.classList.remove('wait'); void b.offsetWidth; b.classList.add('wait');
+        note('Another bill on the table is due before this one.');
+        /* It waits, dimmed, until the next right tap. */
+        b.disabled = true; all.find(o => !o.disabled).focus({preventScroll: true});
+        return;
+      }
+      b.classList.add('done'); b.style.order = n; b.insertAdjacentHTML('beforeend', `<i aria-label="number ${n} in date order">${n}</i>`); x.blip();
+      b.disabled = true;
+      all.filter(o => !o.classList.contains('done')).forEach(o => { o.style.order = 9; o.disabled = false; });
+      const free = all.find(o => !o.disabled); if (free) free.focus({preventScroll: true});
+      if (n++ === 4) { bills.classList.remove('pick'); done(1); } else note('Good. Which is due next?');
+    }));
+    log.sort = 'You put the four bills in date order.';
+
+    await rehana('unsure', 'It is a list now. My salary comes on 1 January. What do I pay first?');
+    c = await x.choose([['Shoes: due on Monday', 'shoes'], ['Phone: the biggest', 'phone'], ['Read the late fee first', 'terms']]);
+    x.trick('A late fee in the terms', 'For the shoes, a missed date adds Rs. 250.');
+    if (c === 'shoes') {
+      log.first = 'You chose the shoes, which are due first.';
+      await rehana('kind', 'Yes. It is before my salary. And it says Rs. 250 extra if I am late.');
+    } else if (c === 'phone') {
+      log.first = 'You looked at the phone, then moved to the date that comes first.';
+      note('The phone is due on 12 January, after her salary. The shoes are due on Monday.');
+      await next('Then the shoes first');
+      await rehana('kind', 'Shoes first. The terms say Rs. 250 extra if I am late.');
+    } else {
+      log.first = 'You read the written terms, then chose by date.';
+      note('Shoes, written terms: if a payment is late, a fee of Rs. 250 is added.');
+      await next('Pay the shoes first');
+      await rehana('kind', 'Good that we read it. Shoes first, on Monday.');
+    }
+
+    await next('Add up what is left');
+    x.$('total').innerHTML = '<b>Still to pay: Rs. 17,100</b>28\u00a0Dec\u00a0600, Jan\u00a05,700, Feb\u00a05,700, Mar\u00a05,100';
+    x.trick('One full total', 'Seeing it in one place lets her plan each month.');
+    await rehana('kind', 'That is a lot. But now I can see all of it.');
+    note('If a date looks too hard to meet, she can speak to the lender before it arrives.');
+    await next('See what was hidden');
+    return 'done';
+  },
+  reveal(how) {
+    const skip = how === 'skip';
+    return {
+      head: skip ? 'Four small buys, <em>one big total.</em>' : 'The pile is <em>now a list.</em>',
+      lead: 'Each screen showed one small payment. Together, the plans had already taken a piece of three coming salaries.',
+      picture: PICTURE, from: '18% 25%', zoom: 2.2,
+      spots: [
+        [262, 34, 'The small first payment', '“Only Rs. 3,000 today” was one quarter of a Rs. 12,000 phone.'],
+        [750, 46, 'The overlapping dates', 'Four plans fall due on the 3rd, 7th, 12th and 28th of the month.'],
+        [748, 224, 'The late fee', 'The terms for the shoes add Rs. 250 if a payment is late.'],
+        [700, 321, 'The one full total', 'Four things cost Rs. 22,800. Rs. 5,700 was paid at checkout and Rs. 17,100 was still to pay on 26 December.'],
+      ],
+      close: ['Put every bill on one page', 'Date, amount, late fee. If a date may be too hard, speak to the lender before it.'],
+      beats: [
+        ['The checkout', 'A small figure for today was the biggest thing on the screen.', 'none'],
+        ['How to begin', 'A gentle question makes it easier to show the bills.', 'talk'],
+        ['By date', 'Sorting shows which payment comes first.', 'sort'],
+        ['What to pay first', 'Look at due dates, late fees and written terms. Salary dates matter too.', 'first'],
+      ],
+      stop: 9,
+      act: {title: 'One thing to do today', text: 'List your own “pay later” payments by date and add them up. If you are helping someone, start with a gentle question.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

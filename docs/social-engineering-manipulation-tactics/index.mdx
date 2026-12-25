@@ -1,187 +1,165 @@
 ---
 title: "Social Engineering & Manipulation Tactics"
 sidebar_label: "Section 2: Social Engineering"
-description: "How bad actors exploit human psychology, trust, urgency, and fear to bypass technical security controls."
+seo_title: "What Is Social Engineering? Tactics Scammers Use"
+description: "Social engineering means working on a person to get money, access or private details. Ten common tactics, how to spot them and how to check."
 tags:  [social-engineering, psychological-manipulation, cybersecurity, phishing, trust-exploitation, human-firewall]
+hide_title: true
 ---
 
 import DocCardList from '@theme/DocCardList';
 
-# Social Engineering & Manipulation Tactics
+<ModuleHero
+  title="Social Engineering &"
+  highlight="Manipulation Tactics"
+  image="/img/social-engineering-manipulation-tactics/section/section-banner.webp"
+  focus="50% 40%"
+  action="Play the guide"
+  href="#a-quick-guide-to-this-section"
+>
 
-Social engineering targets people rather than machines. It turns ordinary instincts, such as helping, trusting, and obeying, into access or money. The modules in this section take these instincts one at a time so you can spot each one in use.
+Someone asks, warmly or loudly, and a careful person opens the door.
+
+</ModuleHero>
+
+<HelpBox title="Sent money, or is someone pressing you now?" actions={[["Call 1930","tel:1930"],["Call 112","tel:112"]]}>
+
+If money has gone to a scam, call 1930 straight away. If you are in danger, call 112.
+
+</HelpBox>
 
 ## Myth Busters
 
-**Social engineering is only a technical attack.**  
-It often succeeds through trust, fear, curiosity, urgency, or helpfulness before any software is involved.
+<Myths>
+<Myth claim="Only careless people get manipulated.">
 
-**Only careless people get manipulated.**  
-These tactics exploit normal human shortcuts that affect experienced professionals too.
+These tactics use ordinary good habits, such as helping and obeying. A careful person on a busy day can be caught.
 
-**A professional-looking profile proves identity.**  
-Photos, titles, logos, and mutual connections can all be fabricated.
+</Myth>
+<Myth claim="Social engineering is a computer problem.">
 
-**Security training makes people immune.**  
-A short pause and independent verification are still needed when emotions run high.
+It can happen at a front desk, on a footpath, on a train or on the phone. No computer is needed.
+
+</Myth>
+<Myth claim="Someone so kind must mean well.">
+
+Kindness is often real. It can also come before a request. Judge the request on its own.
+
+</Myth>
+<Myth claim="Stopping to check is rude.">
+
+You can check politely. A genuine visitor or caller can wait a few minutes.
+
+</Myth>
+</Myths>
 
 ## The Story
 
-**The Hook: A Perfect Match on LinkedIn**  
+Geeta works at the front desk of a small clinic. Behind her is the records room, where the patients’ files are kept.
 
-Rohan was looking for a design job when “Priya Nair,” a polished recruiter with mutual connections, offered him a lucrative interview. She praised his work, shared premium reports, and spent a week building rapport.
+One busy morning a neat man arrived with a card on a cord. “I am the senior auditor,” he said. Geeta stood up.
 
+He put a box of sweets on her desk. “For the staff. I know how hard you all work.” She thanked him. After that, it felt rude to ask questions.
 
+Then he looked at his watch. “My report closes at noon. If I do not see the files now, your clinic will be marked down.”
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/social-engineering-manipulation-tactics/section-hero.webp"
-    alt="A professional network diagram showing how social engineering exploits trust, authority, and urgency to bypass technical defenses."
-  />
-</figure>
+Geeta had the key in her hand. He had been so polite, and the queue was watching.
 
-Before the interview, Priya sent him to a “secure prototype portal.” The page looked legitimate, but it was a credential trap. When the login failed, “Dev,” an authoritative IT specialist, appeared in chat and claimed Rohan’s account had been flagged. He demanded the OTP immediately to prevent suspension.
+“Please sit for two minutes,” she said. She rang the clinic’s doctor on the number saved in her own phone. The doctor was not expecting anyone.
 
-Under pressure, Rohan shared it. His account was hijacked within minutes, and the scammers used his name to target his professional network. He warned colleagues, contacted LinkedIn, and began recovery. The damage was real, but speaking up stopped the attack from spreading further.
+The man said he would come back another day, and left in a hurry.
+
+<Figures items={[
+  {value: '3', label: 'Pulls in one visit: a title, a gift and a deadline'},
+  {value: '1', label: 'Call, on a number Geeta already had'},
+]} />
+
+## A Quick Guide to This Section
+
+Listen to the guide, or go straight to the four groups below it. All ten topics are there.
+
+<Experience src="social-engineering-manipulation-tactics/section/guide.html" title="A Quick Guide to This Section" />
 
 ## Statistical Evidence
 
-These core facts and statistics explore the main vectors targeted across the social engineering modules.
+<Share
+  title="A person played a part in about 6 in 10 data breaches"
+  parts={[
+    {label: 'A person played a part', value: 62},
+    {label: 'Other breaches', value: 38},
+  ]}
+>
 
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>90%+</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>of all successful digital breaches begin with human manipulation.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>Modern security is no longer just a technical barrier. It is a psychological boundary.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Verizon Data Breach Investigations Report (DBIR), 2025</span>
-</div>
+Verizon studied more than 22,000 data breaches at organisations in 145 countries. “A person played a part” covers being tricked and also honest mistakes.
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Authority & Urgency</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>The Pressure Trap</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Scammers pretend to be IT support or your boss to make a fake emergency.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: CISA Threat Intelligence Report, 2025</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Greed & Romance</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>The Long Game</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>In modern relationship and investment scams, bad actors spend over 30 days chatting daily and building friendship before ever asking you to click a link or send money.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Global Anti-Scam Alliance, 2025</span>
-    </div>
-  </div>
-</div>
+Source: [Verizon, 2026 Data Breach Investigations Report, executive summary](https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf)
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #3B82F6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#3B82F6', fontWeight: 'bold' }}>Favors & Commitment</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Small Favors</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Attackers start with small requests like accepting a connection or reading a PDF.</p>
-      </div>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #10B981', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#10B981', fontWeight: 'bold' }}>Guilt & Shame</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>The Shame Silence</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Many people who get tricked never tell anyone, out of embarrassment. Silence protects the scammer.</p>
-      </div>
-    </div>
-  </div>
-</div>
+</Share>
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Familiarity & Social Proof</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Mutual Friends</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>A few mutual friends can make a stranger's connection request feel safe. Scammers add your friends first for exactly this reason.</p>
-      </div>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #06B6D4', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#06B6D4', fontWeight: 'bold' }}>Curiosity & Panic</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>The Curiosity Trap</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Mystery messages like "is this you in this video?" spark an intense urge to click.</p>
-      </div>
-    </div>
-  </div>
-</div>
-## Experience It
+<Stats>
+<Stat value="40% higher">
 
-This is a working model of how social engineering tactics are constructed to exploit specific human vulnerabilities.
+In practice tests run by organisations, people clicked fake messages sent to phones, by text or voice, more often than fake emails. The middle click rate was 40% higher.
 
-You are looking at this from the attacker's perspective.
+Source: [The same Verizon report](https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf)
 
-Browse the Tactics Matrix below to explore the description, exact real-world dialogues, and defense checklists for each psychological tactic.
+</Stat>
+<Stat value="1 in 3">
 
-<iframe
-  id="social-engineering-iframe"
-  src="/simulations/social-engineering-manipulation-tactics/section/social-engineering-simulator.html"
-  width="100%"
-  style={{ height: '600px', border: 'none', borderRadius: '10px', display: 'block', marginTop: '16px' }}
-  title="Social Engineering Simulator"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('social-engineering-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._iframeHandler);
-    window._iframeHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+Nearly one in three fraud reports to the United States Federal Trade Commission in 2025 were about someone pretending to be a person or body that others trust.
 
-*The simulation explores how cognitive biases stack. Understanding the exploit mechanics is your first defense.*
+Source: [Federal Trade Commission, June 2026](https://www.ftc.gov/news-events/news/press-releases/2026/06/ftc-data-show-people-reported-losing-3-point-5-billion-imposter-scams-2025)
 
-## What the Experience Shows
+</Stat>
+</Stats>
 
-The simulation highlights that social engineering is not a technical hack, but a psychological exploit.
+### How the Manipulation Is Built
 
-Three core dynamics govern these cognitive manipulation tactics.
+**Social engineering means getting past a lock by working on the person who has the key.** It often uses a good habit, and turns it a little.
 
-**Cognitive shortcuts are human operating vulnerabilities.**  
+<Chain steps={[
+  ['You respect people in charge', 'A title is borrowed, and a deadline makes you act first.'],
+  ['You return a kindness', 'A favour or a sense of blame makes you feel you owe something.'],
+  ['You are curious, hopeful and trusting', 'A secret, a prize or a friendly crowd draws you closer.'],
+  ['You finish what you start and value your bonds', 'Money already spent, a huge task or a warm friendship keeps you there.'],
+]} />
 
-Our brains rely on shortcuts to make decisions quickly. Obeying authority, trusting a familiar face, returning a favour - these are positive social strengths in daily life. Attackers exploit them as systematic vulnerabilities to bypass logic.
+## Modules in This Section
 
-**Manipulation relies on a progressive escalation chain.**  
-
-Attackers rarely start with extreme demands. They use the "foot-in-the-door" technique, moving you through small, low-risk steps until you feel committed. Once you have invested time or effort, your brain pushes you to comply with high-risk demands just to finish what you started.
-
-**Emotional hijacking overrides technical training.**  
-
-When panic, excitement, or affection is triggered, the logical part of the brain is temporarily bypassed. In this state, even highly trained professionals will violate standard security protocols. The emotional response is the attack surface.
-## Take Control: What Can You Do?
-
-You do not need to rewrite your security guidelines today. Pick one action to integrate into your online routine.
-
-**Practice the "Separate Channel" verification rule.**  
-
-Whenever an urgent or high-stakes request is made, whether by your boss, a recruiter, or a family member, verify it through a different channel. If they contact you on LinkedIn, call their known phone number.
-
-**Beware the generosity trap.**  
-
-Be skeptical of unsolicited favors, premium files, or free resources sent by strangers. Attackers use these small gifts to build a psychological debt, making you feel a subconscious pressure to return the favor by cooperating with their next request.
-
-**Recognize the emotional surge.**  
-
-The moment you feel a sudden surge of urgency, panic, or extreme excitement (like a dream job opportunity), deliberately pause. This emotional reaction is the "amygdala hijack" at work. Step away from the screen for three minutes to let your logical mind re-engage before acting.
-
-### Modules in This Section
+Choose the one that is closest to what you are facing.
 
 <DocCardList />
+
+## Take Control: What Can You Do?
+
+### How to Check Before You Act
+
+**Notice the pull.** You may feel rushed, grateful, guilty, curious or afraid to stop. That is a good moment to wait.
+
+**Name the request.** Ask yourself what they want: money, a code, a signature, a key or a way in.
+
+**Check your own way.** Call a person or an office on a number you already have or find yourself. Do not rely on their card, link or number.
+
+**Tell someone.** A friend or a colleague can see what is hard to see from inside.
+
+### If It Has Already Happened
+
+**If money has gone, do not wait. [Call 1930](tel:1930) now.**
+
+<Steps panel>
+
+1. **Stop where you are.** Do not pay, sign or send anything more, even if they threaten you.
+2. **Call your bank** if money or bank details were given. Ask them to block the card or account as needed.
+3. **Take back access.** Change shared passwords and PINs. Get back keys and papers if it is safe to do so.
+4. **Tell your workplace at once** if it involves its files, rooms or computers.
+5. **Save the proof.** Keep messages, names, numbers, photos and payment details.
+6. **Report it** at [cybercrime.gov.in](https://cybercrime.gov.in) or to the police. If you are in danger, call 112.
+7. **Talk to someone you trust.** Being tricked is nothing to be ashamed of.
+
+</Steps>
+
+<OneRule
+  rule="Be polite, and check anyway."
+  subtitle="A real visitor or caller can wait a few minutes."
+  message="Someone may ask warmly or loudly. You can be polite and still check, on a number you find yourself."
+/>

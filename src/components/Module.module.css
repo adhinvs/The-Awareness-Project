@@ -77,8 +77,8 @@
 .growth figcaption p + p { margin-top: .5rem; font-size: .875rem; }
 
 /* People, for "1 in 7" */
-.people { display: flex; gap: .6rem; margin-bottom: 1.25rem; }
-.people svg { flex: 1; min-width: 0; max-width: 56px; fill: #b9c8ec; }
+.people { display: grid; gap: .6rem; margin-bottom: 1.25rem; }
+.people svg { display: block; width: 100%; fill: #b9c8ec; }
 [data-theme='dark'] .people svg { fill: #33446d; }
 .people svg.on, [data-theme='dark'] .people svg.on { fill: var(--blue); }
 

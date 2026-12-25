@@ -2,171 +2,143 @@
 sidebar_position: 1
 title: "Consent Manipulation & Privacy Tricks"
 sidebar_label: "Consent Manipulation & Privacy Tricks"
-description: "How cookie banners, pre-ticked boxes, and confusing opt-in language are designed to manufacture consent you never knowingly gave."
-tags: [dark-patterns, consent-manipulation, cookie-banners, gdpr, privacy, opt-in, confirm-shaming, data-collection]
+seo_title: "Cookie Banner Tricks: How Sites Get Your Consent"
+description: "One tap on Accept all, and adverts follow Rukmini around. See why one button is easier than the other, and how to say no or change your mind."
+tags: [dark-patterns, consent, cookie-banners, privacy, cookies, data-protection]
+hide_title: true
 ---
 
+<ModuleHero
+  title="Consent Manipulation &"
+  highlight="Privacy Tricks"
+  image="/img/dark-patterns-manipulative-design/consent-manipulation-privacy-tricks/consent-face.webp"
+  focus="50% 5%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-# Consent Manipulation & Privacy Tricks
+One button is big and bright. The other way takes a little finding.
 
-When a website asks for your consent, the question is not whether you agreed. The question is whether the design gave you a real choice.
+</ModuleHero>
 
 ## Myth Busters
 
-**Clicking the prominent button is the only way to continue.**
+<Myths>
+<Myth claim="I have to tap Accept all to read the page.">
 
-Look for settings or an equally valid decline option before accepting data use.
+Often there is another way, such as Reject all or Manage. It can be smaller or one screen further in.
 
-**A confusing consent banner proves I have no choice.**
+</Myth>
+<Myth claim="Cookies are only there to make the site work.">
 
-Review the categories and change permissions where the service allows it.
+Some are. Others can be used to measure visits or to shape the adverts you see.
+
+</Myth>
+<Myth claim="Once I accept, it cannot be undone.">
+
+You can clear cookies in your browser, and many sites let you change your choice later.
+
+</Myth>
+<Myth claim="Only careless people tap the big button.">
+
+The button is designed to be the easy one. Tapping it while you want to read is very ordinary.
+
+</Myth>
+</Myths>
 
 ## The Story
 
-Aisha opened a news website on her lunch break.
+Rukmini wanted to read one health article on a news site.
 
-A banner appeared. A large green button said "Accept All." Below it, in smaller grey text: "Manage Preferences."
+A banner covered the page. It had a large blue button that said “Accept all” and a small grey word, “Manage”. There was a long paragraph about cookies and partners.
 
-She pressed Accept. It took one click.
+She only wanted the article, so she tapped the blue button. The banner vanished, and she began to read.
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/dark-patterns-manipulative-design/consent-manipulation-privacy-tricks/consent-manipulation.webp"
-    alt="A cookie consent banner with a large Accept button and a barely visible Reject option buried in small text."
-  />
-</figure>
+A few days later, an advert about the same illness appeared in another app. Then another appeared on a shopping site. They kept coming.
 
-Two weeks later, she noticed her social media feed had ads for a specific medical condition she had searched for on that news site. She had not searched for it on social media. She had not mentioned it to anyone.
+She had read about it once. Now it seemed to be everywhere, in places where other people could see the screen too.
 
-The data had moved through advertising partners she consented to when she pressed Accept. The consent banner looked like a choice. It was a funnel.
-
-**The reject option existed. It required 4 more clicks through deliberately confusing menus. 75% of users do not complete it.**
-
-## Statistical Evidence
-
-**What Is Actually Happening**  
-
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>75%</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>of users click "Accept All" on cookie banners without reaching the reject option.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>Not because they want to share their data - because rejection was deliberately made harder.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: Norwegian Consumer Council, Deceived by Design, 2022</span>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Asymmetric Design</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>1 Click vs. 4+ Clicks</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Accept All typically requires <b>1 click.</b> Reject All requires navigating an average of <b>4 additional menus,</b> each labelled to obscure the goal. The asymmetry is the dark pattern.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: EU GDPR Enforcement Tracker, 2023</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Pre-Ticked Boxes</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>57% of Sites Still Use Them</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Pre-ticked consent boxes have been <b>illegal under GDPR since 2018.</b> A 2023 audit found they still appear on 57% of websites, with enforcement lagging far behind the violation rate.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Cookiebot CMP Compliance Report, 2023</span>
-    </div>
-  </div>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Confirm-Shaming</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Dark Patterns Can Double Sign-Ups</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>In one US experiment, people shown <b>mild dark patterns were more than twice as likely</b> to sign up for a dubious service. Guilt-laden decline buttons such as "No thanks, I don't want to save money" are one example of a dark pattern.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: <a href="https://academic.oup.com/jla/article/13/1/43/6180579">Luguri & Strahilevitz, Journal of Legal Analysis, 2021</a></span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #06B6D4', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#06B6D4', fontWeight: 'bold' }}>Fines</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>€150M Fine for Cookie Design</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>France's CNIL fined Google <b>€150 million and Facebook €60 million</b> in 2022 specifically for making cookie rejection harder than acceptance. The design itself was the violation.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: CNIL Enforcement Decision, January 2022</span>
-    </div>
-  </div>
-</div>
-**The Tricks, Named**  
-
-**Asymmetric button design**  
-Accept is large, coloured, and prominent. Reject is small, grey, or absent from the first screen. Both options exist - but they are not presented as equal choices.
-
-**Pre-ticked boxes**  
-Consent boxes arrive already checked. You must actively uncheck them to opt out. Under GDPR, valid consent requires an active opt-in - pre-ticked boxes do not qualify. Many sites continue using them.
-
-**Trick questions and double negatives**  
-"I do not want to receive marketing communications" is a checkbox that confuses. Checking it opts you out - but many users check it because "yes" feels like agreement. The confusion is the goal.
-
-**Consent walls**  
-Blocking content entirely until you accept cookies is not a free choice. Regulators have found that coerced consent is not valid consent - but enforcement remains inconsistent.
-
-**Buried unsubscribe flows**  
-Unsubscribing from emails or cancelling data permissions often requires navigating Settings, then Privacy, then Data, then Communications, then clicking a link that sends a confirmation email. The process is designed to outlast your patience.
+The banner had offered a choice. One side of it was simply much easier to take than the other.
 
 ## Experience It
 
-Find the "Reject All" option in a realistic cookie banner. Count your clicks.
+Here the banner becomes the entrance to a reading room. Choose how you get in. It is only practice, and you can stop at any time.
 
-<iframe
-  id="cookie-maze-iframe"
-  src="/simulations/dark-patterns-manipulative-design/consent-manipulation-privacy-tricks/cookie-maze.html"
-  width="100%"
-  style={{ height: '600px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="The Cookie Maze"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('cookie-maze-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._cookieMazeHandler);
-    window._cookieMazeHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="dark-patterns-manipulative-design/consent-manipulation-privacy-tricks/the-reading-room.html" title="The Reading Room" />
 
-## What the Experience Shows
+<p className="bold-label">What the experience shows</p>
 
-**1. The reject path was deliberately obscured.**
-Accept was one click. Rejection required finding "Manage Preferences," navigating 6 categories, and finding a buried "Save my preferences" option. This is not a UX oversight - it is optimisation for consent.
+Both doors reach the same article. The wide one is easier to see and quicker to use, and it lets more cookies in along the way. Looking for the other way takes a few more seconds.
 
-**2. The most valuable data category was listed last.**
-Advertising and targeting cookies - the data advertisers pay most for - were placed at the bottom of the list. Users who give up early leave this category enabled.
+## Statistical Evidence
 
-**3. "312 partners" was not a coincidence.**
-The IAB Transparency and Consent Framework allows sites to list hundreds of advertising partners. Opting out of each individually is practically impossible. The volume is itself a dark pattern.
+Researchers in the United States offered 1,963 adults a made-up identity protection plan that charged a monthly fee after a free period. Some saw a plain yes or no. Others saw designs that pushed them towards yes.
 
-**4. Legal does not mean ethical.**
-Many of these patterns exist in legal grey zones. GDPR violation and GDPR enforcement are different things. A pattern being widespread does not make it legitimate.
+<Growth
+  title="Share who signed up, by the design they saw"
+  bars={[
+    {label: 'Plain choice', value: 11.3, text: '11.3%'},
+    {label: 'Mild push', value: 25.8, text: '25.8%'},
+    {label: 'Strong push', value: 41.9, text: '41.9%'},
+  ]}
+>
+
+This tested a sign-up screen, not a cookie banner. Source: [Luguri and Strahilevitz, Journal of Legal Analysis, 2021](https://academic.oup.com/jla/article/13/1/43/6180579)
+
+</Growth>
+
+A mild push more than doubled sign-ups. The strong designs also left people annoyed, while the mild ones did not. A gentle tilt can work without being noticed.
+
+In India, the [Guidelines for Prevention and Regulation of Dark Patterns, 2023](https://ccpa.doca.gov.in/guidelines.php) apply to platforms that offer goods or services here. They describe “interface interference”, a design that highlights some information and obscures other information to steer you. They also cover “trick questions”, such as confusing wording or double negatives.
+
+India’s [Digital Personal Data Protection Act, 2023](https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf) says that where your data is used with your consent, you have the right to withdraw it, as easily as you gave it. This part of the law was still being phased in at the end of 2026. The [2025 Rules](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf) on consent notices start eighteen months after their publication in November 2025.
+
+### How the Design Works on You
+
+<Chain steps={[
+  ['You want one thing', 'An article, a recipe or a train time.'],
+  ['A banner is in the way', 'It asks for a decision before you can carry on.'],
+  ['One choice stands out', 'It is large and bright. The other is small or further in.'],
+  ['The quick tap', 'You choose the button that gets you back to reading.'],
+  ['It feels finished', 'The banner goes. What you allowed stays out of sight.'],
+]} />
 
 ## Take Control: What Can You Do?
 
-:::tip[Look for the non-essential choices]
+### How to Check a Consent Screen
 
-Consent screens may make acceptance prominent. Review optional tracking and sharing choices before continuing.
+**Look for the other way first.** Find “Reject all”, “Only necessary” or “Manage” before you touch the big button. In Manage, switch off what you do not want.
 
-:::
+<RealOrScam
+  real="A fair choice"
+  scam="A tilted choice"
+  rows={[
+    ["Yes and no look equally clear","Yes is big, no is faint"],
+    ["Saying no takes one tap","Saying no takes several screens"],
+    ["Optional boxes start empty","Optional boxes start ticked"],
+    ["Plain words","Double negatives"],
+  ]}
+/>
 
+**Set your browser once.** In its privacy settings you can block third-party cookies, the ones set by companies other than the site you are visiting. [Chrome explains how](https://support.google.com/chrome/answer/95647), and other browsers have similar settings.
 
-**1. Use a browser extension that auto-rejects cookies.**
-Extensions like uBlock Origin or I Don't Care About Cookies handle cookie consent automatically. You get the rejection without the 4-click maze, on every site.
+### If You Have Already Tapped Accept
 
-**2. Look for "Reject All" before accepting anything.**
-Before tapping Accept, scan the banner for an equivalent reject option. If it is absent from the first screen, check whether "Manage Preferences" contains one - it often does.
+You can still take back a good part of it.
 
-**3. Uncheck pre-ticked boxes before continuing.**
-When signing up for anything, scroll through every checkbox on the registration form. Pre-ticked boxes for marketing, data sharing, or third-party communications are common. They only stay ticked if you do not notice them.
+<Steps panel>
+
+1. **Change your choice on the site.** Look for “Cookie settings” or “Privacy choices”, often at the bottom of the page.
+2. **Clear the saved data.** In your browser, delete cookies and site data for that site. You may be signed out.
+3. **Block third-party cookies.** Turn this on in your browser’s privacy settings.
+4. **Check your adverts.** Where an app lets you hide an advert or a topic, use it, and look at its advert settings.
+5. **Ask the company.** Use its privacy contact to withdraw your consent. Keep a copy of what you sent.
+6. **Get help with a company.** If a shop or service will not put things right, contact the [National Consumer Helpline](https://consumerhelpline.gov.in/public/) on [1915](tel:1915).
+
+</Steps>
+
+<OneRule
+  rule="Before you tap Accept all, look for the other way."
+  subtitle="A few seconds can keep your reading to yourself."
+  message="Before you tap Accept all, look for Reject all or Manage. A few seconds can keep more of your reading to yourself."
+/>

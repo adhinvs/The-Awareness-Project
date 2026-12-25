@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Lift Money Call</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .desk { position: relative; flex: 1; min-height: 0; background: #e9b98a; overflow: hidden; }
+  .desk > svg.back { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* The laptop sits on the desk and grows with the room it has. */
+  .laptop { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; width: min(90%, 540px); height: calc(100% - 34px); max-height: 340px; display: flex; flex-direction: column; }
+  .lid-screen { position: relative; flex: 1; min-height: 0; border: 9px solid #1b2236; border-bottom-width: 12px; border-radius: 16px 16px 4px 4px; overflow: hidden; background: #35508f; box-shadow: 0 10px 26px rgba(30,15,5,.35); }
+  .keys { flex: none; height: 16px; margin: 0 -18px; border-radius: 2px 2px 14px 14px; background: linear-gradient(#cfd6e4, #8d97ad); box-shadow: 0 6px 10px rgba(30,15,5,.3); }
+  .keys::after { content: ''; display: block; width: 70px; height: 6px; margin: 0 auto; border-radius: 0 0 9px 9px; background: #7b859c; }
+  .view { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; color: #fff; text-align: center; }
+  .view > svg.office { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .view .bubble { position: relative; width: auto; height: min(72%, 190px); aspect-ratio: 1; flex: none; }
+  .view .name, .view .pill { position: relative; padding: 3px 12px; border-radius: 999px; background: rgba(11,20,51,.86); font-size: .84rem; font-weight: 600; line-height: 1.45; }
+  .view .account { position: relative; padding: 6px 12px; border-radius: 10px; background: #fff; color: #111827; font-size: .82rem; font-weight: 600; line-height: 1.4; animation: rise .35s both; }
+  .view.has-account .bubble { height: min(56%, 170px); }
+  .view.ringing, .view.ended { background: linear-gradient(160deg, #24408f, #0b1433); }
+  .view.ringing .bubble { animation: buzz 1.1s ease-in-out infinite; }
+  @keyframes buzz { 50% { transform: rotate(3deg) scale(1.04); } }
+  /* The call back happens on the phone, held up in front of the laptop. */
+  .handset { position: absolute; z-index: 2; left: 50%; bottom: 6px; translate: -50% 0; width: min(64%, 230px); height: calc(100% - 14px); max-height: 330px; border: 8px solid #10172a; border-radius: 28px; overflow: hidden; background: #cdeccf; box-shadow: 0 14px 30px rgba(20,10,0,.45); animation: rise .4s both; }
+  .handset .view { color: #fff; }
+  .handset .view .bubble { height: auto; width: min(78%, 160px); }
+  .said { width: 100%; }
+  .said .caption { min-height: 4.6em; margin-bottom: 8px; font-size: .95rem; line-height: 1.5; font-weight: 600; text-align: center; text-wrap: pretty; }
+  .said .choices { min-height: 154px; align-content: end; }
+  .said .choices button { text-align: center; }
+  @media (min-width: 620px) { .said .caption { min-height: 3.1em; } .said .choices { min-height: 46px; grid-auto-flow: column; grid-auto-columns: minmax(0, 260px); justify-content: center; } }
+  @media (max-width: 380px) { .said .caption { font-size: .9rem; } .view .name, .view .pill { font-size: .82rem; } }
+  .steam { animation: steam 2.6s ease-in-out infinite; }
+  @keyframes steam { 0% { opacity: 0; transform: translateY(8px) } 40% { opacity: .9 } 100% { opacity: 0; transform: translateY(-16px) } }
+  html.calm .steam { opacity: .8; }
+  /* A comic head placed inside the reveal drawing, without its round background. */
+  .cut > svg > path:first-of-type, .cut > svg > g:not(.head) { display: none; }
+  .drop { animation: drop 1.4s ease-in infinite; }
+  @keyframes drop { from { opacity: 1 } to { opacity: 0; transform: translateY(26px) } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+/* One face for both. The caller wears a copy of the chairman's face. */
+const BHASKAR = {hair: 'older', colour: '#5b5a63', grey: true, glasses: true, skin: '#c98d5f', shirt: '#2f7d6b', bg: '#ffd9a0', dots: '#f8c477'};
+const HOME = {...BHASKAR, bg: '#cdeccf', dots: '#addcb2'};
+const INK = 'stroke="#14203f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+const R = (x, y, w, h, fill, r = 6, extra = INK) => BOX(x, y, w, h, fill, r, extra);
+
+/* Naveen's study in the evening. The drawing is wide and its sides are cropped on narrow screens. */
+const ROOM = `<svg class="back" viewBox="0 0 900 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d="M0 0h900v360H0z" fill="#e9b98a"/>
+  ${Array.from({length: 24}, (_, i) => `<path d="M${i * 40} 0v300" stroke="#dfab7a" stroke-width="3"/>`).join('')}
+  <g transform="translate(0 34)">
+  ${R(34, 36, 170, 180, '#2b3c74', 8)}
+  <circle cx="68" cy="68" r="15" fill="#fde68a"/>
+  ${R(96, 82, 76, 134, '#c9785a', 3)}
+  ${[0, 1, 2, 3].map(r => [0, 1, 2].map(c => R(105 + c * 22, 92 + r * 30, 14, 18, (r + c) % 3 ? '#fde68a' : '#51679f', 2, '')).join('')).join('')}
+  <path d="M119 36v180M34 126h62" ${INK} fill="none"/>
+  </g><g transform="translate(0 36)">
+  ${R(700, 80, 180, 10, '#8a5a34', 3)}
+  ${['#b4443b', '#2f7d6b', '#3b64d8', '#f2b01e', '#7a5ea8'].map((c, i) => R(712 + i * 20, 30 + (i % 2) * 8, 17, 50 - (i % 2) * 8, c, 3)).join('')}
+  ${R(836, 46, 30, 34, '#c9785a')}<path d="M851 46q-24-10-20-34q22 6 20 34q4-30 24-30q0 26-24 30" fill="#4d8f5b" ${INK}/>
+  </g><path d="M790 300V196l-40-32" fill="none" ${INK}/><path d="M722 148l52-10 8 40-44 12z" fill="#f2b01e" ${INK}/>
+  <path d="M0 300h900v60H0z" fill="#8a5434"/><path d="M0 300h900" ${INK} fill="none"/>
+  <path class="steam" d="M107 268q-10-12 0-24t0-24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  ${R(86, 274, 44, 46, '#fff', 8)}<path d="M130 284q22 4 0 24" fill="none" ${INK}/>
+  <g transform="rotate(-4 800 325)">${R(752, 308, 108, 36, '#2f4a8a', 5)}${R(762, 316, 78, 6, '#fff', 2, '')}${R(762, 328, 56, 6, '#fff', 2, '')}</g>
+</svg>`;
+const OFFICE = `<svg class="office" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h300v200H0z" fill="#41598f"/><path d="M18 24h70v84H18z" fill="#a9c2ff"/><path d="M53 24v84M18 66h70" stroke="#41598f" stroke-width="5"/><path d="M218 60h82v8h-82z" fill="#2a3d6e"/><path d="M230 28h14v32h-14zM248 36h14v24h-14zM266 24h14v36h-14z" fill="#c9785a"/></svg>`;
+const DESK = `<div class="desk">${ROOM}<div class="laptop"><div class="lid-screen" id="pc"></div><div class="keys"></div></div></div>
+  <div class="foot said"><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+const RINGING = `<div class="view ringing">${FACE(BHASKAR, 'kind', 'face', '')}<span class="name">Bhaskar, chairman</span><span class="pill">Video call coming in</span></div>`;
+const LIVE = `<div class="view" id="view">${OFFICE}${FACE(BHASKAR, 'kind', 'wave', '')}<span class="name">Bhaskar, chairman</span></div>`;
+const ENDED = `<div class="view ended"><span class="pill">Call ended</span></div>`;
+
+/* The real Bhaskar, on the number saved long ago. He has captions, and no recording. */
+async function callBack(x, lines) {
+  const pc = x.$('pc');
+  pc.innerHTML = ENDED;
+  x.screen.querySelector('.desk').insertAdjacentHTML('beforeend', `<div class="handset"><div class="view" style="background:#1f4d3a">${FACE(HOME, 'unsure', 'wave', '')}<span class="name">Bhaskar</span><span class="pill" id="state">Calling saved number</span></div></div>`);
+  /* The first head on screen takes the moods, and the ended laptop has none. */
+  x.$('caption').textContent = '';
+  x.ring(); await x.wait(1300); x.ring(); await x.wait(1100);
+  x.$('state').textContent = 'At home';
+  x.mood('kind');
+  for (const [text, mood] of lines) { x.mood(mood); await x.speak(text); await x.wait(900); }
+}
+
+/* ---------- The reveal: two rooms at the same time ---------- */
+const L = 'stroke="#14203f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const HEAD = (look, x, y, s) => COMIC(look).replace('<svg ', `<svg x="${x}" y="${y}" width="${s}" height="${s}" overflow="visible" `);
+const CLOCK = x => BOX(x - 75, 96, 150, 46, '#fff', 14, L) + TEXT(x, 129, 28, '7:40 pm', '#14203f', MID + ' ' + BOLD);
+const PICTURE = BOX(0, 0, 800, 600, '#0d1838', 0)
+  /* Left: his home */
+  + BOX(12, 14, 382, 572, '#f7d9a0', 18) + '<path d="M12 450h382v118q0 18-18 18H30q-18 0-18-18z" fill="#b4693c"/>'
+  + BOX(72, 30, 262, 48, '#fff', 24, L) + TEXT(203, 64, 30, 'Real Bhaskar', '#14203f', MID + ' ' + BOLD)
+  + CLOCK(203)
+  + BOX(232, 186, 144, 200, '#2f4078', 8, L) + '<circle cx="344" cy="220" r="17" fill="#fde68a"/>'
+  + `<g class="cut bubble-art">${HEAD(HOME, 34, 190, 210)}</g>`
+  + `<path d="M75 386q64-22 128 0l12 110H63z" fill="#2f7d6b" ${L}/>`
+  + `<path d="M172 396q44 26 72 4" fill="none" stroke="#2f7d6b" stroke-width="28" stroke-linecap="round"/>`
+  + `<path d="M238 376h58v46h-58zM296 386l40-18 6 12-46 26zM240 380q-24 16 0 34" fill="#3b64d8" ${L}/>`
+  + [0, 1, 2].map(i => `<path class="drop" style="animation-delay:-${i * .45}s" d="M${340 + i * 8} ${386 + i * 12}q-7 12 0 14t0-14z" fill="#3b9ae8"/>`).join('')
+  + `<path d="M328 450q-30-14-24-44q28 6 24 44q0-46 32-48q4 36-32 48" fill="#4d8f5b" ${L}/><path d="M298 450h68l-10 62h-48z" fill="#c9785a" ${L}/>`
+  + BOX(30, 520, 130, 10, '#8a5434', 4) + BOX(58, 482, 74, 40, '#10172a', 8) + BOX(65, 488, 60, 28, '#3d4a6b', 4) + TEXT(95, 560, 26, 'Silent', '#fff', MID + ' ' + SEMI)
+  /* Right: the caller's room */
+  + BOX(406, 14, 382, 572, '#27325a', 18) + '<path d="M406 450h382v118q0 18-18 18H424q-18 0-18-18z" fill="#161e3c"/>'
+  + BOX(478, 30, 240, 48, '#fff', 24, L) + TEXT(598, 64, 30, 'The call', '#14203f', MID + ' ' + BOLD)
+  + CLOCK(598)
+  + BOX(560, 196, 210, 176, '#ffd9a0', 10, 'stroke="#c3d2f5" stroke-width="10"')
+  + `<g class="bubble-art">${HEAD(BHASKAR, 579, 200, 172)}</g>`
+  + BOX(652, 378, 26, 50, '#8d97ad', 3) + BOX(520, 424, 260, 22, '#8a5434', 6, L) + '<path d="M540 446v110M756 446v110" stroke="#8a5434" stroke-width="14"/>'
+  + `<path d="M430 286q0-22 24-22h54q22 0 22 22v128H430z" fill="#b4443b" ${L}/>` + BOX(426, 414, 120, 30, '#8d2b1f', 12, L) + `<path d="M486 444v72M444 552l42-36 42 36" fill="none" stroke="#aab7c7" stroke-width="12" stroke-linecap="round"/>`
+  + TEXT(660, 520, 26, 'Empty chair', '#fff', MID + ' ' + SEMI);
+
+experience({
+  voices: 'voice/',
+  clips: ['c-bank', 'c-send', 'c-excuse', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Each move will be explained here as it happens to you.',
+  hello: {title: 'You look after your housing society’s money.', text: ['It is evening. You are at your desk when the chairman, Bhaskar, calls you on video. Answer as you would in real life.', 'This is practice. You can leave at any time, or skip to the reveal.']},
+  async play(x) {
+    const {log} = x;
+    x.scene(DESK);
+    x.$('pc').innerHTML = RINGING;
+    x.$('caption').textContent = 'Your laptop is ringing.';
+    x.ring();
+    await x.choose([['Answer the call', 1]]);
+    log.answer = 'You answered. It looked and sounded like him.';
+    x.$('pc').innerHTML = LIVE;
+    x.$('caption').textContent = '';
+    await x.wait(500);
+    await x.speak('Naveen! Sorry to trouble you. The lift company has changed its bank.', 'c-bank');
+    x.trick('A face you know', 'You have seen him at every meeting. It feels natural to believe him.');
+    await x.wait(400);
+    x.mood('sure');
+    x.$('view').classList.add('has-account');
+    x.$('view').insertAdjacentHTML('beforeend', '<span class="account">New account ending 4821<br>Lift repair: Rs. 2,40,000</span>');
+    await x.speak('Please send the repair money to the new account tonight.', 'c-send');
+    x.trick('New bank details, and tonight', 'A changed account with a deadline is the moment to stop and check.');
+    const PAY = ['Send Rs. 2,40,000', 'pay'], RING = ['Hang up and ring his saved number', 'ring'];
+    let c = await x.choose([PAY, ['Ask him which lift broke down', 'ask'], RING]);
+    if (c === 'ask') {
+      log.ask = 'You asked which lift broke down. He did not answer it.';
+      x.mood('push');
+      await x.speak('Sorry, this line is bad. We\'ll talk later. The engineers are waiting, so send it now.', 'c-excuse');
+      x.trick('A smooth excuse, then a push', 'A bad line explains away the question. The hurry brings you back to the money.');
+      c = await x.choose([PAY, RING]);
+    }
+    if (c === 'pay') {
+      log.money = 'You sent the money, to help the people waiting for the lift.';
+      x.mood('sly');
+      x.$('caption').textContent = '';
+      x.trick('The money has left', 'It went to the number on the screen, which you had never paid before.');
+      await x.lapse('Rs. 2,40,000 sent', 'Later you ring Bhaskar’s saved number to say it is done.', 2600);
+      await callBack(x, [['Sent what, Naveen? I never called you this evening.', 'unsure'], ['Ring your bank and 1930 now. Go!', 'push']]);
+      log.ring = 'You rang him after paying. That is when the truth came out.';
+      await x.wait(900);
+      return 'paid';
+    }
+    log.money = 'You held on to the money.';
+    log.ring = 'You hung up and rang the number you already had.';
+    x.trick('You chose the path', 'He could control his own call. He could not control the number you saved long ago.');
+    await callBack(x, [['Hello, Naveen. I\'m at home, watering my plants.', 'kind'], ['A video call? That was not me. Please send nothing.', 'unsure']]);
+    await x.wait(900);
+    return 'rang';
+  },
+  reveal(how, log) {
+    const heads = {
+      rang: ['You rang him back. <em>That settled it.</em>', 'You did not have to judge the face or the voice. Here are the two rooms at that same minute.'],
+      paid: ['It looked like him. <em>It was not him.</em>', 'There is no shame in this. A known face asking for help is very hard to doubt.'],
+      skip: ['His face called. <em>He did not.</em>', 'These are the two rooms you cannot see during a call like this.'],
+    };
+    const paid = how === 'paid';
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '75% 48%', zoom: 1.8,
+      spots: [
+        [748, 214, 'A copy of his face', 'A computer can make a face and a voice that seem real. Looking harder may not help.'],
+        [480, 350, 'An empty chair', 'Bhaskar was not there. A moving, talking face does not prove that a person is.'],
+        [139, 434, 'The real Bhaskar', 'He was at home with his plants. He knew nothing about the call or the new account.'],
+        [180, 504, 'His saved number', 'The caller could not control this. One call to it shows what is true.'],
+      ],
+      close: ['Check another way', 'Hang up, then ring a number you already have, or meet. A real friend will not mind.'],
+      beats: [
+        ['The call', 'A known face and voice can arrive on any screen.', 'answer'],
+        ['The new account', 'Any change of bank details needs a check before money moves.', 'money'],
+        ['The question', 'A caller can dodge a question. Do not let an excuse settle it.', 'ask'],
+        ['The call back', 'Use the number you saved before, not one sent during the call.', 'ring'],
+      ],
+      stop: {rang: 3, paid: 4, skip: -1}[how],
+      act: paid ? {title: 'If you have sent money', text: 'Call 1930 and your bank now. Keep the account number, the call details and the payment record.'}
+        : {title: 'If a call like this comes', text: 'End the call and ring the person on a number you already have. If money has gone, call 1930.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

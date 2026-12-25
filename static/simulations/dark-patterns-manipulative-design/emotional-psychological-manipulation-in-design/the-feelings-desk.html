@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Feelings Desk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .studio { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(116px, 1fr) auto auto; background: #241a3d; }
+  .lounge { position: relative; overflow: hidden; display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 0; background: #f4cfa8; transition: background .4s; }
+  .lounge > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lounge[data-f=guilt] { background: #e7b9b4; } .lounge[data-f=worry] { background: #d9cbe6; } .lounge[data-f=pride] { background: #f7dc8f; } .lounge[data-f=lonely] { background: #a9bbd9; }
+  .lounge .wall { fill: transparent; }
+  .her { position: relative; flex: none; width: 112px; height: 116px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .her .bubble { position: relative; z-index: 1; width: 88px; height: 88px; border-width: 3px; transition: transform .4s; }
+  .her svg.torso { display: block; width: 112px; height: 40px; margin-top: -12px; }
+  [data-f=guilt] .her .bubble, [data-f=lonely] .her .bubble { transform: translateY(6px) rotate(-6deg); }
+  .think { position: relative; z-index: 1; flex: 1; min-width: 0; align-self: center; padding: 7px 11px 8px; border-radius: 18px; background: #fff; color: #111827; box-shadow: 0 6px 16px rgba(40,20,60,.25); }
+  .think::before, .think::after { content: ''; position: absolute; left: -9px; bottom: 22px; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+  .think::after { left: -15px; bottom: 12px; width: 5px; height: 5px; }
+  .think b { display: block; font-size: .8125rem; font-weight: 600; color: #7c3a8f; line-height: 1.3; }
+  .think p { font-size: .84rem; line-height: 1.35; }
+  .app { margin: 6px 8px; padding: 7px 10px 9px; border-radius: 16px; background: #fff; color: #111827; border: 3px solid #0b1220; text-align: center; position: relative; }
+  .app small { display: block; font-size: .8125rem; color: #4b5563; line-height: 1.3; }
+  .app h4 { margin: 3px 0 7px; font-size: .9rem; line-height: 1.3; font-weight: 600; min-height: 3.9em; display: grid; place-content: center; }
+  .app .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: stretch; }
+  .app .btns span { display: grid; place-content: center; min-height: 36px; padding: 3px 6px; border-radius: 10px; border: 1.5px solid #94a3b8; font-size: .8125rem; line-height: 1.2; font-weight: 500; }
+  .app[data-l="1"] h4, .app[data-l="2"] h4 { color: #7a1f4b; }
+  .app[data-l="1"] .btns span:last-child { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .app[data-l="2"] { background: #fff0ee; border-color: #b42318; }
+  .app[data-l="2"] .btns span:first-child { border-color: transparent; color: #4b5563; font-weight: 400; }
+  .app[data-l="2"] .btns span:last-child { background: #b42318; border-color: #b42318; color: #fff; font-weight: 600; }
+  .app .dot, .app .sadface { position: absolute; display: none; }
+  .app[data-l="2"] .dot { display: block; top: -7px; right: -4px; width: 18px; height: 18px; border-radius: 50%; background: #dc2626; border: 3px solid #fff; }
+  .app[data-l="2"] .sadface { display: block; top: 3px; left: 5px; width: 24px; height: 24px; }
+  .desk { margin: 0 8px; padding: 3px 8px 4px; border-radius: 14px; background: linear-gradient(180deg, #3b3552, #27223a); border: 2px solid #6d648f; color: #fff; }
+  .ch { display: grid; grid-template-columns: 6.3em minmax(0, 1fr) 2.6em; align-items: center; gap: 6px; font-size: .8125rem; font-weight: 500; cursor: pointer; }
+  .ch output { font-size: .8125rem; color: #cfc8ea; text-align: right; }
+  .ch input { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: transparent; cursor: pointer; }
+  .ch input::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, #6ee7b7, #fbbf24 55%, #f87171); }
+  .ch input::-moz-range-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, #6ee7b7, #fbbf24 55%, #f87171); }
+  .ch input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 28px; margin-top: -10px; border-radius: 6px; border: 2px solid #14203f; background: linear-gradient(180deg, #fff 42%, #2563eb 42% 58%, #fff 58%); }
+  .ch input::-moz-range-thumb { width: 18px; height: 24px; border-radius: 6px; border: 2px solid #14203f; background: #fff; }
+  .ch input:disabled { cursor: default; opacity: .65; }
+  .desk :focus-visible { outline-color: #fff !important; }
+  .screen .foot { background: #241a3d; border-color: #463c6b; padding: 8px; }
+  .screen .choices { grid-template-columns: 1fr 1fr; }
+  .screen .choices button { text-align: center; padding: 6px 8px; line-height: 1.3; }
+  .screen .choices button:only-child { grid-column: 1 / -1; }
+  .screen .choices button:disabled { opacity: .55; cursor: default; background: #e5e7eb; border-color: #9ca3af; color: #374151; }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (min-width: 620px) {
+    .studio { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); grid-template-rows: 1fr auto; }
+    .lounge { grid-row: 1 / 3; flex-direction: column; justify-content: flex-end; align-items: center; gap: 18px; padding: 16px 14px 34px; }
+    .think { flex: none; align-self: center; order: -1; width: min(300px, 100%); padding: 12px 16px; }
+    .think::before { left: 50%; bottom: -10px; } .think::after { left: calc(50% - 8px); bottom: -18px; }
+    .think p { font-size: 1rem; min-height: 4.2em; } .think b { font-size: .9rem; }
+    .her { width: 260px; height: 200px; } .her .bubble { width: 148px; height: 148px; border-width: 4px; } .her svg.torso { width: 210px; height: 76px; margin-top: -22px; }
+    .app { align-self: end; margin: 10px 12px; } .app h4 { font-size: 1.05rem; } .app .btns span { min-height: 42px; font-size: .9rem; }
+    .desk { margin: 0 12px 12px; padding: 8px 14px; } .ch { font-size: .92rem; }
+  }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const PREETI = {hair: 'long', colour: '#1d1618', skin: '#c98d62', shirt: '#2a8c82', bg: '#ffd9e4', dots: '#f9b6ca'};
+const TORSO = '<svg class="torso" viewBox="0 0 112 40" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M14 44q2-40 42-40t42 40z" fill="#2a8c82" stroke="#14203f" stroke-width="3"/><path d="M38 6q18 16 36 0" fill="none" stroke="#14203f" stroke-width="3"/></svg>';
+/* Evening at home: a dark window, a lit lamp, a sofa and her exam books. */
+const ROOM = `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g stroke="#6b4a3a" stroke-width="3">
+    <rect x="232" y="84" width="88" height="96" rx="6" fill="#263a6b"/><path d="M276 84v96M232 132h88" fill="none"/>
+    <path d="M350 250v-112" fill="none"/><path d="M326 140l12-36h24l12 36z" fill="#ffd45c"/>
+  </g>
+  <circle cx="300" cy="108" r="10" fill="#fdf3c4"/><circle cx="350" cy="142" r="46" fill="#ffe27a" opacity=".22"/>
+  <g stroke="#14203f" stroke-width="3" stroke-linejoin="round">
+    <rect x="20" y="196" width="360" height="86" rx="26" fill="#8d4f8f"/><rect x="6" y="228" width="44" height="66" rx="18" fill="#7a3f7d"/><rect x="350" y="228" width="44" height="66" rx="18" fill="#7a3f7d"/>
+    <rect x="30" y="256" width="340" height="44" rx="12" fill="#a460a6"/>
+    <path d="M296 256h58v-12h-58zM300 244h50v-12h-50z" fill="#e9c45a"/><path d="M304 232h44v-10h-44z" fill="#4f86d9"/>
+  </g></svg>`;
+
+const FEEL = [['guilt', 'Guilt'], ['worry', 'Worry'], ['pride', 'Pride'], ['lonely', 'Loneliness']];
+const FACE_FOR = {guilt: 'sad', worry: 'unsure', pride: 'sly', lonely: 'sad'};
+/* Each screen: plain words, then for each feeling [headline, the loud button that shames, the loud button that keeps her]. */
+const SCREENS = [
+  {when: 'She taps “Delete account”', plain: ['Delete your account?', 'Delete', 'Cancel'], calm: 'A clear question. I can answer that.',
+    think: {guilt: 'Will my friends think I am leaving them? I feel bad for wanting to go.', worry: 'What if I lose something I cannot get back?', pride: 'I did put a lot into those albums.', lonely: 'What if nobody thinks of me once I go?'},
+    guilt: ['Your friends will miss you.', 'Leave my friends', 'Stay for them'],
+    worry: ['Wait! Your memories could be lost for good.', 'Risk losing them', 'Keep them safe'],
+    pride: ['Look at all you have made here.', 'Throw it away', 'Keep my work'],
+    lonely: ['Everyone will carry on without you.', 'Go it alone', 'Stay with everyone']},
+  {when: 'She writes: “I have exams”', plain: ['Thank you. Good luck with your exams.', 'Continue', 'Go back'], calm: 'That was kind. Nothing to argue with.',
+    think: {guilt: 'Am I being a bad friend by studying?', worry: 'What if I fall behind and never catch up?', pride: 'I should be able to manage both.', lonely: 'Exam nights are quiet. Who would I talk to?'},
+    guilt: ['Too busy for the people who care about you?', 'I am too busy', 'I will make time'],
+    worry: ['Miss a few weeks and you may never catch up.', 'Fall behind', 'Stay up to date'],
+    pride: ['A star like you can manage exams and posting.', 'I cannot manage', 'Yes, I can'],
+    lonely: ['Exam nights get lonely. Who will you share them with?', 'Nobody', 'Stay and share']},
+  {when: 'One last screen', plain: ['This removes your account and photos. Save a copy first.', 'Delete', 'Cancel'], calm: 'Good to know. I will save my photos first.',
+    think: {guilt: 'My friends were kind to me there. Is this rude?', worry: 'What if I do regret it?', pride: 'All that work. Would it really be wasted?', lonely: 'It does sound very quiet without them.'},
+    guilt: ['After all the likes your friends gave you?', 'I do not care', 'I do care'],
+    worry: ['Gone for ever. You will regret this.', 'Delete and regret', 'Save me from that'],
+    pride: ['Quit now and all that effort was for nothing.', 'Waste it all', 'Keep going'],
+    lonely: ['Goodbye then. It will be very quiet.', 'Choose quiet', 'Come back to us']},
+];
+const SCENE = `<div class="studio"><div class="lounge" id="lounge">${ROOM}<div class="her">${FACE(PREETI, 'kind', 'wave', '')}${TORSO}</div><div class="think"><b>Preeti thinks</b><p id="thought"></p></div></div>
+  <div class="app" id="app" data-l="0"><i class="dot"></i><svg class="sadface" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ffd45c" stroke="#14203f" stroke-width="2"/><path d="M7 17q5-5 10 0M8 9v1M16 9v1" fill="none" stroke="#14203f" stroke-width="2" stroke-linecap="round"/></svg>
+    <small id="step"></small><h4 id="title"></h4><div class="btns"><span id="b1"></span><span id="b2"></span></div></div>
+  <div class="desk" role="group" aria-label="Your sound desk. Turn a slider up to add a feeling.">${FEEL.map(([k, n]) => `<label class="ch"><span>${n}</span><input type="range" min="0" max="2" step="1" value="0" data-k="${k}" aria-label="${n}" aria-valuetext="off" disabled><output aria-hidden="true">Off</output></label>`).join('')}</div></div>
+  <div class="foot"><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the same goodbye screen twice. */
+const INK = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const WORD = (x, y, size, t, fill = '#111827') => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+const SAD = (x, y) => `<g ${INK}><circle cx="${x}" cy="${y}" r="26" fill="#ffd45c"/><path d="M${x - 12} ${y + 13}q12-12 24 0" fill="none"/><path d="M${x - 9} ${y - 7}v3M${x + 9} ${y - 7}v3" fill="none"/></g>`;
+const DOT = (x, y) => `<circle cx="${x}" cy="${y}" r="17" fill="#dc2626" stroke="#fff" stroke-width="5"/>`;
+const PICTURE = BOX(0, 0, 800, 600, '#cdbbe6', 0) + BOX(0, 520, 800, 80, '#8d6aa8', 0)
+  + `<rect x="24" y="40" width="360" height="520" rx="38" fill="#fff0ee" stroke="#0b1220" stroke-width="10"/>`
+  + `<rect x="416" y="40" width="360" height="520" rx="38" fill="#fff" stroke="#0b1220" stroke-width="10"/>`
+  + SAD(108, 100) + SAD(204, 88) + SAD(300, 100)
+  + WORD(204, 224, 34, 'Your friends', '#7a1f4b') + WORD(204, 266, 34, 'will miss you!', '#7a1f4b')
+  + BOX(56, 300, 296, 92, '#b42318', 46) + WORD(204, 357, 32, 'Stay for them', '#fff')
+  + WORD(204, 474, 28, 'Leave my friends', '#4b5563')
+  + DOT(352, 302) + DOT(378, 50)
+  + WORD(596, 224, 34, 'Delete your') + WORD(596, 266, 34, 'account?')
+  + `<rect x="448" y="300" width="296" height="92" rx="46" fill="#fff" stroke="#14203f" stroke-width="4"/>` + WORD(596, 357, 32, 'Delete')
+  + `<rect x="448" y="420" width="296" height="92" rx="46" fill="#fff" stroke="#14203f" stroke-width="4"/>` + WORD(596, 477, 32, 'Cancel');
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/emotional-psychological-manipulation-in-design/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as you design.',
+  hello: {title: 'Today you design the goodbye.', text: ['Preeti is a college student with exams coming. She wants to delete a photo app.', 'You run the app’s feelings desk. Choose plain words, or turn a slider up and watch her.', 'You can stop or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    let pushed = 0;
+    x.scene(SCENE);
+    const app = x.$('app'), lounge = x.$('lounge'), sliders = [...x.screen.querySelectorAll('.desk input')];
+    const thought = t => { x.$('thought').textContent = t; x.say('Preeti thinks: ' + t); };
+    const set = (input, v) => { input.value = v; const w = ['Off', 'Up', 'Loud'][v]; input.setAttribute('aria-valuetext', w.toLowerCase()); input.parentNode.querySelector('output').textContent = w; };
+    const lock = on => sliders.forEach(s => s.disabled = on);
+    thought('My exams are close. I will delete this app.');
+
+    for (let i = 0; i < SCREENS.length; i++) {
+      const s = SCREENS[i];
+      let top = null; /* the feeling moved last that is still up */
+      const order = [];
+      const level = k => k ? +sliders.find(e => e.dataset.k === k).value : 0;
+      const draw = () => {
+        const l = level(top), [title, b1, b2] = !l ? s.plain : l === 1 ? [s[top][0], s.plain[1], s.plain[2]] : s[top];
+        app.dataset.l = l; x.$('title').textContent = title; x.$('b1').textContent = b1; x.$('b2').textContent = b2;
+        lounge.dataset.f = l ? top : ''; x.mood(l ? FACE_FOR[top] : 'kind');
+      };
+      x.$('step').textContent = `Screen ${i + 1} of 3. ${s.when}`;
+      sliders.forEach(e => set(e, 0)); lock(false); draw();
+      if (i) thought(['', 'I will say why I am going.', 'Nearly done.'][i]);
+
+      const picked = x.choose([['Use plain words', 'plain'], ['Use my sliders', 'mine']]);
+      const [plain, mine] = x.$('choices').children;
+      mine.disabled = true;
+      sliders.forEach(input => input.oninput = () => {
+        const k = input.dataset.k, was = top;
+        set(input, +input.value);
+        const at = order.indexOf(k); if (at >= 0) order.splice(at, 1);
+        if (+input.value) order.push(k);
+        top = order[order.length - 1] || null;
+        draw(); mine.disabled = !top;
+        thought(top ? s.think[top] : was ? 'Oh. It is only a question. That is easier.' : s.calm);
+        x.blip();
+      });
+      const choice = await picked;
+      lock(true);
+      const names = FEEL.filter(([k]) => level(k)).map(([, n]) => n.toLowerCase());
+      if (choice === 'plain') {
+        sliders.forEach(e => set(e, 0)); top = null; draw();
+        thought(s.calm);
+        log['s' + i] = 'You used plain words.';
+        x.trick('Plain words', 'Preeti can read the screen and decide for herself.');
+      } else {
+        pushed += sliders.reduce((n, e) => n + +e.value, 0);
+        thought(s.think[top]);
+        log['s' + i] = `You turned up ${names.join(' and ')}.`;
+        x.trick(level(top) > 1 ? 'Loud: the button shames' : 'A feeling is added', level(top) > 1 ? 'To leave, she has to press words that make her sound uncaring or weak.' : 'The choice is the same. Now it comes with a feeling to carry.');
+      }
+      await x.wait(500);
+      await x.choose([[i < 2 ? 'Next screen' : 'See what Preeti does', 1]]);
+    }
+
+    const how = !pushed ? 'plain' : pushed === 1 ? 'mixed' : 'loud';
+    sliders.forEach(e => set(e, 0));
+    app.dataset.l = 0; lounge.dataset.f = how === 'loud' ? 'guilt' : '';
+    x.$('step').textContent = 'What Preeti does';
+    x.$('title').textContent = how === 'loud' ? 'She closes the screen and keeps the app.' : 'She saves her photos and deletes the app.';
+    x.$('b1').textContent = how === 'loud' ? 'Not deleted' : 'Deleted'; x.$('b2').textContent = 'Back to her books';
+    x.mood(how === 'loud' ? 'sad' : how === 'mixed' ? 'unsure' : 'kind');
+    thought(how === 'loud' ? 'I will stay. Why do I feel bad for wanting to leave?' : how === 'mixed' ? 'I did leave. That still stung a little.' : 'Done. I can come back after my exams if I want to.');
+    log.end = how === 'loud' ? 'Preeti stayed, and felt guilty.' : how === 'mixed' ? 'Preeti left, with a small sting.' : 'Preeti left, and felt fine.';
+    await x.wait(700);
+    await x.choose([['See the two screens', 1]]);
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      loud: ['The choice never changed. <em>The feeling did.</em>', 'Leaving was still allowed. It just came to feel like something to be sorry for.'],
+      mixed: ['One small push <em>can still sting.</em>', 'A single feeling added to a screen can make a simple choice heavier.'],
+      plain: ['Plain words <em>let her decide.</em>', 'Every screen can be written this way. Here is what a louder one looks like.'],
+      skip: ['One choice, <em>two ways to ask.</em>', 'Both screens ask about leaving. Only one of them makes you feel bad about it.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '26% 36%', zoom: 1.8,
+      spots: [
+        [60, 144, 'The feeling in the headline', 'It talks about your friends instead of your account. The question has not changed.'],
+        [348, 144, 'Faces and red dots', 'Sad faces and red dots make an ordinary choice look like a problem.'],
+        [204, 530, 'The shaming button', 'To leave, you have to say something unkind about yourself. Read it without those words: it only means delete.'],
+        [596, 136, 'The plain screen', 'It says what will happen and gives two clear buttons. Staying and leaving are both easy.'],
+      ],
+      close: ['Would you still press it?', 'Read a button without its feeling words. Then choose what you meant to do.'],
+      beats: [
+        ['Preeti’s plan', 'She wanted to delete a photo app before her exams.', 'start'],
+        ['The first screen', 'A headline can ask a question, or add a feeling to it.', 's0'],
+        ['Her reason', 'A plain reply accepts it. A loud one argues with it.', 's1'],
+        ['The last screen', 'A useful warning says what will be lost and how to save it.', 's2'],
+        ['The ending', 'Wanting to leave an app is an ordinary thing to want.', 'end'],
+      ],
+      stop: 9,
+      act: {title: 'If an app makes leaving feel bad', text: 'Read the button without its feeling words. You can delete or pause the app today, and tell friends another way to reach you.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

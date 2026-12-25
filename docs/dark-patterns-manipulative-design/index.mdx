@@ -1,162 +1,143 @@
 ---
 title: "Dark Patterns & Manipulative Design"
 sidebar_label: "Section Overview"
-description: "How apps and websites use deliberate design tricks to steal your data, money, and time without your informed consent."
+seo_title: "What Are Dark Patterns? Tricks in Apps and Websites"
+description: "Follow Yamini through four small jobs on her phone and see how screens can add cost, hurry you, say yes for you or keep you there, and what you can do."
 tags: [dark-patterns, manipulative-design, ux-deception, consent-manipulation, subscription-traps, gamification, digital-literacy]
+hide_title: true
 ---
 
 import DocCardList from '@theme/DocCardList';
 
-# Dark Patterns & Manipulative Design
+<ModuleHero
+  title="Dark Patterns &"
+  highlight="Manipulative Design"
+  image="/img/dark-patterns-manipulative-design/section/woman-puzzled.webp"
+  focus="50% 40%"
+  action="Play the guide"
+  href="#a-quick-guide-to-this-section"
+>
 
-How apps and websites use deliberate design tricks to steal your data, money, and time without your informed consent.
+A screen can make one choice easy and the other hard to find.
+
+</ModuleHero>
+
+<HelpBox title="Charged for something you did not choose?" actions={[["Call 1915","tel:1915"]]}>
+
+Ask the company to put it right first. If it does not, call the National Consumer Helpline on 1915, and see the [steps below](#if-it-has-already-happened).
+
+</HelpBox>
 
 ## Myth Busters
 
-**Every interface choice is made for my convenience.**
+<Myths>
+<Myth claim="If a button is big and bright, it is the best choice.">
 
-Some designs steer attention, consent, and payment toward the provider's goals.
+Its size shows what the screen wants you to notice. It does not show what suits you.
 
-**A preselected option records a choice I made.**
+</Myth>
+<Myth claim="If a box is already ticked, it is the normal choice.">
 
-Review defaults and actively select the options you want.
+Someone set it that way before you arrived. Read it, and untick it if you do not want it.
+
+</Myth>
+<Myth claim="I know these tricks, so they will not work on me.">
+
+Knowing can help you notice some of them. You can still miss one when you are tired or in a hurry.
+
+</Myth>
+<Myth claim="If I fell for it, it is my own fault.">
+
+Many screens are built so that one path is much easier than the other. Look at the design before you blame yourself.
+
+</Myth>
+</Myths>
 
 ## The Story
 
-Aisha downloaded a meditation app. The banner said "Free - Start Today."
+On Saturday, Yamini sat down with her tea and a short list. Book, buy, cancel, relax. She expected to be done well before lunch, apart from the last one.
 
-She tapped "Accept All" on the cookie screen because the alternative required 4 more clicks. She tapped "Continue" through 5 permission screens without reading them. She entered her card details for the "free trial."
+The booking cost more on the last page than on the first. For the second job she had a price in mind, and paid more than that because the page seemed to be in a hurry.
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/dark-patterns-manipulative-design/section-hero.webp"
-    alt="A person scrolling through a confusing app interface, with hidden charges and manipulative buttons highlighted."
-  />
-</figure>
+Stopping a shop’s messages should have been quick. She went through menu after menu to find the switch.
 
-On day 8, she was charged £13.99. She had missed the cancellation window. The reminder she set was for day 7 - but the trial ended at midnight on day 7, not day 8.
+In the evening she opened a game for ten minutes. When she next looked at the clock, more than an hour had gone.
 
-When she tried to cancel, the process took 9 screens. A retention popup offered 2 free months. A confirm-shame button asked her to press "Yes, I want to stop improving my mental health."
+“I am usually careful,” she told her brother on the phone.
 
-She cancelled. She had been charged for 12 months before she noticed the recurring charge in her bank statement. **Total cost of the "free" app: £167.88.**
+“You are,” he said. “Show me the screens.”
 
-Nothing Aisha experienced was accidental. Every step was designed that way.
+They looked again, slowly. On each one, something had been made large and easy, and something else small, late or hidden.
+
+## A Quick Guide to This Section
+
+Follow Yamini’s Saturday, or go straight to the four groups below the guide. All eleven topics are there.
+
+<Experience src="dark-patterns-manipulative-design/section/guide.html" title="A Quick Guide to This Section" />
 
 ## Statistical Evidence
 
-**What Is Actually Happening**  
+<Growth
+  title="What one study found in 53 popular Indian apps"
+  bars={[
+    {label: 'Had at least one deceptive design', value: 52, text: '52 apps'},
+    {label: 'Had one in the settings or profile pages', value: 43, text: '43 apps'},
+    {label: 'Showed a design that works against privacy', value: 41.9, text: '79 in 100'},
+  ]}
+>
 
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>76.4%</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>of the top 1,000 shopping sites use at least one dark pattern.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>Not a fringe tactic. The default business model for much of the web.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: Princeton Web Transparency & Accountability Project, 2023</span>
-</div>
+The apps came from nine kinds of service, such as shopping, travel and health. This is a study of well-known apps, so it does not tell us about every app. Source: [ASCI Academy and Parallel, Conscious Patterns research findings](https://www.consciouspatterns.in/research-findings)
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Consent Design</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>75% Accept All Cookies</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}><b>75% of users click "Accept All"</b> on cookie banners because finding the reject option requires an average of 4 additional clicks. The design is not confusing by accident.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Norwegian Consumer Council, 2022</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Subscriptions</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>$133 vs. $86 Monthly</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>The average person spends <b>$133/month on subscriptions</b> but estimates they spend only $86. The $47 gap is largely explained by subscriptions people cannot easily cancel or have forgotten about.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: C+R Research Subscription Service Report, 2022</span>
-    </div>
-  </div>
-</div>
+</Growth>
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Defaults</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>95% Accept Without Changing</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}><b>95% of users accept app defaults unchanged.</b> When every default is set to maximum data sharing, this means the vast majority of users share everything - not by choice, but by inertia.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Nielsen Norman Group, 2023</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #06B6D4', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#06B6D4', fontWeight: 'bold' }}>Fake Reviews</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>31% of Reviews Are Fake</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Fakespot analysis found <b>31% of online reviews across major platforms are inauthentic.</b> Amazon removed over 200 million fake reviews in 2023 alone - and those are only the ones detected.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Fakespot / Amazon Transparency Report, 2023</span>
-    </div>
-  </div>
-</div>
-**What Makes a Design "Dark"**  
+India has rules for this. The [Guidelines for Prevention and Regulation of Dark Patterns, 2023](https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf) list 13 patterns, including false urgency, basket sneaking, subscription traps and drip pricing. They say no person or platform shall use a dark pattern.
 
-A dark pattern is a user interface designed to lead you toward an action that benefits the company at your expense.
+### How the Design Works on You
 
-It is not a bug. It is a deliberate choice, A/B tested and optimised. The button is placed there because testing showed it increases conversions. The setting is buried because surfacing it reduces sign-ups. The timer is fake because it increases urgency.
+**A dark pattern is a design that leads you towards something you might not have chosen.** Some are planned. Some screens are simply badly made. Either way, the same pause can help.
 
-**The design works against you by design.**
+<Chain steps={[
+  ['You arrive with a job', 'You want to book, buy, leave or rest.'],
+  ['One path is made easy', 'A large button, a ticked box or a video that starts by itself.'],
+  ['The other is made harder', 'A small link, a late fee line or a switch several menus down.'],
+  ['You take the easy one', 'You are busy, and it looks like the normal next step.'],
+  ['The cost shows later', 'In money, in shared details or in time.'],
+]} />
 
-Dark patterns fall into patterns that repeat across the entire industry: consent tricks, subscription traps, artificial urgency, compulsion loops, obfuscation, emotional manipulation. This section covers all of them - what they look like, how they work, and what to do about them.
+## Modules in This Section
 
-## Experience It
+Choose the screen you have met.
 
-Sign up for a fictional service and then try to cancel. Every screen contains a real dark pattern. All 6 will reveal themselves as you go.
-
-<iframe
-  id="gauntlet-iframe"
-  src="/simulations/dark-patterns-manipulative-design/section/dark-pattern-gauntlet.html"
-  width="100%"
-  style={{ height: '600px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="The Dark Pattern Gauntlet"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('gauntlet-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._gauntletHandler);
-    window._gauntletHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
-
-## What the Experience Shows
-
-**1. Dark patterns are invisible until you know what to look for.**
-Each pattern you encountered felt like a normal part of signing up. That is the point. Asymmetric design, pre-ticked boxes, and confirm-shame language only become visible once you have a name for them.
-
-**2. The friction is intentional and asymmetric.**
-Signing up was fast. Cancelling was slow. This imbalance is not a UX failure - it is a business decision. The harder cancellation is, the fewer people complete it.
-
-**3. Fake urgency is fabricated in JavaScript.**
-The countdown timer reset on every page reload. It had no server connection. Nothing happened at zero. Knowing this does not make urgency disappear - but it gives you a tool to test it.
-
-**4. These patterns compound.**
-Individually, each trick is a nudge. Together, they form a funnel. By the time you reach the cancel screen, you have been fatigued by 6 separate friction points. That fatigue is also designed.
+<DocCardList />
 
 ## Take Control: What Can You Do?
 
-**1. Use a separate email for free trials.**
-Create a dedicated email address for trials and sign-ups. This makes it easy to track what you have signed up for and prevents trial-related messages from cluttering your main inbox.
+### How to Look Before You Tap
 
-**2. Check your bank statement for recurring charges each month.**
-Subscription creep is real. A 10-minute monthly review of recurring charges often surfaces services you forgot about or never intended to keep.
+**Say your plan first.** “Two tickets, about four hundred rupees” or “ten minutes of this game”.
 
-**3. Name the pattern when you see it.**
-Urgency timers, confirm-shame buttons, buried cancel links - naming them out loud breaks their effect. You cannot be manipulated by a trick you can identify.
+**Read the last page.** Check the total, the ticked boxes and anything that repeats each month.
 
-### Modules in This Section
+**Look for the quiet choice.** It may be a small link such as Manage, No thanks or Close.
 
-<DocCardList />
+**Set your own stop.** Turn off autoplay where the app allows it, or set a timer.
+
+### If It Has Already Happened
+
+Many people meet these screens. **If money has gone to a scam, [call 1930](tel:1930) and your bank straight away.** For a company that will not put things right, follow these steps.
+
+<Steps panel>
+
+1. **Save the proof.** Take screenshots of the page, the price, the messages and the receipt.
+2. **Stop what repeats.** Cancel the plan in the app, then check automatic payments in your bank or UPI app.
+3. **Ask the company** in writing to cancel or refund. Keep its reply.
+4. **Check your settings.** Turn off sharing and offers you did not choose.
+5. **Call the National Consumer Helpline on [1915](tel:1915)** if it is not put right. You can also [register a complaint online](https://consumerhelpline.gov.in/public/).
+
+</Steps>
+
+<OneRule
+  rule="Before you tap the big button, look for the small one."
+  subtitle="A screen can wait while you read it."
+  message="Before you tap the big button, look for the small one. Check the total, the ticked boxes and how to get out."
+/>
