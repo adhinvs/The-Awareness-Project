@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Meal With No End</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .night { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px; background: radial-gradient(circle at 50% 40%, #25386f, #0b1433 70%); }
+  .handset { width: min(250px, 82%); height: 100%; max-height: 330px; border: 8px solid #05070f; border-radius: 30px; background: linear-gradient(170deg, #dbe7ff, #f7f2ff); display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow: hidden; box-shadow: 0 0 40px rgba(150,180,255,.35); }
+  .handset time { text-align: center; font-size: 1.6rem; font-weight: 600; color: #111827; line-height: 1.3; }
+  .note1 { border-radius: 12px; background: #fff; padding: 9px 12px; font-size: .9rem; font-weight: 500; color: #111827; box-shadow: 0 2px 6px rgba(20,30,80,.15); }
+  .clip { flex: 1; min-height: 60px; border-radius: 12px; background: linear-gradient(150deg, #f08a5d, #7b4fb8); display: grid; place-content: center; animation: rise .4s both; position: relative; }
+  .clip i { width: 0; height: 0; border-left: 26px solid #fff; border-top: 16px solid transparent; border-bottom: 16px solid transparent; }
+  .clip::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 9px; height: 5px; border-radius: 5px; background: #fff; transform-origin: left; animation: run 2.4s linear both; }
+  .dock { margin-top: auto; flex: none; display: flex; justify-content: space-around; }
+  .dock i { width: 34px; height: 34px; border-radius: 10px; background: #5b7be0; }
+  .dock i:nth-child(2) { background: #2f8f5b; } .dock i:nth-child(3) { background: #d97a1e; } .dock i:nth-child(4) { background: #7b4fb8; }
+  @keyframes run { from { transform: scaleX(0) } }
+
+  .meal { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; background: #f4d9ad; }
+  .wall { position: absolute; inset: 0 0 auto; width: 100%; height: 190px; }
+  .row3 { position: relative; flex: none; display: flex; justify-content: center; align-items: flex-end; gap: clamp(6px, 6vw, 110px); padding-top: 6px; }
+  .server { display: flex; flex-direction: column; align-items: center; transition: transform .5s; }
+  .server .bubble { position: relative; z-index: 1; width: 100px; height: 100px; }
+  .server svg.torso { display: block; width: 136px; height: 54px; margin-top: -10px; }
+  .side { width: 84px; height: auto; display: block; }
+  .stack { transition: transform .6s; }
+  .meal.seen .stack { transform: translateX(-34px); }
+  .meal.seen .server { transform: translateX(-14px); }
+  .table { position: relative; flex: 1; min-height: 0; background: linear-gradient(#8a5a34 0 9px, #fbf6ea 9px); padding: 12px 4px 4px; }
+  .leaf { display: block; width: 100%; height: 100%; }
+  .food { transition: opacity .3s, transform .4s; transform-box: fill-box; transform-origin: 50% 100%; }
+  .food.off { opacity: 0; transform: translateY(-70px); }
+  .food.less { transform: scale(.55); }
+  #fold { display: none; transform-box: view-box; transform-origin: 300px 170px; }
+  .folded #fold { display: inline; animation: flip .9s ease-in-out both; }
+  .folded .far { opacity: 0; }
+  @keyframes flip { from { transform: scaleY(-1) } to { transform: scaleY(1) } }
+  .timetag { position: absolute; right: 8px; bottom: 6px; padding: 2px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; animation: pop .3s both; }
+
+  .said .who2 { display: block; min-height: 1.3em; font-size: .82rem; line-height: 1.3; font-weight: 600; color: #1d4ed8; }
+  .said .caption { flex: none; min-height: 4.6em; margin-bottom: 8px; font-size: .94rem; overflow-wrap: break-word; }
+  .said .choices { grid-template-columns: 1fr 1fr; min-height: 100px; align-content: end; }
+  .said .choices button { text-align: center; }
+  .said .choices button:only-child { grid-column: 1 / -1; }
+  .said .choices button.foldb { background: #15803d; border-color: #15803d; color: #fff; }
+  .said .choices button.foldb:hover { background: #166534; }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (min-width: 720px) { .said .choices { min-height: 48px; } .said .choices:has(> :nth-child(4)) { grid-template-columns: repeat(4, 1fr); } .said .caption { min-height: 3em; font-size: 1.02rem; } .server .bubble { width: 126px; height: 126px; } .server svg.torso { width: 176px; height: 68px; } .side { width: 130px; } }
+  @media (max-width: 380px) { .server .bubble { width: 88px; height: 88px; } .server svg.torso { width: 112px; height: 46px; } .side { width: 68px; } .said .caption { font-size: .9rem; } .said .choices button { font-size: .85rem; line-height: 1.3; min-height: 44px; padding: 6px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const SERVER = {hair: 'wavy', colour: '#1f1a1a', skin: '#a9693f', shirt: '#b8452f', bg: '#bfe3f7', dots: '#98d0ee'};
+const HEAD = () => FACE(SERVER, 'kind', 'wave', '').replace('<g class="m-open">', '<path d="M76 133q10-13 24-5 14-8 24 5-12 6-24 0-12 6-24 0z" fill="#1f1a1a"/><g class="m-open">');
+const INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+
+const TORSO = `<svg class="torso" viewBox="0 0 136 56" aria-hidden="true"><g ${INK}><path d="M10 58q2-54 58-54t58 54z" fill="#b8452f"/><path d="M54 6l14 18 14-18" fill="none"/><path d="M86 8q20 4 24 14l-8 36H80z" fill="#fffaf0"/><path d="M82 46h22M84 52h19" stroke="#d99a1c" fill="none"/></g></svg>`;
+/* A door half hidden behind stacked pots. */
+const POT = (x, y, w) => `<path d="M${x} ${y}h${w}q8 16 0 26h-${w}q-8-10 0-26z" fill="#c9d2dc"/><path d="M${x - 3} ${y}h${w + 6}" fill="none"/>`;
+const DOOR = `<svg class="side" viewBox="0 0 100 130" aria-hidden="true"><g ${INK}><rect x="18" y="6" width="68" height="120" rx="4" fill="#7a4a26"/><rect x="27" y="15" width="50" height="111" fill="#22346b"/><circle cx="62" cy="34" r="7" fill="#fff3c4" stroke="none"/><g class="stack">${POT(30, 98, 54)}${POT(36, 70, 44)}${POT(40, 44, 36)}</g></g></svg>`;
+const BUCKET = `<svg class="side" viewBox="0 0 100 130" aria-hidden="true"><g ${INK}><path d="M22 62q28-44 58 0" fill="none"/><path d="M68 66L92 18" fill="none" stroke-width="7"/><path d="M68 66L92 18" fill="none" stroke="#c9d2dc" stroke-width="3"/><path d="M18 62h66l-9 62H27z" fill="#c9d2dc"/><ellipse cx="51" cy="62" rx="33" ry="9" fill="#e9a43a"/><path d="M26 82h50M29 104h44" fill="none" stroke="#8794a8"/></g></svg>`;
+
+const WIN = x => `<g transform="translate(${x} 34)"><rect width="88" height="100" rx="6" fill="#1b2b5e" stroke="#7a4a26" stroke-width="8"/><path d="M44 0v100M0 50h88" stroke="#7a4a26" stroke-width="4"/><circle cx="66" cy="24" r="10" fill="#fff3c4"/><circle cx="20" cy="70" r="2" fill="#fff"/><circle cx="24" cy="20" r="2" fill="#fff"/></g>`;
+const WALL = `<svg class="wall" viewBox="0 0 1000 190" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><rect width="1000" height="190" fill="#f4d9ad"/>${WIN(70)}${WIN(842)}
+  <path d="M0 8h1000" stroke="#7a4a26" stroke-width="3"/><g fill="#2f8f5b">${Array.from({length: 34}, (_, i) => `<path d="M${i * 30 + 6} 9q10 6 4 26-12-14-4-26z"/>`).join('')}</g>
+  <g fill="#f08a2a">${Array.from({length: 17}, (_, i) => `<circle cx="${i * 60 + 22}" cy="10" r="6"/>`).join('')}</g>
+  <circle cx="610" cy="84" r="30" fill="#f9e6c4"/><path d="M610 46v10" stroke="#7a4a26" stroke-width="4" stroke-linecap="round"/></svg>`;
+
+/* The leaf, 600 by 330. The tip is on the diner's left. */
+const VEINS = (y1, y2, c) => `<g stroke="${c}" stroke-width="2" fill="none" opacity=".75">${Array.from({length: 11}, (_, i) => `<path d="M${90 + i * 45} 170q8 ${(y2 - y1) / 4} 26 ${y2 - y1}"/>`).join('')}</g>`;
+const NEAR = 'M14 170H586L584 302 236 308C130 304 40 262 14 170z';
+const FAR = 'M14 170C40 80 126 36 236 32L582 44 586 170z';
+const food = (id, body, off) => `<g class="food${off ? ' off' : ''}" id="f-${id}">${body}</g>`;
+const LEAF = `<svg class="leaf" id="leaf" viewBox="0 0 600 318" aria-hidden="true">
+  <g class="far"><path d="${FAR}" fill="#3f9a4a" ${INK}/>${VEINS(170, 48, '#9fd18a')}</g>
+  <path d="${NEAR}" fill="#4aa854" ${INK}/>${VEINS(170, 292, '#a9d894')}
+  <path d="M14 170H586" stroke="#d6ecaa" stroke-width="9" stroke-linecap="round"/>
+  <g ${INK} stroke-width="2">
+    <g class="far">
+      <path d="M112 112q14-20 28 0z" fill="#fff"/>
+      <path d="M160 100q4-24 30-16t10 22q-24 10-40-6z" fill="#c0392b"/>
+      ${food('poriyal', '<ellipse cx="262" cy="92" rx="38" ry="24" fill="#6fbf3f"/><path d="M240 86l10 6M260 80l8 8M280 92l8-6M254 100l10 2" stroke="#f08a2a" stroke-width="6" fill="none"/>')}
+      ${food('kootu', '<ellipse cx="350" cy="94" rx="36" ry="24" fill="#f2c94c"/><g fill="#fff2b0" stroke="none"><circle cx="338" cy="90" r="6"/><circle cx="360" cy="98" r="6"/><circle cx="354" cy="84" r="5"/></g>')}
+      ${food('avial', '<ellipse cx="434" cy="96" rx="38" ry="25" fill="#f7f1d8"/><path d="M414 90l20 4M430 106l18-10M440 84l14 6" stroke="#5f9e3a" stroke-width="6" fill="none"/><path d="M420 104l12-6M448 100l10 6" stroke="#f08a2a" stroke-width="6" fill="none"/>', true)}
+    </g>
+    ${food('appalam', '<circle cx="112" cy="214" r="36" fill="#f1c15c"/><g fill="#c98a2e" stroke="none"><circle cx="100" cy="204" r="4"/><circle cx="124" cy="220" r="5"/><circle cx="108" cy="230" r="3"/><circle cx="124" cy="198" r="3"/></g>', true)}
+    ${food('rice', '<path d="M224 268q6-62 76-64t84 60q-20 22-82 22t-78-18z" fill="#fffdf5"/><g fill="none" stroke="#cfc8b4"><path d="M258 240l8-3M292 224l8 2M322 244l8-4M280 260l8 1M340 264l7-4"/></g>')}
+    ${food('sambar', '<path d="M262 226q20-32 58-18t20 34q-18 6-28-8t-26-2q-22 8-24-6z" fill="#d97a1e"/><circle cx="296" cy="222" r="6" fill="#7b9e32"/><circle cx="320" cy="232" r="5" fill="#c0392b"/>', true)}
+    ${food('payasam', '<ellipse cx="462" cy="240" rx="46" ry="30" fill="#f6e3bd"/><ellipse cx="462" cy="236" rx="34" ry="19" fill="#fbeed0"/><g fill="#c98a2e" stroke="none"><ellipse cx="450" cy="232" rx="8" ry="5"/><circle cx="478" cy="240" r="4"/><circle cx="466" cy="228" r="3" fill="#7a3f2a"/></g>', true)}
+    ${food('vadai', '<circle cx="182" cy="256" r="27" fill="#a5601f"/><circle cx="182" cy="256" r="7" fill="#4aa854"/>', true)}
+  </g>
+  <g id="fold"><path d="${NEAR}" fill="#86c46c" ${INK}/>${VEINS(170, 292, '#c9e7a8')}<path d="M14 170H586" stroke="#2f7d3a" stroke-width="11" stroke-linecap="round"/></g>
+  <g ${INK} stroke-width="2"><path d="M536 6h44l-6 54h-32z" fill="#c9d2dc"/><ellipse cx="558" cy="7" rx="22" ry="5" fill="#bfe3f7"/></g></svg>`;
+
+const FOOT = '<div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>';
+const PHONE = `<div class="night"><div class="handset"><time>10:40 pm</time><div class="note1" id="msg">1 new message</div><div class="dock" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>${FOOT}`;
+const MEAL = `<div class="meal" id="meal">${WALL}<div class="row3">${DOOR}<div class="server">${HEAD()}${TORSO}</div>${BUCKET}</div><div class="table">${LEAF}<span class="timetag" id="timetag" hidden></span></div></div>${FOOT}`;
+
+/* The reveal: the hall from above, turned into a phone. */
+const WORD = (x, y, t, fill = '#fff') => TEXT(x, y, 32, t, fill, MID + ' ' + SEMI);
+const MINI = y => `<g transform="translate(245 ${y})"><path d="M0 48C20 12 60 2 100 2l208 4 2 88-210 4C50 96 14 80 0 48z" fill="#4aa854" ${INK}/><path d="M2 48h306" stroke="#d6ecaa" stroke-width="5"/>
+  <g ${INK} stroke-width="2"><ellipse cx="96" cy="28" rx="18" ry="11" fill="#6fbf3f"/><ellipse cx="144" cy="28" rx="18" ry="11" fill="#f2c94c"/><ellipse cx="192" cy="28" rx="18" ry="11" fill="#c0392b"/><ellipse cx="160" cy="72" rx="44" ry="18" fill="#fffdf5"/><circle cx="90" cy="70" r="17" fill="#f1c15c"/><ellipse cx="250" cy="70" rx="24" ry="15" fill="#f6e3bd"/></g></g>`;
+const PICTURE = time => BOX(0, 0, 800, 600, '#8a5a34', 0)
+  + Array.from({length: 7}, (_, i) => `<path d="M0 ${i * 95 + 40}h800" stroke="#7a4a26" stroke-width="3"/>`).join('')
+  + BOX(218, 8, 364, 584, '#05070f', 44) + BOX(232, 22, 336, 556, '#f4e6cb', 32)
+  + TEXT(272, 56, 24, time, '#111827', SEMI) + BOX(354, 32, 92, 22, '#05070f', 11) + BOX(506, 40, 34, 16, '#111827', 4)
+  + MINI(70)
+  + `<g transform="translate(245 180)"><path d="M0 0h310l-2 62-208 6C50 62 14 36 0 0z" fill="#86c46c" ${INK}/><path d="M2 3h306" stroke="#2f7d3a" stroke-width="7"/></g>` + WORD(390, 222, 'Folded', '#0b3d17')
+  + MINI(268) + MINI(378)
+  + `<g transform="translate(245 494)"><path d="M0 84C2 40 40 8 100 6l208 4 2 74z" fill="#4aa854" ${INK}/><g ${INK} stroke-width="2"><ellipse cx="112" cy="22" rx="26" ry="9" fill="#fffdf5"/><ellipse cx="176" cy="22" rx="18" ry="9" fill="#f2c94c"/></g></g>`
+  + WORD(376, 560, 'Next one', '#06210d')
+  /* The server's bucket and ladle, and a row of tumblers, seen from above */
+  + `<g ${INK}><path d="M118 476L40 556" stroke="#c9d2dc" stroke-width="12"/><circle cx="128" cy="466" r="52" fill="#c9d2dc"/><circle cx="128" cy="466" r="40" fill="#e9a43a"/>${[0, 1, 2].map(i => `<circle cx="${648 + i * 50}" cy="486" r="21" fill="#c9d2dc"/><circle cx="${648 + i * 50}" cy="486" r="12" fill="#bfe3f7"/>`).join('')}</g>`
+  /* Where a clock would hang */
+  + '<circle cx="110" cy="190" r="66" fill="#f9e6c4" opacity=".25" stroke="#fff" stroke-width="5" stroke-dasharray="12 10"/>' + TEXT(110, 208, 52, '?', '#fff', MID + ' ' + BOLD) + WORD(110, 302, 'No clock')
+  /* The door behind the pots */
+  + `<g ${INK}><rect x="628" y="120" width="132" height="230" rx="6" fill="#d8a066"/><rect x="644" y="136" width="100" height="214" fill="#22346b"/>${POT(622, 312, 110)}${POT(636, 270, 84)}${POT(648, 232, 62)}</g>` + WORD(694, 392, 'Door');
+
+const SERVE = [
+  ['sambar', 'And sambar! You must have it with this.'],
+  ['appalam', 'Appalam! Nice and crisp.'],
+  ['avial', 'Avial, made just now.'],
+  ['payasam', 'Now the payasam. You cannot miss the payasam!'],
+  ['vadai', 'One vadai. Only one!'],
+];
+const TIMES = ['11:05 pm', '11:40 pm', '12:10 am', '12:45 am', '1:15 am'];
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/infinite-scroll-autoplay-stopping-points/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as the meal goes on.',
+  hello: {title: 'One message, at 10:40 pm.', text: ['You are Leela, a nurse, tired after work. You pick up your phone to check one message.', 'The phone then turns into a meal on a banana leaf. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const note = (who, text) => { x.$('name').textContent = who; x.$('caption').textContent = text; x.say(text); };
+    const server = async (mood, text) => { x.mood(mood); x.$('name').textContent = 'Server'; x.chatter(text.split(' ').length * 150 + 250); await x.speak(text); };
+    const food = id => x.$('f-' + id).classList;
+
+    x.scene(PHONE);
+    note('', 'Just the one message, then sleep.');
+    await x.choose([['Open the message', 1]]);
+    log.start = 'You opened one message.';
+    x.$('msg').textContent = 'Message read ✓';
+    x.$('msg').insertAdjacentHTML('afterend', '<div class="clip"><i></i></div>');
+    note('', 'Read. Under it, a video has already started.');
+    await x.wait(2600);
+    await x.lapse('The feed, served as a meal', 'Each new dish is one more thing on the screen.', 2200);
+
+    x.scene(MEAL);
+    await server('kind', 'Welcome, welcome! Sit. Just a small helping.');
+    const seen = {};
+    let n = 0, folded = false;
+    while (n < SERVE.length && !folded) {
+      const c = await x.choose([['Eat on', 'eat'], ['Ask the time', 'time'], ['Look for the door', 'door'], ['Fold the leaf', 'fold', 'foldb']]);
+      if (c === 'fold') { folded = true; break; }
+      const [dish, line] = SERVE[n];
+      let first = '';
+      x.$('timetag').hidden = true;
+      x.$('meal').classList.toggle('seen', c === 'door');
+      if (c === 'eat') {
+        food('rice').add('less');
+        if (!seen.eat) x.trick('More, before you finished', 'Food was still on the leaf when the next helping came. A feed loads more before you reach the end.');
+        else if (!seen.auto) { seen.auto = 1; x.trick('It starts without asking', 'Nobody asked if you wanted this one. Autoplay starts the next video the same way.'); }
+        log.more = 'You ate on.';
+      } else if (c === 'time') {
+        x.$('timetag').textContent = 'Phone clock: ' + TIMES[n];
+        x.$('timetag').hidden = false;
+        if (!seen.time) { first = 'Time? Plenty of time! '; x.trick('No clock in the hall', 'You had to look for the time. On a phone it sits small, at the edge of the screen.'); }
+        log.time = 'You asked. It was ' + TIMES[n] + '.';
+      } else {
+        if (!seen.door) { first = 'The door? Stay, stay! '; x.trick('The way out is off to the side', 'You can leave. But the next dish is right in front of you.'); }
+        log.door = 'You looked for the door.';
+      }
+      seen[c] = 1;
+      await x.wait(600);
+      food('rice').remove('less');
+      food(dish).remove('off'); x.blip();
+      log.at = TIMES[n].split(' ')[0];
+      n++;
+      await server('kind', first + line);
+    }
+    if (!folded) {
+      x.$('timetag').hidden = true;
+      await x.lapse('1:15 am', 'The meal has not ended. You are very tired.', 2400);
+      note('', 'No last dish is coming. The leaf is in your hands.');
+      await x.choose([['Fold the leaf', 'fold', 'foldb']]);
+    }
+    x.$('timetag').hidden = true;
+    x.$('meal').classList.remove('seen');
+    x.$('leaf').classList.add('folded'); x.low();
+    x.trick('You made the stopping point', 'Nothing in the hall offered it. One clear act was enough.');
+    log.end = n ? (n === SERVE.length ? 'You folded the leaf at 1:15 am.' : 'You folded the leaf after ' + n + (n === 1 ? ' more helping.' : ' more helpings.')) : 'You folded the leaf before another helping.';
+    note('', 'You fold the top half of the leaf towards you.');
+    await x.wait(1400);
+    await server('unsure', 'Oh. The leaf is folded. Then what do I do with this bucket?');
+    await x.choose([['See what was really going on', 1]]);
+    return !n ? 'first' : n < SERVE.length ? 'mid' : 'late';
+  },
+  reveal(how, log) {
+    const heads = {
+      first: ['You folded the leaf <em>before the next helping.</em>', 'A feed may not offer a fold like that. You can bring your own.'],
+      mid: ['You made <em>your own stopping point.</em>', 'The meal would have gone on. One clear act ended it.'],
+      late: ['It was 1:15 am, <em>and the meal had not ended.</em>', 'You were tired after work. A late night is not a failure.'],
+      skip: ['A feed has <em>no last serving.</em>', 'The stopping point is often one you make yourself.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE(log.at || (how === 'first' ? '10:40' : '1:15')), from: '50% 20%', zoom: 2.5,
+      spots: [
+        [110, 124, 'The missing clock', 'The hall had none. A phone does show the time, but small, at the very edge.'],
+        [522, 552, 'The next serving', 'It is on its way before you finish. A feed loads more, and autoplay starts the next video.'],
+        [694, 156, 'The hidden door', 'You can leave at any time. The feed itself may never say, “this is a good place to stop”.'],
+        [516, 210, 'The fold', 'It worked the first time you tried. A stop of your own can be that plain.'],
+      ],
+      close: ['Choose your fold before you start', 'One message, or one video. Then close the app.'],
+      beats: [
+        ['One message', 'It was read in a moment, and something else had begun.', 'start'],
+        ['The next serving', 'More landed before the leaf was clear.', 'more'],
+        ['The time', 'Nothing in front of you pointed to it.', 'time'],
+        ['The door', 'It was there, off to one side.', 'door'],
+        ['The fold', 'A stopping point you choose can end the meal.', 'end'],
+      ],
+      stop: 9,
+      act: {title: 'Tonight', text: how === 'late' ? 'Be kind to yourself. Put the phone to charge away from the bed if you can, and turn off autoplay where the app lets you.' : 'Before you open an app, say what you came for. When you have it, close it. Turn off autoplay where the app lets you.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>
