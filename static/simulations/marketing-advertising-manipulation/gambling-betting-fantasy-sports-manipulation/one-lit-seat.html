@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Lit Seat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .night { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #2b2450; }
+  .den { flex: none; position: relative; height: 186px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 8px; padding: 8px; }
+  .den > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tv { position: relative; align-self: center; border: 5px solid #0b1020; border-radius: 10px; background: #0f2a5c; aspect-ratio: 4 / 3; max-height: 100%; width: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .tv > svg { display: block; width: 100%; height: 100%; }
+  .tv .bubble { width: 66px; height: 66px; border-width: 3px; }
+  .tv b { display: block; margin-top: 6px; color: #fff; font-size: .82rem; font-weight: 600; line-height: 1.25; text-align: center; padding: 0 4px; }
+  .bro { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; }
+  .bro .says { margin-bottom: auto; background: #fff; border-radius: 12px; padding: 5px 8px; font-size: .8125rem; line-height: 1.3; text-align: center; max-width: 100%; overflow-wrap: break-word; animation: rise .3s both; }
+  .bro .says:empty { display: none; }
+  .bro .bubble { width: 68px; height: 68px; border-width: 3px; }
+  .bro small { padding: 0 10px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .8125rem; font-weight: 500; }
+  .pane { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #f3f6ff; }
+  .pane .top { padding: 5px 12px; }
+  .pane .top .bubble { width: 46px; height: 46px; }
+  .pane .thread { padding: 8px 10px; gap: 6px; font-size: .9rem; line-height: 1.4; }
+  .pane .foot { padding: 8px 10px 10px; }
+  .pane .choices { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .pane .choices button { min-height: 44px; padding: 6px 10px; line-height: 1.3; font-size: .875rem; text-align: center; }
+  .pane .choices button:only-child { grid-column: 1 / -1; }
+  .sheet p { font-size: .95rem; margin-top: 6px; }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (min-width: 720px) {
+    .night { flex-direction: row; }
+    .den .win { display: none; }
+    .den { flex: 1.2; height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 22px; gap: 16px; }
+    .tv { width: min(100%, 380px); justify-self: center; }
+    .tv .bubble { width: 110px; height: 110px; }
+    .tv b { font-size: 1.1rem; }
+    .bro .says { font-size: .95rem; margin-bottom: 4px; margin-top: auto; }
+    .bro .bubble { width: 112px; height: 112px; }
+    .pane { flex: 1; }
+  }
+  @media (max-width: 360px) { .den { height: 172px; } .bro .bubble { width: 58px; height: 58px; } .tv .bubble { width: 46px; height: 46px; } .tv b { margin-top: 2px; font-size: .8125rem; line-height: 1.2; } .pane .choices button { font-size: .8125rem; padding-inline: 6px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const ROCKY = {hair: 'neat', colour: '#1d1a22', skin: '#d39a6c', shirt: '#6d2e8c', bg: '#f7c6e0', dots: '#eca6cc'};
+const BROTHER = {hair: 'wavy', colour: '#241a14', skin: '#b97f52', glasses: true, shirt: '#2f7d5b', bg: '#cfe8ff', dots: '#a9d2f7'};
+const WINNER = {hair: 'side', colour: '#38251a', skin: '#e3ad7d', shirt: '#d97a2b', bg: '#ffe59a', dots: '#f8cf55'};
+
+/* The living room at night, 1000 by 600. The sofa stays along the bottom at every size. */
+const ROOM = `<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="1000" height="600" fill="#43366b"/>
+  <g class="win"><g stroke="#14203f" stroke-width="5"><rect x="420" y="170" width="170" height="180" rx="8" fill="#101a3d"/><path d="M505 170v180M420 260h170" fill="none"/></g>
+  <circle cx="548" cy="212" r="20" fill="#fff0b8"/><g fill="#fff"><circle cx="450" cy="200" r="3"/><circle cx="478" cy="232" r="3"/><circle cx="462" cy="312" r="3"/><circle cx="560" cy="300" r="3"/></g></g>
+  <rect y="540" width="1000" height="60" fill="#6b4a3a"/>
+  <g stroke="#14203f" stroke-width="5" stroke-linejoin="round">
+    <rect x="150" y="420" width="700" height="140" rx="50" fill="#c65d46"/><rect x="178" y="490" width="644" height="70" rx="24" fill="#dd7658"/>
+    <path d="M500 490v70" fill="none"/></g></svg>`;
+/* A cricket match with plain white kit. No team, no score. */
+const MATCH = `<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="150" fill="#10214a"/>
+  <path d="M0 58q100-30 200 0v92H0z" fill="#2f8f4e"/><path d="M80 62h40l24 88H56z" fill="#d9b879"/>
+  <g stroke="#fff" stroke-width="2"><path d="M94 46v18M100 46v18M106 46v18" fill="none"/></g>
+  <g fill="#fff" stroke="#14203f" stroke-width="2"><circle cx="82" cy="80" r="9"/><path d="M72 92h20l4 40H68z"/><path d="M92 100l26 28-6 6-26-26z" fill="#c98b4b"/></g>
+  <circle cx="132" cy="104" r="5" fill="#fff"/></svg>`;
+const ADVERT = () => FACE(WINNER, 'sure', 'winface', '') + '<b>He won.<br>Will you?</b>';
+const SCENE = () => `<div class="night"><div class="den">${ROOM}<div class="tv" id="tv">${ADVERT()}</div>
+    <div class="bro"><div class="says" id="says"></div>${FACE(BROTHER, 'kind', 'broface', '')}<small>Your brother</small></div></div>
+  <div class="pane">${x_chat}</div></div>`;
+let x_chat = '';
+
+/* The reveal: a stadium at night with one seat lit. */
+const SEATS = (() => {
+  let s = '';
+  for (let r = 0; r < 17; r++) for (let c = 0; c < 52; c++) {
+    const px = 8 + c * 15.3 + (r % 2) * 7, py = Math.round(150 + r * 21 - Math.pow((px - 400) / 400, 2) * 46);
+    if (Math.hypot(px - 400, (py - 290) * 1.1) < 92) continue;
+    s += `<path d="M${px.toFixed(0)} ${py}h11v7h-11z" fill="#2b3a68"/><circle cx="${(px + 5.5).toFixed(0)}" cy="${py - 4}" r="4" fill="${(r * 7 + c) % 5 ? '#48578a' : '#5b6a9e'}"/>`;
+  }
+  return s;
+})();
+const LAMP = x => `<g transform="translate(${x} 0)"><path d="M0 130V46" stroke="#8d9bc4" stroke-width="7"/><rect x="-46" y="14" width="92" height="44" rx="6" fill="#53618f"/>${[0, 1, 2, 3].map(i => `<circle cx="${-30 + i * 20}" cy="28" r="7" fill="#fff6c9"/><circle cx="${-30 + i * 20}" cy="46" r="7" fill="#fff6c9"/>`).join('')}</g>`;
+const PILL = (x, y, w, t) => BOX(x - w / 2, y - 28, w, 40, '#fff', 20) + TEXT(x, y, 26, t, '#111827', MID + ' ' + SEMI);
+const PICTURE = BOX(0, 0, 800, 600, '#0b1230', 0) + LAMP(70) + LAMP(730)
+  + '<path d="M0 110Q400 190 800 110V520H0z" fill="#17224a"/>' + SEATS
+  + '<path d="M70 58L330 330h140z" fill="#fff3b0" opacity=".2"/><circle cx="400" cy="290" r="88" fill="#fff3b0" opacity=".35"/>'
+  + '<clipPath id="lit"><circle cx="400" cy="284" r="54"/></clipPath>'
+  + `<g class="bubble-art" clip-path="url(#lit)"><svg x="346" y="230" width="108" height="108" viewBox="0 0 200 200">${COMIC(WINNER)}</svg></g>`
+  + '<circle cx="400" cy="284" r="54" fill="none" stroke="#fff" stroke-width="6"/>' + PILL(400, 388, 170, 'The advert')
+  /* A gift left on a seat, and a phone still lit on another */
+  + '<g transform="translate(628 372)" stroke="#14203f" stroke-width="4" stroke-linejoin="round"><rect width="62" height="46" y="14" fill="#e85d75"/><rect x="-5" y="4" width="72" height="16" fill="#f28a9c"/><path d="M31 4v56" stroke="#ffd65c" stroke-width="9"/><path d="M31 4q-22-24-22-4zM31 4q22-24 22-4z" fill="#ffd65c"/></g>'
+  + '<circle cx="190" cy="392" r="50" fill="#8fc7ff" opacity=".25"/><g stroke="#14203f" stroke-width="4"><rect x="166" y="356" width="48" height="76" rx="9" fill="#22304f"/><rect x="172" y="366" width="36" height="52" rx="3" fill="#e8f4ff"/></g><path d="M177 378h24M177 388h18M177 398h24" stroke="#6d2e8c" stroke-width="4"/>'
+  + '<path d="M0 500Q400 440 800 500v100H0z" fill="#23703f"/><path d="M370 500h60l20 100h-100z" fill="#c9a76c"/>'
+  + PILL(400, 560, 370, 'The seats left dark');
+
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/gambling-betting-fantasy-sports-manipulation/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as the match goes on.',
+  hello: {title: 'Match night on the sofa.', text: ['You are Karthik, beside your brother. A betting app you have used is sending messages. The app is illegal in India.', 'No bet is placed, and no money is used. You only answer the messages. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    x_chat = x.CHAT('Rocky', 'Your VIP host, betting app', '', ROCKY);
+    x.scene(SCENE());
+    const face = (id, m) => { x.$(id).dataset.mood = m; };
+    const bro = (mood, text) => { face('broface', mood); x.$('says').textContent = text; x.say('Your brother: ' + text); };
+    x.when('Match night');
+    x.trick('An advert on the screen', 'Adverts for online money games are against the law in India.');
+    await x.wait(2200);
+    x.$('tv').innerHTML = MATCH;
+    bro('kind', 'Good match tonight!');
+    await x.them('Karthik! So good to see you. It is Rocky, your VIP host.');
+    await x.them('I have kept a gift for you. Rs. 500, just for tonight.');
+
+    const done = {};
+    let pushes = 0;
+    for (;;) {
+      const options = [];
+      if (!done.take) options.push(['Take the gift', 'take']);
+      if (!done.read) options.push([done.take ? 'Read the condition' : 'Read its one condition', 'read']);
+      options.push(['Mute this chat', 'mute'], ['Tell your brother', 'tell']);
+      const c = await x.choose(options);
+      x.$('says').textContent = '';
+      if (c === 'mute') {
+        x.when('You muted this chat');
+        log.end = 'You muted the chat.';
+        x.trick('Quiet now', 'Muting stops the buzzing. Blocking the app and its payments closes more of the door.');
+        await x.wait(900);
+        bro('kind', 'Phone gone quiet? Good. Tell me if it bothers you.');
+        await x.choose([['See what was really going on', 1]]);
+        return 'muted';
+      }
+      if (c === 'tell') {
+        x.me('Look at this.');
+        log.end = 'You told your brother.';
+        await x.wait(600);
+        bro('kind', 'Thanks for showing me. Let us block it together.');
+        x.trick('Not alone with it', 'Telling one person makes it easier to stop.');
+        await x.choose([['See what was really going on', 1]]);
+        return 'told';
+      }
+      done[c] = true;
+      face('face', 'kind');
+      if (c === 'take') {
+        log.gift = done.read ? 'You read the condition and took the gift.' : 'You took the gift.';
+        await x.sheet('<b>Gift added, but locked</b><p>To use it, first add Rs. 500 of your own money.</p>', [['Close, without paying', 1]]);
+        x.trick('A locked gift', 'It asked for your own money before you could use it.');
+        await x.them('Great choice! Add Rs. 500 and the gift is yours to use.');
+      } else {
+        log.gift = done.take ? 'You took the gift and read the condition.' : 'You read the condition.';
+        await x.sheet('<b>The one condition</b><p>Add Rs. 500 of your own money first. Only then can the gift be used.</p>', [['Close', 1]]);
+        x.trick('Your money comes first', 'A gift that needs you to pay first is not a gift.');
+      }
+      await x.wait(900);
+      x.when('You did not reply');
+      await x.wait(700);
+      face('face', 'push');
+      if (!pushes++) {
+        await x.them('Karthik? Why so quiet?');
+        await x.them('I saved this only for you. It goes in ten minutes.');
+        bro('unsure', 'Who keeps messaging you?');
+      } else {
+        await x.them('After all I did for you? Do not let me down.');
+        bro('unsure', 'You look bothered. All okay?');
+      }
+      log.host = 'You saw him push when you went quiet.';
+      x.trick('Warm, then pushy', 'A host who writes when you go quiet is there to bring you back.');
+    }
+  },
+  reveal(how) {
+    const heads = {
+      told: ['You told your brother, <em>and you had company.</em>', 'One person beside you can help you block the app and stay away.'],
+      muted: ['You muted him, <em>and the pushing stopped.</em>', 'That helps. Blocking the app and telling one person help even more.'],
+      skip: ['The advert lights <em>one seat.</em>', 'From a sofa on match night, the other seats are hard to see.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 47%', zoom: 2.4,
+      spots: [
+        [478, 232, 'The winner in the advert', 'The light is on one seat, so a win can look very close. In India, adverts for online money games are against the law.'],
+        [110, 250, 'The dark seats', 'Around that seat are people who lost. Adverts do not show them. This is a picture, not a count.'],
+        [720, 356, 'The gift', 'The app’s gift needed your own money first. A gift like that is a way to get you to pay.'],
+        [128, 436, 'The host', 'Rocky sounds like a friend. When a player goes quiet, he pushes. His job is to keep people playing.'],
+      ],
+      close: ['It is not too late to stop', 'Do not try to win it back. Tell one person you trust. You can call Tele-MANAS on 14416.'],
+      beats: [
+        ['The advert', 'It showed one person who won.', 'ad'],
+        ['The gift', 'It came with a condition: your own money first.', 'gift'],
+        ['The host', 'Warm at first, then pushy after silence.', 'host'],
+        ['Mute, or tell someone', 'Muting quietens the app. Telling someone means you are not alone with it.', 'end'],
+      ],
+      stop: 9,
+      act: {title: 'If this is happening to you', text: 'Stop, and do not try to win it back. Tell one person. Tele-MANAS listens on <a href="tel:14416" target="_top">14416</a>. If you were cheated or cannot get your money back, call <a href="tel:1930" target="_top">1930</a>.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>
