@@ -2,163 +2,136 @@
 sidebar_position: 6
 title: "Distraction, Misdirection & Obfuscation"
 sidebar_label: "Distraction, Misdirection & Obfuscation"
-description: "How cluttered interfaces, misleading labels, and buried settings are designed to prevent you from finding the option that serves your interests."
-tags: [dark-patterns, obfuscation, misdirection, privacy-settings, interface-complexity, misleading-labels, ui-deception, data-control]
+seo_title: "Buried Settings and Misleading Buttons in Apps"
+description: "A man tries to stop a shopping app following his location. See how vague switch names and confusing questions hide a choice, and the shorter way through."
+tags: [dark-patterns, location-privacy, app-settings, misleading-labels, trick-question, interface-interference]
+hide_title: true
 ---
 
+<ModuleHero
+  title="Distraction, Misdirection"
+  highlight="& Obfuscation"
+  image="/img/dark-patterns-manipulative-design/distraction-misdirection-obfuscation/puzzled-at-settings.webp"
+  focus="50% 35%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-# Distraction, Misdirection & Obfuscation
+The setting you want may be there, under a name you would not think to open.
 
-The setting existed. You just could not find it. That was the design.
+</ModuleHero>
 
 ## Myth Busters
 
-**If an option matters, it will be easy to find.**
+<Myths>
+<Myth claim="If an option matters, it will be easy to find.">
 
-Important controls can be buried beneath clutter or misleading labels.
+It may sit two or three screens down, under a name that does not mention it.
 
-**The brightest button is the recommended choice for me.**
+</Myth>
+<Myth claim="A switch with a pleasant name must be harmless.">
 
-Read all choices before selecting the visually prominent one.
+A name like “Better experience” can cover the use of your location. Read the line under it.
+
+</Myth>
+<Myth claim="The big bright button is the one that does what I asked.">
+
+Sometimes it keeps things as they were. Read both choices first.
+
+</Myth>
+<Myth claim="If I cannot find it, I am bad with phones.">
+
+Some menus confuse almost anyone. Some are designed that way, and some are just badly made.
+
+</Myth>
+</Myths>
 
 ## The Story
 
-Alex had read about apps tracking location in the background. He decided to turn it off on his shopping app.
+Jatin wanted a shopping app to stop following his location. He opened its settings and saw Account, Orders, Payments, Language and App experience. Nothing mentioned location, so he gave up.
 
-He opened Settings. He looked through every category. Nothing labelled "Location" or "Privacy."
+A few days later he tried again. Under App experience he found a long row of switches, such as “Smart picks” and “Stay in the loop”. He could not tell which one mattered, and he gave up a second time.
 
-He found "App Experience." Inside: "Personalisation," "Display," "Language." He tried Personalisation. Inside: "Location and Context."
+At the weekend he read the small print. One switch used his location, even when the app was closed. That could mean his home, his office, his tea stall and his parents’ flat.
 
-Inside that: three toggles. All turned on. But the one he wanted - background location - was not labelled as location. It was labelled "Enhanced Personalisation."
+He tapped it off. A box asked, “Are you sure you want a worse experience?” The large button said “Keep it better”. He pressed it out of habit and had to start again.
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/dark-patterns-manipulative-design/distraction-misdirection-obfuscation/obfuscation.webp"
-    alt="A person navigating multiple confusing menu levels on a phone, trying to find a privacy setting buried under misleading category names."
-  />
-</figure>
-
-He toggled it off. A confirmation dialog appeared. The prominent button said "Keep enabled." The smaller button said "Disable."
-
-He pressed "Keep enabled" by mistake and had to start again.
-
-**Five levels deep. Misleading category names. A toggle that described tracking as a feature benefit. A reversed confirmation dialog. The location data had been flowing the whole time.**
-
-## Statistical Evidence
-
-**What Is Actually Happening**  
-
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>4.2</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>average menu levels deep that privacy settings are buried across major apps.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>Each additional level reduces the proportion of users who reach the setting by roughly half.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: Princeton Web Transparency & Accountability Project, 2022</span>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Settings Visits</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Fewer Than 3 Visits Per Year</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>The average user visits an app's settings menu <b>fewer than 3 times per year.</b> Privacy settings buried inside nested menus are effectively invisible - the complexity prevents discovery before interest fades.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Nielsen Norman Group App Settings Research, 2022</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Misleading Labels</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Feature Names Hide Data Collection</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>"Enhanced Personalisation," "Improved Experience," and "Tailored Content" are common labels for <b>background data collection settings.</b> The language describes a benefit to you, not a cost. The cost is buried in the sub-label.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: EU Digital Markets Act Compliance Review, 2024</span>
-    </div>
-  </div>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #3B82F6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#3B82F6', fontWeight: 'bold' }}>Reversed Buttons</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Confirmation Dialogs Swapped</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>In standard UX convention, the primary (prominent) button confirms the action you just requested. <b>Reversed confirmation dialogs</b> place the "keep enabled" option as the primary button - so habitual tapping confirms the company's preferred outcome.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Deceptive Design Hall of Shame, 2023</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Interface Clutter</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>More Options = Fewer Changes</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Adding more options to a settings menu - even irrelevant ones - <b>reduces the likelihood of users finding and changing a specific setting</b> by increasing cognitive load and search time. This is choice overload used deliberately.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Hick's Law; Applied in: Dark Patterns in Privacy Design, 2023</span>
-    </div>
-  </div>
-</div>
-**The Obfuscation Toolkit**  
-
-**Cluttered interfaces**  
-More options, more categories, more sub-menus. Cognitive overload means you give up before finding what you need. The option exists - but it is surrounded by enough noise that most users abandon the search.
-
-**Misleading category names**  
-"Privacy" settings are filed under "Experience," "Preferences," or "Personalisation." The name tells you what the company wants you to think the setting does - not what it actually controls.
-
-**Confusing toggle states**  
-A toggle that looks "on" (filled, coloured) when it is actually set to "off for sharing" - and "off" (grey, empty) when sharing is enabled. The visual convention is reversed to produce misreadings that favour data collection.
-
-**Confirmation dialogs reversed**  
-Standard UX places the confirming action as the primary button. Obfuscation swaps this - so the action you just requested (turning something off) is the smaller, less prominent button. Habitual tapping confirms the opposite of your intent.
+**The switch had been there all along. It was called “Better experience”.**
 
 ## Experience It
 
-Turn off location sharing in a fictional shopping app. Count your clicks across 5 menu levels.
+Now you help Jatin. Guess a switch, read the small print or ask for the list. A wrong guess does no harm.
 
-<iframe
-  id="privacy-iframe"
-  src="/simulations/dark-patterns-manipulative-design/distraction-misdirection-obfuscation/find-the-privacy-setting.html"
-  width="100%"
-  style={{ height: '600px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="Find the Privacy Setting"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('privacy-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._privacyHandler);
-    window._privacyHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="dark-patterns-manipulative-design/distraction-misdirection-obfuscation/the-switch-wall.html" title="The Switch Wall" />
 
-## What the Experience Shows
+<p className="bold-label">What the experience shows</p>
 
-**1. Privacy was never labelled as privacy.**
-You had to infer that "App Experience" contained location settings - because the company chose not to label this section as privacy or data.
+The choice was never missing. It was hard to recognise, because the name spoke of a benefit and the last question made saying no sound like a loss. Reading the small print or searching for a plain word made it easier to find.
 
-**2. The setting name described a benefit, not a cost.**
-"Enhanced Personalisation" sounds like a feature. "Background location sharing with advertising partners" is what it was. The name was chosen to reduce the chance of you turning it off.
+## Statistical Evidence
 
-**3. The confirmation dialog put the company's preferred outcome first.**
-"Keep enabled" was the large, prominent button. "Disable" was small and secondary. Standard UX conventions were reversed.
+Confusing location settings have led to real action. In November 2022, 40 US states announced a settlement with Google.
 
-**4. Each extra level cut the completion rate roughly in half.**
-Most users stop after 2 menu levels. Burying a setting at level 5 means the vast majority of people never reach it - not because they do not want to, but because they ran out of time and patience.
+<Figures items={[
+  {value: '40', label: 'US states in the settlement'},
+  {value: '$391.5m', label: 'What Google agreed to pay'},
+  {value: '2014', label: 'The practices dated back to at least'},
+]} />
+
+The states' attorneys general said Google had misled users about its Location History setting. Another account setting, Web & App Activity, also collected location information and was on by default for new accounts. Google also had to make its location information and controls clearer. Source: [Connecticut Attorney General, 2022](https://portal.ct.gov/AG/Press-Releases/2022-Press-Releases/Attorney-General-Tong-Announces-Historic-Google-Settlement-Over-Location-Tracking-Practices)
+
+India has names for these designs. The Central Consumer Protection Authority's [Guidelines for Prevention and Regulation of Dark Patterns, 2023](https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf) list **interface interference**, where a design highlights some information and hides other information to steer you away from what you want to do. They also list the **trick question**, which uses confusing or vague wording to misdirect you. The guidelines say no person or platform shall use a dark pattern.
+
+### How the Design Works on You
+
+<Chain steps={[
+  ['You want one thing', 'You open settings to switch something off.'],
+  ['The menu does not name it', 'The choice sits under words such as “experience”.'],
+  ['Too many look alike', 'Several switches with vague names make you guess.'],
+  ['The question turns round', 'Saying no is worded as losing something good.'],
+  ['You leave it for later', 'The setting stays as it was.'],
+]} />
+
+Not every confusing menu is planned. Either way, you can check what a switch does.
 
 ## Take Control: What Can You Do?
 
-**1. Search within settings rather than navigating menus.**
-Most mobile settings apps have a search function. Searching "location" or "tracking" finds the relevant setting directly - bypassing the deliberately complex menu structure.
+### How to Check What an App Can Use
 
-**2. Read confirmation dialog buttons slowly.**
-Before tapping the prominent button in any confirmation dialog, read both buttons. The prominent button may not be the one confirming your intended action.
+**Start with your phone's own settings.** They list what each app may use, in plainer words than many apps do. Menu names differ a little between phones.
 
-**3. Treat "Enhanced," "Improved," and "Tailored" as data-sharing signals.**
-When a toggle uses benefit language (enhanced, improved, tailored) rather than descriptive language (location sharing, data sharing), open the sub-label before deciding. The benefit is for the company. The cost is for you.
+- **Android:** open Settings, then Apps, choose the app, then Permissions and Location. Choose “Don't allow”, or allow it only while you use the app. [Google's help page](https://support.google.com/android/answer/9431959?hl=en-IN)
+- **iPhone:** open Settings, then Privacy & Security, then Location Services, and choose the app. Pick “Never” or “While Using the App”. [Apple's help page](https://support.apple.com/en-in/102647)
+
+**Inside the app, read the line under each switch.** If the app has a search box for settings, type “location”.
+
+<RealOrScam
+  real="A clear choice"
+  scam="Look twice"
+  rows={[
+    ["“Use my location”", "“Better experience”"],
+    ["Two buttons that look equally easy to press", "One large button and one faint word"],
+    ["“Turn off” and “Cancel”", "“Are you sure you want less?”"],
+  ]}
+/>
+
+**Read both buttons before you press.** Ask which one does what you came to do.
+
+### If It Has Already Happened
+
+An app may have used your location for a while without you knowing. You can still limit it from today.
+
+<Steps panel>
+
+1. **Turn off location for the app** in your phone's settings, or allow it only while you use it.
+2. **Check your account in the app** for location history or saved places, and delete what you can.
+3. **Ask the company in writing** to delete the location data it holds about you. Keep a copy and any reply.
+4. **Call the National Consumer Helpline on [1915](tel:1915)** if the company does not put things right. You can also [register a complaint online](https://consumerhelpline.gov.in/public/).
+
+</Steps>
+
+<OneRule
+  rule="If the app hides the switch, look in your phone's settings."
+  subtitle="Plain words are easier to trust than pleasant ones."
+  message="Cannot find the location switch in an app? Look in your phone's own settings. You can turn location off there for that app."
+/>
