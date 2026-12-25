@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Waiting for a Six</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .room2 { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #f3d7b0; display: grid; gap: 4px 8px; padding: 8px 8px 6px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "dadi die" "board board" "past past"; }
+  .room2 > svg.back { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dadi { grid-area: dadi; position: relative; justify-self: center; align-self: center; display: flex; flex-direction: column; align-items: center; }
+  .dadi .bubble { width: 88px; height: 88px; }
+  .dadi b { margin-top: -10px; position: relative; padding: 1px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; }
+  .cup { grid-area: die; position: relative; justify-self: center; align-self: center; text-align: center; }
+  .cup svg { display: block; width: 68px; height: 68px; margin: 0 auto 3px; }
+  .cup.roll svg { animation: tumble .3s linear infinite; }
+  @keyframes tumble { 50% { transform: translateY(-9px) rotate(14deg); } }
+  :root.calm .cup.roll svg { animation: none; }
+  .cup b, .past b { display: inline-block; padding: 1px 10px; border-radius: 999px; background: #fffaf0; color: #111827; font-size: .82rem; font-weight: 600; line-height: 1.45; }
+  .wrap { grid-area: board; position: relative; min-height: 0; container-type: size; display: grid; place-items: center; }
+  .wrap svg { display: block; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); filter: drop-shadow(0 6px 7px rgba(70,35,10,.4)); }
+  .wrap .mine { transition: transform .8s ease; }
+  :root.calm .wrap .mine { transition: none; }
+  .past { grid-area: past; position: relative; text-align: center; }
+  .past div { display: flex; justify-content: center; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+  .past svg { width: 26px; height: 26px; }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; }
+  .said .caption { flex: none; min-height: 4.4em; margin-bottom: 8px; font-size: .94rem; overflow-wrap: break-word; }
+  .said .choices { min-height: 100px; align-content: end; }
+  .said .choices:has(> :nth-child(3)) button { min-height: 44px; padding-block: 5px; }
+  /* Steps taken are marked in blue. Neither choice here is a dangerous one. */
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  @media (min-width: 620px) {
+    .room2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "dadi board die" "dadi board past"; gap: 6px 10px; }
+    .dadi .bubble { width: 138px; height: 138px; }
+    .cup { align-self: end; }
+    .cup svg { width: 96px; height: 96px; }
+    .past { align-self: start; padding-top: 8px; }
+    .past div { max-width: 170px; margin-inline: auto; }
+    .past svg { width: 30px; height: 30px; }
+    .said .caption { min-height: 3em; font-size: 1.02rem; }
+    .said .choices { grid-template-columns: 1fr 1fr; min-height: 66px; }
+    .said .choices:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr 1fr; }
+    .said .choices:has(> :only-child) { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 380px) { .dadi .bubble { width: 74px; height: 74px; } .cup svg { width: 54px; height: 54px; } .past svg { width: 23px; height: 23px; } .said .caption { font-size: .9rem; } .said .choices button { font-size: .85rem; line-height: 1.3; min-height: 44px; padding-block: 6px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+/* Dadi: the shared comic head, with a grey bun, a bindi and a shawl added here. */
+const DADI = {hair: 'neat', colour: '#c9ccd6', skin: '#c48a5f', shirt: '#8c2f6b', bg: '#ffd9a0', dots: '#f7c06a', glasses: true};
+const HEAD = () => FACE(DADI, 'sly', 'wave', '')
+  .replace('<g class="head">', '<g class="head"><circle cx="100" cy="34" r="24" fill="#c9ccd6" stroke="#14203f" stroke-width="5"/>')
+  .replace('<g fill="#fff" stroke', '<circle cx="100" cy="76" r="5" fill="#b42318"/><g fill="#fff" stroke')
+  .replace(/<\/g><\/svg>/, '<path d="M38 204q4-30 34-38l26 38z" fill="#1f8a70" stroke="#14203f" stroke-width="5" stroke-linejoin="round"/></g></svg>');
+
+/* A die face, 40 by 40. */
+const SPOTS = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]};
+const PIPS = (n, fill = '#14203f') => SPOTS[n].map(i => `<circle cx="${10 + (i % 3) * 10}" cy="${10 + Math.floor(i / 3) * 10}" r="3.6" fill="${fill}"/>`).join('');
+const DIE = n => `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="37" rx="9" fill="#fffdf6" stroke="#14203f" stroke-width="2.4"/>${PIPS(n)}</svg>`;
+
+/* The Ludo board: 15 squares by 15, 20 units each. You are blue (bottom left). Dadi is green (top right). */
+const RED = '#d8432f', GREEN = '#1f9254', YELLOW = '#f2b318', BLUE = '#2368d8';
+const LUDO = (() => {
+  const sq = (c, r, fill) => `<rect x="${c * 20}" y="${r * 20}" width="20" height="20" fill="${fill}" stroke="#6b5a48" stroke-width="1"/>`;
+  const star = (c, r, fill) => `<path transform="translate(${c * 20 + 10} ${r * 20 + 10})" d="M0-7l2 4.6 5 .5-3.8 3.4 1.1 5L0 3l-4.3 2.5 1.1-5L-7-2l5-.5z" fill="${fill}"/>`;
+  const yard = (x, y, fill) => `<rect x="${x}" y="${y}" width="120" height="120" fill="${fill}" stroke="#6b5a48" stroke-width="1.5"/><rect x="${x + 18}" y="${y + 18}" width="84" height="84" rx="10" fill="#fffaf0"/>`
+    + [[40, 40], [80, 40], [40, 80], [80, 80]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="13" fill="${fill}" opacity=".3"/>`).join('');
+  let cells = '';
+  for (let r = 0; r < 15; r++) for (let c = 0; c < 15; c++) {
+    const inX = c >= 6 && c <= 8, inY = r >= 6 && r <= 8;
+    if (inX === inY) continue;
+    let f = '#fffaf0';
+    if (r === 7 && c >= 1 && c <= 5) f = RED;
+    if (c === 7 && r >= 1 && r <= 5) f = GREEN;
+    if (r === 7 && c >= 9 && c <= 13) f = YELLOW;
+    if (c === 7 && r >= 9 && r <= 13) f = BLUE;
+    if (c === 1 && r === 6) f = RED;
+    if (c === 8 && r === 1) f = GREEN;
+    if (c === 13 && r === 8) f = YELLOW;
+    if (c === 6 && r === 13) f = BLUE;
+    cells += sq(c, r, f);
+  }
+  return `<rect x="-9" y="-9" width="318" height="318" rx="10" fill="#8a5a33"/><rect width="300" height="300" fill="#fffaf0"/>${cells}
+    ${yard(0, 0, RED)}${yard(180, 0, GREEN)}${yard(180, 180, YELLOW)}${yard(0, 180, BLUE)}
+    ${[[2, 8], [6, 2], [12, 6], [8, 12]].map(([c, r]) => star(c, r, '#8a7a66')).join('')}${[[1, 6], [8, 1], [13, 8], [6, 13]].map(([c, r]) => star(c, r, '#fff')).join('')}
+    <g stroke="#6b5a48" stroke-width="1"><path d="M120 120l30 30-30 30z" fill="${RED}"/><path d="M120 120h60l-30 30z" fill="${GREEN}"/><path d="M180 120v60l-30-30z" fill="${YELLOW}"/><path d="M120 180l30-30 30 30z" fill="${BLUE}"/></g>`;
+})();
+const PIECE = (x, y, fill) => `<g transform="translate(${x} ${y})"><circle r="10" fill="${fill}" stroke="#fff" stroke-width="3"/><circle r="10" fill="none" stroke="#14203f" stroke-width="1" transform="scale(1.18)"/><circle r="3.5" fill="#fff" opacity=".85"/></g>`;
+const BOARD = `<svg viewBox="-10 -10 320 320" role="img" aria-label="A Ludo board. All four of your blue pieces are still at home.">${LUDO}
+  ${PIECE(220, 40, GREEN)}${PIECE(260, 80, GREEN)}${PIECE(210, 130, GREEN)}${PIECE(150, 70, GREEN)}
+  ${PIECE(80, 220, BLUE)}${PIECE(40, 260, BLUE)}${PIECE(80, 260, BLUE)}<g class="mine" id="mine" style="transform:translate(40px,220px)">${PIECE(0, 0, BLUE)}</g></svg>`;
+
+/* The floor at home in the evening. */
+const BACK = `<svg class="back" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="1000" height="420" fill="#f3d7b0"/><rect y="170" width="1000" height="250" fill="#b9814f"/>
+  <path d="M0 215h1000M0 265h1000M0 320h1000M0 380h1000" stroke="#a36d3f" stroke-width="3"/>
+  <g stroke="#7a5330" stroke-width="4"><rect x="40" y="26" width="120" height="112" rx="8" fill="#5b5fa8"/><path d="M100 26v112M40 82h120" fill="none"/><rect x="842" y="34" width="110" height="90" rx="6" fill="#fffaf0"/></g>
+  <circle cx="132" cy="54" r="12" fill="#ffe9a8"/><path d="M852 112l30-44 22 28 14-16 24 32z" fill="#2f8f5b"/>
+  <ellipse cx="500" cy="300" rx="430" ry="150" fill="#c4503f"/><ellipse cx="500" cy="300" rx="395" ry="130" fill="none" stroke="#ffd27a" stroke-width="7" stroke-dasharray="16 12"/>
+  <g stroke="#7a5330" stroke-width="3"><ellipse cx="80" cy="360" rx="70" ry="30" fill="#1f8a70"/><ellipse cx="925" cy="352" rx="68" ry="30" fill="#e4a12f"/></g></svg>`;
+
+const PAST = [3, 1, 5, 2, 4, 1, 3, 5, 2];
+const SCENE = `<div class="room2">${BACK}<div class="dadi">${HEAD()}<b>Dadi</b></div>
+  <div class="cup" id="cup"><span id="face2">${DIE(2)}</span><b id="cupword">Last throw: 2</b></div>
+  <div class="wrap">${BOARD}</div>
+  <div class="past"><b>Your last 9 throws. No six.</b><div>${PAST.map(DIE).join('')}</div></div></div>
+  <div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the die opened like a box, and the street. */
+const INK = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const WORD = (x, y, t, fill = '#111827') => TEXT(x, y, 29, t, fill, MID + ' ' + SEMI);
+const FACET = (x, y, n, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="1" y="1" width="38" height="38" rx="7" fill="#fffdf6" stroke="#14203f" stroke-width="1.4"/>${PIPS(n)}</g>`;
+/* A shop 110 wide, open or with its shutter down. */
+const SHOP = (x, y, awning, open) => `<g transform="translate(${x} ${y})" ${INK}><rect width="112" height="150" fill="#f4dcc0"/>`
+  + (open ? `<rect x="10" y="42" width="92" height="108" fill="#ffd978"/><rect x="18" y="102" width="76" height="48" fill="#a8693c"/><g fill="#fff"><rect x="28" y="78" width="16" height="24" rx="3"/><rect x="66" y="78" width="16" height="24" rx="3"/></g>`
+    : `<rect x="10" y="42" width="92" height="108" fill="#98a2b3"/><path d="M10 62h92M10 82h92M10 102h92M10 122h92" fill="none" stroke-width="2.5"/><circle cx="56" cy="137" r="5" fill="#14203f"/>`)
+  + `<path d="M-4 14h120l-4 30q-10 12-19 0-9 12-19 0-9 12-19 0-9 12-19 0-9 12-18 0-9 12-19 0z" fill="${awning}"/></g>`;
+const PICTURE = BOX(0, 0, 800, 600, '#d9ecfb', 0)
+  /* Left: the die, open and empty */
+  + BOX(14, 14, 372, 572, '#fdeccd', 18)
+  + WORD(200, 62, 'Inside the die')
+  /* A die with its lid lifted: a box with nothing in it. */
+  + `<g ${INK}><path d="M100 196L200 150L180 82L80 128z" fill="#fffdf6"/><path d="M100 196L200 150L300 196L200 242z" fill="#8a6a45"/><path d="M100 196L200 214L300 196L200 242z" fill="#c9a574" stroke-width="2"/><path d="M200 150v64" fill="none" stroke-width="2"/><path d="M100 196L200 242V362L100 316z" fill="#fffdf6"/><path d="M200 242L300 196V316L200 362z" fill="#e8e2d2"/></g>`
+  + [[124, 116], [156, 138], [125, 232], [150, 275], [175, 318], [226, 260], [274, 238], [226, 318], [274, 296]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="9" ry="11" fill="#14203f"/>`).join('')
+  + WORD(200, 196, 'Empty', '#fff')
+  + WORD(200, 424, 'Nine throws')
+  + PAST.map((n, i) => FACET(i < 5 ? 76 + i * 51 : 101 + (i - 5) * 51, i < 5 ? 444 : 497, n, 1.1)).join('')
+  + WORD(200, 572, 'Not saved')
+  /* Right: the street */
+  + BOX(414, 14, 372, 572, '#bfe0f7', 18)
+  + WORD(600, 62, 'Irfan’s street')
+  + BOX(414, 470, 372, 116, '#8d8f98', 0) + BOX(414, 456, 372, 22, '#c9c2b4', 0)
+  + SHOP(428, 112, '#d8432f', false) + SHOP(544, 112, '#2368d8', false) + SHOP(660, 112, '#1f9254', false)
+  + SHOP(428, 306, '#f2b318', false) + SHOP(544, 306, '#8c2f6b', true) + SHOP(660, 306, '#e4772f', false)
+  + WORD(600, 540, 'Many shutters down', '#fff');
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/broken-logic-you-use-on-yourself/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as the game goes on.',
+  hello: {title: 'You need a six.', text: ['It is family Ludo on the floor, and Dadi is playing against you. Your last nine throws had no six.', 'Nothing is bought or won. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    const note = text => { x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+    const dadi = async (mood, text) => { x.mood(mood); x.$('name').textContent = 'Dadi'; await x.speak(text); };
+
+    x.scene(SCENE);
+    note('All four of your pieces are still at home. Only a six lets one out.');
+    await x.wait(2000);
+    await dadi('sly', 'Nine turns, and your pieces have not even stepped outside. Are they sleeping?');
+    await x.choose([['Carry on', 1]]);
+    await dadi('kind', 'Tell me, then. After all that waiting, is a six due now?');
+    const due = await x.choose([['Yes, it has to come now', 'yes'], ['A little more likely', 'more'], ['No, the same as before', 'same']]);
+    const said = {
+      yes: ['sly', 'So sure! Has somebody told the die?'],
+      more: ['unsure', 'A little more? Who is keeping count inside that die?'],
+      same: ['kind', 'Cool head. One side in six, this turn like the others.'],
+    }[due];
+    log.due = {yes: 'You said a six had to come.', more: 'You said a six was a little more likely.', same: 'You said the chance was the same.'}[due];
+    x.trick(due === 'same' ? 'The count stays outside' : 'The feeling of “due”', due === 'same' ? 'The nine throws are in your memory. The die has six sides, as before.' : 'After a long run, the other result can feel owed to us. The die has not changed.');
+    await dadi(...said);
+    await x.choose([['Carry on', 1]]);
+
+    await dadi('sly', 'A small deal. If this throw is a six, I wash the dishes tonight. If it is not, you wash them.');
+    const stake = await x.choose([['Deal, the washing-up is on', 'stake'], ['No deal, I will just play', 'play']]);
+    log.stake = stake === 'stake' ? 'You put the washing-up on the throw.' : 'You played without a stake.';
+    if (stake === 'stake') x.trick('Raising it after a losing run', 'Feeling owed can make us put more on the next try.');
+    await dadi(stake === 'stake' ? 'sly' : 'kind', stake === 'stake' ? 'Done! No running away after the throw.' : 'As you like. The dishes can wait for another day.');
+    note('Your turn. This throw is truly random.');
+    await x.choose([['Throw the die', 1]]);
+
+    const n = 1 + Math.floor(Math.random() * 6);
+    const cup = x.$('cup'), face = x.$('face2');
+    cup.classList.add('roll'); x.$('cupword').textContent = 'Rolling';
+    note('The die is rolling.');
+    let k = 0;
+    const stop = x.every(90, () => { face.innerHTML = DIE(1 + (k++ % 6)); x.pop(); });
+    await x.wait(1300);
+    stop(); cup.classList.remove('roll'); face.innerHTML = DIE(n); x.blip();
+    x.$('cupword').textContent = 'This throw: ' + n;
+    const dishes = stake === 'stake';
+    if (n === 6) {
+      x.$('mine').style.transform = 'translate(130px,270px)';
+      await x.wait(800);
+      await dadi('unsure', 'A six! Fine, out you come.' + (dishes ? ' And the dishes are mine tonight.' : '') + ' It could as easily have been a two.');
+    } else {
+      await dadi('kind', 'A ' + ['one', 'two', 'three', 'four', 'five'][n - 1] + '. Your pieces stay in.' + (dishes ? ' And the dishes are yours, my dear.' : ' Next turn, the same chance again.'));
+    }
+    log.throw = n === 6 ? 'You threw a six.' : 'You threw a ' + n + '.';
+    x.trick('One throw proves little', 'A six or not, this single throw cannot show who guessed well.');
+    await x.choose([['See what is inside the die', 1]]);
+    return stake;
+  },
+  reveal(how) {
+    const heads = {
+      stake: ['The washing-up was on it. <em>The die did not know.</em>', 'Six or not, the chance on that throw was one in six. It was only dishes. With money, the same feeling can cost much more.'],
+      play: ['You played it <em>as one more throw.</em>', 'Six or not, the chance was one in six. The nine throws before it did not change that.'],
+      skip: ['A die does not <em>remember.</em>', 'After nine throws without a six, the tenth is still one in six.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '25% 48%', zoom: 1.8,
+      spots: [
+        [322, 196, 'No memory', 'A die keeps no record of your turns. On the tenth throw, the chance of a six is still one in six.'],
+        [46, 424, 'The nine throws', 'They were chosen for this story. The tenth is truly random. Still, nine throws with no six happen about one time in five.'],
+        [752, 100, 'The corner', 'A stall is not a die. Rent, price, place or season can matter, and they may stay the same until someone changes them.'],
+        [600, 288, 'The one still open', 'We notice the shop that lasted, or the cousin who did well. The ones that closed are easy to forget.'],
+      ],
+      close: ['What has changed this time?', 'A run of losses does not make a win due. This mistake is called the gambler’s fallacy.'],
+      beats: [
+        ['Nine throws, no six', 'A long run like this is quite ordinary.', 'none'],
+        ['“Is a six due?”', 'The die had the same six sides on every turn.', 'due'],
+        ['The deal', 'Feeling owed can tempt us to stake more.', 'stake'],
+        ['The tenth throw', 'One in six, whatever came out.', 'throw'],
+        ['Away from the board', 'Before trying again, ask what is different now.', 'end'],
+      ],
+      stop: 9,
+      act: {title: 'If you have already put money on a hunch', text: 'Stop adding money for now. Write down what you owe, to whom and by when. Talk to the lender early, before a payment is missed. Tell someone you trust.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>
