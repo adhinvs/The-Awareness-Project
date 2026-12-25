@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Own Favourite</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .video { flex: 1; min-height: 0; container-type: size; position: relative; overflow: hidden; background: #f3d9b1; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+  .video > .kitchen { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .vtop { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; padding: 8px 8px 0; min-height: 36px; }
+  .chip { padding: 3px 10px; border-radius: 999px; background: rgba(11,18,32,.82); color: #fff; font-size: .8125rem; font-weight: 500; line-height: 1.4; }
+  .chip.code { background: #fff3c4; color: #111827; border: 2px dashed #92600a; animation: pop .3s both; }
+  .chip:empty { display: none; }
+  .mid { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-end; gap: clamp(6px, 4vw, 40px); }
+  .cook { display: flex; flex-direction: column; align-items: center; }
+  .cook .bubble { position: relative; z-index: 1; width: 112px; height: 112px; }
+  .cook .torso { display: block; width: 140px; height: 64px; margin-top: -10px; }
+  .panbox { width: 138px; margin-bottom: 4px; }
+  .panbox svg { display: block; width: 100%; height: auto; }
+  .card2 { position: absolute; z-index: 3; left: 8px; right: 8px; top: 2px; max-width: 420px; max-height: calc(100% - 4px); overflow: auto; margin: 0 auto; padding: 8px 12px; border-radius: 12px; background: #fff; color: #111827; box-shadow: 0 8px 24px rgba(40,20,5,.35); font-size: .875rem; line-height: 1.45; animation: rise .3s both; }
+  .card2:empty { display: none; }
+  .video.carded .cook .bubble { width: 76px; height: 76px; }
+  .video.carded .cook .torso { width: 96px; height: 42px; }
+  .video.carded .panbox { width: 96px; }
+  .video.carded .sub:has(.caption:empty) { display: none; }
+  .card2 b { display: block; font-weight: 600; font-size: .8125rem; color: #1d4ed8; }
+  .sub { position: relative; margin: 0 8px; min-height: 3.6em; display: grid; place-content: center; text-align: center; font-size: .94rem; }
+  .sub .caption { flex: none; min-height: 0; padding: 5px 12px; border-radius: 10px; background: rgba(11,18,32,.86); color: #fff; line-height: 1.45; font-size: inherit; }
+  .sub .caption:empty { display: none; }
+  .ctrl { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 12px 7px; background: rgba(11,18,32,.9); color: #fff; font-size: .8125rem; }
+  .ctrl i { flex: 1; height: 5px; border-radius: 9px; background: linear-gradient(90deg, #ff6b4a var(--at, 20%), rgba(255,255,255,.3) var(--at, 20%)); }
+  .ctrl svg { width: 16px; height: 16px; fill: #fff; flex: none; }
+  .video.paused .bubble .head { animation: none; }
+  .spotme { display: none; }
+  .video.paused .spotme { display: block; }
+  .said .seen { min-height: 3em; margin-bottom: 8px; font-size: .9rem; line-height: 1.45; font-weight: 500; overflow-wrap: break-word; }
+  .said .choices { min-height: 100px; align-content: end; }
+  .said .choices:has(> :nth-child(3)) button { min-height: 44px; padding-block: 4px; line-height: 1.3; }
+  .said .choices button:only-child { align-self: end; }
+  /* Choices here are not dangerous, so the step list has no red dots. */
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  .honest { margin-top: 24px; padding: 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--raise); display: flex; gap: 14px; align-items: center; }
+  .honest .bubble { width: 72px; height: 72px; border-width: 3px; }
+  .honest b { display: inline-block; padding: 2px 12px; border-radius: 999px; background: #111827; color: #fff; font-size: .85rem; font-weight: 600; border: 1px solid #fff; }
+  .honest p { margin-top: 6px; font-size: .92rem; }
+  @media (min-width: 620px) {
+    .said .choices { grid-template-columns: 1fr 1fr; min-height: 58px; } .said .choices:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr 1fr; } .said .choices button:only-child { grid-column: 1 / -1; }
+    .cook .bubble { width: 148px; height: 148px; } .cook .torso { width: 188px; height: 86px; } .panbox { width: 220px; } .sub { font-size: 1.05rem; } .said .seen { min-height: 1.6em; font-size: 1rem; text-align: center; }
+    .card2 { top: 4px; left: auto; right: 12px; width: 340px; margin: 0; }
+    .video.carded .cook .bubble { width: 148px; height: 148px; } .video.carded .cook .torso { width: 188px; height: 86px; } .video.carded .panbox { width: 220px; }
+  }
+  @media (max-width: 380px) { .cook .bubble { width: 92px; height: 92px; } .cook .torso { width: 112px; height: 50px; } .panbox { width: 112px; } .sub { font-size: .875rem; } .said .seen { font-size: .84rem; } .said .choices button { font-size: .84rem; line-height: 1.25; padding-block: 5px; min-height: 44px; } .card2 { font-size: .8125rem; padding: 6px 10px; } .chip { padding: 2px 8px; } }
+  @container (max-height: 310px) { .cook .bubble { width: 80px; height: 80px; } .cook .torso { width: 100px; height: 44px; } .panbox { width: 104px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const KABIR = {hair: 'wavy', colour: '#241a17', skin: '#c48657', shirt: '#1f7a6b', bg: '#ffe3a8', dots: '#f8cd6a'};
+const INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const TORSO = `<svg class="torso" viewBox="0 0 140 64" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g ${INK}><path d="M10 66q2-62 60-62t60 62z" fill="#1f7a6b"/><path d="M42 66l6-40h44l6 40z" fill="#e4572e"/><path d="M48 26L58 6M92 26L82 6" fill="none"/><path d="M54 44h32v12H54z" fill="#f2a07f"/></g></svg>`;
+/* A new pan: dark, with a red handle. */
+const PAN = `<svg viewBox="0 0 150 90" aria-hidden="true"><g ${INK}><path d="M18 78h90v10H18z" fill="#475467"/><path d="M36 78q6-10 12 0M58 78q6-12 12 0M80 78q6-10 12 0" fill="#ff9d3b" stroke="none"/><path d="M106 42l38-12 4 10-40 16z" fill="#c0392b"/><path d="M12 40h100q-4 30-30 30H42Q16 70 12 40z" fill="#2b3142"/><ellipse cx="62" cy="40" rx="50" ry="11" fill="#4a5266"/><g fill="#fff7dc" stroke="none"><circle cx="42" cy="39" r="5"/><circle cx="58" cy="42" r="6"/><circle cx="76" cy="38" r="5"/><circle cx="88" cy="42" r="4"/></g><g fill="#2f8f5b" stroke="none"><circle cx="50" cy="37" r="2.5"/><circle cx="68" cy="37" r="2.5"/><circle cx="82" cy="43" r="2.5"/></g><path d="M44 24q-8-8 0-18M68 22q-8-8 0-18" fill="none" stroke="#fff"/></g></svg>`;
+/* The kitchen behind the cook, 1000 by 420. The middle 360 shows on a small phone. */
+const KITCHEN = `<svg class="kitchen" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="1000" height="420" fill="#f3d9b1"/>
+  <g stroke="#fff" stroke-width="3" opacity=".55" fill="none"><path d="M0 200h1000M0 250h1000M0 300h1000M${Array.from({length: 17}, (_, i) => `${i * 62} 200v150`).join('M')}"/></g>
+  <g ${INK}><path d="M60 180h230v14H60zM720 180h230v14H720z" fill="#a8693c"/>
+    <path d="M80 180v-44h40v44zM140 180v-60h46v60zM210 180v-36h50v36z" fill="#e4a23a"/><path d="M84 136v-10h32v10M146 120v-10h34v10" fill="#7a5330"/>
+    <path d="M760 180q0-40 36-40t36 40z" fill="#c9503e"/><path d="M860 180v-50h40v50z" fill="#8fb8c9"/>
+    <rect x="90" y="220" width="130" height="86" rx="6" fill="#bfe6fb"/><path d="M155 220v86" fill="none"/></g>
+  <circle cx="125" cy="246" r="13" fill="#ffc94d"/>
+  <g ${INK}><path d="M370 176h260v12H370z" fill="#a8693c"/>
+    <path d="M388 176v-34h30v34zM426 176v-48h32v48z" fill="#e4a23a"/><path d="M391 142v-8h24v8M430 128v-8h24v8" fill="#7a5330"/>
+    <path d="M498 176v-70h104v70z" fill="#c99a63"/><path d="M498 124h104" fill="none"/><path d="M516 136h68v28h-68z" fill="#fff"/><path d="M526 146h46M526 155h30" fill="none" stroke-width="2.5"/></g>
+  <path class="spotme" d="M488 96h124v88H488z" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-dasharray="14 9"/>
+  <rect y="316" width="1000" height="16" fill="#7a5330"/><rect y="332" width="1000" height="88" fill="#b9793f"/>
+  <path d="M250 332v88M500 332v88M750 332v88" stroke="#7a5330" stroke-width="4"/></svg>`;
+const PAUSE = '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>', PLAY = '<svg viewBox="0 0 16 16"><path d="M3 2l11 6-11 6z"/></svg>';
+const SCENE = `<div class="video" id="video">${KITCHEN}<div class="vtop"><span class="chip">Kabir’s Kitchen</span><span class="chip code" id="code" hidden>Code KABIR10</span></div>
+  <div class="mid"><div class="cook">${FACE(KABIR, 'kind', 'wave', '')}${TORSO}</div><div class="panbox">${PAN}</div><div class="card2" id="card"></div></div>
+  <div class="sub"><div class="caption" id="caption"></div></div>
+  <div class="ctrl"><span id="playing">${PAUSE}</span><i id="bar"></i><span>Muted</span></div></div>
+  <div class="foot said"><div class="seen" id="seen"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: the camera pulls back to show the whole kitchen. */
+const W = (x, y, size, t, fill = '#111827') => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+const PICTURE = BOX(0, 0, 800, 600, '#f3d9b1', 0) + BOX(0, 392, 800, 18, '#7a5330', 0) + BOX(0, 410, 800, 190, '#b9793f', 0)
+  /* The camera on its stand, with the script taped beside the lens */
+  + `<g ${INK}><path d="M292 300l-30 92M292 300l30 92M292 300v92" fill="none" stroke-width="7"/><rect x="255" y="140" width="74" height="162" rx="14" fill="#22304f"/><circle cx="292" cy="178" r="17" fill="#8fc4ee"/><circle cx="292" cy="178" r="7" fill="#14203f"/>
+      <rect x="30" y="70" width="212" height="190" rx="6" fill="#fff"/><path d="M226 120h40v28h-40z" fill="#ffd65c"/></g>`
+  + W(136, 126, 30, 'SCRIPT', '#1d4ed8') + W(136, 176, 32, '“My own') + W(136, 216, 32, 'favourite”')
+  /* The cook */
+  + `<g ${INK}><path d="M330 394q6-134 94-134t94 134z" fill="#1f7a6b"/><path d="M376 394l10-90h76l10 90z" fill="#e4572e"/></g><clipPath id="round"><circle cx="424" cy="198" r="72"/></clipPath><g clip-path="url(#round)"><svg class="bubble-art" data-mood="kind" x="352" y="126" width="144" height="144" viewBox="0 0 200 200">${COMIC(KABIR).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g><circle cx="424" cy="198" r="72" fill="none" stroke="#fff" stroke-width="6"/>`
+  /* His usual steel pan, on its hook */
+  + `<g ${INK}><path d="M634 40v26" fill="none" stroke-width="6"/><path d="M624 66h20l-4 52h-12z" fill="#8a94a6"/><circle cx="634" cy="172" r="62" fill="#aab4c4"/><circle cx="634" cy="172" r="44" fill="#d5dbe6"/><path d="M610 160q10-18 30-18M652 196l10-12" fill="none" stroke="#7c879b"/></g>`
+  + BOX(526, 248, 216, 46, '#fff', 12) + W(634, 280, 28, 'His usual pan')
+  /* The new pan on the stove */
+  + `<g transform="translate(415 322)">${PAN.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`
+  /* The payment letter */
+  + `<g ${INK}><path d="M46 436h274v134H46z" fill="#fff" transform="rotate(-2 183 503)"/></g>` + W(183, 482, 30, 'PAYMENT', '#1d4ed8') + W(183, 522, 28, 'for the pan') + W(183, 556, 28, 'video')
+  /* The courier box, opened */
+  + `<g ${INK}><path d="M500 440l-30-34h100l20 34zM742 440l30-34H672l-20 34z" fill="#d9ae77"/><path d="M500 440h242v134H500z" fill="#c99a63"/><path d="M510 462h222v92H510z" fill="#fff"/></g>` + W(621, 500, 28, 'From the') + W(621, 538, 28, 'pan company');
+
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/influencer-marketing-sponsored-content-disclosure-deception/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as the video plays.',
+  hello: {title: 'A cook you like shows a new pan.', text: ['You have watched Kabir cook for years. His video plays with the sound off, so you read the captions.', 'You can pause it, ask him a question or buy the pan. No money is real.']},
+  async play(x) {
+    const {log} = x;
+    const seen = t => { x.$('seen').textContent = t; x.say(t); };
+    const card = html => { x.$('card').innerHTML = html; x.$('video').classList.toggle('carded', !!html); };
+    const kabir = async (mood, text) => {
+      x.mood(mood);
+      x.chatter(text.split(' ').length * 150 + 250);
+      await x.speak(text);
+    };
+    const paused = on => { x.$('video').classList.toggle('paused', on); x.$('playing').innerHTML = on ? PLAY : PAUSE; };
+    const bar = n => x.$('bar').style.setProperty('--at', n + '%');
+    const next = (label = 'Carry on') => x.choose([[label, 1]]);
+
+    x.scene(SCENE);
+    await x.wait(500);
+    await kabir('kind', 'Hello, friends! Dinner today is paneer bhurji.');
+    await x.wait(700);
+    bar(38); x.$('code').hidden = false; x.blip();
+    await kabir('kind', 'And this pan? My own favourite. My code is in the corner.');
+    seen('He sounds as warm as he always does.');
+
+    const look = await x.choose([['Pause and look round the frame', 1], ['Keep watching', 0]]);
+    if (look) {
+      paused(true); x.mood('kind');
+      seen('A code in the corner. A courier box on the shelf. No word that says it is an advert.');
+      x.trick('Look round the frame', 'A code, a new product and a delivery box are worth a second look. They are clues, not proof.');
+      log.look = 'You paused and looked round.';
+      await next('Play on');
+      paused(false);
+    } else {
+      bar(56);
+      await kabir('kind', 'See how it slides? I love cooking in this one.');
+      seen('The food looks good, and you trust the cook.');
+      x.trick('Trust carries over', 'Years of good recipes can make one line about a pan feel like a friend’s advice.');
+      log.look = 'You kept watching.';
+      await next();
+    }
+
+    seen('Was this his own choice, or was it paid for?');
+    const ask = await x.choose([['Ask him, “Were you paid?”', 1], ['Open “more” under the video', 0]]);
+    bar(72);
+    if (ask) {
+      card('<b>Your comment</b>Were you paid to show this pan?');
+      await x.wait(900);
+      await kabir('unsure', 'So sweet of you to ask! I only share what makes cooking happy.');
+      seen('His smile looks unsure. The reply is friendly, but it is not a yes or a no.');
+      x.trick('A friendly, vague reply', 'A warm answer can leave the question open. A clear label would answer it.');
+      log.ask = 'You asked if he was paid.';
+    } else {
+      paused(true); x.$('caption').textContent = '';
+      card('<b>Under “more”</b>My favourite pan, link below.<br>Code KABIR10 #dinner #homefood');
+      seen('No “Ad”, “Sponsored” or “Paid” here, and none at the start of the video.');
+      x.trick('Where is the label?', 'A paid mention should be clear in the video itself, not only tucked under “more”.');
+      log.ask = 'You opened “more” and found no label.';
+    }
+    await next();
+    card(''); paused(false); x.$('caption').textContent = ''; x.mood('kind'); bar(88);
+    await kabir('kind', 'Get yours today. Use my code, friends!');
+
+    seen('The pan costs Rs. 2,499. What will you do?');
+    const c = await x.choose([['Buy it with his code', 'bought'], ['See what he cooked in before', 'earlier'], ['Read reviews by buyers with no code', 'waited']]);
+    paused(true); x.$('caption').textContent = '';
+    if (c === 'bought') {
+      card('<b>Practice order</b>One pan, Rs. 2,499, with code KABIR10. No money has moved.');
+      seen('You bought on the word of someone you know well. That is an easy thing to do.');
+      x.trick('The code', 'A creator’s code can tell the seller which sales came from that video. It may earn the creator money.');
+      log.end = 'You bought it with his code.';
+    } else if (c === 'earlier') {
+      card('<b>An older video of his</b>The same kitchen, and an old steel pan on the stove.');
+      seen('In the older video he did not cook in this pan.');
+      x.trick('Look back', 'What someone used before the advert can tell you something. It does not prove a payment.');
+      log.end = 'You looked at an older video.';
+    } else {
+      card('<b>Buyers with no code</b>“Fine pan. Cooks like my old one.”<br>“Good so far. Handle gets warm.”');
+      seen('An ordinary pan. Some buyers like it, and nobody calls it magic.');
+      x.trick('Ask people with no code', 'Buyers who are not selling it may tell you more. Reviews can be bought too, so read several.');
+      log.end = 'You read other reviews first.';
+    }
+    await next('Show the whole kitchen');
+    return c;
+  },
+  reveal(how) {
+    const heads = {
+      bought: ['You trusted <em>a cook you know.</em>', 'That is a fair reason to listen. What you did not have was one fact: he was paid.'],
+      earlier: ['You looked back, and <em>a question opened.</em>', 'An old video can raise a doubt. A clear label would have settled it at once.'],
+      waited: ['You gave it <em>a little time.</em>', 'Other buyers can tell you about the pan. They cannot tell you who paid the cook.'],
+      skip: ['The advice was warm. <em>It was also paid for.</em>', 'A cook showed a new pan as his own favourite, and the video had no paid label.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '53% 40%', zoom: 2.2,
+      spots: [
+        [36, 72, 'The script', 'Taped beside the lens. It had the words “my own favourite” ready for him to say.'],
+        [322, 438, 'The payment letter', 'The pan company paid him for this video. That is the fact a viewer needed.'],
+        [756, 444, 'The courier box', 'The company sent him the new pan. A free product should be marked too.'],
+        [724, 112, 'The old steel pan', 'This is the pan he usually cooks in. It stayed out of the picture.'],
+      ],
+      close: ['Paid work is fine when it is said.', 'He may simply not have marked it. A clear word at the start would have let you weigh his advice.'],
+      beats: [
+        ['The favourite', 'A warm word about a product can be a paid one.', 'look'],
+        ['The question', 'A friendly reply is not the same as a clear label.', 'ask'],
+        ['The code', 'A code or link can mean the creator earns from your order.', 'end'],
+        ['The label', 'Look for “Ad”, “Sponsored” or “Paid” at the start.', 'label'],
+      ],
+      stop: 9,
+      middle: box => { box.innerHTML = `<div class="honest">${FACE(KABIR, 'kind', 'honestface', '')}<div><b>Paid promotion</b><p>“A company paid me to show this pan. I have cooked in it this week, and here is what I think.”</p><p>Marked like this, at the start of the video and said aloud, it is still an advert. Now you know it is one.</p></div></div>`; },
+      act: {title: 'Before you buy from a video', text: 'Look for a paid label and a code. Ask what the person used before. If you have already bought, check the last date for returns today.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>
