@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stars for Sale</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .stars { display: block; color: #b45309; font-size: 1.15rem; letter-spacing: 2px; line-height: 1.3; }
+  .msg.draft { border: 2px dashed #7d92c4; box-shadow: none; }
+  .msg.me .stars { color: #fde68a; }
+  .msg.back { background: #fff; border: 2px solid #8ea4d4; }
+  .msg small { display: block; font-size: .78rem; color: #4b5563; }
+  .msg.me small { color: #dbe5ff; }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const SONAL = {hair: 'long', colour: '#3a2119', skin: '#d99a6c', shirt: '#0f766e', bg: '#ffc9d9', dots: '#f7a8c1'};
+const STARS = n => '<span class="stars" role="img" aria-label="' + n + ' out of 5 stars">' + '★'.repeat(n) + '☆'.repeat(5 - n) + '</span>';
+
+/* The reveal picture: a desk of rubber stamps, one ink pad, and a shut drawer. */
+const star = (x, y, r, fill) => `<path transform="translate(${x} ${y}) scale(${r / 10})" d="M0-10L2.9-3.1 10-3.1 4.5 1.4 6.5 8.5 0 4.3-6.5 8.5-4.5 1.4-10-3.1-2.9-3.1z" fill="${fill}"/>`;
+const five = (x, y, n = 5, r = 10, fill = '#b45309') => Array.from({length: 5}, (_, i) => star(x + i * r * 2.2, y, r, i < n ? fill : '#d6d3d1')).join('');
+const stamp = (x, y, name, shirt, hair) => `<g transform="translate(${x} ${y})">
+  <ellipse cx="0" cy="196" rx="70" ry="10" fill="#000" opacity=".22"/>
+  <path d="M-22 62h44l-6 52h-32z" fill="#b8793f" stroke="#4a2c14" stroke-width="4"/>
+  <circle cy="34" r="40" fill="#eab58a" stroke="#4a2c14" stroke-width="4"/>
+  <path d="M-40 30q2-38 40-38t40 38q-22-4-34-20-16 16-46 20z" fill="${hair}"/>
+  <g fill="#14203f"><circle cx="-13" cy="34" r="4.5"/><circle cx="13" cy="34" r="4.5"/></g>
+  <path d="M-17 50q17 17 34 0" fill="none" stroke="#14203f" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="-68" y="112" width="136" height="56" rx="10" fill="${shirt}" stroke="#4a2c14" stroke-width="4"/>
+  <rect x="-62" y="168" width="124" height="22" rx="4" fill="#7a1f22"/>
+  <text y="150" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">${name}</text></g>`;
+const PICTURE = BOX(0, 0, 800, 600, '#2b2350', 0)
+  + '<path d="M250 0h300l170 390H80z" fill="#ffe7a8" opacity=".13"/><path d="M356 0h88l26 30H330z" fill="#f2c14e"/>'
+  + '<path d="M0 322h800v278H0z" fill="#a8693a"/><path d="M0 322h800v18H0z" fill="#c98a52"/><path d="M0 446h800v12H0z" fill="#7a4624"/>'
+  + stamp(112, 130, 'Student', '#2563eb', '#1f1a24') + stamp(304, 130, 'Parent', '#7c3aed', '#3a2119') + stamp(496, 130, 'Nurse', '#0f766e', '#201512') + stamp(688, 130, 'Retired', '#b45309', '#c7ccd8')
+  /* the one ink pad, and the prints it leaves */
+  + BOX(44, 352, 340, 84, '#4a2c14', 14) + BOX(58, 362, 312, 62, '#8f1d22', 8) + TEXT(214, 404, 34, 'One ink pad', '#fff', MID + ' ' + BOLD)
+  + BOX(430, 338, 330, 98, '#fff8ec', 6, 'transform="rotate(-2 595 387)"') + TEXT(595, 376, 32, '"Must buy!"', '#7a1f22', MID + ' ' + BOLD) + five(520, 408, 5, 15, '#b42318')
+  /* lower desk: the listing and the shut drawer */
+  + BOX(40, 478, 300, 100, '#fff', 14) + TEXT(190, 522, 32, 'Gunguna', '#111827', MID + ' ' + BOLD) + five(120, 551, 5, 15)
+  + BOX(400, 474, 362, 108, '#8b542c', 10, 'stroke="#4a2c14" stroke-width="5"')
+  + '<path d="M452 474l8-14h90l6 14z" fill="#fff8ec"/>'
+  + TEXT(581, 522, 32, 'Honest reviews', '#fff', MID + ' ' + BOLD) + BOX(536, 542, 90, 18, '#e8c07a', 9);
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/social-proof-fake-reviews-manufactured-credibility/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  phone: true,
+  quietNote: '<b>Watch the chat</b>Notes will appear here as the offer changes.',
+  hello: {title: 'A new room heater, and a message.', text: ['You tried the Gunguna heater last evening. It works, but it warms the room slowly and the switch gets hot.', 'Now someone who works for the seller writes to you. Reply as you like. You can leave at any time.']},
+  async play(x) {
+    const {log} = x;
+    x.scene(x.CHAT('Sonal', 'Works for the Gunguna seller', '', SONAL));
+    await x.wait(500);
+    await x.them('Hi! Hope the heater reached you safely 😊');
+    await x.them('Give it five stars and I will send you <b>Rs. 150</b>. It takes one minute!');
+    x.trick('Pay tied to stars', 'The money is for five stars. What you found does not come into it.');
+    let c = await x.choose([['What should I write?', 1], ['No, thank you', 0]]);
+    if (!c) {
+      x.me('No, thank you.'); log.offer = 'You said no to the offer.'; x.mood('unsure');
+      await x.them('Oh. Okay then.');
+      await x.wait(700);
+      return 'no';
+    }
+    x.me('What should I write?'); log.offer = 'You asked what she wanted.'; x.mood('sure');
+    await x.them('Easy! Just copy this:');
+    await x.them(STARS(5) + '“Heats the whole room in 5 minutes. Very safe. Must buy!”', 'draft');
+    x.trick('Words made for you', 'Her words would sit under your name, as if you had found all this yourself.');
+    c = await x.choose([['Copy her words and post', 'copy'], ['Write what I really found', 'true'], ['Say no', 'no']]);
+    if (c === 'true') {
+      x.me(STARS(3) + 'Warms slowly. Fine for a small corner. The switch gets hot.');
+      log.words = 'You wrote what you found.';
+      x.mood('push');
+      await x.wait(700);
+      await x.them(STARS(3) + '<small>Sent back</small>Only five stars are paid. Please change it.', 'back');
+      x.trick('The honest one comes back', 'If only praise is paid for, the page fills with praise.');
+      c = await x.choose([['Post my three stars anyway', 'mine'], ['Change it to her words', 'copy'], ['Say no to her', 'no']]);
+      if (c === 'mine') {
+        x.me('I am posting my three stars.'); log.back = 'You posted your three stars, with no payment.'; x.mood('sly');
+        await x.them('Then no Rs. 150. I have many others who will do it.');
+        await x.wait(900);
+        return 'truth';
+      }
+      if (c === 'no') {
+        x.me('No. I will not change it.'); log.back = 'You refused to change your words.'; x.mood('sly');
+        await x.them('As you like. Others will.');
+        await x.wait(900);
+        return 'refused';
+      }
+      log.back = 'You changed it to her words. The money was right there.';
+    } else if (c === 'no') {
+      x.me('No. I will not post that.'); log.words = 'You said no to her words.'; x.mood('sly');
+      await x.them('Fine. Your loss.');
+      await x.wait(900);
+      return 'nowords';
+    } else log.words = 'You copied her words. It seemed a small thing.';
+    x.me(STARS(5) + 'Heats the whole room in 5 minutes. Very safe. Must buy!<small>Posted</small>');
+    x.mood('kind'); x.blip();
+    await x.them('Perfect!! Rs. 150 sent 🎉');
+    await x.them('Can you post five more, under other names?');
+    x.trick('One becomes many', 'Now one person can look like a crowd of happy buyers.');
+    c = await x.choose([['No more', 0], ['Yes, send them', 1]]);
+    if (!c) {
+      x.me('No more.'); log.more = 'You stopped after one.'; x.mood('unsure');
+      await x.them('Hmm. Okay.');
+      await x.wait(800);
+      return 'stopped';
+    }
+    x.me('Yes, send them.'); log.more = 'You agreed to write more.'; x.mood('sly');
+    await x.them('Great. Keep each one a little different.');
+    await x.wait(700);
+    await x.lapse('Three weeks later', 'Someone who needs a heater reads the stars, and pays.', 2600);
+    return 'copied';
+  },
+  reveal(how) {
+    const no = ['You said no. <em>That was enough.</em>', 'Your name stays your own. Here is what the offer was part of.'];
+    const heads = {
+      no, nowords: no, refused: no,
+      truth: ['You wrote what you found. <em>She would not pay for it.</em>', 'A buyer can use a review like yours. Here is what the paid ones are part of.'],
+      stopped: ['You stopped after one. <em>That one is still up.</em>', 'You can still take it down. Here is what was behind the offer.'],
+      copied: ['Your words are selling <em>the heater now.</em>', 'Money and a friendly message can make it feel small. You can still take the reviews down.'],
+      skip: ['Many happy buyers. <em>One desk.</em>', 'This is what a page of praise can hide.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], picture: PICTURE, from: '27% 66%', zoom: 1.8,
+      spots: [
+        [112, 112, 'Many names', 'A student, a parent, a nurse. They sound like many people who agree. Here, their words were handed to them.'],
+        [58, 352, 'One ink pad', 'Every stamp uses the same pad. One seller pays for the praise, and writes the words.'],
+        [344, 478, 'The stars add up', 'A buyer sees a high rating and a long list. It is easy to feel that other people have already checked.'],
+        [728, 476, 'The shut drawer', 'Here are the honest reviews. Three stars, slow to warm. The seller did not want them, and paid nothing for them.'],
+      ],
+      close: ['You can say no', 'If someone offers money for stars, you can refuse. If you wrote one already, you can take it down.'],
+      beats: [
+        ['The offer', 'Money for five stars pays for a rating, whatever the buyer found.', 'offer'],
+        ['The ready words', 'Write only what you have seen for yourself. Refusing is always open to you.', 'words'],
+        ['The honest three stars', 'A seller who pays only for praise has no reason to collect anything else.', 'back'],
+        ['More names', 'Many reviews can come from one person. A long list is not the same as many buyers.', 'more'],
+      ],
+      stop: {no: 0, nowords: 1, truth: 2, refused: 2, stopped: 3, copied: 4, skip: -1}[how],
+      act: {title: 'If you are asked to review for money', text: 'You can say no and block the number. If anyone asks you to pay to keep earning, send nothing.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>
