@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
@@ -6,6 +7,8 @@ import HomepageFeatures from '@site/src/components/HomepageFeatures';
 
 import Heading from '@theme/Heading';
 import styles from './index.module.css';
+
+const DESCRIPTION = 'Free, India-focused guides to online scams, digital arrest, phishing, privacy and manipulation. Learn how each one works, how to check, and where to get help.';
 
 function HomepageHeader() {
   return (
@@ -53,12 +56,40 @@ function HomepageHeader() {
   );
 }
 
+// Tells search engines and AI assistants what this site is and who runs it.
+function SiteData() {
+  const {siteConfig: {url, title}} = useDocusaurusContext();
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${url}/#website`,
+        name: title,
+        url: `${url}/`,
+        description: DESCRIPTION,
+        inLanguage: 'en',
+        publisher: {'@id': `${url}/#organization`},
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${url}/#organization`,
+        name: 'The Blue Signal',
+        url: 'https://thebluesignal.com',
+        logo: `${url}/img/tbslogo.svg`,
+        founder: {'@type': 'Person', name: 'Adhin V S', url: 'https://adhinvs.com'},
+      },
+    ],
+  };
+  return <Head><script type="application/ld+json">{JSON.stringify(data)}</script></Head>;
+}
+
 export default function Home() {
-  const {siteConfig} = useDocusaurusContext();
   return (
     <Layout
-      title={`Welcome to ${siteConfig.title}`}
-      description="Helping people see through digital risk and manipulation.">
+      title="Free Guides to Spot Scams and Stay Safe Online"
+      description={DESCRIPTION}>
+      <SiteData />
       <HomepageHeader />
       <main>
         <HomepageFeatures />

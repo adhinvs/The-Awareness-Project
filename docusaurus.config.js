@@ -1,5 +1,28 @@
 // @ts-check
+import {execSync} from 'node:child_process';
+import {imageSizeFromFile} from 'image-size/fromFile';
 import {themes as prismThemes} from 'prism-react-renderer';
+
+// Each guide's “Last updated” date, also used in the sitemap, comes from git.
+// A shallow clone (Vercel's default) would give wrong dates, so dates are left out there
+// unless VERCEL_DEEP_CLONE=true is set in the Vercel project.
+function hasFullHistory() {
+  try {
+    return execSync('git rev-parse --is-shallow-repository', {stdio: ['ignore', 'pipe', 'ignore']}).toString().trim() === 'false';
+  } catch {
+    return false;
+  }
+}
+
+// Small or tall pictures look poor when a page is shared, so those pages use the site's own card.
+async function suitsSharing(picture) {
+  try {
+    const {width, height} = await imageSizeFromFile(`static${picture}`);
+    return width >= 600 && height >= 315 && width > height;
+  } catch {
+    return false;
+  }
+}
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -12,17 +35,28 @@ const config = {
   organizationName: 'TheBlueSignal',
   projectName: 'the-awareness-project',
   onBrokenLinks: 'throw',
+  markdown: {
+    // A guide's first picture becomes its share image if it suits, unless its front matter sets `image`.
+    parseFrontMatter: async params => {
+      const result = await params.defaultParseFrontMatter(params);
+      const picture = result.content.match(/["'(](\/img\/[^"')]+\.(?:webp|png|jpe?g))["')]/)?.[1];
+      if (picture && !result.frontMatter.image && await suitsSharing(picture)) result.frontMatter.image = picture;
+      return result;
+    },
+  },
   i18n: {defaultLocale: 'en', locales: ['en']},
   plugins: ['./plugins/awareness-search'],
   presets: [
     ['classic', {
-      docs: {sidebarPath: './sidebars.js'},
+      docs: {sidebarPath: './sidebars.js', showLastUpdateTime: hasFullHistory()},
       blog: false,
+      sitemap: {lastmod: hasFullHistory() ? 'date' : null, changefreq: null, priority: null},
       theme: {customCss: './src/css/custom.css'},
     }],
   ],
   themeConfig: {
     image: 'img/docusaurus-social-card.jpg',
+    metadata: [{property: 'og:site_name', content: 'The Awareness Project'}],
     colorMode: {defaultMode: 'light', disableSwitch: false, respectPrefersColorScheme: false},
     navbar: {
       title: 'The Awareness Project',
