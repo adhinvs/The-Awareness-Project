@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Garden Fence</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  .yard { flex: 1; min-height: 0; position: relative; overflow: hidden; background: linear-gradient(#bfe5fa 55%, #7fb461 55%); }
+  .yard > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .month { position: absolute; top: 8px; left: 8px; padding: 3px 14px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .85rem; font-weight: 600; }
+  .neighbour { position: absolute; top: 6px; right: 8px; display: flex; flex-direction: column; align-items: center; }
+  .neighbour .bubble { width: 104px; height: 104px; }
+  .neighbour b { position: relative; margin-top: -10px; padding: 1px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .82rem; font-weight: 500; }
+  .neighbour.away { visibility: hidden; }
+  .move { transition: transform 2.6s ease-in-out; }
+  .can .drop { opacity: 0; }
+  .can .tip { transition: transform .5s; transform-origin: 70px 290px; }
+  .pour .can .tip { transform: rotate(18deg); }
+  .pour .can .drop { animation: drip .6s linear infinite; }
+  .pour .can .drop:nth-of-type(2n) { animation-delay: .2s; }
+  .pour .can .drop:nth-of-type(3n) { animation-delay: .4s; }
+  @keyframes drip { from { opacity: 1; transform: translateY(-6px) } to { opacity: .3; transform: translateY(18px) } }
+  html.calm .pour .can .drop { opacity: 1; }
+  .item { animation: rise .5s both; }
+  .said .who2 { display: block; font-size: .82rem; font-weight: 600; color: #1d4ed8; min-height: 1.4em; }
+  .said .caption { flex: none; min-height: 4.6em; margin-bottom: 8px; font-size: .94rem; overflow-wrap: break-word; }
+  .said .choices { min-height: 100px; align-content: end; }
+  .said .choices button:only-child { text-align: center; }
+  @media (min-width: 620px) { .said .choices { grid-template-columns: 1fr 1fr; min-height: 48px; } .said .choices button:only-child { grid-column: 1 / -1; } .said .caption { min-height: 3em; font-size: 1.02rem; } .neighbour .bubble { width: 126px; height: 126px; } }
+  @media (max-width: 380px) { .neighbour .bubble { width: 80px; height: 80px; } .said .caption { font-size: .88rem; min-height: 6em; } .said .choices button { font-size: .84rem; line-height: 1.3; min-height: 44px; padding-block: 6px; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const BASHEER = {hair: 'neat', colour: '#33261f', skin: '#c68a5e', shirt: '#2f6fb0', bg: '#d6efc9', dots: '#b2dfa4'};
+
+/* The garden is 400 by 340. Sky, ground and houses run far past both sides, so a wide screen is filled. */
+const INK = 'stroke="#14203f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+const STEP = 40, START = 346;
+const HOUSE = (x, wall, roof) => `<g ${INK}><path d="M${x} 62h120v92h-120z" fill="${wall}"/><path d="M${x - 12} 66l72-44 72 44z" fill="${roof}"/><path d="M${x + 18} 88h30v30h-30zM${x + 72} 88h30v66h-30z" fill="#8fc4e8"/><path d="M${x + 33} 88v30M${x + 18} 103h30" fill="none"/></g>`;
+const LAND = `<rect x="-900" y="-900" width="2200" height="1050" fill="#bfe5fa"/>
+  <circle cx="150" cy="48" r="20" fill="#ffd25c"/>
+  <g fill="#fff"><ellipse cx="225" cy="62" rx="34" ry="11"/><ellipse cx="246" cy="54" rx="20" ry="11"/></g>
+  <rect x="-900" y="150" width="2200" height="900" fill="#7fb461"/>
+  ${HOUSE(-112, '#f6d9a8', '#c2503c')}${HOUSE(372, '#e8d5f0', '#6c5aa8')}${HOUSE(-420, '#cfe6f5', '#b9793f')}${HOUSE(640, '#fbe4c3', '#c2503c')}
+  <rect x="-900" y="128" width="2200" height="24" fill="#d99a6c"/><path d="M-900 128h2200M-900 140h2200" stroke="#a86b45" stroke-width="2"/>
+  <g ${INK}><path d="M-20 196v-42" stroke-width="7" stroke="#7a5330"/><circle cx="-24" cy="140" r="28" fill="#3f9457"/><circle cx="430" cy="146" r="22" fill="#3f9457"/></g>`;
+const LEAF = (x, y) => `<path d="M${x} ${y}q-18-4-16-18 14 0 16 18q2-24 18-22 0 18-18 22z" fill="#2f8f4e" ${INK}/>`;
+const DOT = (x, y, c, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${INK}/>`;
+/* Eight rows of vegetables, three plants in each. */
+const CROP = [
+  (x, y) => LEAF(x, y) + DOT(x - 6, y - 4, '#e5443a') + DOT(x + 7, y - 9, '#e5443a'),
+  (x, y) => LEAF(x, y) + `<path d="M${x + 3} ${y - 10}q10 4 6 17-9-5-6-17z" fill="#c92a2a" ${INK}/>`,
+  (x, y) => LEAF(x, y) + `<ellipse cx="${x + 5}" cy="${y - 1}" rx="6" ry="10" fill="#6f3fa8" ${INK}/>`,
+  (x, y) => DOT(x, y - 8, '#a6d96a', 12) + `<path d="M${x - 8} ${y - 10}q8 10 16 0M${x} ${y - 18}v16" fill="none" ${INK}/>`,
+];
+const CROPS = (from = 0) => { let s = ''; for (let i = from; i < 8; i++) for (let j = 0; j < 3; j++) s += CROP[i % 4](46 + i * 40, 212 + j * 52 + (i % 2) * 8); return s; };
+const PATCH = `<rect x="24" y="170" width="${START - 24}" height="164" rx="10" fill="#8a5a38" ${INK}/>`
+  + Array.from({length: 7}, (_, i) => `<path d="M${66 + i * 40} 176v152" stroke="#6f4529" stroke-width="4" stroke-linecap="round"/>`).join('') + CROPS();
+/* Basheer's side: paving that begins at the fence. */
+const PAVING = `<rect x="${START}" y="152" width="900" height="900" fill="#e3d1ae"/>`
+  + Array.from({length: 22}, (_, i) => `<path d="M${START + 36 + i * 36} 152v400" stroke="#c9b48c" stroke-width="2"/>`).join('')
+  + `<path d="M${START} 205h900M${START} 262h900M${START} 320h900" stroke="#c9b48c" stroke-width="2"/>`;
+const FENCE = `<g ${INK}><path d="M${START} 158v182" stroke="#7a5330" stroke-width="6"/>` + [186, 218, 250, 282, 314, 346].map(y => `<path d="M${START - 6} ${y}v-28l6-8 6 8v28z" fill="#f7efe0"/>`).join('') + '</g>';
+/* What he asks to keep here. Drawn standing on (0, 0). */
+const ITEMS = [
+  `<g ${INK}><path d="M-16-18h15l-3 18h-9zM1-15h14l-3 15h-8z" fill="#d9663b"/><path d="M-9-18v-10M8-15v-10" fill="none"/></g>` + DOT(-9, -30, '#ff7eb0', 6) + DOT(8, -27, '#ffd23f', 6),
+  `<g ${INK}><path d="M-14 0v-52M12 0v-52M-14-44h26M-14-24h26" fill="none" stroke="#b9853f" stroke-width="4"/><path d="M-14-4q34-12 10-24t12-24" fill="none" stroke="#2f8f4e" stroke-width="4"/></g>` + LEAF(-6, -24) + LEAF(6, -46),
+  `<g ${INK}><rect x="-16" y="-44" width="32" height="44" rx="6" fill="#2f7fd1"/><path d="M-16-32h32M-16-12h32" fill="none"/></g>`,
+  `<g ${INK} fill="#c4533a"><path d="M-18-11h18v11h-18zM0-11h18v11H0zM-10-22h20v11h-20zM-18-33h18v11h-18z"/></g>`,
+  `<g stroke="#8a5a2b" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-14 0l8-66M14 0L6-66M-12-14h24M-10-30h20M-9-46h18"/></g>`,
+];
+const ITEM = i => `<g transform="translate(${START - STEP * i - 18} ${[330, 222, 272, 332, 250][i]})"><g class="item">${ITEMS[i]}</g></g>`;
+const CAN = `<g class="can"><g class="tip"><g ${INK}><path d="M22 268q-18 2-16 22t22 18" fill="none" stroke="#2563eb" stroke-width="6"/><path d="M24 268h42l-4 46H30z" fill="#3b82f6"/><path d="M62 284l30-24 8 8-36 32z" fill="#3b82f6"/><ellipse cx="96" cy="262" rx="5" ry="11" transform="rotate(45 96 262)" fill="#93c5fd"/></g></g>`
+  + [[108, 272], [118, 282], [104, 288], [124, 296], [114, 302]].map(p => `<path class="drop" d="M${p[0]} ${p[1]}q5 8 0 10t0-10z" fill="#4cc3ff"/>`).join('') + '</g>';
+
+const SCENE = `<div class="yard" id="yard"><svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${LAND}${PATCH}<g class="move" id="side">${PAVING}</g><g id="items"></g><g class="move" id="fence">${FENCE}</g>${CAN}</svg>
+  <span class="month" id="month">January</span><div class="neighbour away" id="neighbour">${FACE(BASHEER, 'kind', 'wave', '')}<b>Basheer</b></div></div>
+  <div class="foot said"><b class="who2" id="name"></b><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* The reveal: today's garden, with the first day traced over it. */
+const LABEL = (x, y, w, t, fill, ink) => BOX(x - w / 2, y - 28, w, 40, fill, 20) + TEXT(x, y, 26, t, ink, MID + ' ' + SEMI);
+const TODAY = START - STEP * 4;
+const PICTURE = `<rect width="800" height="600" fill="#bfe5fa"/><g transform="translate(0 -82) scale(2)">${LAND}${PATCH}<g transform="translate(${-STEP * 4} 0)">${PAVING}</g>${[0, 1, 2, 3].map(ITEM).join('').replace(/ class="item"/g, '')}<g transform="translate(${-STEP * 4} 0)">${FENCE}</g></g>`
+  + `<g transform="rotate(-.7 400 400)"><rect x="24" y="150" width="756" height="442" rx="6" fill="#fff" opacity=".3" stroke="#fff" stroke-width="5"/><g fill="#f5e6a8" opacity=".9"><path d="M6 146l58-20 12 30-58 20zM728 132l58 20-12 28-58-20z"/></g></g>`
+  + `<g transform="translate(0 -82) scale(2)"><g opacity=".5">${CROPS(4)}</g><path d="M${TODAY} 170H${START}V334H${TODAY}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/>`
+  + `<g fill="none" stroke-linecap="round"><path d="M${START} 154v188" stroke="#ffe14d" stroke-width="24" opacity=".35"/><path d="M${START} 154v188" stroke="#ffe14d" stroke-width="12" opacity=".75"/><path d="M${START} 154v188" stroke="#fff" stroke-width="4"/></g></g>`
+  + LABEL(688, 208, 150, 'Day one', '#ffe14d', '#14203f') + LABEL(TODAY * 2, 208, 130, 'Today', '#0b1433', '#fff');
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/normalised-behaviour-gradual-boundary-erosion/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Garden notes</b>Short notes will appear here as the year goes by.',
+  hello: {title: 'A year in your garden.', text: ['You are Sarita. You grow vegetables, and Basheer lives next door.', 'You will water your plants and answer a friendly neighbour. You can leave or skip to the reveal at any time.']},
+  async play(x) {
+    const {log} = x;
+    let moved = 0;
+    x.scene(SCENE);
+    const note = text => { x.$('name').textContent = ''; x.$('caption').textContent = text; x.say(text); };
+    const say = async (who, text) => { x.$('name').textContent = who; if (who === 'Basheer') x.chatter(1800); await x.speak(text); };
+    const shift = n => { moved = n; ['side', 'fence'].forEach(i => x.$(i).style.transform = `translateX(${-STEP * n}px)`); };
+    const months = [
+      {key: 'pots', month: 'January', before: 'A cool morning. Your tomatoes look thirsty.', ask: 'Good morning! May I rest two flowerpots by your fence? My step is being painted.', yes: '“Of course.”', tip: ['A small favour', 'Helping a neighbour is a good thing to do.'],
+        back: 'Of course, no problem. I will keep them by my own door.'},
+      {key: 'creeper', month: 'March', before: 'The chillies are coming along nicely.', ask: 'My beans have nothing to climb. May this bamboo frame stand here for a while?', yes: '“Yes, go ahead.”', tip: ['A fair reason', 'Each request comes with a reason that makes sense.'],
+        back: 'You are right to say. The frame can lean on my wall, and I will set the fence back.'},
+      {key: 'drum', month: 'May', before: 'It is hot already, so you water early.', ask: 'The water comes only at dawn these days. Could my drum sit here through the summer?', yes: '“All right.”', tip: ['Friendly every time', 'It is harder to say no to someone who is always pleasant.'],
+        back: 'Oh. I had not thought how much room I was taking. I will move the drum and set the fence back.'},
+      {key: 'bricks', month: 'October', before: 'The rains have gone. The brinjals are filling out.', ask: 'The rain cracked my wall. May I stack a few bricks here until the mason comes?', yes: '“Just till then.”', tip: ['Until then', 'A short favour can stay long after its reason has passed.'],
+        back: 'Thank you for telling me kindly. The bricks and the fence will both go back this week.'},
+      {key: 'ladder', month: 'December', before: 'Another cool morning. You fill the can again.', ask: 'Your plants look lovely! May I leave my ladder here till Sunday?', yes: '“Till Sunday, then.”', tip: ['A year of small answers', 'Each one was about a single thing. None was about the whole patch.'],
+        back: 'Has it come this far? I am sorry. I will bring the fence back to where it was in January.'},
+    ];
+    for (let i = 0; i < months.length; i++) {
+      const m = months[i];
+      x.$('month').textContent = m.month;
+      x.$('neighbour').classList.add('away');
+      note(m.before);
+      await x.choose([['Water your plants', 1]]);
+      /* The fence moves while the can pours. Nothing on screen says so. */
+      x.$('yard').classList.add('pour');
+      if (i) shift(i);
+      note('You water one plant, then the next.');
+      await x.wait(2800);
+      x.$('yard').classList.remove('pour');
+      x.$('neighbour').classList.remove('away');
+      x.mood('kind'); x.blip();
+      await say('Basheer', m.ask);
+      const yes = await x.choose([[m.yes, 1], ['“Let us agree where my side ends.”', 0]]);
+      if (!yes) {
+        log[m.key] = 'You named the line.';
+        x.mood('unsure');
+        await say('You', i ? 'Basheer, I am happy to help. But my patch has to stay mine. Can the fence go back to where it was in January?' : 'Happy to chat over the fence, Basheer. I would like to keep my side as it is.');
+        await x.wait(500);
+        if (moved) { x.$('items').innerHTML = ''; shift(0); }
+        await say('Basheer', m.back);
+        x.mood('kind');
+        x.trick('The line, said kindly', 'You said what you wanted, without blaming anyone.');
+        await x.choose([['See the whole year', 1]]);
+        return String(i);
+      }
+      log[m.key] = 'You said yes.';
+      x.$('items').insertAdjacentHTML('beforeend', ITEM(i));
+      x.trick(...m.tip);
+      await say('Basheer', ['Thank you, you are very kind.', 'Wonderful, thank you.', 'You are a good neighbour.', 'Thank you, I will not forget.', 'So kind, as always.'][i]);
+      await x.choose([[i < months.length - 1 ? 'Carry on' : 'Put the can down and look', 1]]);
+    }
+    x.$('neighbour').classList.add('away');
+    note('The patch looks narrow. How did your side get this small?');
+    await x.choose([['See what happened', 1]]);
+    return 'all';
+  },
+  reveal(how) {
+    const at = how === 'all' || how === 'skip' ? 9 : Number(how);
+    const head = how === 'all' ? ['Small yeses, <em>half a patch.</em>', 'You were being a kind neighbour, and your eyes were on your plants. It is easy to miss a short step.']
+      : how === 'skip' ? ['One short step <em>at a time.</em>', 'This is a year in which every favour got a yes.']
+      : at === 0 ? ['You named the line <em>on the first day.</em>', 'You stayed friendly and kept your patch. Here is how the year could have gone with a yes each time.']
+      : ['You named the line, <em>and it came back.</em>', 'It is not too late to say it. Here is where a whole year of yeses would have led.'];
+    const act = how === 'all' ? 'Ask for your line back, calmly: “I was glad to help. I would like the fence back where it was in January. Can we move it on Sunday?” If talking does not work, put the same words in a short dated note.'
+      : how === 'skip' ? 'Think of one place where you have said yes many times. Compare today with the first day. Then say kindly what you want to keep.'
+      : 'Say it kindly and early when you can, and calmly when it is late. Note down what you both agreed, with the date.';
+    return {
+      head: head[0], lead: head[1],
+      picture: PICTURE, from: '80% 80%', zoom: 2,
+      spots: [
+        [656, 540, 'Two flowerpots', 'The first ask was tiny and friendly. Saying yes cost very little.'],
+        [TODAY * 2, 370, 'The fence today', 'It moved one short step at a time, while you were watering.'],
+        [START * 2, 330, 'The first line', 'Put the first day over today, and the change is easy to see.'],
+        [612, 450, 'The patch you had', 'Half of it is on the other side now. No single favour asked for that much.'],
+      ],
+      close: ['A line can be named at any time.', 'Compare with where you began. Then say what you want, kindly and plainly.'],
+      beats: [
+        ['January: two flowerpots', 'A very small ask, with a good reason.', 'pots'],
+        ['March: a bamboo frame', 'By now the fence had moved one step.', 'creeper'],
+        ['May: a water drum', 'Each new yes began from the newest line, not the first.', 'drum'],
+        ['October: a stack of bricks', 'A friendly face and a fair reason made yes feel natural.', 'bricks'],
+        ['December: a ladder', 'Half the patch had gone, a little at a time.', 'ladder'],
+      ],
+      stop: at,
+      act: {title: how === 'all' ? 'Ask for your line back' : 'Keep your line', text: act, call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>
