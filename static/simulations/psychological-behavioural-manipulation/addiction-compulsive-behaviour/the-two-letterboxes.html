@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Two Letterboxes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .garden { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; background: #a9dcf6; transition: background 1.2s; }
+  .garden[data-t="1"] { background: #c6dcef; }
+  .garden[data-t="2"] { background: #ffd9a8; }
+  .garden[data-t="3"] { background: #f6b58c; }
+  .garden > svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 78%; }
+  .sun { position: absolute; top: 8%; right: 9%; width: 46px; height: 46px; border-radius: 50%; background: #ffd34d; box-shadow: 0 0 0 10px rgba(255, 211, 77, .35); transition: top 1.2s; }
+  .garden[data-t="1"] .sun { top: 14%; } .garden[data-t="2"] .sun { top: 22%; background: #ffb13d; } .garden[data-t="3"] .sun { top: 30%; background: #ff8f3d; }
+  .boxes { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: clamp(14px, 12vw, 170px); padding: 0 8px 10px; }
+  .post { position: relative; width: clamp(128px, 22vw, 190px); }
+  .post > svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .post .flap { transform-origin: 75px 108px; transition: transform .3s; }
+  .post.open .flap { transform: scaleY(-.45); }
+  .post .mail, .post .none { opacity: 0; }
+  .post.open.full .mail { opacity: 1; animation: out .45s cubic-bezier(.3,1.5,.6,1) both; }
+  .post.open:not(.full) .none { opacity: 1; animation: fade .3s both; }
+  @keyframes out { from { transform: translateY(45px); opacity: 0 } }
+  .post b { display: block; margin: 4px auto 0; width: max-content; padding: 1px 12px; border-radius: 999px; background: #0b1433; color: #fff; font-size: .84rem; font-weight: 500; }
+  .replay li.stay::before { border-color: #2563eb; background: #2563eb; }
+  .foot .caption { flex: none; min-height: 4.6em; margin-bottom: 8px; font-size: .95rem; }
+  .foot .choices { grid-template-columns: 1fr 1fr; min-height: 100px; align-content: end; }
+  .foot .choices button { text-align: center; }
+  .foot .choices button.away { grid-column: 1 / -1; }
+  @media (min-width: 620px) { .foot .choices { grid-template-columns: 1fr 1fr 1fr; min-height: 46px; } .foot .choices button.away { grid-column: auto; } .foot .choices button:only-child { grid-column: 1 / -1; } .foot .caption { min-height: 3em; font-size: 1.02rem; } }
+  @media (max-width: 380px) { .post { width: 122px; } .foot .caption { font-size: .9rem; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const INK = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const ENVELOPE = (x, y, w, h) => `<path d="M${x} ${y}h${w}v${h}h${-w}z" fill="#fffdf4"/><path d="M${x} ${y}l${w / 2} ${h * .58}L${x + w} ${y}" fill="none"/>`;
+/* One letterbox on its post, 150 by 200. */
+const POST = (id, fill, dark, name) => `<div class="post" id="${id}"><svg viewBox="0 0 150 200" aria-hidden="true"><g ${INK}>
+  <ellipse cx="75" cy="194" rx="46" ry="6" fill="#3f7a45" stroke="none"/>
+  <path d="M64 112h22v82H64z" fill="#a8693c"/>
+  <path d="M15 114V68q0-40 60-40t60 40v46z" fill="${fill}"/>
+  <path d="M30 108V74q0-22 45-22t45 22v34z" fill="${dark}"/>
+  <g class="mail"><g transform="rotate(-6 75 60)">${ENVELOPE(42, 34, 66, 46)}<circle cx="96" cy="70" r="6" fill="#d9573b"/></g></g>
+  <g class="none"></g>
+  <path class="flap" d="M26 108V72q0-24 49-24t49 24v36z" fill="${fill}"/>
+  <path d="M135 74h10V40h-18v14h8z" fill="#d9573b"/></g></svg><b>${name}</b></div>`;
+
+/* The street garden, 1000 by 300, sky left to the background so it can turn to evening. */
+const PICKET = Array.from({length: 34}, (_, i) => `<path d="M${i * 30 + 4} 190v-52l8-12 8 12v52z"/>`).join('');
+const HOUSE = (x, wall, roof) => `<g ${INK}><path d="M${x} 170V80h130v90z" fill="${wall}"/><path d="M${x - 14} 86l79-58 79 58z" fill="${roof}"/><path d="M${x + 18} 104h34v34h-34zM${x + 78} 104h34v66h-34z" fill="#fff1c1"/></g>`;
+const LAND = `<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d="M0 150q170-90 340-30t330-20q180-60 330 20v180H0z" fill="#9ccf86"/>
+  ${HOUSE(40, '#f7d9b0', '#c2503c')}${HOUSE(225, '#cfe0f7', '#4b6fb8')}${HOUSE(650, '#f3c6c6', '#8a5a9c')}${HOUSE(832, '#e8e2a8', '#b9653f')}
+  <g ${INK}><path d="M335 170V112" stroke-width="12" stroke="#8a5a34"/><circle cx="335" cy="90" r="40" fill="#4f9d5d"/><path d="M668 170v-40" stroke-width="10" stroke="#8a5a34"/><circle cx="668" cy="112" r="30" fill="#69b36a"/></g>
+  <g fill="#fdf6e6" stroke="#8a6a46" stroke-width="3">${PICKET}<path d="M0 150h1000v9H0z"/></g>
+  <path d="M0 184h1000v116H0z" fill="#6fae63"/>
+  <path d="M440 184h120l110 116H330z" fill="#e6cf9f" stroke="#b79a66" stroke-width="3"/>
+  <g fill="#fff" opacity=".9">${[60, 150, 240, 780, 860, 945].map((x, i) => `<circle cx="${x}" cy="${228 + (i % 3) * 18}" r="6"/><circle cx="${x}" cy="${228 + (i % 3) * 18}" r="2.5" fill="#f2b92e"/>`).join('')}</g></svg>`;
+const SCENE = `<div class="garden" id="garden" data-t="0"><span class="sun"></span>${LAND}
+  <div class="boxes">${POST('blue', '#4b84ee', '#1c376f', 'Blue box')}${POST('yellow', '#f4bc34', '#73500c', 'Yellow box')}</div></div>
+  <div class="foot"><div class="caption" id="caption"></div><div class="choices" id="choices"></div></div>`;
+
+/* ---------- The reveal: the garden from above ---------- */
+const WORD = (x, y, t, size = 30) => TEXT(x, y, size, t, '#111827', MID + ' ' + SEMI);
+/* One footprint per visit, along a curve from the gate to the box. */
+const PRINTS = (n, p0, p1, p2, fill) => {
+  return Array.from({length: Math.min(n, 12)}, (_, i) => {
+    const t = .06 + i * .075, u = 1 - t;
+    const at = k => u * u * p0[k] + 2 * u * t * p1[k] + t * t * p2[k];
+    const dx = 2 * u * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]), dy = 2 * u * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]);
+    const len = Math.hypot(dx, dy), side = i % 2 ? 11 : -11;
+    return `<g transform="translate(${at(0) - dy / len * side} ${at(1) + dx / len * side}) rotate(${Math.atan2(dy, dx) * 180 / Math.PI + 90}) scale(1.2)" fill="${fill}" stroke="#14203f" stroke-width="2.5"><ellipse cy="-5" rx="9" ry="13"/><ellipse cy="14" rx="7" ry="6"/></g>`;
+  }).join('');
+};
+const BOXTOP = (x, fill) => `<g ${INK}><path d="M${x - 12} 190h24v100h-24z" fill="#a8693c"/><path d="M${x - 70} 196v-52q0-48 70-48t70 48v52z" fill="${fill}"/><path d="M${x - 50} 188v-40q0-30 50-30t50 30v40z" fill="#2b3550"/></g>`;
+/* What was arranged: six looks at each box, then nothing. */
+const ROW = (y, fill, got) => `<circle cx="302" cy="${y}" r="10" fill="${fill}" stroke="#14203f" stroke-width="3"/>` + got.map((g, i) => {
+  const x = 322 + i * 30;
+  return g ? `<g stroke="#14203f" stroke-width="2.5" stroke-linejoin="round">${ENVELOPE(x, y - 9, 24, 18)}</g>` : `<path d="M${x + 4} ${y}h16" stroke="#98a2b3" stroke-width="4" stroke-linecap="round"/>`;
+}).join('');
+const visits = n => n === 0 ? 'No visits' : n === 1 ? '1 visit' : n + ' visits';
+const PICTURE = (b, y) => BOX(0, 0, 800, 600, '#7dbb6d', 0)
+  + `<g fill="none" stroke="#ecd9ae" stroke-width="54" stroke-linecap="round"><path d="M325 545Q325 345 170 285"/><path d="M475 545Q475 345 630 285"/></g>`
+  + `<g fill="#fff">${[[60, 380], [120, 500], [260, 540], [690, 390], [740, 510], [560, 535], [400, 290]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="8"/><circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#f2b92e"/>`).join('')}</g>`
+  + BOXTOP(170, '#4b84ee') + BOXTOP(630, '#f4bc34')
+  + PRINTS(b, [325, 545], [325, 345], [170, 285], '#4b84ee') + PRINTS(y, [475, 545], [475, 345], [630, 285], '#f4bc34')
+  + BOX(92, 30, 156, 48, '#fff', 24) + WORD(170, 64, visits(b)) + BOX(552, 30, 156, 48, '#fff', 24) + WORD(630, 64, visits(y))
+  + BOX(280, 100, 240, 148, '#fff', 16) + WORD(400, 136, 'Arranged', 28) + ROW(170, '#4b84ee', [1, 1, 1, 0, 0, 0]) + ROW(212, '#f4bc34', [0, 1, 0, 0, 0, 0])
+  + BOX(330, 548, 140, 44, '#fff', 22) + WORD(400, 580, 'You', 28);
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/addiction-compulsive-behaviour/voice/',
+  clips: ['open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing yet</b>Short notes will appear here as you look in the boxes.',
+  hello: {title: 'Two letterboxes are waiting.', text: ['Picture yourself selling handmade stools. Orders come as letters.', 'Look in the boxes, and walk away when you wish. Nothing is scored or stored.']},
+  async play(x) {
+    const {log} = x;
+    log.blue = 0; log.yellow = 0;
+    const seen = {blue: 0, yellow: 0};
+    /* What each box holds on its first three looks. */
+    const mail = {blue: ['An order for one stool.', 'An order for two stools.', 'A note: “The stool is lovely.”'], yellow: ['', 'An order for four stools.', '']};
+    const note = text => { x.$('caption').textContent = text; x.say(text); };
+    const name = {blue: 'blue', yellow: 'yellow'};
+    async function open(box, letter) {
+      const el = x.$(box);
+      el.className = 'post';
+      await x.wait(120);
+      el.className = 'post open' + (letter ? ' full' : '');
+      letter ? x.blip() : x.low();
+      note(letter ? `The ${name[box]} box has a letter. ${letter}` : `The ${name[box]} box is empty.`);
+    }
+    const BLUE = ['Blue box', 'blue'], YELLOW = ['Yellow box', 'yellow'], AWAY = ['Walk away', 'away', 'away'];
+
+    x.scene(SCENE);
+    note('Orders may be waiting. Which box will you open?');
+    /* Three looks at each box, in any order. */
+    while (seen.blue < 3 || seen.yellow < 3) {
+      const c = await x.choose([BLUE, YELLOW].filter(o => seen[o[1]] < 3));
+      await open(c, mail[c][seen[c]++]);
+      if (c === 'blue' && seen.blue === 2) x.trick('A letter each time', 'So far the blue box has not let you down.');
+      if (c === 'yellow' && seen.yellow === 2) x.trick('Only sometimes', 'The yellow box was empty once, and then it had an order.');
+    }
+    log.early = 'You opened each box three times.';
+    await x.wait(1200);
+    x.$('blue').className = x.$('yellow').className = 'post';
+    note('A little time passes. Look again, or walk away.');
+    x.trick('What might be inside?', 'The doors are shut. Only a look will show what is there.');
+
+    const said = ['', 'Nothing has come.', 'No letter this time.', 'Still nothing inside.', 'Another empty look.', 'No order here.'];
+    let n = 0, c;
+    while (n < 12) {
+      c = await x.choose([BLUE, YELLOW, AWAY]);
+      if (c === 'away') break;
+      log[c]++; n++;
+      await open(c, '');
+      if (n > 1) note(`The ${name[c]} box is empty. ${said[1 + (n - 2) % 5]}`);
+      x.$('garden').dataset.t = Math.min(3, Math.ceil(n / 3));
+      if (n === 2) x.trick('One more look', 'An empty box does not say whether more letters will come.');
+      if (n === 5) x.trick('Not yet, or never?', 'From where you stand, a pause and a full stop can look the same.');
+    }
+    if (c !== 'away') {
+      note('It is evening now. The boxes can wait.');
+      await x.choose([AWAY]);
+    }
+    log.again = n ? `You looked ${n === 1 ? 'once' : n + ' times'} more: blue ${log.blue}, yellow ${log.yellow}.` : 'You did not look again.';
+    log.end = 'You walked away.';
+    x.$('blue').className = x.$('yellow').className = 'post';
+    note('You turn from the boxes and head indoors.');
+    await x.wait(1100);
+    return n ? 'walked' : 'left';
+  },
+  reveal(how, log) {
+    const b = log.blue || 0, y = log.yellow || 0;
+    const heads = {
+      left: ['You walked away. <em>Here is what was arranged.</em>', 'The letters had stopped. Nothing in the garden said so.'],
+      walked: ['You looked again, <em>and then walked away.</em>', 'Looking again is easy to understand. Nothing in the garden said the letters had stopped.'],
+      skip: ['The letters were <em>arranged beforehand.</em>', 'After three looks at each box, no more were going to come.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE(b, y), from: '50% 80%', zoom: 1.9,
+      spots: [
+        [100, 130, 'The blue box', 'It was set to hold a letter on each of three looks. Then the letters stopped. After so many letters, an empty box was something new.'],
+        [700, 130, 'The yellow box', 'It was set to hold a letter only sometimes. An empty look was already normal there, so one more could seem like an ordinary gap.'],
+        [400, 450, 'Your footprints', 'Each footprint is a visit you made after the last letter. This screen counts them and stores nothing.'],
+        [520, 100, 'The arrangement', 'The letters were planned before you began. No choice of yours could bring another one. There was nothing here to win, and nothing to get wrong.'],
+      ],
+      close: ['A letter that might come', 'In laboratory studies, a habit often lasts longer when its reward came only sometimes. If you keep looking, it does not mean something is wrong with you. Choosing a time to stop can help. You can decide that time before you open the first box.'],
+      beats: [
+        ['The letters arrive', 'One box paid each time. The other paid only sometimes.', 'early'],
+        ['The letters stop', 'No sign said that the round was over.', 'none'],
+        ['Looking again', 'An empty box can seem like one more gap before the next letter.', 'again'],
+        ['Walking away', 'The boxes gave no ending, so the ending had to come from you.', 'end'],
+      ],
+      stop: how === 'skip' ? 9 : 3,
+      act: {title: 'One small thing to try', text: 'Pick one thing you check often. Choose two or three times to look, and leave it alone in between. If checking harms your sleep, work, money or relationships and stopping feels impossible, talk to a doctor or counsellor. Tele-MANAS, on 14416, is free and open day and night.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>
