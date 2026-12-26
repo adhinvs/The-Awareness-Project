@@ -184,8 +184,18 @@ export function Vulnerability({answers, who = 'them', children}) {
   return (
     <div className={s.why}>
       <p>Sometimes a choice goes wrong and nobody tricked us. The <strong>Human Vulnerability Framework</strong> helps us see why, without blame, by asking four short questions.</p>
-      <dl>{questions.map(([question, name], i) => <div key={name}><dt>{question}<small>{name}</small></dt><dd>{answers[i]}</dd></div>)}</dl>
-      {children}
+      <div className={s.path}>
+        <p className={s.pathHead}>Human Vulnerability Framework<small>Four questions, one after another</small></p>
+        <ol>
+          {questions.map(([question, name], i) => (
+            <li key={name}>
+              <b aria-hidden="true">{name[0]}</b>
+              <div><small>{name}</small><strong>{question}</strong><span>{answers[i]}</span></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      {children && <div className={s.change}>{children}</div>}
       <p className={s.whyNote}><Link to="/docs/understand-the-frameworks#human-vulnerability-framework">More about this framework</Link>, by Adhin V S.</p>
     </div>
   );

@@ -146,14 +146,22 @@
 /* The Human Vulnerability Framework: four questions, four short answers */
 .why { margin: 1.5rem 0 2.5rem; }
 .why > p { margin: 0 0 1.25rem; }
-.why dl { margin: 0 0 1.25rem; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-.why dl > div { display: grid; }
-.why dl > div + div { border-top: 1px solid var(--line); }
-.why dt { padding: 1rem 1.25rem; font-weight: 600; line-height: 1.4; color: var(--ink); background: var(--wash); }
-.why dt small { display: block; font-size: .875rem; font-weight: 400; color: var(--soft); }
-.why dd { margin: 0; padding: 1rem 1.25rem; font-size: 1rem; line-height: 1.55; color: var(--ink); }
+.path { margin: 0 0 1rem; }
+.why .pathHead { margin: 0 0 .5rem; padding: .9rem 1.25rem; border-radius: 16px; background: #16264f; color: #fff; font-weight: 700; line-height: 1.35; }
+.pathHead small { display: block; font-size: .875rem; font-weight: 400; }
+.why ol { margin: 0; padding: 0; list-style: none; }
+.why ol li { position: relative; display: flex; gap: 1rem; align-items: flex-start; margin: 0 0 1.25rem; padding: 1.15rem; border: 1px solid var(--line); border-radius: 16px; background: var(--wash); }
+.why ol li:last-child { margin-bottom: 0; }
+.why ol li:not(:last-child)::after { content: ''; position: absolute; left: 31px; bottom: -1.05rem; width: 18px; height: .8rem; background: var(--blue); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.why ol li > b { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--blue); color: #fff; font-size: 1.35rem; font-weight: 700; }
+.why ol li > div { min-width: 0; line-height: 1.5; color: var(--ink); }
+.why ol small { display: block; font-size: .875rem; font-weight: 600; color: var(--link); }
+.why ol strong { display: block; font-size: 1.1rem; font-weight: 600 !important; }
+.why ol span { display: block; margin-top: .25rem; font-size: 1rem; }
+.change { margin: 0 0 1rem; padding: 1.15rem 1.25rem; border: 2px solid var(--blue); border-radius: 16px; background: var(--surface); color: var(--ink); }
+.change p { margin: 0; font-size: 1rem; line-height: 1.6; }
+.change p + p { margin-top: .5rem; }
 .why .whyNote { margin: 0; font-size: .9rem; color: var(--soft); }
-@media (min-width: 560px) { .why dl > div { grid-template-columns: 14rem minmax(0, 1fr); } }
 
 /* The one word to keep */
 .delay { margin-top: 1.5rem; padding: 1.75rem 1.5rem; border: 2px solid var(--blue); border-radius: 20px; background: var(--surface); }

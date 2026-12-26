@@ -21,51 +21,22 @@ Your screen turns red and tells you to call for help. The warning is the scam.
 
 </ModuleHero>
 
-<EmergencyHelp />
+<NeedHelp money />
 
-## Myth Busters
-
-<Myths>
-<Myth claim="A phone number in a virus warning belongs to real support.">
-
-Microsoft says its warnings never include a phone number. Close the page and do not call.
-
-</Myth>
-<Myth claim="A website can scan my computer and find a virus.">
-
-The red page is only a picture with a loud sound. It has not checked anything.
-
-</Myth>
-<Myth claim="Remote access is safe if the person sounds technical.">
-
-It lets a stranger see your screen and use your computer. Never give it to someone who contacted you.
-
-</Myth>
-<Myth claim="Paying the support agent ends the problem.">
-
-There was no problem to fix. Once they have been paid or let in, they can come back for more.
-
-</Myth>
-</Myths>
-
-## The Story
-
-Mark was finishing an important presentation. He clicked a link in his search results, and a siren blared from his laptop.
+Mark was finishing an important presentation. He clicked a link in his search results, and **a siren blared from his laptop**.
 
 A red page filled the screen. It said a virus had been found, that his files would be deleted, and that he must not turn off the computer. Below that was a number to call for help.
 
-Mark thought of the presentation and called. A friendly man answered and said he was a technician. “Don’t worry, sir. I can see the problem from here. Just install this small app so I can fix it.”
+Mark thought of the presentation and called. A friendly man answered and said he was a technician. “Don’t worry, sir. I can see the problem from here. **Just install this small app** so I can fix it.”
 
 Mark installed it, and the mouse began to move on its own. The man opened a black window, and lines of text raced past. “These are all hackers,” he said. “They are inside your network right now.” It was only a normal list that any computer can show.
 
-The man offered a lifetime firewall. Mark paid at once. While he typed in his card details, the man was still inside his laptop.
+The man offered a lifetime firewall. **Mark paid at once.** While he typed in his card details, the man was still inside his laptop.
 
 <Figures items={[
   {value: 'Rs. 25,000', label: 'Mark paid for a repair he did not need'},
   {value: 'Zero', label: 'Viruses on his laptop before he called'},
 ]} />
-
-The red page was just a website. Closing the browser would have ended it.
 
 ## Experience It
 
@@ -95,6 +66,55 @@ Now the warning fills your screen. Choose what to do, and then see what was real
 
 The warning could not hurt you. The siren and the countdown had one job: to make you call. The real danger began when a kind voice asked to be let in, and closing the browser would have stopped it all.
 
+## The Science Behind It
+
+The scammer invents a problem and then sells you the cure. It works in three steps.
+
+<Chain steps={[
+  ['Alarm', 'Noise, flashing and a countdown make it hard to stop and think.'],
+  ['Trust', 'A well-known logo and a patient helper make the page and the call feel official.'],
+  ['False proof', 'Ordinary computer messages are shown as signs of attack. Most of us cannot tell the difference.'],
+]} />
+
+Researchers at Stony Brook University [called 60 tech support scammers](https://arxiv.org/abs/1607.06891) and let them into test computers. Most scammers were patient and polite. They showed normal Windows information as proof of infection, and used real remote access programs to get in. The study found that bad online adverts were an important route to these warning pages. It is from about ten years ago and looked at Windows, so today’s details may differ.
+
+A warning is not the only way in. The [US Federal Trade Commission](https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams) also describes surprise calls and messages about a renewal you never asked for. Programs such as AnyDesk and TeamViewer are useful when you know the helper. A stranger can use them against you. Fear and hurry drive many other scams too: see [urgency and threats](/docs/social-engineering-manipulation-tactics/urgency-fear-threat-framing).
+
+<RealOrScam
+  real="A real warning"
+  scam="A fake warning"
+  rows={[
+    ["Comes from your browser or security software","Comes from a website or pop-up"],
+    ["Gives no phone number","Tells you to call straight away"],
+    ["Has no siren or countdown","Uses sirens, flashing and a countdown"],
+    ["Can be closed","Seems to lock your screen"],
+    ["Never asks for remote access or gift cards","Leads to requests for access or payment"],
+  ]}
+/>
+
+<Myths title="Myth Busters">
+<Myth claim="A phone number in a virus warning belongs to real support.">
+
+[Microsoft says](https://support.microsoft.com/en-us/windows/protect-yourself-from-tech-support-scams-2ebf91bd-f94c-2a8a-e541-f5c800d18435) its warnings never include a phone number. The Federal Trade Commission says real security warnings never ask you to call.
+
+</Myth>
+<Myth claim="A website can scan my computer and find a virus.">
+
+A warning page has not checked your files. It can show the same frightening words to everyone.
+
+</Myth>
+<Myth claim="Remote access is safe if the person sounds technical.">
+
+Skill and kindness prove nothing. Remote access lets a stranger see your screen and use your computer.
+
+</Myth>
+<Myth claim="Paying the support agent ends the problem.">
+
+It can lead to more. Some scammers return with a false refund or an [offer to recover your money](/docs/scams-fraudulent-schemes/secondary-exploitation-recovery-scams).
+
+</Myth>
+</Myths>
+
 ## Statistical Evidence
 
 <Growth
@@ -106,7 +126,7 @@ The warning could not hurt you. The siren and the countdown had one job: to make
   ]}
 >
 
-Money lost to tech support scams, as reported to the FBI in the United States.
+Money lost to tech and customer support scams, as reported to the FBI in the United States.
 
 Source: [FBI Internet Crime Report 2024](https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf) and [2025](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf)
 
@@ -115,82 +135,64 @@ Source: [FBI Internet Crime Report 2024](https://www.ic3.gov/AnnualReport/Report
 <Stats>
 <Stat value="7 in 10">
 
-People surveyed in India had met a tech support scam in about a year.
+Adult internet users surveyed in India had met a tech support scam in about a year.
 
 Source: [Microsoft survey, India, 2021](https://news.microsoft.com/wp-content/uploads/prod/sites/45/2021/07/Microsoft-India-Tech-Support-Fraud-Survey-2021.pdf)
 
 </Stat>
 <Stat value="31%">
 
-Of people surveyed in India lost money to one. The average across 16 countries was 7%.
+Of those surveyed in India lost money to one. The average across 16 countries was 7%.
 
 Source: [Microsoft survey, India, 2021](https://news.microsoft.com/wp-content/uploads/prod/sites/45/2021/07/Microsoft-India-Tech-Support-Fraud-Survey-2021.pdf)
 
 </Stat>
 </Stats>
 
-### How the Scam Is Built
-
-**The scammer creates the problem, then sells you the cure.** The siren and the red page are there to make you call. The black window full of text is there to make you believe. Remote access tools such as AnyDesk and TeamViewer are real and useful, but a scammer uses them to get in.
-
-Every move the scammer makes has a mirror: a move you can make back.
+## Take Control: What Can You Do?
 
 <InduceDecode
   induce={[
-    ['Intent', 'He hides what he wants.', 'Your money and your computer, behind an offer to help.'],
-    ['Normalize', 'He makes it sound real.', 'A known logo, a case number, a polite technician.'],
-    ['Diminish', 'He shrinks your doubt.', '“You are not technical. Let me handle it.”'],
-    ['Urge', 'He pushes you to obey.', '“Do not switch off. Your files are being deleted.”'],
-    ['Commit', 'He pulls you one step further in.', 'Call the number. Install the app. Read out the code.'],
-    ['Extract', 'He takes your money and counts on your silence.', 'You pay for a repair and feel too foolish to tell.'],
+    ['Intent', 'They want to get in.', 'Your computer, and then your money.'],
+    ['Normalize', 'They make it look official.', 'A known logo and an error code.'],
+    ['Diminish', '“Good thing you called us.”', 'Your own doubts start to seem unimportant.'],
+    ['Urge', '“Stay on. Do not switch off.”', 'A siren and a clock push you.'],
+    ['Commit', '“Just one more small step.”', 'Call, then install, then share a code.'],
+    ['Extract', 'They take, and hope you stay quiet.', 'A fee, card details or files.'],
   ]}
   decode={[
-    ['Detect', 'You notice what he wants.', 'A warning is leading to a call and a payment.'],
-    ['Examine', 'You look past what sounds real.', 'Real warnings do not give a phone number.'],
-    ['Challenge', 'You trust your doubt.', 'Ask yourself: did I contact them, or did they contact me?'],
-    ['Opt-Out', 'You refuse to be pushed.', 'Close the browser, or switch off.'],
-    ['Delay', 'You stop before the next step.', 'Install nothing and pay nothing until you have checked.'],
-    ['Emerge', 'You take back control and break the silence.', 'Tell someone, even if you have paid.'],
+    ['Detect', 'You see what they are after.', 'A warning is leading to a phone call.'],
+    ['Examine', 'You look at where it comes from.', 'Is it only a web page?'],
+    ['Challenge', '“Good thing I can ask someone else.”', 'Call a person you already trust.'],
+    ['Opt-Out', 'You leave. You can switch off.', 'Close the browser and ignore the clock.'],
+    ['Delay', 'No next step until you have checked.', 'Install nothing and pay nothing.'],
+    ['Emerge', 'You act, and you speak up.', 'Protect your accounts and tell someone.'],
   ]}
+  loops={['Access or details they keep can bring them back.', 'Removing that access helps you shut out the next try.']}
 >
 
-A real computer problem will still be there in ten minutes. So whatever the screen says, wait, close it, and ask someone you know.
+Let the countdown run out. A real computer problem will still be there after you have checked.
 
 </InduceDecode>
 
-## Take Control: What Can You Do?
+### Action Items
 
-### How to Check a Warning
-
-**If it gives you a number to call, it is fake.** Real security warnings never ask you to call a phone number, says the [US Federal Trade Commission](https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams).
-
-<RealOrScam
-  real="A real warning"
-  scam="A fake warning"
-  rows={[
-    ["Comes from security software you already have","Appears inside a web page"],
-    ["Gives no phone number","Tells you to call straight away"],
-    ["Is quiet and lets you carry on","Uses sirens, flashing and a countdown"],
-    ["Can be closed","Seems to lock your screen"],
-    ["Never asks for remote access or gift cards","Asks for both"],
-  ]}
-/>
-
-### What to Do If It Happens
-
-**If money has gone, do not wait. [Call 1930](tel:1930) now.** Every hour matters.
+**If money is at risk, call your bank first.** Use the number on your card. Then [find who to contact where you live](/docs/get-help-in-your-country).
 
 <Steps panel>
 
 1. **Do not call the number or click anything on the page.** Even its close button may be a trick.
-2. **Close the browser.** Hold the Esc key to leave full screen. Then press Alt + F4 on Windows, or Command + Option + Esc on a Mac. On a phone, swipe the browser away. If you are still stuck, switch the device off.
-3. **Let someone in? Turn off the <span style={{whiteSpace: 'nowrap'}}>Wi-Fi</span> first.** This cuts the stranger off. Then remove the app they asked you to install.
-4. **Paid, or shared card or bank details? Call 1930 and your bank.** You can also file a complaint at [cybercrime.gov.in](https://cybercrime.gov.in).
-5. **Make the device safe again.** Run a scan with the security software you already have. If someone got in, change your passwords from another device and have this one checked by someone you trust.
+2. **Close the browser.** Hold the Esc key to leave full screen. Then press Alt + F4 on Windows, or Command + Option + Esc on a Mac. On a phone, swipe the browser away. If you are still stuck, switch the device off. If the page comes back, close that tab first.
+3. **Let someone in? Turn off the <span style={{whiteSpace: 'nowrap'}}>Wi-Fi</span> first,** and unplug any network cable. This cuts the stranger off. Then remove the app they asked you to install.
+4. **Make the device safe again.** Update your security software and run a scan. Change your passwords from another device. Ask someone you trust to check the computer. It may need to be reset.
+5. **Paid, or shared card or bank details? Ask for the money back.** Contact your bank, card company, gift card company or crypto service. Keep receipts and messages.
+6. **Report it,** even if you lost nothing. Use [the contacts for your country](/docs/get-help-in-your-country). In India, you can file a complaint at [cybercrime.gov.in](https://cybercrime.gov.in).
+7. **Still worried about your computer?** Find help yourself, from someone you know or from the company’s official website. Do not use a number from a warning, advert or surprise message.
 
 </Steps>
 
 <OneRule
+  help
   rule="If a warning on your screen gives you a number to call, do not call it. Close the browser."
   subtitle="Share this with someone who would call the number."
   message="If a virus warning on your screen gives you a number to call, do not call it. Close the browser. Real warnings never ask you to call."

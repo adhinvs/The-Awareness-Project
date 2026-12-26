@@ -21,11 +21,63 @@ A shop can look right and still belong to someone else. The web address can tell
 
 </ModuleHero>
 
-<EmergencyHelp />
+<NeedHelp money />
 
-## Myth Busters
+Harpreet’s mother had used the same tired mixer grinder for years. In the festival sale, Harpreet decided to **surprise her with a new one**.
 
-<Myths>
+She searched for the brand, Morvika. The first result showed the name and a **seventy per cent discount**. The shop had neat photos, happy reviews, a padlock and a timer counting down. Harpreet paid Rs. 1,299 and gave her mother’s address.
+
+A message said the parcel would arrive in five days. Harpreet told her mother to watch the door. **Nothing came.** Twelve days later, the shop would not even open.
+
+That evening, her mother found the box of the old mixer. The maker’s address was printed on it: `morvika.example`. Harpreet had paid at `morvika.co.in.festive-deals.example`. Read from the end, that address belonged to `festive-deals.example`. **Morvika was only a word placed in front.**
+
+<Figures items={[
+  {value: 'Rs. 1,299', label: 'What Harpreet paid'},
+  {value: '0', label: 'Parcels that reached her mother'},
+]} />
+
+## Experience It
+
+Now you are shopping for the mixer. Choose what you would really do. It is only practice, and you can stop at any time.
+
+<Experience src="deceptive-communication/fake-websites-lookalike-stores-domain-tricks/the-sale-search.html" title="The Sale Search" />
+
+<p className="bold-label">What the experience shows</p>
+
+A logo, photos, reviews, a padlock and a timer can all be put on any page. The low price makes you want to finish quickly. The address is worth a slow look, because its ending shows whose name you are really visiting.
+
+## The Science Behind It
+
+Anyone can copy how a website looks. A lookalike shop borrows trust that a real business has earned.
+
+<Chain steps={[
+  ['A familiar look', 'A known name, logo and product pictures make a new page feel like one you have used before.'],
+  ['A way in', 'An advert, a search result, a message or a forwarded link brings you there, so you do not type the address yourself.'],
+  ['A reason to hurry', 'A big discount, a timer or “only two left” asks for payment before you look closely.'],
+]} />
+
+The same trick is used for false adverts, false shops and false “customer support” pages. The address is harder to copy, because only the person who holds a name can use it.
+
+**To see who holds an address, read the website name from the end.** The name stops just before the first single slash. Take the ending, such as `.com` or `.in`. Some endings have two parts, such as `.co.in` or `.co.uk`, so keep both together. Then take the one word just before the ending. Words joined by a hyphen count as one word.
+
+In `yourbank.com.secure-login.example/account`, the holder’s name is `secure-login.example`. Everything further left can say anything. Other tricks change a letter or the ending. The letters `r` and `n` together can pass for `m`.
+
+This shows who holds an address. It cannot show that they are honest. Some endings are limited to one kind of user. For example, India’s central bank [told banks to move to addresses ending in .bank.in](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12837) by 31 October 2025.
+
+<RealOrScam
+  real="Better signs"
+  scam="Stop and look again"
+  rows={[
+    ["The registered name is the one you know","The known name sits in front of another name"],
+    ["The spelling matches letter for letter","A letter, word or ending has changed"],
+    ["You typed it or used your bookmark","You came through an advert or a forwarded link"],
+    ["The price is close to other shops","The price is far lower and a timer is running"],
+  ]}
+/>
+
+Related guides: [phishing messages](/docs/deceptive-communication/phishing-smishing-vishing), [false urgency and scarcity](/docs/dark-patterns-manipulative-design/manufactured-urgency-artificial-scarcity) and [fake reviews](/docs/dark-patterns-manipulative-design/social-proof-fake-reviews-manufactured-credibility).
+
+<Myths title="Myth Busters">
 <Myth claim="It has a padlock, so the shop is real.">
 
 A padlock means your connection to the site is private. It does not say who runs the site.
@@ -48,116 +100,81 @@ A new address is not proof of fraud, and an old one is not proof of honesty. Che
 </Myth>
 </Myths>
 
-## The Story
-
-Harpreet’s mother had used the same tired mixer grinder for years. In the festival sale, Harpreet decided to surprise her with a new one.
-
-She searched for the brand, Morvika. The first result showed the name and a seventy per cent discount. The shop had neat photos, happy reviews, a padlock and a timer counting down. Harpreet paid Rs. 1,299 and gave her mother’s address.
-
-A message said the parcel would arrive in five days. Harpreet told her mother to watch the door. Nothing came. Twelve days later, the shop would not even open.
-
-That evening, her mother found the box of the old mixer. The maker’s address was printed on it: `morvika.example`. Harpreet had paid at `morvika.co.in.festive-deals.example`. Read from the end, that address belonged to `festive-deals.example`. Morvika was only a word placed in front.
-
-<Figures items={[
-  {value: 'Rs. 1,299', label: 'What Harpreet paid'},
-  {value: '0', label: 'Parcels that reached her mother'},
-]} />
-
-## Experience It
-
-Now you are shopping for the mixer. Choose what you would really do. It is only practice, and you can stop at any time.
-
-<Experience src="deceptive-communication/fake-websites-lookalike-stores-domain-tricks/the-sale-search.html" title="The Sale Search" />
-
-<p className="bold-label">What the experience shows</p>
-
-A logo, photos, reviews, a padlock and a timer can all be put on any page. The low price makes you want to finish quickly. The address is worth a slow look, because its ending shows whose name you are really visiting.
-
 ## Statistical Evidence
 
-<People title="Only about 1 in 9 knew what the padlock meant" filled={1} total={9}>
+<People title="More than 4 in 10 who lost money to a social media scam said it began with an ad" filled={4} total={10}>
 
-In Google’s 2021 research, only 11% of people in the study correctly understood the padlock. Google also said that nearly all phishing sites, which copy real ones to steal from you, show it too. Source: [Chromium Blog, May 2023](https://blog.chromium.org/2023/05/an-update-on-lock-icon.html)
+They ordered something they saw in an advert. Some ads led to unfamiliar sites, and some to sites posing as well-known brands. Most people said the goods never arrived. These are reports made in the United States in 2025, and many scams are never reported. Source: [US Federal Trade Commission, April 2026](https://www.ftc.gov/news-events/data-visualizations/data-spotlight/2026/04/reported-losses-scams-social-media-eight-times-higher-2020)
 
 </People>
 
 <Stats>
-<Stat value="FBI">
+<Stat value="89%">
 
-The US investigation agency warned people not to trust a website just because its address bar shows a lock or “https”.
+In an online survey of 1,880 people, most had a wrong idea of what the browser padlock means. It was one survey, so the share may differ elsewhere.
 
-Source: [FBI Internet Crime Complaint Center, June 2019](https://www.ic3.gov/PSA/2019/PSA190610)
+Source: [von Zezschwitz, Stark and Chen, 2022](https://research.google/pubs/pub51481/)
 
 </Stat>
-<Stat value=".bank.in">
+<Stat value="FBI">
 
-The Reserve Bank of India told banks to move their websites to addresses ending in .bank.in by 31 October 2025.
+The US investigation agency warned people not to trust a website just because its address bar shows a lock or “https”. Google’s browser team also said nearly all phishing sites, which copy real ones to steal from you, show the lock. Newer versions of Chrome replaced it with a different icon.
 
-Source: [RBI circular, April 2025](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12837)
+Sources: [FBI Internet Crime Complaint Center, June 2019](https://www.ic3.gov/PSA/2019/PSA190610) and [Chromium Blog, May 2023](https://blog.chromium.org/2023/05/an-update-on-lock-icon.html)
 
 </Stat>
 </Stats>
 
-Some browsers, including newer versions of Chrome, now show a different small icon in place of the padlock.
-
-### How the Deception Is Built
-
-**A lookalike shop borrows trust that someone else has earned.** It only has to hold your attention until you pay.
-
-<Chain steps={[
-  ['A familiar name', 'The brand appears in the address, the heading and the pictures.'],
-  ['A way in', 'An advert, a search result or a forwarded link brings you there.'],
-  ['A page that looks right', 'Photos, reviews and a padlock make it feel like any other shop.'],
-  ['A reason to hurry', 'A big discount, a timer or “only two left” keeps you moving.'],
-  ['Payment first', 'Your money goes before you have anything in your hands.'],
-]} />
-
 ## Take Control: What Can You Do?
 
-### How to Check a Shop Before You Pay
-
-**Read the address from the end of the website name.** Tap the address bar so that you see all of it. The name of the website stops just before the first single slash. If there is no slash, it stops at the end. Now read backwards from there.
-
-First take the ending, such as `.com` or `.in`. Some endings have two parts, such as `.co.in`, `.org.in`, `.gov.in` or `.bank.in`. Keep both parts together. Then take the one word just before the ending. Words joined by a hyphen count as one word.
-
-That word and the ending are the name someone registered. So in an address ending in `.co.in`, you need the word before `.co.in` as well. An ending such as `.com` or `.co.in` tells you little on its own, because almost anyone can register a name under it. Anything further left was added by whoever holds that name, and it can say anything.
-
-**Then compare it, letter by letter, with the address you trust.** Watch for an extra word, a changed ending or letters that look alike. The letters `r` and `n` together can pass for `m`. This tells you who holds the address. It cannot tell you that they are honest.
-
-**Find the real address away from the message or advert.** Look on the product box, the bill or the warranty card. Use a bookmark you saved or the official app you already have. Then type the address yourself.
-
-<RealOrScam
-  real="Take a moment to check"
-  scam="Stop and look again"
-  rows={[
-    ["The registered name is the one you know","The known name sits in front of another name"],
-    ["The spelling matches letter for letter","A letter, word or ending has changed"],
-    ["You typed it or used your bookmark","You came through an advert or a forwarded link"],
-    ["The price is close to other shops","The price is far lower and a timer is running"],
+<InduceDecode
+  theirs="The fake shop’s move"
+  induce={[
+    ['Intent', 'Wants your money or card details.', 'The page is built to take a payment.'],
+    ['Normalize', 'Looks like any other shop.', 'A logo, photos and a padlock.'],
+    ['Diminish', 'Says there is no need to worry.', 'Happy reviews on its own page.'],
+    ['Urge', 'Says pay now.', 'A countdown is running.'],
+    ['Commit', 'Gets one small step, then another.', 'An item in the cart, then your address.'],
+    ['Extract', 'Takes money and details.', 'The goods may never come.'],
   ]}
-/>
+  decode={[
+    ['Detect', 'Notice who wants it, and how fast.', 'A price far below other shops.'],
+    ['Examine', 'Look past the look of the shop.', 'Read the ending of the address.'],
+    ['Challenge', 'Check even when it seems fine.', 'Type the address you already know.'],
+    ['Opt-Out', 'Say not now.', 'Close the page. You owe it nothing.'],
+    ['Delay', 'Stop before the next step.', 'Read reviews somewhere else first.'],
+    ['Emerge', 'Keep your money and details.', 'Save the real sites you use.'],
+  ]}
+  loops={['Details you give may be used or sold again for the next attempt.', 'The real sites you save make the next odd address easier to spot.']}
+>
 
-For an unfamiliar shop, search its name with the word “complaint”. Check for a real address and phone number. If you are still unsure, buy somewhere you already trust.
+A real bargain can usually wait a few minutes while you check.
 
-### If You Have Already Paid
+</InduceDecode>
 
-**Do not wait.** Call your bank now, then call [1930](tel:1930).
+### Action Items
+
+**If you have already paid, call your bank first.** Use the number on your card. Then [find who to contact in your country](/docs/get-help-in-your-country).
 
 <Steps panel>
 
-1. **Stop paying.** Send nothing more, even for a “delivery fee” or to “release” your order.
-2. **Tell your bank.** Use the number on your card or in the bank’s official app. Ask it to block the card or account if needed, and note the complaint number.
-3. **Report it.** Call 1930 or file a complaint at [cybercrime.gov.in](https://cybercrime.gov.in/).
-4. **Keep the proof.** Save the full web address, screenshots, the advert, order messages and the payment record.
-5. **Change passwords.** If you made an account on that shop with a password you use elsewhere, change it everywhere.
-6. **Be careful with offers of help.** Someone who asks for a fee to recover your money may be another cheat.
+1. **Read the whole address before you pay.** Tap the address bar to see all of it. Find the ending and the word before it, and compare them letter by letter with the name you trust.
+2. **Find the real address away from the message or advert.** Look on the product box, the bill or the warranty card. Use a saved bookmark or an official app you already have.
+3. **Check a shop you do not know.** Search its name with the word “complaint”. Look for a real street address and contact details. If you are still unsure, buy somewhere you trust.
+4. **If something is wrong, stop paying.** Send nothing more, even for a “delivery fee” or to “release” your order.
+5. **Tell your bank what happened.** Ask what can be stopped or returned, whether to block the card, and note the complaint number.
+6. **Keep the proof.** Save the full web address, screenshots, the advert, order messages and the payment record.
+7. **Report it.** Use [the contacts for your country](/docs/get-help-in-your-country). In India, you can also file a complaint at [cybercrime.gov.in](https://cybercrime.gov.in/). Report the advert to the app or search site that showed it.
+8. **Change passwords.** If you made an account on that shop with a password you use elsewhere, change it everywhere.
+9. **Be careful with offers of help.** Someone who asks for a fee to recover your money may be another cheat.
 
 </Steps>
 
-Getting your money back is not certain, so report it early. A page made to look right can mislead anyone.
+Getting your money back is not certain, so act early. A page made to look right can mislead anyone.
 
 <OneRule
+  help
   rule="Read the end of the address before you pay."
   subtitle="A famous name in front is easy to add."
-  message="Before you pay a shop, read its web address from the end of the website name. A padlock and a famous name are not enough. Lost money online in India? Call 1930."
+  message="Before you pay a shop, read its web address from the end of the website name. A padlock and a famous name are not enough. If you have lost money, call your bank first."
 />

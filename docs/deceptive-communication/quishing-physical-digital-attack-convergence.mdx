@@ -21,46 +21,19 @@ A QR code can look as if it belongs where you find it, and still lead to a stran
 
 </ModuleHero>
 
-<EmergencyHelp />
-
-## Myth Busters
-
-<Myths>
-<Myth claim="The code is on the seller’s counter, so it must be the seller’s.">
-
-Someone can stick another code over it. Read the name your payment app shows before you pay.
-
-</Myth>
-<Myth claim="My screen says paid, so the seller has the money.">
-
-It shows that money left your account. Check who it went to, and whether the seller received it.
-
-</Myth>
-<Myth claim="I would feel a sticker if there was one.">
-
-A sticker can be flat and neat, and a whole sign can be swapped. Touch alone will not catch every one.
-
-</Myth>
-<Myth claim="I have to scan a code and enter my PIN to receive money.">
-
-No. Scanning and entering your UPI PIN is for paying, not for receiving, says [the body that runs UPI](https://www.npci.org.in/fraud-awareness).
-
-</Myth>
-</Myths>
-
-## The Story
+<NeedHelp money />
 
 Lata sells fruit at an evening market. Her code stands beside the guavas, and most people pay with their phones.
 
-One evening was busy. Customers scanned, showed her the word “paid”, took their fruit and left. Her little payment speaker, which reads out each amount, said nothing.
+One evening was busy. Customers scanned, showed her the word “paid”, took their fruit and left. **Her little payment speaker, which reads out each amount, said nothing.**
 
 At first Lata blamed the network. She thought the messages would arrive later. The queue kept moving, so she kept packing.
 
-When the crowd thinned, she checked her account. Not one of those payments was there.
+When the crowd thinned, she checked her account. **Not one of those payments was there.**
 
-Then a customer stopped at the payment screen. “Who is Vikas?” he asked. Lata did not know any Vikas.
+Then a customer stopped at the payment screen. **“Who is Vikas?” he asked.** Lata did not know any Vikas.
 
-She picked up her code stand and looked closely. A second code had been stuck over her own. It was the same size, with the same white edge. All evening, her customers had been paying a stranger.
+She picked up her code stand and looked closely. **A second code had been stuck over her own.** It was the same size, with the same white edge. All evening, her customers had been paying a stranger.
 
 <Figures items={[
   {value: 'Rs. 2,140', label: 'Paid by Lata’s customers that evening'},
@@ -77,79 +50,142 @@ Now you are the customer at Lata’s stall, with people waiting behind you. Choo
 
 The stall and the seller were real. Only the code was not, and your eyes could easily miss that. The name on the payment screen was the clue you had before the money left. Asking the seller turned that clue into an answer.
 
-## Statistical Evidence
+## The Science Behind It
 
-These reports from India show how little it takes: a printed code and a moment when nobody is looking.
-
-<Stats>
-<Stat value="12+">
-
-Shopkeepers in Khajuraho, Madhya Pradesh, whose codes were reported swapped in January 2025. One shop owner spotted it when a stranger’s name came up during a payment.
-
-Source: [Free Press Journal, January 2025](https://www.freepressjournal.in/bhopal/fraudsters-replace-qr-codes-of-dozens-shopkeepers-to-redirect-payment-in-their-bank-accounts-in-mps-khajuraho)
-
-</Stat>
-<Stat value="2 months">
-
-How long, Mumbai police said, a man had been pasting his own code over those at shops and stalls before his arrest in July 2025.
-
-Source: [Free Press Journal, July 2025](https://www.freepressjournal.in/mumbai/mumbai-crime-22-year-old-security-guard-arrested-for-qr-code-fraud-diverts-shopkeepers-payments-to-own-accounts)
-
-</Stat>
-</Stats>
-
-### How the Scam Is Built
-
-**The scam borrows the trust you already have in a place.** You trust the seller, so you trust the code beside them.
+Quishing means phishing with a QR code. The code is a link or a payment address that your eyes cannot read.
 
 <Chain steps={[
-  ['A place you trust', 'A stall, a shop counter or a sign where a code is expected.'],
-  ['A second code', 'A printed sticker or a new sign takes the place of the real one.'],
-  ['A busy moment', 'People are waiting, so scanning and paying feels like one step.'],
-  ['A screen that says paid', 'You believe the job is done, and the seller may believe you.'],
-  ['A late discovery', 'The seller finds out only when they check their account.'],
+  ['Borrowed trust', 'A code on a counter, a parking meter or a poster seems to belong to that place.'],
+  ['Hidden address', 'You see only squares. Where they lead shows up after you scan.'],
+  ['Easy next step', 'Scanning, then paying or signing in, can feel like one action.'],
 ]} />
 
-## Take Control: What Can You Do?
+In one study, [convenience was the reason people gave most often](https://arxiv.org/abs/2204.04086) for being willing to sign in after scanning a code.
 
-### How to Check Before You Pay
-
-**Read the name on the payment screen, every time.** Do this before you enter your PIN. Ask the seller, “What name should come up?” If it is different, or close but not quite right, do not pay.
+The false code may be a sticker or a whole new sign. It can also arrive in an email, or in a parcel you did not order, which the [US FBI has warned about](https://www.ic3.gov/PSA/2025/PSA250731). Some codes take payments. Others open a [false website](/docs/deceptive-communication/fake-websites-lookalike-stores-domain-tricks) that asks for a login or card number, much like [phishing](/docs/deceptive-communication/phishing-smishing-vishing). For other payment tricks, see [payment fraud](/docs/financial-economic-exploitation/payment-fraud-unauthorized-charges).
 
 <RealOrScam
   real="Safe to go on"
   scam="Stop and check"
   rows={[
     ["The name is the one the seller expects","The name is strange to you or the seller"],
-    ["You are sending money","You are told to scan to receive money"],
-    ["The seller sees the money arrive","The seller got nothing"],
-    ["The code opens what you expected","It asks you to sign in or install an app"],
+    ["You scan to send money","You are told to scan to receive money"],
+    ["The web address is the one you know","The web address is strange or misspelt"],
+    ["The page asks only for what the task needs","It asks for too much, or to install an app"],
   ]}
 />
 
-**If you sell,** check your code stand when you open and through the day. Make a small test payment and read the name. Wait for your own speaker or account before you count a sale.
+<Myths title="Myth Busters">
+<Myth claim="My screen says paid, so the seller has the money.">
 
-**Codes in emails, posters and parcels** may open a web page. Read the address your camera shows before opening it. Do not enter a password, card number or PIN there. Go to the company’s own app or website instead. The US FBI has warned about [unwanted parcels with codes inside](https://www.ic3.gov/PSA/2025/PSA250731) that ask for personal details or load harmful software.
+It shows that money left your account. It does not show that the right person received it.
 
-### If You Have Already Paid or Shared Details
+</Myth>
+<Myth claim="I would notice a sticker if there was one.">
 
-**If money has gone, do not wait.** Call your bank, then [call 1930](tel:1930).
+A sticker can be flat and neat, and a whole sign can be swapped. Looking and touching will not catch every one.
+
+</Myth>
+<Myth claim="I have to scan a code and enter my PIN to receive money.">
+
+No. In India’s UPI system, [receiving money needs no QR scan and no PIN](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=53185), says the Reserve Bank of India.
+
+</Myth>
+<Myth claim="Every QR code is risky, so I should never scan one.">
+
+The UK’s cyber security centre says [codes in pubs and restaurants are probably safe](https://www.ncsc.gov.uk/blog-post/qr-codes-whats-real-risk). Take more care in open public places and with codes in emails.
+
+</Myth>
+</Myths>
+
+## Statistical Evidence
+
+<Share
+  title="After scanning a code on a health poster, most people in one study chose to sign in with an account they already had"
+  parts={[
+    {label: 'Chose Google sign-in', value: 44.5},
+    {label: 'Chose Facebook sign-in', value: 22.5},
+    {label: 'Made a new account', value: 18.5},
+    {label: 'Skipped signing in', value: 14.5},
+  ]}
+>
+
+173 adults in the US, paid to test what they thought was a vaccination pass. They knew they were in a study, so daily life may differ. Source: [Sharevski and others, 2022](https://ar5iv.labs.arxiv.org/html/2204.04086)
+
+</Share>
+
+<Stats>
+<Stat value="784">
+
+Reports of QR code fraud made to the UK’s Action Fraud from April 2024 to April 2025, with almost £3.5 million lost. Car parks were where it happened most often.
+
+Source: [Action Fraud alert, June 2025](https://www.wired-gov.net/wg/news.nsf/articles/New+quishing+alert+3.5+million+lost+last+year+to+fraudulent+QR+codes+20062025170500?open=)
+
+</Stat>
+<Stat value="12+">
+
+Shopkeepers in Khajuraho, India, whose codes were reported swapped in January 2025. One shop owner noticed a stranger’s name during a payment.
+
+Source: [Free Press Journal, January 2025](https://www.freepressjournal.in/bhopal/fraudsters-replace-qr-codes-of-dozens-shopkeepers-to-redirect-payment-in-their-bank-accounts-in-mps-khajuraho)
+
+</Stat>
+<Stat value="2 months">
+
+How long, Mumbai police said, a man had been pasting his own code over those of shops and vegetable sellers before his arrest in July 2025.
+
+Source: [Free Press Journal, July 2025](https://www.freepressjournal.in/mumbai/mumbai-crime-22-year-old-security-guard-arrested-for-qr-code-fraud-diverts-shopkeepers-payments-to-own-accounts)
+
+</Stat>
+</Stats>
+
+## Take Control: What Can You Do?
+
+<InduceDecode
+  induce={[
+    ['Intent', 'Send your money or login to me.', 'A payment or a password is the goal.'],
+    ['Normalize', 'Codes are everywhere.', 'One more code raises no question.'],
+    ['Diminish', 'This place is familiar.', 'The shop is real, so the code seems real.'],
+    ['Urge', 'People are waiting.', 'Or a parking fee is due now.'],
+    ['Commit', 'Just scan.', 'One small step starts it.'],
+    ['Extract', 'Pay here, or sign in here.', 'The money or details go to a stranger.'],
+  ]}
+  decode={[
+    ['Detect', 'Has something been added?', 'A sticker on a sign, or a code out of place.'],
+    ['Examine', 'Where does it really lead?', 'Read the name or web address on the screen.'],
+    ['Challenge', 'Is this yours?', 'Ask the seller or the staff.'],
+    ['Opt-Out', 'I can pay another way.', 'Cash, card or the official app.'],
+    ['Delay', 'The queue can wait.', 'A few seconds is enough to read.'],
+    ['Emerge', 'I will tell someone.', 'The seller or staff can remove the false code.'],
+  ]}
+  loops={['A code left in place catches the next person, and the next.', 'A code you report is one the next person may never meet.']}
+>
+
+Stop at the payment screen long enough to read it.
+
+</InduceDecode>
+
+### Action Items
+
+**If money has gone, call your bank first, using the number on your card.** Then [get help in your country](/docs/get-help-in-your-country).
 
 <Steps panel>
 
-1. **Have not paid yet?** Close the payment screen and tell the seller.
-2. **Paid the wrong person?** Tell your bank at once, using its app or the number on your card. Note the complaint number.
-3. **Report it.** Call 1930 or file a complaint at [cybercrime.gov.in](https://cybercrime.gov.in). Money already sent may not come back, but reporting fast gives a better chance.
-4. **Keep the proof.** Save the payment record with its transaction number, and photograph the code if it is safe to do so.
-5. **Tell the seller.** They can take the false code down, keep it for the police and check their other codes.
-6. **Typed a password or card number after scanning?** Change the password from the real app or website, and ask your bank to block the card.
-7. **Not solved?** If your bank does not settle your complaint, you can go to the [RBI Ombudsman](https://cms.rbi.org.in/).
+1. **Before you scan,** look for a sticker over another code. If in doubt, use the official app or type the web address yourself.
+2. **Before you pay,** check that the name is the one the seller expects. If not, close the screen and tell them.
+3. **If a code opens a web page,** read the address first. Do not enter a password, card number or PIN unless you are sure of the site.
+4. **If you sell,** check your code when you open and during the day. Make a small test payment. Count a sale only when your own account or payment alert confirms it.
+5. **Paid the wrong person?** Tell your bank at once, using its app or the number on your card. Note the complaint number.
+6. **Report it** to the police or your cyber crime service. In India, use [cybercrime.gov.in](https://cybercrime.gov.in). Money already sent may not come back, but reporting fast gives a better chance.
+7. **Keep the proof.** Save the payment record with its transaction number. Photograph the false code if it is safe, and tell the seller so they can check their other codes.
+8. **Typed a password or card number?** Change the password from the real app or website, and ask your bank to block the card.
+9. **In India, not solved?** If your bank does not settle your complaint, you can go to the [RBI Ombudsman](https://cms.rbi.org.in/).
 
 </Steps>
 
-A code that fooled you was made to look ordinary. There is no shame in that, and telling someone quickly helps the next person too.
+A false code is made to look ordinary. There is no shame in being fooled.
 
 <OneRule
+  help
   rule="Read the name before you pay."
   subtitle="If it is not the seller’s, stop and ask."
   message="Before you pay by QR code, read the name on your payment screen. If it is not the seller’s name, stop and ask."
