@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every Face Looks Calm</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const OLD_INK = 'stroke="#14203f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+const LOOKS = [
+  {hair: 'bun', hc: '#8d8f9c', skin: '#b9784c', top: '#c2334d', edge: '#f7c948', glasses: true, lines: true},
+  {hair: 'plait', hc: '#211816', skin: '#d99c6c', top: '#14776a', edge: '#ffd27a'},
+  {hair: 'short', hc: '#2c2226', skin: '#a9693f', top: '#5b4bc4', edge: '#c9c1ff', glasses: true},
+  {hair: 'cover', hc: '#211816', skin: '#e3ad7e', top: '#e4772f', edge: '#fff1b8'},
+  {hair: 'loose', hc: '#241a1d', skin: '#c6855a', top: '#2563eb', edge: '#bfe3f7'},
+  {hair: 'bun', hc: '#211816', skin: '#8f5636', top: '#d9a514', edge: '#7b2d26'},
+  {hair: 'plait', hc: '#2c2226', skin: '#c98d60', top: '#7b2d8e', edge: '#f2c14e'},
+  {hair: 'bun', hc: '#d5d7df', skin: '#c6855a', top: '#eef1f8', edge: '#2f6f4f', lines: true},
+  {hair: 'loose', hc: '#3a241c', skin: '#e3ad7e', top: '#d9577f', edge: '#ffe0ea'},
+  {hair: 'cover', hc: '#5a5661', skin: '#a9693f', top: '#2f8f5b', edge: '#d8f3b0', lines: true},
+  {hair: 'short', hc: '#6d6a76', skin: '#d99c6c', top: '#b4532a', edge: '#ffd9a8', glasses: true},
+  {hair: 'plait', hc: '#181214', skin: '#b9784c', top: '#1e7fa8', edge: '#ffd65c'},
+];
+const WOMAN = l => {
+  const h = {
+    bun: `<circle cx="50" cy="12" r="12" fill="${l.hc}" ${OLD_INK}/>`,
+    plait: `<path d="M71 34q18 14 6 56" fill="none" stroke="#14203f" stroke-width="13" stroke-linecap="round"/><path d="M71 34q18 14 6 56" fill="none" stroke="${l.hc}" stroke-width="8" stroke-linecap="round" stroke-dasharray="7 2"/>`,
+    short: `<path d="M19 62q-10-52 31-52t31 52z" fill="${l.hc}" ${OLD_INK}/>`,
+    cover: `<path d="M12 92q-4-86 38-86t38 86z" fill="${l.top}" ${OLD_INK}/>`,
+    loose: `<path d="M20 82q-12-72 30-72t30 72z" fill="${l.hc}" ${OLD_INK}/>`,
+  }[l.hair];
+  return `<svg viewBox="0 0 100 112" aria-hidden="true">
+  <path d="M6 112q2-42 44-42t44 42z" fill="${l.top}" ${OLD_INK}/><path d="M22 112q14-30 52-38" fill="none" stroke="${l.edge}" stroke-width="7"/>
+  <g class="hd">${h}<path d="M42 62h16v13l-8 7-8-7z" fill="${l.skin}" ${OLD_INK}/>
+  <path d="M25 40q0-27 25-27t25 27v8q0 24-25 25-25-1-25-25z" fill="${l.skin}" ${OLD_INK}/>
+  <path d="M24 46q-2-34 26-34t26 34q-5-4-7-18-14 0-20-9-5 11-18 12-2 9-7 15z" fill="${l.hc}" ${OLD_INK}/>
+  ${l.hair === 'cover' ? `<path d="M22 46q0-38 28-38t28 38" fill="none" stroke="${l.edge}" stroke-width="4"/>` : `<g fill="#f2c14e"><circle cx="25" cy="56" r="3"/><circle cx="75" cy="56" r="3"/></g>`}
+  <g class="eyes" fill="#14203f"><circle cx="39" cy="45" r="4"/><circle cx="61" cy="45" r="4"/></g>
+  <g fill="none" stroke="#14203f" stroke-width="2.6" stroke-linecap="round"><path d="M33 37q6-3 12 0M55 37q6-3 12 0"/>
+    <path class="m m-calm" d="M42 61q8 4 16 0"/><path class="m m-unsure" d="M42 62q4-4 8 0t8-1"/></g>
+  <path class="m m-smile" d="M39 58q11 15 22 0z" fill="#fff" ${OLD_INK}/>
+  <circle cx="50" cy="30" r="2.6" fill="#b42318"/>
+  ${l.glasses ? '<g fill="none" stroke="#14203f" stroke-width="2.4"><circle cx="39" cy="45" r="9"/><circle cx="61" cy="45" r="9"/><path d="M48 44h4"/></g>' : ''}
+  ${l.lines ? '<path d="M30 55q2 4 5 6M70 55q-2 4-5 6" fill="none" stroke="#14203f" stroke-width="1.6" opacity=".55"/>' : ''}
+  </g></svg>`;
+};
+const AT = [[304, 88], [496, 88], [688, 100], [700, 236], [700, 378], [688, 524], [496, 524], [304, 524], [112, 524], [100, 378], [100, 236], [112, 100]];
+const WHO = (x, y, i) => `<g transform="translate(${x - 34} ${y - 22})">${WOMAN(LOOKS[i]).replace('<svg ', '<svg width="68" height="76" ').replace(/<path class="m m-(calm|smile)"[^>]*>/g, '')}</g>`;
+const CLOUD = (x, y, n) => `<g class="think" style="animation-delay:${n * 90}ms"><rect x="${x - 82}" y="${y - 84}" width="164" height="58" rx="25" fill="#fff" stroke="#14203f" stroke-width="2.5"/><circle cx="${x + 22}" cy="${y - 20}" r="5" fill="#fff" stroke="#14203f" stroke-width="2"/>${TEXT(x, y - 60, 24, 'I’m not', '#111827', MID + ' ' + SEMI)}${TEXT(x, y - 34, 24, 'sure either.', '#111827', MID + ' ' + SEMI)}</g>`;
+const TAG = (x, y, t) => BOX(x - 46, y - 16, 92, 32, '#0b1433', 16) + TEXT(x, y + 8, 24, t, '#fff', MID + ' ' + SEMI);
+const PICTURE = BOX(0, 0, 800, 600, '#d9b47c', 0)
+  + '<ellipse cx="400" cy="304" rx="212" ry="150" fill="#b5523e"/><ellipse cx="400" cy="304" rx="188" ry="128" fill="none" stroke="#ffd27a" stroke-width="5" stroke-dasharray="14 9"/>'
+  + BOX(292, 236, 216, 140, '#fffaf0', 14, 'stroke="#7a5330" stroke-width="4"')
+  + TEXT(400, 274, 26, 'Not yet said', '#111827', MID + ' ' + BOLD) + TEXT(400, 312, 24, 'Who runs it?', '#111827', MID) + TEXT(400, 342, 24, 'Can we leave?', '#111827', MID)
+  + AT.map(([x, y], n) => WHO(x, y, n)).join('') + AT.map(([x, y], n) => CLOUD(x, y, n)).join('')
+  + TAG(304, 150, 'Leader') + TAG(496, 582, 'You');
+
+const PARVATI = {hair: 'long', colour: '#231a1c', skin: '#c98d60', shirt: '#7b2d8e'};
+const HEAD = {hair: 'long', colour: '#8d8f9c', grey: true, glasses: true, skin: '#b9784c', shirt: '#c2334d'};
+const FRIEND = {hair: 'long', colour: '#241a1d', skin: '#a9693f', shirt: '#14776a'};
+const OUTSIDE = WALLS('#d8eefb') + '<path d="M-300 150h1500v350H-300z" fill="#d9b47c"/><path d="M322-40h56l8 200h-72z" fill="#8a5a33" ' + INK + '/><path d="M150 40q0-90 90-80 30-60 110-50 90-20 120 50 100 0 80 80-10 40-70 36-50 30-110 4-60 26-110-4-90 20-110-36z" fill="#4c9a5b" ' + INK + '/>';
+const NEAR = mood => PERSON(FRIEND, 352, 108, .6, 'near', mood);
+const TIN = TABLETOP('#b5763f', 396) + '<g ' + INK + '><path d="M480 350h96v58h-96z" fill="#9aa9bd"/><path d="M480 350l10-16h76l10 16z" fill="#c9d3e0"/></g>' + WORDS(528, 386, 17, 'Savings');
+const DEN = () => STAGE({sky: '#d8eefb', back: OUTSIDE + NEAR('calm'), me: PARVATI, them: HEAD, front: TIN});
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/manipulation-that-only-works-in-crowds/voice/',
+  clips: ['nod-1', 'nod-2', 'nod-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Does everyone really agree?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('kind');
+    await x.tell("Parvati saves money with a group of women. Today, the leader speaks about a new scheme.", 'nod-1');
+    p.other('sure'); x.pop(); p.told('“All agreed?”');
+    await x.tell("Shall we put in all our savings, she asks. All agreed?", 'nod-2');
+    x.mood('unsure'); p.think('Am I the only one unsure?');
+    await x.tell("Parvati has a question. But every face looks calm. What would you do?", 'nod-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const say = async (mood, text, clip) => { p.other(mood); p.clear(); p.el.insertAdjacentHTML('beforeend', '<div class="cloud told"><span id="caption"></span></div>'); const f = document.getElementById('other'); f.classList.add('talk'); await x.speak(text, clip); f.classList.remove('talk'); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    x.mood('unsure'); p.told('“All agreed?”');
+    x.trick('You are Parvati now', 'In a group, we often take silence as agreement. Nobody has said a word.');
+    const first = await three(['yes', 'Nod along', 'nod'], ['ask', 'Ask a question', 'asked'], ['wait', 'Ask for a week', 'week']);
+    let how = first;
+    if (first === 'nod') {
+      x.mood('flat'); p.think('They all seem so sure.');
+      x.trick('Each nod feeds the next', 'Your nod now looks like a sure yes to the woman beside you.');
+      how = await two(['door', 'Go home quietly'], ['talk', 'Speak up now']) ? 'in' : 'late';
+    }
+    log.first = {asked: 'You asked a question in the circle.', week: 'You asked for a week.', late: 'You nodded, and then you spoke up.', in: 'You nodded and went home. The others had doubts too.'}[how];
+    PUT('back', OUTSIDE + NEAR('unsure')); p.other('unsure'); x.mood(how === 'in' ? 'sad' : 'sure'); p.told(how === 'in' ? '“I was not sure either.”' : '“I wondered that too.”');
+    x.trick(how === 'in' ? 'Later, a friend tells you' : 'The woman beside you speaks', 'Many had a doubt. Each one thought she was alone with it.');
+    await next('Try an online group');
+    p.hold('<div class="card"><div>Meena: I doubled my money!</div><div>Raj: Me too! Join today.</div><div>Tom: Best group ever!</div></div>'); x.say('Meena: I doubled my money! Raj: Me too! Join today. Tom: Best group ever!'); x.mood('unsure');
+    x.trick('A busy group', 'Three members say yes. How many real people are they?');
+    const many = await three(['one', 'One', 1], ['talk', 'Three', 3], ['ask', 'I cannot tell', 0]);
+    log.online = many === 3 ? 'You counted three people. They were one.' : many ? 'You guessed that they were one person.' : 'You said that you could not tell.';
+    p.up(); PUT('back', OUTSIDE); PUT('them', ''); PUT('front', TABLETOP('#b5763f', 396)); x.mood('flat'); p.think('One person wrote all three.');
+    x.trick(many === 3 ? 'They were one person' : many ? 'Yes, one person' : 'You cannot, from outside', 'One person can run many accounts. A crowd online may not be a crowd.');
+    await next('One more crowd');
+    PUT('back', OUTSIDE + PERSON(FRIEND, 352, 108, .6, 'near', 'calm')); PUT('them', THEM(HEAD, 'calm')); x.mood('unsure');
+    message('At a busy bus stop', 'A man has slipped and is sitting on the ground. Ten people are looking.');
+    x.trick('Everyone is watching', 'Nobody has moved yet. What do you do?');
+    const helped = !await two(['wait', 'Someone will help'], ['talk', 'Go and ask him']);
+    log.help = helped ? 'You went to ask the man if he was all right.' : 'You waited for someone else, as the others did.';
+    p.up(); p.other('kind'); x.mood(helped ? 'kind' : 'sure'); p.told('“I will help too.”');
+    x.trick(helped ? 'You went first' : 'They were all waiting', 'In a crowd, each person leaves it to another. Point to one person and ask for help.');
+    await next('See what was going on');
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      asked: ['You asked, <em>and others spoke too.</em>', 'Your question showed that doubt was allowed.'],
+      week: ['You asked for time, <em>and the circle got it.</em>', 'A week gives each woman room to read and ask.'],
+      late: ['You spoke after nodding. <em>It was not too late.</em>', 'A first “yes” can be taken back.'],
+      in: ['The money went in, <em>with doubts unspoken.</em>', 'Staying quiet in a calm circle is very common. You can still ask.'],
+      skip: ['A calm circle can hide <em>a lot of doubt.</em>', 'Each woman can see the faces around her, but not the thoughts.'],
+    };
+    const acts = {
+      asked: ['Keep the question open', 'Before the group decides, get the answer in writing. Read it together, and let anyone who is unsure say so.'],
+      week: ['Use the week well', 'Ask who runs the scheme, where the money is held, how it can be taken out and what could be lost. Check the answers somewhere outside the circle.'],
+      late: ['Now get the answers', 'Ask for the papers and the rules for taking money out. Ask that nothing moves until every member has had a chance to speak.'],
+      in: ['It is not too late to ask', 'Tell the group, “I agreed, and I still have questions.” Ask for the receipt, the papers and the rules for taking the money out. If you have been cheated, report it today.'],
+      skip: ['In your own group', 'When all seem to agree, ask one question, or ask for time. Others may be waiting for someone to begin.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 80%', zoom: 1.8,
+      spots: [
+        [552, 544, 'Your own doubt', 'You had a doubt. The calm faces made it feel as if you were the only one.'],
+        [248, 544, 'The woman beside you', 'She was unsure too. She looked at your face and saw someone calm.'],
+        [358, 108, 'The leader', 'She meant well. She was not sure either, and the silence sounded to her like support.'],
+        [508, 236, 'The questions not yet said', 'When “All agreed?” was asked, no one had said these aloud. One of them can start the talk.'],
+      ],
+      close: ['Silence is not the same as yes.', 'When each person thinks only she is unsure, the whole group can go along with something few are sure of.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The savings circle', '', 'first'], ['The online group', '', 'online'], ['The bus stop', '', 'help']],
+      gentle: true, stop: 9,
+      act: {title: acts[how][0], text: acts[how][1], call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

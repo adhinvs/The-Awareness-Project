@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Everyone Loves It</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 5px 10px; border-radius: 10px; background: #eaf0fe; line-height: 1.3; } .card b { font-size: 1rem; } .card i { float: right; color: #b45309; font-style: normal; } .card small { display: block; color: #475569; font-size: .92rem; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const SONAL = {hair: 'long', colour: '#3a2119', skin: '#d99a6c', shirt: '#0f766e', bg: '#ffc9d9', dots: '#f7a8c1'};
+const star = (x, y, r, fill) => `<path transform="translate(${x} ${y}) scale(${r / 10})" d="M0-10L2.9-3.1 10-3.1 4.5 1.4 6.5 8.5 0 4.3-6.5 8.5-4.5 1.4-10-3.1-2.9-3.1z" fill="${fill}"/>`;
+const five = (x, y, n = 5, r = 10, fill = '#b45309') => Array.from({length: 5}, (_, i) => star(x + i * r * 2.2, y, r, i < n ? fill : '#d6d3d1')).join('');
+const stamp = (x, y, name, shirt, hair) => `<g transform="translate(${x} ${y})">
+  <ellipse cx="0" cy="196" rx="70" ry="10" fill="#000" opacity=".22"/>
+  <path d="M-22 62h44l-6 52h-32z" fill="#b8793f" stroke="#4a2c14" stroke-width="4"/>
+  <circle cy="34" r="40" fill="#eab58a" stroke="#4a2c14" stroke-width="4"/>
+  <path d="M-40 30q2-38 40-38t40 38q-22-4-34-20-16 16-46 20z" fill="${hair}"/>
+  <g fill="#14203f"><circle cx="-13" cy="34" r="4.5"/><circle cx="13" cy="34" r="4.5"/></g>
+  <path d="M-17 50q17 17 34 0" fill="none" stroke="#14203f" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="-68" y="112" width="136" height="56" rx="10" fill="${shirt}" stroke="#4a2c14" stroke-width="4"/>
+  <rect x="-62" y="168" width="124" height="22" rx="4" fill="#7a1f22"/>
+  <text y="150" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">${name}</text></g>`;
+const PICTURE = BOX(0, 0, 800, 600, '#2b2350', 0)
+  + '<path d="M250 0h300l170 390H80z" fill="#ffe7a8" opacity=".13"/><path d="M356 0h88l26 30H330z" fill="#f2c14e"/>'
+  + '<path d="M0 322h800v278H0z" fill="#a8693a"/><path d="M0 322h800v18H0z" fill="#c98a52"/><path d="M0 446h800v12H0z" fill="#7a4624"/>'
+  + stamp(112, 130, 'Student', '#2563eb', '#1f1a24') + stamp(304, 130, 'Parent', '#7c3aed', '#3a2119') + stamp(496, 130, 'Nurse', '#0f766e', '#201512') + stamp(688, 130, 'Retired', '#b45309', '#c7ccd8')
+  /* the one ink pad, and the prints it leaves */
+  + BOX(44, 352, 340, 84, '#4a2c14', 14) + BOX(58, 362, 312, 62, '#8f1d22', 8) + TEXT(214, 404, 34, 'One ink pad', '#fff', MID + ' ' + BOLD)
+  + BOX(430, 338, 330, 98, '#fff8ec', 6, 'transform="rotate(-2 595 387)"') + TEXT(595, 376, 32, '"Must buy!"', '#7a1f22', MID + ' ' + BOLD) + five(520, 408, 5, 15, '#b42318')
+  /* lower desk: the listing and the shut drawer */
+  + BOX(40, 478, 300, 100, '#fff', 14) + TEXT(190, 522, 32, 'Gunguna', '#111827', MID + ' ' + BOLD) + five(120, 551, 5, 15)
+  + BOX(400, 474, 362, 108, '#8b542c', 10, 'stroke="#4a2c14" stroke-width="5"')
+  + '<path d="M452 474l8-14h90l6 14z" fill="#fff8ec"/>'
+  + TEXT(581, 522, 32, 'Honest reviews', '#fff', MID + ' ' + BOLD) + BOX(536, 542, 90, 18, '#e8c07a', 9);
+
+const AUNT = {hair: 'long', colour: '#8b8794', glasses: true, skin: '#c98a5c', shirt: '#b4456f'}, TARUN = {hair: 'wavy', colour: '#1d1718', skin: '#c08457', shirt: '#2563eb'};
+const STAR5 = (y, n = 5) => Array.from({length: 5}, (_, i) => '<path transform="translate(' + (486 + i * 24) + ' ' + y + ')" d="M0-10L2.9-3.1 10-3.1 4.5 1.4 6.5 8.5 0 4.3-6.5 8.5-4.5 1.4-10-3.1-2.9-3.1z" fill="' + (i < n ? '#f59e0b' : '#cbd5e1') + '"/>').join('');
+const HEATER = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-44" y="-40" width="88" height="66" rx="12" fill="#ef4444" ' + THIN + '/><path d="M-30-26h60v38h-60z" fill="#fff7ed" ' + THIN + '/><path d="M-22-14h44M-22-2h44" stroke="#f97316" stroke-width="5" stroke-linecap="round"/><path d="M-30 26v10M30 26v10" ' + INK + '/></g>';
+const FEW = SCREEN('Room heater', HEATER(534, 246, .9) + STAR5(304) + WORDS(534, 338, 17, '812 reviews') + WORDS(534, 374, 25, 'Rs. 1,899') + '<rect x="476" y="388" width="116" height="26" rx="8" fill="#16a34a"/>' + WORDS(534, 407, 15, 'Best seller', '#fff'));
+const SAME = SCREEN('Reviews', [206, 280, 354].map((y, i) => '<rect x="460" y="' + y + '" width="148" height="64" rx="9" fill="#eaf0fe"/>' + STAR5(y + 16) + WORDS(534, y + 43, 14, 'Heats the room') + WORDS(534, y + 59, 14, ['in 5 minutes!', 'in 5 minutes!!', 'in 5 minutes.'][i])).join(''));
+const HOME = WALLS('#e8dcf5') + PANE(290, 40, 110, 90, '#c7d2e5') + '<path d="M80 100h120v260H80z" fill="#c2703d" ' + INK + '/>';
+const HOSTEL = WALLS('#d5e7dc') + PANE(290, 40, 110, 90, '#33406f');
+const DEN = (screen = FEW) => STAGE({sky: '#e8dcf5', back: HOME, me: AUNT, front: TABLETOP('#a9714b', 404) + screen});
+const ONE = (name, n, text) => '<div><i>' + '★'.repeat(n) + '☆'.repeat(5 - n) + '</i><b>' + name + '</b><small>' + text + '</small></div>';
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/social-proof-fake-reviews-manufactured-credibility/voice/',
+  clips: ['stars-1', 'stars-2', 'stars-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Can so many be wrong?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('kind'); p.think('Hundreds of happy buyers!');
+    await x.tell("Winter is coming, and Tarun’s aunt needs a room heater. This one has hundreds of five star reviews.", 'stars-1');
+    PUT('front', TABLETOP('#a9714b', 404) + SAME); p.clear(); x.pop();
+    await x.tell("Heats the room in five minutes, says one buyer. The next one says the same. And so does the next.", 'stars-2');
+    x.mood('unsure'); p.think('They all sound the same…');
+    await x.tell("So many people cannot be wrong. Or can they? What would you do?", 'stars-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN(SAME)), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    PUT('front', TABLETOP('#a9714b', 404)); x.mood('unsure');
+    p.hold('<div class="card">' + ONE('Ravi', 5, 'Heats the room in 5 minutes. Must buy!') + ONE('Meena', 5, 'Heats the room in 5 minutes! Must buy!!') + ONE('Anil', 3, 'Warms slowly. Fine for a small corner.') + '</div>');
+    x.say('Three reviews. Ravi, five stars: heats the room in 5 minutes, must buy. Meena, five stars: the same words. Anil, three stars: warms slowly, fine for a small corner.');
+    x.trick('You are Tarun’s aunt now', 'When we are unsure, we look at what others do. Whose review tells you the most?');
+    x.$('choices').classList.add('three');
+    const anil = await x.choose([[DO('heart', 'Ravi'), 0, 'cool'], [DO('heart', 'Meena'), 0, 'cool'], [DO('look', 'Anil'), 1, 'cool']]);
+    x.$('choices').classList.remove('three');
+    log.read = anil ? 'You picked the three-star review, with real details.' : 'You picked a five-star review. Its words were copied.';
+    p.up(); x.mood(anil ? 'sure' : 'unsure'); p.think(anil ? 'Slow to warm. Good to know.' : 'They wrote the same thing?');
+    x.trick(anil ? 'The middle one helps' : 'Two names, one sentence', anil ? 'It says what is good and what is not. The other two use the same words.' : 'Copied praise tells you little. Anil’s three stars say what the heater is really like.');
+    await next('Now see how they were made');
+    PUT('back', HOSTEL); PUT('me', ME(TARUN)); PUT('them', ''); x.mood('kind');
+    message('Sonal', 'Rs. 150 for five stars! Just copy: “Heats the room in 5 minutes. Must buy!”', SONAL);
+    x.trick('You are Tarun now', 'She works for the seller. The money is for the stars, whatever you found.');
+    let how = 'truth';
+    if (await two(['pen', 'Copy her words'], ['talk', 'Write what I found'])) {
+      log.words = 'You copied her words for Rs. 150.'; x.blip(); x.mood('unsure'); message('Sonal', 'Rs. 150 sent! Now post five more, under other names?', SONAL);
+      x.trick('One becomes many', 'Now one person can look like a crowd of happy buyers.');
+      how = await two(['yes', 'Post five more'], ['stop', 'No more']) ? 'copied' : 'stopped';
+      log.more = how === 'copied' ? 'You posted five more, under other names.' : 'You stopped after one.';
+      p.up(); PUT('them', THEM(AUNT, how === 'copied' ? 'sad' : 'calm')); x.mood('flat'); p.told('“I bought it. So many good reviews!”');
+      x.trick('A buyer you know', 'Your aunt read those words and trusted them. You can still take them down.');
+    } else { log.words = 'You wrote what you found, and earned nothing.'; x.mood('sure'); message('Sonal', 'Only five stars are paid. Others will do it.', SONAL); x.trick('Honest words earn nothing', 'When only praise is paid for, the page fills with praise.'); }
+    await next('See what was going on');
+    return how;
+  },
+  reveal(how) {
+    const no = ['You said no. <em>That was enough.</em>', 'Your name stays your own. Here is what the offer was part of.'];
+    const heads = {
+      no, nowords: no, refused: no,
+      truth: ['You wrote what you found. <em>She would not pay for it.</em>', 'A buyer can use a review like yours. Here is what the paid ones are part of.'],
+      stopped: ['You stopped after one. <em>That one is still up.</em>', 'You can still take it down. Here is what was behind the offer.'],
+      copied: ['Your words are selling <em>the heater now.</em>', 'Money and a friendly message can make it feel small. You can still take the reviews down.'],
+      skip: ['Many happy buyers. <em>One desk.</em>', 'This is what a page of praise can hide.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], picture: PICTURE, from: '27% 66%', zoom: 1.8,
+      spots: [
+        [112, 112, 'Many names', 'A student, a parent, a nurse. They sound like many people who agree. Here, their words were handed to them.'],
+        [58, 352, 'One ink pad', 'Every stamp uses the same pad. One seller pays for the praise, and writes the words.'],
+        [344, 478, 'The stars add up', 'A buyer sees a high rating and a long list. It is easy to feel that other people have already checked.'],
+        [728, 476, 'The shut drawer', 'Here are the honest reviews. Three stars, slow to warm. The seller did not want them, and paid nothing for them.'],
+      ],
+      close: ['You can say no', 'If someone offers money for stars, you can refuse. If you wrote one already, you can take it down.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The review page', '', 'read'], ['The offer', '', 'words'], ['More names', '', 'more']],
+      gentle: true, stop: 9,
+      act: {title: "Before you trust the stars", text: "Read the middle ratings first, and look for reviews in another place. If someone pays you for stars, you can say no and block them.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

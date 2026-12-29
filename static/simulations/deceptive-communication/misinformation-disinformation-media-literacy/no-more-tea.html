@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No More Tea</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const SHELVES = `<svg viewBox="0 0 240 112" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A photo of empty shop shelves"><rect width="240" height="112" fill="#d9c7a5"/><g fill="#8a6a45"><rect x="10" y="34" width="220" height="8"/><rect x="10" y="68" width="220" height="8"/><rect x="10" y="102" width="220" height="8"/><rect x="10" y="4" width="8" height="108"/><rect x="222" y="4" width="8" height="108"/></g><g fill="#fff" stroke="#8a6a45" stroke-width="2"><path d="M178 68l6-22 20 6-5 17z"/></g><g fill="#b9a47e"><rect x="34" y="29" width="22" height="5"/><rect x="96" y="63" width="34" height="5"/><rect x="60" y="97" width="18" height="5"/></g></svg>`;
+const HOUSE = (x, y, i, c = '#e8825c') => `<g transform="translate(${x} ${y})"><g class="glow" style="--i:${i}"><circle cy="-6" r="48" fill="#ffd76a" opacity=".22"/></g><path d="M-30 26v-34l30-26 30 26v34z" fill="#3b4a86" stroke="#141a3d" stroke-width="4" stroke-linejoin="round"/><path d="M-38-6L0-40l38 34" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="glow" style="--i:${i}"><rect x="-19" y="-4" width="15" height="14" rx="3" fill="#ffd76a"/><rect x="6" y="-4" width="15" height="14" rx="3" fill="#ffd76a"/></g></g>`;
+const TREE = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-3" y="0" width="6" height="20" fill="#5b3a2c"/><circle cy="-8" r="18" fill="#2c6b5e"/></g>`;
+const PICTURE = BOX(0, 0, 800, 600, '#2a2a63', 0)
+  + '<path d="M0 0h800v190Q600 130 420 170T0 150z" fill="#4a3b7d"/><path d="M0 0h800v80Q520 120 300 60T0 70z" fill="#8a4f86"/><circle cx="90" cy="70" r="34" fill="#ffb25c"/>'
+  + '<path d="M0 560Q220 520 380 390T800 250" fill="none" stroke="#54578c" stroke-width="46"/><path d="M230 600Q260 420 190 260T240 130" fill="none" stroke="#54578c" stroke-width="30"/><path d="M0 560Q220 520 380 390T800 250" fill="none" stroke="#c9cbe8" stroke-width="3" stroke-dasharray="14 18"/>'
+  + TREE(40, 300) + TREE(515, 190) + TREE(400, 540) + TREE(335, 115)
+  + '<g fill="none" stroke="#ffd76a" stroke-width="4" stroke-linecap="round"><path class="wire" d="M110 450Q70 380 110 270M110 450Q180 340 260 310M110 450Q230 500 320 470M260 310Q250 220 180 170M260 310Q340 210 420 270M320 470Q420 500 480 450M420 270Q470 180 410 110M420 270Q500 290 560 340M480 450Q500 400 520 410"/></g>'
+  + HOUSE(110, 265, 1, '#e8825c') + HOUSE(270, 305, 2, '#58b7a0') + HOUSE(325, 468, 2, '#d96aa0') + HOUSE(170, 165, 3, '#f0b344') + HOUSE(425, 265, 4, '#e8825c') + HOUSE(410, 100, 5, '#58b7a0')
+  /* The first phone */
+  + '<g transform="rotate(-10 108 466)"><rect x="76" y="412" width="66" height="112" rx="13" fill="#0b1220" stroke="#fff" stroke-width="4"/><rect x="84" y="426" width="50" height="80" rx="6" fill="#bfe3f7"/><path d="M92 448l18 14-18 14zM110 448l18 14-18 14z" fill="#1d4ed8"/></g>'
+  + BOX(150, 514, 160, 50, '#fff', 25) + TEXT(230, 549, 30, 'One tap', '#111827', MID + ' ' + SEMI)
+  /* The corner shop, with nothing left */
+  + '<g stroke="#141a3d" stroke-width="5" stroke-linejoin="round"><path d="M500 360h270v204H500z" fill="#f2e3c2"/><path d="M484 362l24-52h254l24 52z" fill="#d9574a"/><path d="M522 392h226v160H522z" fill="#5b4632"/></g>'
+  + '<path d="M550 312l-12 50M600 312l-6 50M650 312v50M700 312l6 50M740 312l12 50" stroke="#fff" stroke-width="10"/>'
+  + '<g fill="#c79a63"><rect x="530" y="438" width="210" height="9"/><rect x="530" y="486" width="210" height="9"/><rect x="530" y="534" width="210" height="9"/></g><path d="M706 486l8-28 24 8-7 20z" fill="#fff"/>'
+  + BOX(548, 380, 176, 44, '#fff', 10, 'stroke="#141a3d" stroke-width="4"') + TEXT(636, 412, 30, 'No tea', '#9f1c12', MID + ' ' + BOLD)
+  /* The old photo, pinned at the side */
+  + '<g transform="rotate(4 664 130)">' + BOX(556, 42, 216, 188, '#fffdf4', 8, 'stroke="#141a3d" stroke-width="4"') + SHELVES.replace('<svg ', '<svg x="568" y="54" width="192" height="90" ') + TEXT(664, 180, 30, 'Photo is', '#111827', MID + ' ' + SEMI) + TEXT(664, 216, 30, '7 years old', '#111827', MID + ' ' + SEMI) + '<circle cx="664" cy="46" r="12" fill="#d9574a" stroke="#141a3d" stroke-width="3"/></g>';
+
+const LINEWALL = (name, far = '#c7f0dc') => WALLS('#fff0cf') + PANE(290, 40, 110, 90) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? '<g class="plaque"><rect x="444" y="44" width="176" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(532, 74, 18, name) + '</g>' : '');
+const DESK = TABLETOP('#8a5a33', 396);
+const RAVI = {hair: 'side', colour: '#1f1816', skin: '#b97f52', shirt: '#2563eb'};
+const PADMA = {hair: 'long', colour: '#2a1d18', skin: '#d29a6c', shirt: '#7a3fa0'};
+const CUP = '<g ' + THIN + '><path d="M352 372h46v18q0 12-14 12h-18q-14 0-14-12z" fill="#fff"/><path d="M398 376q14 0 12 10t-14 6" fill="none"/><path d="M366 362q-6-8 0-16M382 362q-6-8 0-16" fill="none"/></g>';
+const BARE = '<g class="plaque"><g ' + THIN + '><path d="M452 38h160v84H452z" fill="#fff"/><path d="M464 50h136v60H464z" fill="#e2e8f0"/><path d="M464 80h136" /></g><path d="M572 100h16v10h-16z" fill="#b45309"/></g>';
+const DEN = (photo = true) => STAGE({sky: '#fff0cf', back: LINEWALL('') + (photo ? BARE : ''), me: RAVI, them: PADMA, mood: 'unsure', front: DESK + CUP});
+experience({
+  voices: '/simulations/deceptive-communication/misinformation-disinformation-media-literacy/voice/',
+  clips: ['tea-1', 'tea-2', 'tea-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Is the tea really running out?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('back', LINEWALL('')); x.mood('kind'); p.other('unsure');
+    await x.tell("It is an ordinary evening. Then Padma sends a message to the family group.", 'tea-1');
+    PUT('back', LINEWALL('') + BARE); x.pop(); p.told('“No more tea after tonight!”');
+    await x.tell("There will be no more tea after tonight, it says. Please tell everyone.", 'tea-2');
+    x.mood('unsure'); p.clear();
+    await x.tell("The photo shows empty shelves. What would you do?", 'tea-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    x.mood('unsure'); p.told('“No more tea after tonight!”');
+    x.trick('False, and shared with love', 'That is misinformation. Made to fool people, it is called disinformation.');
+    const c = await three(['link', 'Send it on', 'pass'], ['ask', '“Where is it from?”', 'ask'], ['look', 'Check the photo', 'check']);
+    log.first = {pass: 'You sent it on, to help.', ask: 'You asked where it came from.', check: 'You checked the photo.'}[c];
+    if (c === 'ask') { p.told('“A neighbour sent it to me.”'); x.trick('Nobody knows who wrote it', 'Padma means well. The person who first made it is not in this chat.'); await next('Check the photo'); }
+    if (c === 'pass') { PUT('front', DESK); PUT('them', ''); p.think('The shop is full of people.'); x.mood('sad'); x.trick('One hour later', 'Everyone is buying at once, so the shelf empties. Now it looks true.'); await next('Check the photo'); }
+    p.up(); PUT('front', DESK + CUP); PUT('them', THEM(PADMA, 'unsure'));
+    card('This photo is seven years old', 'It was taken in another city', '!The shop says: a truck comes every week'); x.mood('sure');
+    x.trick('A real photo, a new story', 'Old pictures are often used again. How will you tell Padma?');
+    const kind = await two(['point', '“You are spreading lies!”'], ['heart', '“I checked. Good news!”']) === 0;
+    log.tell = kind ? 'You told Padma kindly, and she corrected it.' : 'You told her sharply, in front of everyone.';
+    p.up(); p.other(kind ? 'kind' : 'sad'); x.mood(kind ? 'kind' : 'unsure'); p.told(kind ? '“Thank you! I will tell them.”' : '“I only wanted to help.”');
+    x.trick(kind ? 'The correction travels too' : 'She is hurt, and she stops writing', kind ? 'She wanted to protect her family. You gave her a good way to do it.' : 'She was not the one who made it. A kind word makes a correction easier.');
+    await next('See how it travelled');
+    return c;
+  },
+  reveal(how) {
+    const heads = {
+      pass: ['It travelled far, and you <em>went back for it.</em>', 'Many of us forward because we care. A correction can follow the same road.'],
+      ask: ['One question <em>made room to check.</em>', 'Your chat got an answer. In other chats the message kept moving.'],
+      check: ['You checked, and <em>it did not go on from you.</em>', 'In other chats the message kept moving. This is where it can lead.'],
+      skip: ['One tap to help. <em>Then empty shelves.</em>', 'Nobody in this chain needs to mean any harm.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '14% 78%', zoom: 2.2,
+      spots: [
+        [108, 404, 'It can start with care', 'A person wants their family to be safe, so they pass the warning on. It takes one tap.'],
+        [425, 222, 'Each home trusts the last', 'The message came from someone they know. Few people ask who wrote it first.'],
+        [636, 466, 'The rush makes it look true', 'Everyone buys at once and the shelf empties. The empty shelf then seems to prove the message.'],
+        [560, 52, 'An old photo, a new story', 'The picture was real. It was taken years ago, somewhere else, for another reason.'],
+      ],
+      close: ['Check, then tell kindly', 'Look for the source and the date. Speak to the sender gently, so they can correct it too. Never stop treatment because of a forwarded message.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The message', '', 'first'], ['Telling Padma', '', 'tell']],
+      gentle: true, stop: 9,
+      act: {title: "Before the next forward", text: "Ask who said it first, and when. Never stop treatment because of a forwarded message. Speak to your doctor.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

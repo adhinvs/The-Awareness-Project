@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Behind One Voice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const FLOORS = [
+  {name: 'Names', title: 'Ground floor: the list', say: 'It starts with a list. Phone numbers, names and jobs, taken from leaked files. Yours was bought with a million others.', f: 'f1',
+    stop: 'Fewer details, fewer calls', how: 'Share less in public, and use a different password for each account. A leak then tells them less.'},
+  {name: 'Scripts', title: 'First floor: the words', say: 'Here, someone writes the script. They test which words frighten people the most, and keep the ones that work.', f: 'f2',
+    stop: 'A script fails when you know it', how: 'Tell people about the calls you get. A script stops working when everyone has heard it.'},
+  {name: 'Calls', title: 'Second floor: the callers', say: 'This door is locked from the outside. Many of these people were promised a good job in another country. Now they must make calls, and they cannot leave.', f: 'f3',
+    stop: 'The call ends when you hang up', how: 'You do not need to argue or be rude. The person on the line may be a prisoner. Just end the call.'},
+  {name: 'Fake sites', title: 'Third floor: the screens', say: 'This team builds the fake websites and fake numbers. When one is closed, they open another.', f: 'f4',
+    stop: 'Reports close the fake pages', how: 'Report the website or number. It is one less trap for the next person.'},
+  {name: 'Money', title: 'Top floor: the money', say: 'The money lands in the bank accounts of ordinary people, who were paid to lend them. Minutes later, it has moved on. This is what the whole building is for.', f: 'f5',
+    stop: 'A quick call can freeze the money', how: 'Call your bank at once. And never lend your bank account to anyone, for any reason.'},
+];
+const HOUSE = (lit, broken) => {
+  const rows = FLOORS.map((f, i) => {
+    const y = 432 - i * 82, dark = broken !== undefined && i > broken, on = i === lit, cut = i === broken;
+    const wall = cut ? '#1d4ed8' : dark ? '#141f3f' : on ? '#3f62bd' : '#24386f', glass = dark ? '#0b1433' : on || cut ? '#fde68a' : '#7f9be0', ink = dark ? '#8a9bc4' : '#fff';
+    const windows = [0, 1, 2].map(n => BOX(440 + n * 74, y + 14, 54, 48, glass, 4) + (i === 2 ? `<path d="M${454 + n * 74} ${y + 14}v48M${467 + n * 74} ${y + 14}v48M${480 + n * 74} ${y + 14}v48" stroke="#0b1433" stroke-width="4"/>` : '')).join('');
+    return `<g class="floor">${BOX(130, y, 540, 76, wall, 4)}${TEXT(156, y + 49, 32, f.name, ink, SEMI)}${windows}</g>`;
+  }).join('');
+  return BOX(0, 0, 800, 600, '#0b1433', 0) + BOX(110, 84, 580, 18, '#33456f', 4) + rows + '<path d="M0 514h800v86H0z" fill="#070d22"/>';
+};
+
+const VICTIM = {hair: 'side', colour: '#1f1816', skin: '#b97f52', shirt: '#0f766e'};
+const CALLER = {hair: 'neat', colour: '#1c1a22', skin: '#c98d61', shirt: '#64748b'};
+/* The building beside him. lit: the floor to look at. off: this floor and the ones above it are dark. */
+const TOWER = (lit, off = 9) => WALLS('#1b2a55') + '<path d="M424 34h204v14H424z" fill="#53618f" ' + THIN + '/>' + ['Names', 'Scripts', 'Calls', 'Fake sites', 'Money'].map((name, i) => { const y = 324 - i * 68, dark = i >= off, on = i === lit; return '<path d="M434 ' + y + 'h184v64H434z" fill="' + (dark ? '#111a38' : on ? '#fde68a' : '#3f62bd') + '" ' + THIN + '/>' + WORDS(526, y + 40, 24, name, dark ? '#8a9bc4' : on ? '#14203f' : '#fff'); }).join('');
+const FLOORDESK = TABLETOP('#3a4a7d', 396);
+const DEN = (lit = -1, off) => STAGE({sky: '#1b2a55', back: TOWER(lit, off), me: VICTIM, front: FLOORDESK});
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/the-cybercrime-economy/voice/',
+  clips: ['crime-1', 'crime-2', 'crime-3', 'crime-open', 'crime-spot1', 'spot2', 'spot3', 'crime-close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Was it only one man?', art: DEN()},
+  ask: 'Where would you stop it?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('back', WALLS('#1b2a55')); PUT('them', THEM(CALLER, 'flat')); x.mood('sad'); p.think('One man fooled me.');
+    await x.tell("Sanjay thinks that one man fooled him on the phone.", 'crime-1');
+    p.clear(); PUT('them', ''); PUT('back', TOWER(2)); x.mood('unsure'); x.pop();
+    await x.tell("But behind that one voice, there was a whole building.", 'crime-2');
+    PUT('back', TOWER(4));
+    await x.tell("Each floor did one small part of the work. Where would you stop it?", 'crime-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    PUT('back', TOWER(1)); x.mood('unsure');
+    card('Names: bought in a stolen list', 'Scripts: words tested on many people');
+    x.trick('The two lowest floors', 'They keep the words that frighten people most. It works on clever people too.');
+    await next('Go up to the calls');
+    p.up(); PUT('back', WALLS('#1b2a55')); PUT('them', THEM(CALLER, 'sad')); x.mood('sad'); p.told('“I cannot leave this place.”');
+    x.trick('Some callers are held here', 'Many were promised a good job, and now they are not free to leave.');
+    const end = await two(['ask', 'Stay and argue'], ['hang', 'End the call']);
+    log.call = end ? 'You stayed to argue. Every minute keeps the call going.' : 'You ended the call.';
+    p.clear(); PUT('them', ''); PUT('back', TOWER(4));
+    message('A friend of a friend', 'Let us use your bank account for a month. We will pay you Rs. 5,000.'); x.mood('unsure');
+    x.trick('The top floor writes to you', 'This is how stolen money moves. What do you say?');
+    const lend = await two(['yes', 'Say yes'], ['hang', 'Say no']);
+    log.money = lend ? 'You lent your account. The police would find your name on it.' : 'You did not lend your account.';
+    p.up(); PUT('back', TOWER(-1)); x.mood('sure');
+    x.trick(lend ? 'Your name would be on it' : 'One door closed', lend ? 'A lent account hides stolen money. Now choose where to stop them.' : 'Without accounts, the money cannot move. Now choose where to stop them.');
+    log.floor = await three(['talk', 'Tell my family', 1], ['hang', 'Hang up', 2], ['pen', 'Report the site', 3]);
+    log.stop = {1: 'You told your family about the script.', 2: 'You ended the call.', 3: 'You reported the false website.'}[log.floor];
+    PUT('back', TOWER(-1, log.floor)); x.mood('kind'); p.clear();
+    x.trick('The floors above go dark', 'Every floor needs the one below it. One person can break the chain.');
+    await next('See the whole building');
+    return 'broke';
+  },
+  reveal(how, log) {
+    const i = log.floor, f = FLOORS[i];
+    return {
+      head: how === 'skip' ? 'It was never one person. <em>It was a building.</em>' : `You broke it at “${f.name}”. <em>${f.stop}.</em>`,
+      lead: how === 'skip' ? 'Behind each call are people with different jobs, working in shifts.' : `${f.how}${i < 4 ? ' See how the floors above it go dark.' : ' Without the money, there is no reason for the building.'}`,
+      open: 'crime-open', picture: HOUSE(-1, how === 'skip' ? undefined : i), from: '50% 60%', zoom: 1.5,
+      spots: [
+        [690, 470, 'You were a line in a list', 'Your name was bought with many others. The same words were read to many people that day.', 'crime-spot1'],
+        [690, 306, 'Some callers are victims too', 'The United Nations says that many people are held in scam centres and forced to work.'],
+        [690, 142, 'It is a business', 'Teams, shifts and targets. This is why it sounds so practised, and why it can fool anyone.'],
+      ],
+      close: ['This is why it is not your fault', 'You were one person, facing a whole building. Each time someone hangs up, or reports a call, one light goes out.', 'crime-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : how === 'skip' ? null : [['The call', '', 'call'], ['The bank account', '', 'money'], ['Where you stopped it', '', 'stop']],
+      gentle: true, stop: 9,
+      quiz: {
+        heading: 'Your turn: does it break the chain?', title: 'Does this break the chain, or help the building?', yes: 'It breaks it', no: 'It helps them', right: ['It breaks the chain.', 'It helps the building.'],
+        items: [
+          ['#0f766e', 'call', 'You did not lose any money', '<b>You report the scam number anyway.</b>', true, 'Every report helps to block a number or a page. You may protect someone that you will never meet.'],
+          ['#7c3aed', 'money', 'An offer from a friend of a friend', '<b>“Let us use your bank account for a month. We will pay you Rs. 5,000.”</b>', false, 'This is how stolen money travels. You could face the police, and your account could be frozen.'],
+          ['#b45309', 'chat', 'After losing money', '<b>You tell nobody, because you feel ashamed.</b>', false, 'It is a very natural feeling, and it is the one that they count on. Telling one person is enough to begin.'],
+          ['#1d4ed8', 'shield', 'At dinner', '<b>You tell your family about the strange call you had today.</b>', true, 'Now they know the script. The next caller will find it much harder.'],
+        ],
+        remember: 'Hang up, report it, and talk about it. Each one takes something away from the building.',
+      },
+      act: {title: "One call can stop the money", text: "If you have lost money, call your bank now. If you have not, you can still report the number or the website. This page shows where.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

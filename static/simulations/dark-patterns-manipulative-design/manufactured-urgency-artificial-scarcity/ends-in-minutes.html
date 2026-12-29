@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ends in Minutes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .duet { --at: .8; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const OLD_INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const DESK = `<g ${OLD_INK}><path d="M-92 -18h16l-4 82h-12zM76 -18h16v82h-12z" fill="#a0622d"/><rect x="24" y="-16" width="52" height="52" fill="#c8843f"/><path d="M24 10h52M44 -3h12M44 23h12" fill="none"/><rect x="-102" y="-34" width="204" height="18" rx="5" fill="#e0a35c"/><rect x="-74" y="-48" width="52" height="14" fill="#2563eb"/><rect x="-70" y="-59" width="46" height="11" fill="#f4c542"/><path d="M50 -34v-34l-22-14" fill="none"/><path d="M14 -74l24 -20 14 18-22 14z" fill="#15803d"/></g>`;
+const SMALL = (x, y) => `<g transform="translate(${x} ${y}) scale(.42)">${DESK}</g>`;
+let stacks = '';
+for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) stacks += SMALL(70 + c * 94 + (r % 2) * 22, 172 + r * 52);
+const PICTURE = BOX(0, 0, 800, 600, '#3a2f4d', 0)
+  + `<path d="M0 40L400 8l400 32" fill="none" stroke="#8a6a4a" stroke-width="16"/><path d="M26 30v570M774 30v570" stroke="#8a6a4a" stroke-width="14"/>`
+  + Array.from({length: 8}, (_, r) => BOX(26, 199 + r * 52, 748, 7, '#8a6a4a', 2)).join('') + stacks
+  + `<defs><radialGradient id="torch" gradientUnits="userSpaceOnUse" cx="300" cy="300" r="430"><stop offset="0" stop-color="#fff2b0" stop-opacity=".28"/><stop offset=".45" stop-color="#fff2b0" stop-opacity=".06"/><stop offset=".62" stop-color="#0b1028" stop-opacity=".5"/><stop offset="1" stop-color="#0b1028" stop-opacity=".82"/></radialGradient></defs>`
+  + '<rect width="800" height="600" fill="url(#torch)"/>'
+  /* The counter for viewers */
+  + `<g ${OLD_INK}><rect x="44" y="40" width="210" height="112" rx="12" fill="#fff"/><rect x="100" y="52" width="46" height="56" rx="6" fill="#22304f"/><rect x="152" y="52" width="46" height="56" rx="6" fill="#22304f"/></g>`
+  + TEXT(123, 93, 38, '1', '#fff', MID + ' ' + BOLD) + TEXT(175, 93, 38, '4', '#fff', MID + ' ' + BOLD) + TEXT(149, 138, 24, '“viewing”', '#111827', MID + ' ' + SEMI)
+  /* The kitchen timer on the wall */
+  + `<g ${OLD_INK}><circle cx="660" cy="112" r="68" fill="#d9443a"/><circle cx="660" cy="112" r="48" fill="#fff"/><path d="M660 112L636 88" stroke-width="7" fill="none"/><path d="M660 70v10M660 144v10M618 112h10M692 112h10" fill="none"/><circle cx="660" cy="112" r="6" fill="#14203f"/></g>`
+  + '<path d="M578 138q-28-50 12-96" fill="none" stroke="#ffd65c" stroke-width="8" stroke-linecap="round"/><path d="M572 62l22-28 8 34z" fill="#ffd65c"/>'
+  /* The page you saw */
+  + `<g ${OLD_INK}><rect x="534" y="362" width="222" height="216" rx="24" fill="#22304f"/><rect x="546" y="382" width="198" height="174" rx="10" fill="#fff"/></g>`
+  + `<g transform="translate(645 428) scale(.48)">${DESK}</g>`
+  + BOX(558, 468, 174, 36, '#fdeccb', 8) + TEXT(645, 494, 24, 'Only 2 left', '#78350f', MID + ' ' + BOLD)
+  + BOX(558, 510, 174, 36, '#fde4e0', 8) + TEXT(645, 536, 24, '00:40', '#8f1c13', MID + ' ' + BOLD)
+  /* The torch and its beam */
+  + '<path d="M124 512L236 214q96-30 168 84L150 530z" fill="#fff2b0" opacity=".2"/>'
+  + `<g ${OLD_INK}><path d="M20 560l96-56 26 44-96 56z" fill="#c9ced8"/><path d="M108 490l40-22 40 68-40 22z" fill="#e4e8f0"/></g>`;
+
+const BINDU = {hair: 'long', colour: '#2a1b1a', skin: '#c98a5c', shirt: '#be185d'};
+const APP = (time, note = 'Only 2 left') => SCREEN('Study table', '<g transform="translate(534 246) scale(.66)">' + DESK + '</g>' + WORDS(534, 324, 23, 'Rs. 1,850') + '<rect x="476" y="336" width="116" height="38" rx="8" fill="#dc2626"/>' + WORDS(534, 363, 24, time, '#fff') + WORDS(534, 404, 18, note, '#b91c1c'));
+const HOME = WALLS('#dbeafe') + PANE(290, 40, 110, 90, '#33406f') + '<path d="M80 100h120v260H80z" fill="#c2703d" ' + INK + '/>';
+const STREET = '<path d="M-300-500h1500v1000H-300z" fill="#fbcfa0"/><path d="M270 30h380v330H270z" fill="#a16207" ' + INK + '/><path d="M288 96h344v230H288z" fill="#fff4d6" ' + INK + '/><g class="plaque"><path d="M300 42h300v42H300z" fill="#0f766e"/>' + WORDS(450, 71, 22, 'Furniture shop', '#fff') + '</g>';
+const FLOOR = '<path d="M-300 392h1500v300H-300z" fill="#94a3b8"/><path d="M-300 392h1500" ' + INK + '/><g transform="translate(524 326) scale(.95)">' + DESK + '</g><g transform="rotate(-4 524 250)"><rect x="462" y="224" width="126" height="46" rx="8" fill="#fde047" ' + THIN + '/>' + WORDS(525, 256, 23, 'Rs. 1,250') + '</g>';
+const PHONE = (time, note) => TABLETOP('#a9714b', 404) + APP(time, note);
+const DEN = (time = '05:00') => STAGE({sky: '#dbeafe', back: HOME, me: BINDU, front: PHONE(time)});
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/manufactured-urgency-artificial-scarcity/voice/',
+  clips: ['clock-1', 'clock-2', 'clock-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Is there really no time?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('kind'); p.think('Just what he needs.');
+    await x.tell("Bindu needs a study table for her son. She finds one online.", 'clock-1');
+    p.clear(); PUT('front', PHONE('00:59')); x.low(); x.mood('unsure');
+    await x.tell("A clock is counting down. Only two left, says the page.", 'clock-2');
+    PUT('front', PHONE('00:40')); p.think('What if it is gone?');
+    await x.tell("She does not want to miss it. What would you do?", 'clock-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN('00:40')), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    x.mood('unsure'); p.think('What if it is gone?');
+    x.trick('You are Bindu now', 'False urgency is a made-up reason to hurry. Is this clock real?');
+    const paid = await two(['pay', 'Pay now'], ['wait', 'Load the page again']);
+    log.page = paid ? 'You paid Rs. 1,850 before the clock ran out.' : 'You loaded the page again, and the clock started over.';
+    PUT('front', PHONE('05:00', paid ? 'Order placed' : 'Only 2 left')); x.mood(paid ? 'kind' : 'sure'); p.think(paid ? 'Just in time!' : 'It started again!');
+    x.trick(paid ? 'Paid in a hurry' : 'The clock started over', paid ? 'A minute later the page shows a fresh clock for the next person.' : 'You loaded it again and lost nothing. That is a strong sign the deadline is not real.');
+    await next('Next day, on your street');
+    PUT('back', STREET); PUT('front', FLOOR); x.mood(paid ? 'flat' : 'sure'); p.think(paid ? 'The same table, Rs. 600 less.' : 'Rs. 600 less, and no clock.');
+    x.trick('One other price', 'The hurry left no time to look here. Some deadlines are real, though. Try two.');
+    await next('Sort two deadlines');
+    PUT('back', HOME); PUT('front', TABLETOP('#a9714b', 404)); x.mood('calm');
+    message('College office', 'Exam forms close on Friday, 5 pm. The date is on our notice board.');
+    x.trick('Real or made up?', 'Look for a fixed date, and a place where you can check it.');
+    const one = await two(['wait', 'Real deadline'], ['hang', 'Made up']);
+    log.exam = one ? 'You saw that the exam date was real.' : 'You doubted the exam date. It was real, and easy to check.';
+    message('Shop app', 'LAST DAY of our sale, for the 12th day! Your cart expires in 9:59.');
+    x.trick(one ? 'Yes, that one is real' : 'That one is real', 'It has a fixed date that you can check. Now look at this one.');
+    const other = await two(['wait', 'Real deadline'], ['hang', 'Made up']);
+    log.sale = other ? 'You believed the “last day”. It had come twelve times.' : 'You saw through the “last day” sale.';
+    p.up(); x.mood(other ? 'kind' : 'sure'); p.think('A last day comes once.');
+    x.trick(other ? 'That one was made up' : 'Yes, made up', 'It keeps ending and never ends. If you can check a deadline, check it. Then decide.');
+    await next('See what was going on');
+    return paid ? 'paid' : 'shop';
+  },
+  reveal(how) {
+    const heads = {
+      paid: ['You paid <em>before the clock ran out.</em>', 'The page gave you little room to look around. Many people would do the same.'],
+      shop: ['You found the same table <em>for Rs. 600 less.</em>', 'The shop on your street had no clock. One other price was enough to compare.'],
+      left: ['You closed the page <em>and kept your time.</em>', 'A table can be bought tomorrow, after you have compared.'],
+      skip: ['A clock and a count <em>can hurry anyone.</em>', 'In this story, neither one was true.'],
+    };
+    const paid = 'Check the return and cancellation terms today. Ask in writing, and keep screenshots that show the time. If the company does not put it right, call the National Consumer Helpline on 1915.';
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '82% 78%', zoom: 2.3,
+      spots: [
+        [400, 250, 'Only 2 left?', 'In this story, the seller had hundreds of the same table, stacked to the roof.'],
+        [718, 170, 'The kitchen timer', 'Each time it rang, someone turned it back. The offer did not end.'],
+        [254, 152, '14 people viewing', 'No shoppers were counted here. The number was made up to make you hurry.'],
+        [534, 372, 'The page you saw', 'It showed you a low count and a clock. It could not show you this room.'],
+      ],
+      close: ['Some warnings are true', 'Shops do run out, and real sales do end. A timer that starts again is a strong sign, not proof. Compare before you pay.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The clock', '', 'page'], ['The exam form', '', 'exam'], ['The last-day sale', '', 'sale']],
+      gentle: true, stop: 9,
+      act: {title: "The next time a page hurries you", text: "Take a screenshot, load the page again and look at one other shop. If you have already paid, check the return terms and ask in writing.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

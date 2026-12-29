@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Do Not Share</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .duet { --at: .8; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const AIDE = {hair: 'long', glasses: true, colour: '#33211c', skin: '#c68a5d', shirt: '#7a4bb0', bg: '#a7ecd2', dots: '#7fdcba'};
+const OLD_INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round"';
+
+const PENDRIVE = (x, y) => `<g transform="translate(${x} ${y})"><rect x="40" y="6" width="18" height="18" rx="2" fill="#cfd6e8" ${OLD_INK}/><rect width="44" height="30" rx="7" fill="#d9482b" ${OLD_INK}/><circle cx="10" cy="15" r="4" fill="#fff"/></g>`;
+const CELL = (c, r, label, yours) => {
+  const x = 134 + c * 266, y = 14 + r * 232;
+  return `<circle cx="${x}" cy="${y + 34}" r="30" fill="${['#2a1d18', '#14101a', '#3a2418'][(c + r) % 3]}" ${OLD_INK}/>`
+    + BOX(x - 96, y + 52, 192, 90, '#d9a869', 10, OLD_INK) + BOX(x - 46, y + 74, 92, 16, '#222d4f', 5) + BOX(x - 36, y + 102, 72, 20, '#eef1fb', 5, OLD_INK)
+    + `<path d="M${x} ${y + 160}v18" ${OLD_INK}/>` + PENDRIVE(x - 28, y + 132)
+    + BOX(x - 110, y + 170, 220, 46, yours ? '#ffd65c' : '#fff', 12, OLD_INK) + TEXT(x, y + 202, 25, label, '#14203f', MID + ' ' + SEMI);
+};
+const PICTURE = BOX(0, 0, 800, 600, '#e8d2ab', 0)
+  + '<path d="M0 118h800M0 236h800M0 354h800M0 472h800M160 0v600M320 0v600M480 0v600M640 0v600" stroke="#d8bd90" stroke-width="3" fill="none"/>'
+  + CELL(0, 0, 'Exam answers') + CELL(1, 0, 'Shortlist', 1) + CELL(2, 0, 'Salary list')
+  + CELL(0, 1, 'My photos') + CELL(1, 1, 'Private') + CELL(2, 1, 'Results')
+  + BOX(0, 478, 800, 122, '#35498d', 0) + BOX(30, 530, 740, 70, '#b9845a', 12, OLD_INK)
+  + `<g class="bubble-art"><clipPath id="aide"><circle cx="112" cy="536" r="52"/></clipPath><g clip-path="url(#aide)">${COMIC(AIDE).replace('<svg ', '<svg x="60" y="484" width="104" height="104" ')}</g><circle cx="112" cy="536" r="52" fill="none" stroke="#fff" stroke-width="5"/></g>`
+  + TEXT(310, 516, 28, 'Lab desk', '#fff', MID + ' ' + SEMI)
+  + BOX(420, 542, 320, 46, '#fff', 23) + TEXT(580, 574, 27, 'No list on any', '#b42318', MID + ' ' + SEMI);
+
+const ISHITA = {hair: 'long', colour: '#1f1720', skin: '#c98a5c', shirt: '#2563eb'};
+const LABROOM = WALLS('#e3eefb') + PANE(290, 50, 120, 90) + '<path d="M60 70h150v90H60z" fill="#fff" ' + INK + '/><path d="M690 60h140v110H690z" fill="#fff" ' + INK + '/>' + '<g class="plaque"><path d="M470 50h140v60H470z" fill="#1d4ed8" ' + INK + '/>' + WORDS(540, 88, 22, 'Lab 2', '#fff') + '</g>';
+const SHOWN = {
+  idle: '<path d="M452 206h166v112H452z" fill="#1e3a8a"/><circle cx="535" cy="262" r="26" fill="#60a5fa"/>',
+  folder: '<path d="M452 206h166v112H452z" fill="#fff"/><path d="M496 232h30l8 10h42v44h-80z" fill="#fbbf24" ' + THIN + '/>' + WORDS(535, 308, 17, 'shortlist'),
+  fail: '<path d="M452 206h166v112H452z" fill="#fff"/><path d="M535 220l28 48h-56z" fill="#fde68a" ' + THIN + '/><path d="M535 238v14M535 259v.5" ' + INK + '/>' + WORDS(535, 300, 17, 'Cannot open'),
+};
+const BENCH = (state, drive = true) => TABLETOP('#a9714b') + '<path d="M515 330h40l8 56h-56z" fill="#475569" ' + INK + '/><rect x="440" y="194" width="190" height="136" rx="12" fill="#334155" ' + INK + '/>' + SHOWN[state] + (drive ? '<g class="drive"><rect x="336" y="396" width="42" height="24" rx="6" fill="#dc2626" ' + THIN + '/><path d="M378 401h15v14h-15z" fill="#cbd5e1" ' + THIN + '/><path d="M336 408q-12-4-18-24" fill="none" stroke="#64748b" stroke-width="3"/></g><g transform="rotate(-3 390 366)"><rect x="296" y="340" width="138" height="46" rx="5" fill="#fff3a6" ' + THIN + '/>' + WORDS(365, 359, 15, 'Placement list:') + WORDS(365, 378, 15, 'do not share') + '</g>' : '<g><path d="M618 340h16v14h-16z" fill="#cbd5e1"/><rect x="592" y="336" width="34" height="22" rx="5" fill="#dc2626" ' + THIN + '/></g>');
+const DEN = () => STAGE({sky: '#e3eefb', back: LABROOM, me: ISHITA, front: BENCH('idle')});
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/curiosity-information-gap/voice/',
+  clips: ['drive-1', 'drive-2', 'drive-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Would you look inside?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('kind');
+    await x.tell("Ishita is in the college computer lab. Beside her keyboard lies a pen drive.", 'drive-1');
+    x.mood('wish'); x.pop();
+    await x.tell("Its tag says, placement shortlist, do not share.", 'drive-2');
+    x.mood('unsure'); p.think('Is my name on it?');
+    await x.tell("Is her name on that list? The computer is right there. What would you do?", 'drive-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    x.mood('wish'); p.think('Is my name on it?');
+    x.trick('You are Ishita now', 'The tag says there is a list, and hides the names. That gap is what pulls.');
+    let how = 'handed';
+    const plug = await two(['link', 'Plug it in'], ['door', 'Take it to the desk']);
+    if (plug) {
+      PUT('front', BENCH('fail', false)); x.low(); x.mood('unsure'); p.think('It will not open.'); log.drive = 'You plugged it in.';
+      x.trick('The step that can do harm', 'There is no list. A drive like this can harm a computer, and you may see no sign.');
+      how = await two(['stop', 'Say nothing'], ['talk', 'Tell the desk']) ? 'quiet' : 'told';
+      log.desk = how === 'quiet' ? 'You said nothing.' : 'You told the lab desk what you had done.';
+    } else log.drive = 'You took it to the lab desk, unopened.';
+    if (how === 'quiet') { PUT('front', BENCH('idle')); x.mood('flat'); p.think('It looks normal now.'); x.trick('A quiet screen proves nothing', 'Someone else will use this computer next. You can still tell the desk.'); }
+    else { PUT('them', THEM(AIDE)); PUT('front', TABLETOP('#a9714b')); x.mood('kind'); p.told(plug ? '“Thank you for telling me quickly.”' : '“Good. Our IT team will check it.”'); x.trick('The safer way to know', 'A real shortlist comes from the placement office. You can ask them today.'); }
+    await next('That evening');
+    PUT('back', WALLS('#33406f') + PANE(470, 60, 130, 110, '#111a3a')); PUT('them', ''); PUT('front', TABLETOP('#7a4a2b')); x.mood('unsure');
+    message('Unknown number', 'Is this you in the video?? Look: see-video.example');
+    x.trick('The same gap, in a message', 'It says just enough to worry you. The only way to know seems to be the link.');
+    if (await two(['link', 'Tap the link'], ['hang', 'Delete it'])) { log.link = 'You tapped the link.'; x.low(); x.mood('flat'); message('see-video.example', 'Log in with your password to watch.'); x.trick('No video, only a form', 'The question was the bait. Close it, and type nothing.'); }
+    else { log.link = 'You deleted the message.'; p.up(); x.mood('sure'); p.think('If it mattered, a friend would call.'); x.trick('Let the question wait', 'You may still wonder for a while. That feeling passes.'); }
+    await next('See what was going on');
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      handed: ['You passed it on <em>without looking.</em>', 'That is hard to do when your own name might be inside.'],
+      told: ['You looked, then <em>you spoke up.</em>', 'Telling someone quickly is the right thing to do after plugging it in.'],
+      quiet: ['You wanted <em>to know.</em>', 'There is no shame in this. It is a very human wish, and you can still tell the lab desk.'],
+      skip: ['The tag raised a question <em>and hid the answer.</em>', 'This gap between what you know and what you want to know is what pulls.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 32%', zoom: 2.2,
+      spots: [
+        [474, 156, 'A question with no answer', 'The tag told you just enough. The only way to learn the rest seemed to be the drive.'],
+        [208, 388, 'Any tag can do it', 'Exams, photos, salaries. In our story, not one of these drives holds a list.'],
+        [716, 100, 'The computer is the risk', 'Holding a drive does nothing to a computer. Plugging it in can, even when you only mean to find the owner.'],
+        [236, 548, 'There is a safer way', 'The lab desk can pass it to people who check it safely. Placement news comes from the placement office.'],
+      ],
+      close: ['Let the question wait', 'You can be curious and still not plug it in. Hand it over, and get your answer from the official source.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The pen drive', '', 'drive'], ['The lab desk', '', 'desk'], ['The link', '', 'link']],
+      gentle: true, stop: 9,
+      act: {title: "When something half-told pulls at you", text: "Do not plug it in, and do not tap. Ask the official source instead. If you already have, tell someone at once.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

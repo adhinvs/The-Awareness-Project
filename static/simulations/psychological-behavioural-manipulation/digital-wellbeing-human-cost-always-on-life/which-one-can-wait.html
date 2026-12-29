@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which One Can Wait?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .den { --sky: var(--wall, #ffd9a8); --at: .67; transition: background 1s; }
+  .wallfill, .skyfill, .sun, .shine { transition: fill 1s, transform 1.4s, opacity 1s; }
+  #things > g { animation: fade .5s both; }
+  .steam path { animation: steam 2.4s ease-in-out infinite alternate; } .steam path + path { animation-delay: -1.2s; } @keyframes steam { from { transform: translateY(5px); opacity: .4 } to { transform: translateY(-5px); opacity: 1 } }
+  .steam { transition: opacity 1s; } .cold .steam { opacity: 0; } .cold .fine, #things .lost { opacity: 0; } #things .fine, #things .lost { transition: opacity .6s; } .cold #things .lost { opacity: 1; }
+  .zz text { animation: steam 2s infinite alternate; }
+
+  /* The day as one band. Each stop cuts a piece out. */
+  .day { position: absolute; z-index: 3; left: 10px; right: 10px; top: 10px; padding: 7px 12px 8px; border-radius: 14px; background: #fff; color: #14203f; box-shadow: 0 2px 8px rgba(8,14,38,.3); }
+  .day p { display: flex; justify-content: space-between; font-size: .84rem; font-weight: 600; line-height: 1.4; }
+  .band { position: relative; height: 20px; margin-top: 4px; border-radius: 7px; overflow: hidden; background: linear-gradient(90deg, #ffb86b, #ffe08a 22%, #8fd3f4 45%, #ff9a6b 76%, #40508f 92%); }
+  .band u { position: absolute; top: 0; bottom: 0; right: 0; background: #e6ebf6; transition: width 1s; }
+  .band i { position: absolute; top: 0; bottom: 0; width: 13px; margin-left: -6px; background: #fff; border: solid #14203f; border-width: 0 2.5px; transform: skewX(-12deg); animation: cut .4s both; } .band i.must { background: #15803d; border-color: #fff; }
+  @keyframes cut { from { transform: translateY(-22px) skewX(-12deg) } }
+
+  /* The kolam */
+  .kolam .line { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 2.6s linear; } .k1 .r0 { stroke-dashoffset: 0; } .k1 .r1 { stroke-dashoffset: 0; transition-delay: 2.6s; } .k1 .r2 { stroke-dashoffset: 68; transition-delay: 5.2s; transition-duration: 1.4s; } .loop .r0, .loop .r1 { stroke-dashoffset: 0; } .k2 .two { stroke-dashoffset: 0; transition-duration: 4s; } .two { stroke: #ffd2b0; }
+  .loop .r2 { animation: draw 8s linear infinite; } @keyframes draw { 0% { stroke-dashoffset: 100 } 45%, 100% { stroke-dashoffset: 40 } }
+  .loop .ph { animation: call 8s linear infinite; } .loop .lit { animation: lit 8s linear infinite; } @keyframes lit { 0%, 44% { opacity: 0 } 46%, 100% { opacity: 1 } } @keyframes call { 0%, 45%, 58%, 100% { transform: none } 47%, 51%, 55% { transform: translateX(-3px) rotate(-3deg) } 49%, 53%, 57% { transform: translateX(3px) rotate(3deg) } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const INK = 'stroke="#14203f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"', THIN = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const INNER = look => COMIC({bg: 'none', dots: 'none', ...look}).replace(/^<svg[^>]*>/, '').replace('</svg>', '');
+const USHA = {hair: 'long', colour: '#2a1d18', skin: '#b97f52', shirt: '#c2410c'};
+const HEMA = {hair: 'long', colour: '#2b2118', skin: '#d79a6a', shirt: '#0f766e', bg: '#ffd65c'};
+const MARK = {hair: 'neat', colour: '#6b4a2b', skin: '#f0c39c', shirt: '#334a8c', bg: '#c9d8ff', dots: '#a9c0fb', glasses: true};
+const SCHOOL = {hair: 'older', colour: '#5b5566', skin: '#b97f52', shirt: '#7c3aed', bg: '#a7ecd2', dots: '#7fdcba'};
+const SON = {hair: 'side', colour: '#1d1a24', skin: '#b97f52', shirt: '#2563eb'};
+const PERSON = (look, x, y, s, id, body) => `<path d="M${x + 22 * s} ${y + 330 * s}q-6-${150 * s} ${50 * s}-${150 * s}h${56 * s}q${56 * s} ${0} ${50 * s} ${150 * s}z" fill="${body || look.shirt}" ${INK}/><g transform="translate(${x} ${y}) scale(${s})"><g class="bubble${id ? '' : '-art'}" ${id ? `id="${id}" data-mood="calm"` : ''}>${INNER(look)}</g></g>`;
+/* The other person at the table: smiling, or let down once you look at the phone */
+const OTHER = (look, x, y, s) => `<path d="M${x + 22 * s} ${y + 330 * s}q-6-${150 * s} ${50 * s}-${150 * s}h${56 * s}q${56 * s} 0 ${50 * s} ${150 * s}z" fill="${look.shirt}" ${INK}/>${['kind', 'sad'].map((m, i) => `<g class="${i ? 'lost' : 'fine'}" transform="translate(${x} ${y}) scale(${s})"><g class="bubble" data-mood="${m}">${INNER(look)}</g></g>`).join('')}`;
+const PHONE = (x, y) => `<g class="ph"><g ${INK}><rect x="${x}" y="${y}" width="46" height="72" rx="8" fill="#0b1220"/></g><rect x="${x + 5}" y="${y + 8}" width="36" height="56" rx="3" fill="#51659f"/><g class="lit"><rect x="${x + 5}" y="${y + 8}" width="36" height="56" rx="3" fill="#ffd65c"/><path transform="translate(${x + 11} ${y + 24})" d="M3 4h18q1 0 1 1v11q0 1-1 1h-9l-6 5v-5H3q-1 0-1-1V5q0-1 1-1z" fill="#1d4ed8"/><circle cx="${x + 45}" cy="${y + 2}" r="10" fill="#d92d20" stroke="#fff" stroke-width="3"/></g><g class="waves" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M${x - 10} ${y + 16}q-8 18 0 38M${x + 58} ${y + 20}q8 14 0 32"/></g></g>`;
+const STEAM = (x, y) => `<g class="steam" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M${x} ${y}q-7-10 0-20t0-20"/><path d="M${x + 18} ${y}q-7-10 0-20t0-20"/></g>`;
+const PLATE = (x, c) => `<g ${THIN}><ellipse cx="${x}" cy="362" rx="40" ry="11" fill="#fff"/><path d="M${x - 27} 356q27-34 54 0z" fill="${c}"/></g>`;
+
+const TABLE = `<g ${INK}><path d="M-20 366h940v90H-20z" fill="#b9794f"/><path d="M-20 366h940" fill="none"/></g>`;
+/* What is on and around the table, from x 420 to 630, so a phone shows it */
+const THINGS = {
+  work: `<g>${TABLE}<g ${INK}><path d="M436 262h124v84H436z" fill="#fff"/><path d="M422 346h152l8 16H414z" fill="#a9b7d6"/></g><path d="M452 282h84M452 299h92M452 316h50" ${THIN} fill="none"/><g class="lost"><path d="M441 267h114v74H441z" fill="#fff"/><path d="M452 282h84M452 299h22" ${THIN} fill="none"/><text x="516" y="332" font-size="40" fill="#d97706" text-anchor="middle">?</text></g></g>`,
+  tea: `<g>${TABLE}<g ${INK}><path d="M440 276h108v72H440z" fill="#fff"/><path d="M426 348h136l8 14H418z" fill="#a9b7d6"/></g><path d="M456 330l20-22 18 12 30-32" fill="none" stroke="#15803d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+  dinner: `<g>${OTHER(SON, 434, 188, .72)}${TABLE}${PLATE(462, '#d9482b')}${STEAM(452, 330)}</g>`,
+};
+/* wall, sky, how far the sun has moved */
+const LIGHT = {dawn: ['#ffd9a8', '#ffb98a', 0], morning: ['#ffe6b8', '#9bdcf7', -30], late: ['#ffdcae', '#ffd08a', -20], evening: ['#e9a77c', '#c65a6e', 16]};
+const ROOM = `<svg viewBox="0 0 900 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path class="wallfill" id="wall" d="M0 0h900v440H0z" fill="#ffe6b8"/>
+  <g ${INK}><path class="skyfill" id="sky" d="M430 120h190v150H430z" fill="#9bdcf7"/><g class="sun" id="sun"><circle cx="560" cy="222" r="20" fill="#ffd65c"/></g><path d="M525 120v150M430 195h190M418 272h214" fill="none"/></g>
+  <g ${INK}><path d="M60 130h150v110H60z" fill="#fff"/><path d="M60 222l44-46 32 30 26-22 48 40" fill="#37b3a2"/><circle cx="170" cy="162" r="11" fill="#ffd65c"/><path d="M700 360q-26-110 0-150M700 300q-44-30-52-76 48 10 52 60M702 280q40-24 44-66-46 10-44 50" fill="#2f9e8f"/><path d="M668 350h66l-10 60h-46z" fill="#d9482b"/></g>
+  ${PERSON(USHA, 254, 146, .88, 'face')}
+  <g id="things"></g>
+</svg>`;
+
+/* The doorstep at dawn, for Watch and the first page */
+/* A small kolam: one line that loops around every dot, row by row. The stray line is the one she cannot find her way back into. */
+const ROWS = [350, 379, 408], BRAID = y => { const p = []; for (let s = 0; s <= 400; s++) { const a = s / 400 * 2 * Math.PI, w = Math.cos(a), x = 436 - w * 106; p.push(`${x.toFixed(1)} ${(y - (s < 200 ? 1 : -1) * 11.5 * Math.cos(Math.PI * (x - 352) / 42) ).toFixed(1)}`); } return 'M' + p.join('L'); };
+const DOTS = ROWS.flatMap(y => [0, 1, 2, 3, 4].map(i => `<ellipse cx="${352 + i * 42}" cy="${y}" rx="4.5" ry="3"/>`)).join('');
+const STEP = `<svg viewBox="0 0 900 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d="M0 0h900v440H0z" fill="#ffb98a"/><g ${INK}><path d="M0 40h900v270H0z" fill="#ffd9a8"/><path d="M430 60h190v250H430z" fill="#2f7f79"/><path d="M448 78h154v232H448z" fill="#1f5d59"/><path d="M448 78l60 26v206h-60z" fill="#37b3a2"/><path d="M430 60q14 26 32 4 14 26 32 4 14 26 32 4 14 26 32 4 14 26 32 4 12 22 30-12" fill="#ffd65c"/></g>
+  <circle cx="496" cy="210" r="5" fill="#ffd65c"/><g ${INK}><path d="M706 300q-26-90 0-140M708 250q-44-20-52-60 48 6 52 50M710 230q40-24 44-60-46 10-44 50" fill="#2f9e8f"/><path d="M676 290h66l-10 56h-46z" fill="#d9482b"/><path d="M80 110h120v100H80z" fill="#ffe9a8"/><path d="M140 110v100M80 160h120" fill="none"/></g>
+  <path d="M0 310h900v130H0z" fill="#9a5b45"/><path d="M0 310h900" ${INK}/>
+  ${PERSON(USHA, 252, 116, .86, 'face')}
+  <path d="M0 330h900v110H0z" fill="#9a5b45"/><path d="M0 330h900" stroke="#7d4635" stroke-width="5"/>
+  <g class="kolam" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g fill="#fff" stroke="none">${DOTS}</g>
+    ${ROWS.map((y, i) => `<path class="line r${i}" pathLength="100" d="${BRAID(y)}"/>`).join('')}<path class="line two" pathLength="100" d="M410 420q34-52 60-22t-22 24 10-46 74 10"/></g>
+  <g transform="translate(0 0)">${PHONE(570, 344)}</g>
+</svg>`;
+const DOOR = cls => `<div class="den ${cls}" id="den" style="--wall:#ffb98a">${STEP}<div class="night"></div></div>`;
+
+const IC = {phone: '<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="8" y="2" width="14" height="26" rx="4" fill="#0b1220"/><rect x="10.5" y="6" width="9" height="17" rx="1" fill="#fff"/></svg>', stay: '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 26Q2 17 3 9q2-6 7-5 4 0 5 5 1-5 5-5 5-1 7 5 1 8-12 17z" fill="#fff" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/></svg>'};
+const DO = (icon, text) => `<span>${IC[icon]}${text}</span>`;
+const at = h => (h - 7) / 16 * 100;
+const TIME = h => { const H = Math.floor(h), m = Math.round((h - H) * 60); return `${H > 12 ? H - 12 : H}:${String(m).padStart(2, '0')} ${H < 12 ? 'am' : 'pm'}`; };
+/* Every message arrives with the same buzz, and nothing on the screen says which one it is. */
+const DAY = [
+  {h: 9.75, light: 'morning', things: 'work', doing: 'Writing a report', stay: 'Keep writing', who: 'Hema, colleague', face: HEMA, text: 'Quick question about the list. No hurry!',
+    hit: ['Broken attention', 'You answered in a minute. Now, which part were you on?'], left: ['Hema can wait', 'It was a small question, and “no hurry”. The page got finished.'], later: 'Hema waits for your reply time.'},
+  {h: 15.5, light: 'late', things: 'tea', doing: 'Nearly done', stay: 'Finish first', who: 'School office', face: SCHOOL, text: 'Your son has a fever. Please come and collect him.', must: true,
+    hit: ['The one that could not wait', 'You go at once. It had sounded just like all the others.'], left: ['The one that could not wait', 'The school had to write again before you saw it. It had sounded just like the others.'], later: 'The school calls. The phone rings, and you go.'},
+  {h: 19.5, light: 'evening', things: 'dinner', doing: 'Dinner with your son', stay: 'Stay at the table', who: 'Mark, manager', face: MARK, text: 'Sorry, one last thing for tomorrow!',
+    hit: ['No end to work', 'One last thing became two. Work came to dinner.'], left: ['Tomorrow can wait', 'It was for tomorrow, and tomorrow is when it got done.'], later: 'Mark waits until morning.'},
+];
+
+const THING = {
+  page: `<path d="M14 6h26l10 10v40H14z" fill="#fff" ${THIN}/><path d="M22 24h20M22 33h20M22 42h12" fill="none" ${THIN}/>`,
+  bag: `<path d="M12 24h40v30H12z" fill="#7cc4ff" ${THIN}/><path d="M23 24v-9h18v9M12 36h40" fill="none" ${THIN}/>`,
+  table: `<path d="M6 30h52v8H6zM13 38v18M51 38v18" fill="#e0a15a" ${THIN}/><circle cx="22" cy="23" r="7" fill="#fff" ${THIN}/><circle cx="42" cy="23" r="7" fill="#fff" ${THIN}/>`,
+};
+/* The two days, one above the other */
+const X = h => 60 + (h - 7) / 16 * 680;
+const BAR = (y, marks) => BOX(60, y, 680, 84, '#2563eb', 16) + marks.map(([h, c]) => BOX(X(h) - 11, y - 8, 22, 100, c, 6, 'stroke="#fff" stroke-width="4"')).join('');
+const PICTURE = BOX(0, 0, 800, 600, '#eaf0fe', 0) + TEXT(60, 62, 30, 'A day of three messages', '#111827', BOLD)
+  + ['page', 'bag', 'table'].map((n, i) => `<g transform="translate(${X(DAY[i].h) - 34} 78) scale(1.05)">${THING[n]}</g>`).join('')
+  + BAR(166, DAY.map(d => [d.h, d.must ? '#15803d' : '#ffb02e'])) + TEXT(60, 292, 24, '7 am', '#374151') + TEXT(740, 292, 24, '11 pm', '#374151', 'text-anchor="end"')
+  + '<path d="M60 326h680" stroke="#c3d2f5" stroke-width="3"/>'
+  + TEXT(60, 380, 30, 'The same day, with three agreements', '#111827', BOLD) + BAR(412, [[11, '#0f2f86'], [15.5, '#15803d'], [17, '#0f2f86']])
+  + BOX(60, 540, 24, 24, '#0f2f86', 5) + TEXT(94, 561, 24, 'reply time', '#111827') + BOX(300, 540, 24, 24, '#15803d', 5) + TEXT(334, 561, 24, 'the school', '#111827');
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/digital-wellbeing-human-cost-always-on-life/voice/',
+  clips: ['wait-1', 'wait-2', 'wait-4', 'day-open', 'day-1', 'day-2', 'day-3', 'day-4', 'day-close'],
+  quietNote: '<b>The day begins</b>Each kind of interruption will be named here.',
+  hello: {title: 'Which one of these can wait?', art: DOOR('loop')},
+  ask: 'What would you do?',
+  async watch(x) {
+    x.scene(`${DOOR('')}<div class="foot"><div class="choices duo" id="choices"></div></div>`);
+    const den = document.getElementById('den'), cls = (n, on = true) => den.classList.toggle(n, on);
+    const card = html => { cls('looking'); den.insertAdjacentHTML('beforeend', `<div class="held" id="held">${html}</div>`); x.pop(); };
+    const down = () => { document.getElementById('held').remove(); cls('looking', false); cls('dot', false); };
+    x.controls();
+    void den.offsetWidth; cls('k1');
+    await x.tell('It is early. Usha is drawing a kolam at her door, as she does every morning.', 'wait-1');
+    cls('dot'); cls('buzz'); x.blip(); x.mood('wish'); await x.wait(500);
+    card(`${FACE(HEMA, 'kind', 'who')}<div><b>Hema, colleague</b>Which list do I send? No hurry!</div>`);
+    await x.tell('Her phone buzzes. It is a question from work. No hurry, it says.', 'wait-2');
+    down(); x.mood('unsure'); cls('k2');
+    await x.tell('Now, where was the line? Always being reachable can break a day into small pieces.', 'wait-4');
+  },
+  async play(x) {
+    const {log} = x, el = id => document.getElementById(id), cuts = [];
+    x.scene(`<div class="den" id="den">${ROOM}<div class="night"></div><div class="day" id="day"><p><span id="doing"></span><span id="time"></span></p><div class="band"><u id="rest" style="width:100%"></u></div></div></div><div class="foot"><div class="choices duo" id="choices"></div></div>`);
+    const cls = (n, on = true) => el('den').classList.toggle(n, on);
+    x.trick('You are Usha now', 'Three messages will come, all with the same sound. One of them cannot wait.');
+    for (const [i, d] of DAY.entries()) {
+      const [wall, sky, sun] = LIGHT[d.light];
+      cls('cold', false); cls('dot', false); cls('buzz', false);
+      el('things').innerHTML = THINGS[d.things] + PHONE(576, 300);
+      el('wall').style.fill = wall; el('sky').style.fill = sky; el('sun').style.transform = `translateY(${sun}px)`; el('den').style.setProperty('--wall', wall);
+      el('doing').textContent = d.doing; el('time').textContent = TIME(d.h); el('rest').style.width = 100 - at(d.h) + '%';
+      x.mood('calm'); await x.wait(1100);
+      void el('den').offsetWidth; cls('dot'); cls('buzz'); x.blip(); x.mood('wish'); x.say(`${TIME(d.h)}. ${d.doing}. The phone buzzes.`);
+      if (i) x.trick('It buzzes again', 'The same sound as before.');
+      const look = await x.choose([[DO('phone', 'Look'), 1, 'warm'], [DO('stay', d.stay), 0, 'cool']]);
+      log['d' + i] = look ? d.must ? 'You looked, and you went.' : 'You looked.' : d.must ? 'You carried on. Nothing told you.' : 'You carried on.';
+      if (look || d.must) { cuts.push(i); document.querySelector('.band').insertAdjacentHTML('beforeend', `<i class="${d.must ? 'must' : ''}" style="left:${at(d.h)}%"></i>`); }
+      if (look) {
+        cls('cold'); cls('looking');
+        el('den').insertAdjacentHTML('beforeend', `<div class="held" id="held">${FACE(d.face, 'kind', 'who')}<div><b>${d.who}</b>${d.text}</div></div>`); x.pop();
+        x.mood(d.must ? 'unsure' : 'flat'); x.say(`${d.who}: ${d.text}`); x.trick(...d.hit);
+        await x.choose([[d.must ? 'Go to him' : 'Reply, and put it down', 1, 'main']]);
+        el('held').remove(); cls('looking', false);
+      } else {
+        x.mood(d.must ? 'unsure' : 'calm'); cls('dot', false); cls('buzz', false);
+        el('den').insertAdjacentHTML('beforeend', `<div class="cloud told" id="later">${d.who.split(',')[0]}: ${d.text}</div>`); x.say(`${d.who}: ${d.text}`); x.trick(...d.left);
+        await x.choose([[d.must ? 'Go to him now' : 'Go on with the day', 1, 'main']]);
+        el('later').remove();
+      }
+    }
+    const n = cuts.filter(i => !DAY[i].must).length;
+    cls('buzz', false); cls('dot', false); cls('cold', false); el('rest').style.width = '0'; el('doing').textContent = 'Your day, as one line'; el('time').textContent = ''; x.mood('calm');
+    el('den').insertAdjacentHTML('beforeend', `<div class="cloud told">${n ? `${n === 1 ? 'One message' : 'Two messages'} that could wait cut into your day.` : 'Only the school cut into your day.'}</div>`);
+    x.trick('Three buzzes, three decisions', 'One could not wait. Nothing in the sound told you which.');
+    await x.choose([['See what was going on', 1, 'main']]);
+    return n > 1 ? 'many' : 'few';
+  },
+  reveal(how) {
+    const [head, lead] = {
+      many: ['A day in pieces, <em>then a day.</em>', 'The messages were mostly kind, and mostly short. The cost came from never knowing which one could wait.'],
+      few: ['You held on to it. <em>It took effort.</em>', 'Even a message you leave asks you to decide. The cost came from never knowing which one could wait.'],
+      skip: ['The same day, <em>in fewer pieces.</em>', 'The messages were mostly kind, and mostly short. The cost came from never knowing which one could wait.'],
+    }[how];
+    return {
+      head, lead, picture: PICTURE, from: '22% 34%', zoom: 2.3, open: 'day-open', count: 'Three costs, and one change.',
+      spots: [
+        [225, 208, 'Broken attention', 'Each answer was short. But after each one, you had to find your place again.', 'day-1'],
+        [536, 208, 'Here, but somewhere else', 'You were at the table, and part of you was at work.', 'day-2'],
+        [660, 208, 'No end to work', 'When every hour can be a working hour, the day has no finish.', 'day-3'],
+        [610, 454, 'The same day, with three agreements', 'Reply times, a call for anything urgent, and a place for the phone at night. The messages waited, and the one that mattered got through.', 'day-4'],
+      ],
+      close: ['Agree it once', 'Say when you will reply, and how people can reach you if it is urgent. Begin with one quiet half hour.', 'day-close'],
+      beatsTitle: how === 'skip' ? 'The same day, with agreements' : 'Your day, and the same day with agreements',
+      beats: DAY.map((d, i) => [`${TIME(d.h)}, ${d.who.split(',')[0]}`, 'With agreements: ' + d.later, 'd' + i]),
+      gentle: true, stop: how === 'skip' ? -1 : 9,
+      quiz: {
+        heading: 'Can it wait?', title: 'Does this need you now?', yes: 'Yes, now', no: 'It can wait',
+        right: ['This one needs you now.', 'This one can wait.'],
+        items: [
+          ['#1d4ed8', 'chat', 'Work chat, Monday 9 pm', '<b>Mark: Thoughts on the slides?</b>The meeting is on Thursday.', false, 'It is Monday. Answer in your reply time.'],
+          ['#15803d', 'call', 'Two calls in a row', '<b>Your mother’s neighbour</b>She never calls this late.', true, 'A call is the route for urgent things. Pick up.'],
+          ['#7c3aed', 'web', 'News alert', '<b>Live: updates every minute</b>', false, 'If it does not change what you will do today, read it once, later.'],
+          ['#0f766e', 'mail', 'Email marked urgent', '<b>Please approve the new logo colours</b>', false, 'A label does not make it urgent. Ask what happens if it waits until morning.'],
+        ],
+        remember: 'Urgent means that something bad happens if it waits. Agree one way to reach you for that, and let the rest be quiet.',
+      },
+      act: {title: 'Send this today', text: '“I reply to messages at 11 and 5. If it is urgent, please call me.” Change the times to fit your life and your job.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

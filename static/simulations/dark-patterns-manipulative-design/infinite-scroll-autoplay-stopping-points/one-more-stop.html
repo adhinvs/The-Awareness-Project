@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One More Stop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  /* The window: land that moves past, and a station sign that slides in at each stop. */
+  .den { --at: .74; } .sky { transition: fill 1.6s; }
+  .land { animation: land 5s linear infinite; } @keyframes land { to { transform: translateX(-300px) } } .halt .land { animation-play-state: paused; }
+  .sign { transform: translateX(700px); } .halt .sign { transform: none; transition: transform .9s cubic-bezier(.2,.8,.3,1); } .pass .sign { animation: pass 1.5s linear both; } @keyframes pass { from { transform: translateX(520px) } to { transform: translateX(-620px) } }
+  .loop .sign { animation: pass 6s linear infinite; }
+  .car { animation: car .5s ease-in-out infinite alternate; } .halt .car { animation: none; } @keyframes car { to { transform: translateY(-2.5px) } }
+  .looking > svg { bottom: 84px; } .looking .night { opacity: .55; }
+  .held { padding: 22px 0 0; min-height: 0; display: block; overflow: hidden; width: min(320px, 94%); } .held > svg { display: block; width: 100%; height: 118px; }
+  .held p { display: flex; justify-content: space-between; padding: 7px 14px 9px; font-weight: 600; font-size: .92rem; } .held p span { font-weight: 500; }
+  .note2 { display: flex; align-items: center; gap: 12px; padding: 10px 14px 14px; } .note2 .bubble.small { width: 52px; height: 52px; border-width: 2px; box-shadow: none; }
+  .bar2 { height: 6px; background: #dfe6f5; } .bar2 i { display: block; height: 100%; background: #d92d20; animation: bar2 5s linear infinite; } @keyframes bar2 { from { width: 0 } to { width: 100% } }
+  .hop { animation: hop .6s ease-in-out infinite alternate; } @keyframes hop { to { transform: translateY(-12px) } } .turn { transform-box: fill-box; transform-origin: center; animation: turn 3s linear infinite; } @keyframes turn { to { transform: rotate(360deg) } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const NOOR = {hair: 'long', colour: '#2a1d18', skin: '#c98a5c', shirt: '#7c3aed'};
+const DAD = {hair: 'older', colour: '#6b6470', skin: '#c98a5c', shirt: '#0f766e', bg: '#ffd65c'};
+const HOUSE = (x, c, h) => `<g ${THIN}><path d="M${x} ${236 - h}h60v${h + 60}h-60z" fill="${c}"/><path d="M${x - 8} ${238 - h}l38-30 38 30z" fill="#8a4f35"/><path d="M${x + 20} ${254 - h}h20v20h-20z" fill="#ffe9a8"/></g>`;
+const LAND = [0, 1, 2, 3, 4].map(i => `<g transform="translate(${i * 300} 0)"><path d="M0 230q75-70 150-20t150 20v90H0z" fill="#5aa37a"/><path d="M0 262h300v60H0z" fill="#3f8763"/>${HOUSE(40, '#f4c98a', 20)}${HOUSE(180, '#f08a86', 34)}<g ${THIN}><path d="M136 270v-30" /><circle cx="136" cy="226" r="20" fill="#2f7f5a"/></g></g>`).join('');
+const TRAIN = (cls = '') => SCENE('#37508f', `<path d="M-300-500h1500v1000H-300z" fill="#3f63b5"/><path d="M-300 330h1500v300H-300z" fill="#2c4a8f"/>
+  <clipPath id="panes"><path d="M40 70h190v220H40zM430 70h200v220H430zM680 70h190v220H680z"/></clipPath>
+  <g clip-path="url(#panes)"><path class="sky" id="sky" d="M0 0h900v330H0z" fill="#ffc27a"/><circle cx="560" cy="130" r="24" fill="#fff3c4"/><g class="land">${LAND}</g>
+    <g class="sign"><path d="M462 196v110M598 196v110" ${INK}/><path d="M440 146h180v56H440z" fill="#fff" ${INK}/><text id="stop" x="530" y="183" font-size="26" text-anchor="middle" fill="#14203f">Mill Road</text></g></g>
+  <g class="car"><g fill="none" stroke="#14203f" stroke-width="9" stroke-linejoin="round"><path d="M40 70h190v220H40zM430 70h200v220H430zM680 70h190v220H680z"/></g><path d="M-300 34h1500" stroke="#ffd65c" stroke-width="9"/><g ${INK} fill="none"><path d="M330 34v34M660 34v34M255 34v34"/></g>
+    <path d="M246 440V214q0-34 34-34h128q34 0 34 34v226z" fill="#d9482b" ${INK}/>
+    ${PERSON(NOOR, 254, 120, .92)}</g><path d="M430 340h200v14H430z" fill="#c3d2f5" ${INK}/>`, cls);
+const SKY = ['#ffc27a', '#f0907a', '#7a62a8', '#1c2450'], STOPS = ['Mill Road', 'Lake View', 'Hill Park', 'Sea Road'];
+const VIDEOS = [
+  ['A puppy and a step', PIC('#bfe3f7', `<path d="M0 118h190V92h130v58H0z" fill="#c9803f" ${THIN}/><g class="hop" ${THIN}><path d="M92 78h64q14 0 14 14v24h-14v-12h-40v12h-16V96z" fill="#e8b06a"/><circle cx="166" cy="66" r="21" fill="#e8b06a"/><path d="M152 50q-12 6-8 24M182 50q12 6 8 24" fill="#8a4f35"/><circle cx="160" cy="64" r="2"/><circle cx="173" cy="64" r="2"/></g>`)],
+  ['The perfect pancake', PIC('#ffe08a', `<path d="M96 104h112q0 28-56 28t-56-28zM208 108h74" fill="#4b5563" ${INK}/><ellipse class="hop" cx="152" cy="62" rx="46" ry="11" fill="#e8a24a" ${THIN}/>`)],
+  ['A song you know', PIC('#d9c8f7', `<circle cx="160" cy="75" r="56" fill="#14203f"/><g class="turn"><circle cx="160" cy="75" r="22" fill="#f08a86"/><path d="M160 26v18M160 106v18" stroke="#fff" stroke-width="4"/></g><circle cx="160" cy="75" r="5" fill="#fff"/>`)],
+];
+const VIDEO = i => `${VIDEOS[i][1]}<div class="bar2"><i></i></div><p>${VIDEOS[i][0]}<span>Next: ready</span></p>`;
+const MESSAGE = `<div class="note2">${FACE(DAD, 'kind', 'who')}<div><b>Dad</b>Soup is ready. See you at eight!</div></div>`;
+
+const STEP = (x, y, a, b, fill) => BOX(x - 125, y - 58, 250, 116, fill, 22, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y - 4, 30, a, '#111827', MID + ' ' + BOLD) + TEXT(x, y + 32, 28, b, '#111827', MID);
+const PICTURE = BOX(0, 0, 800, 600, '#dbe6fd', 0)
+  + '<circle cx="400" cy="300" r="205" fill="none" stroke="#1d4ed8" stroke-width="12"/>'
+  + [[545, 155, 45], [545, 445, 135], [255, 445, 225], [255, 155, 315]].map(([x, y, r]) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M-20-20L18 0l-38 20z" fill="#1d4ed8"/>`).join('')
+  + BOX(335, 190, 130, 220, '#0b1220', 22) + BOX(345, 202, 110, 196, '#fff', 12) + BOX(354, 212, 92, 70, '#ffd65c', 8) + BOX(354, 290, 92, 70, '#a7ecd2', 8) + BOX(354, 368, 92, 30, '#d9c8f7', 8)
+  + STEP(400, 78, 'No end', 'more is ready', '#fff') + STEP(660, 300, 'It starts', 'by itself', '#fff') + STEP(400, 522, 'No clock', 'time slips by', '#fff') + STEP(140, 300, 'It learns', 'what holds you', '#ffd65c');
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/infinite-scroll-autoplay-stopping-points/voice/',
+  clips: ['train-1', 'train-2', 'train-3', 'one-open', 'one-1', 'one-2', 'one-3', 'one-4', 'one-close'],
+  quietNote: '<b>On the way home</b>Each design will be named here as you meet it.',
+  hello: {title: 'Will you see your stop?', art: TRAIN('loop')},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, TRAIN()); x.controls();
+    p.top('<span>Your stop: Hill Park</span>');
+    await x.tell('Noor is going home by train. Her stop is three stops away.', 'train-1');
+    p.hold(MESSAGE); x.mood('kind');
+    setTimeout(() => p.el.isConnected && (p.hold(VIDEO(0)), x.mood('wish')), 3000);
+    await x.tell('She opens her phone to read one message. But a video has already started below it.', 'train-2');
+    p.hold(VIDEO(1)); p.cls('pass'); document.getElementById('sky').setAttribute('fill', SKY[1]);
+    await x.tell('When it ends, another begins. Outside, the stations go by. What would you do?', 'train-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, TRAIN()); let looks = 0, seen = 0, missed = false;
+    const sky = i => document.getElementById('sky').setAttribute('fill', SKY[i]), sign = i => { document.getElementById('stop').textContent = STOPS[i]; };
+    x.trick('You are Noor now', 'A stopping point asks, “Do you want to go on?” See if this page ever does.');
+    for (let i = 0; i < 3; i++) {
+      p.cls('halt', false); p.hold(VIDEO(i)); p.top('<span>Your stop: Hill Park</span><span>Stops to go: ?</span>'); x.mood('wish'); x.say('A video is playing: ' + VIDEOS[i][0]);
+      const look = await x.choose([[DO('play', 'Keep watching'), 0, 'warm'], [DO('look', 'Look up'), 1, 'cool']]);
+      sign(i); sky(i + (look ? 0 : 1)); p.cls('pass', false);
+      if (look) {
+        looks++; p.up(); p.cls('halt'); x.mood('kind');
+        if (i < 2) {
+          p.top(`<span>Your stop: Hill Park</span><span>Stops to go: ${2 - i}</span>`); p.told(`${STOPS[i]}. ${i ? 'Yours is next.' : 'Two more to go.'}`);
+          x.trick('A stopping point', 'The train stops here. The videos never would.');
+          await x.choose([['Your phone buzzes', 1, 'main']]);
+        } else { p.top(''); p.told('Hill Park. This is your stop!'); x.trick('You chose the end', 'The page had more to show. You had somewhere to be.'); }
+      } else {
+        seen++;
+        if (i < 2) {
+          void p.el.offsetWidth; p.cls('pass');
+          x.trick(...(i ? ['No end', 'You reached the bottom. More had already arrived.'] : ['It starts by itself', 'The next video began before you decided anything.']));
+        } else { missed = true; sign(3); sky(3); p.up(); p.cls('halt'); p.top(''); x.mood('flat'); x.low(); p.told('Sea Road? Hill Park was one stop back.'); x.trick('Nothing told you', 'The page never said “your stop is here”. It only had one more video.'); }
+      }
+    }
+    log.videos = seen ? `You kept watching ${['', 'once', 'twice', 'three times'][seen]}, and looked up ${['not once', 'once', 'twice'][looks]}.` : 'You looked up every time.';
+    log.stop = missed ? 'You passed it. The next train back is soon.' : 'You got off at Hill Park.';
+    await x.choose([['See what was going on', 1, 'main']]);
+    return missed ? 'missed' : seen ? 'caught' : 'up';
+  },
+  reveal(how) {
+    const [head, lead] = {
+      missed: ['No stops, <em>no end.</em>', 'You did nothing wrong. A page like this is built to keep going.'],
+      caught: ['You looked up <em>just in time.</em>', 'You brought your own stopping point. The page did not offer one.'],
+      up: ['You stopped <em>without any help.</em>', 'It can be done, and it is harder than it should be.'],
+      skip: ['Around, <em>and around again.</em>', 'Here is how a feed takes away the moments when you would stop.'],
+    }[how];
+    return {
+      head, lead,
+      picture: PICTURE, from: '50% 50%', zoom: 2.3, open: 'one-open', count: 'Four designs, and how each one leads to the next.',
+      spots: [
+        [300, 34, 'No end', 'A page used to finish. Here, more arrives before you reach the bottom, so nothing tells you that you are done.', 'one-1'],
+        [762, 256, 'It starts by itself', 'The next video plays without asking. Watching takes no choice at all. Stopping does.', 'one-2'],
+        [290, 466, 'The time is out of sight', 'The clock is small, or hidden. You can lose an hour without once deciding to spend it.', 'one-3'],
+        [38, 256, 'It learns, and goes round again', 'What you watched can help choose what you see next. The next feed may fit you a little better, and be a little harder to leave.', 'one-4'],
+      ],
+      close: ['You can put the stops back', 'Choose where you will stop before you open the app. Then let that be the end.', 'one-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The videos', '', 'videos'], ['Your stop', '', 'stop']],
+      gentle: true, stop: 9,
+      act: {title: 'Before you open an app tonight', text: 'Say what you came for: one message, one video, or ten minutes. Turn off autoplay where the app lets you.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

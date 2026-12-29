@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Only This Much Today</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .den { --at: .8; } #shop > g { animation: lit .6s both; } @keyframes lit { from { filter: brightness(.35) } }
+  .tag { transform-box: fill-box; transform-origin: 50% 0; animation: tag 1.8s ease-in-out infinite alternate; } @keyframes tag { from { transform: rotate(-3deg) } to { transform: rotate(3deg) } }
+  .loop #shop .goods { animation: goods 2s ease-in-out infinite alternate; } @keyframes goods { to { transform: translateY(-6px) } }
+  .looking > svg { bottom: 96px; } .looking .night { opacity: .6; }
+  .held { min-height: 0; display: block; } .held.paper { border: 4px solid #14203f; border-bottom: 0; border-radius: 6px 6px 0 0; background: #fffdf6; padding-top: 12px; } .held.paper::before { content: none; }
+  .held p { display: flex; justify-content: space-between; gap: 12px; padding: 1px 0; } .held .sum { border-top: 2px solid #14203f; margin-top: 3px; padding-top: 3px; font-weight: 700; }
+  .pay { display: flex; height: 34px; margin: 6px 0; border: 3px solid #14203f; border-radius: 8px; overflow: hidden; background: #bfe8c8; } .pay i { height: 100%; background: #d92d20; border-right: 2px dashed #fff; animation: bite .5s both; } @keyframes bite { from { transform: translateY(-110%) } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const REHANA = {hair: 'long', colour: '#1d1720', skin: '#c98a62', shirt: '#6d4bb8'};
+/* name, full price, today's part, date bought, drawing in the shop window */
+const GOODS = [
+  ['Shoes', 2400, 600, '28 November', '<path d="M452 280v-44q22 14 44 0l44 26q20 6 18 18z" fill="#d9482b" ' + INK + '/><path d="M452 280h108v10H452z" fill="#fff" ' + INK + '/><path d="M500 242l-10 12M514 250l-10 12" fill="none" ' + INK + '/>'],
+  ['Headphones', 3600, 900, '3 December', '<path d="M470 262v-16q0-50 52-50t52 50v16" fill="none" stroke="#14203f" stroke-width="13" stroke-linecap="round"/><path d="M456 246h28v44h-28zM560 246h28v44h-28z" fill="#1fa79a" ' + INK + '/>'],
+  ['Jacket', 4800, 1200, '7 December', '<path d="M484 196l20-10h34l20 10 30 74-24 10-8-22v34h-70v-34l-8 22-24-10z" fill="#2563eb" ' + INK + '/><path d="M521 190v102M504 186l17 20 17-20" fill="none" ' + INK + '/>'],
+  ['Phone', 12000, 3000, '12 December', '<rect x="488" y="184" width="66" height="112" rx="12" fill="#14203f"/><rect x="495" y="196" width="52" height="86" rx="4" fill="#ffd65c"/><path d="M495 262l20-24 14 14 18-22v52h-52z" fill="#7c3aed"/>'],
+];
+const N = n => RS(n);
+const WINDOW = i => { const [name, , part, , art] = GOODS[i]; return `<g><path d="M436 110h184v196H436z" fill="#fff3c4" ${INK}/><path d="M436 110l46 196M620 110l-46 196" stroke="#fff" stroke-width="6" opacity=".6"/><g class="goods">${art}</g><path d="M424 306h208v18H424z" fill="#8a5a32" ${INK}/><g class="tag"><path d="M444 100h168v64H444z" fill="#d92d20" ${INK}/><text x="528" y="126" font-size="20" text-anchor="middle" fill="#fff">Pay later: only</text><text x="528" y="154" font-size="27" text-anchor="middle" fill="#fff">${N(part)}</text></g></g>`; };
+const STREET = (i = 0, cls = '') => SCENE('#2b2f77', `<path d="M-300-500h1500v1000H-300z" fill="#2b2f77"/><g fill="#fff"><circle cx="300" cy="40" r="3"/><circle cx="390" cy="20" r="2.5"/><circle cx="700" cy="30" r="3"/><circle cx="120" cy="50" r="3"/></g><path d="M20 70h220v330H20zM400 70h260v330H400zM680 70h240v330H680z" fill="#5a4aa8" ${INK}/>
+  <g ${INK}><path d="M46 130h168v170H46zM706 130h188v170H706z" fill="#1c2055"/><path d="M400 70h260v24H400z" fill="#1fa79a"/><path d="M20 70h220v24H20z" fill="#e0a020"/><path d="M680 70h240v24H680z" fill="#d9482b"/></g>
+  <g id="shop">${WINDOW(i)}</g><path d="M-300 400h1500v200H-300z" fill="#7a7fb8"/><path d="M-300 400h1500" ${INK}/>${PERSON(REHANA, 252, 138, .9)}`, cls);
+
+/* The reveal: coming pay envelopes, each with a corner torn off. */
+const FINE = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const W = (x, y, t, size = 30, fill = '#111827') => TEXT(x, y, size, t, fill, MID + ' ' + BOLD);
+const ENVELOPE = (x, month, sum) => `<g ${FINE}><path d="M${x} 400h150l10 26 22-6 8 30 26-2 9 24h15v122H${x}z" fill="#f4d79a"/><path d="M${x} 400l98 56q17 9 34 0l24-14" fill="none"/><path d="M${x + 188} 378l46 8-8 42-22-12-22-2z" fill="#f4d79a" transform="rotate(8 ${x + 210} 400)"/></g>`
+  + W(x + 120, 508, month, 30) + W(x + 120, 550, sum, 34, '#991b1b');
+const PICTURE = BOX(0, 0, 800, 600, '#16285c', 0) + BOX(0, 585, 800, 15, '#7a4a28', 0)
+  /* the app screen */
+  + `<g ${FINE}><rect x="30" y="22" width="230" height="236" rx="30" fill="#22304f"/><rect x="44" y="40" width="202" height="200" rx="14" fill="#fff"/></g>`
+  + W(145, 92, 'Pay later', 30) + BOX(58, 112, 174, 112, '#2563eb', 20) + W(145, 147, 'only', 28, '#fff') + W(145, 183, 'Rs. 3,000', 32, '#fff') + W(145, 213, 'today', 28, '#fff')
+  /* the dates */
+  + BOX(310, 22, 466, 146, '#fff', 18) + W(505, 68, 'Due every month', 30)
+  + [3, 7, 12, 28].map((d, i) => `<circle cx="${366 + i * 92}" cy="122" r="33" fill="#dbe6fd" stroke="#2563eb" stroke-width="4"/>` + W(366 + i * 92, 133, d, 30)).join('')
+  /* the late fee */
+  + BOX(310, 190, 390, 68, '#ffe3dc', 14, 'stroke="#b42318" stroke-width="4"') + W(505, 234, 'Late fee Rs. 250', 32, '#991b1b')
+  /* the total */
+  + BOX(60, 286, 680, 70, '#ffd65c', 16) + W(372, 332, 'Four buys: Rs. 22,800', 36)
+  + ENVELOPE(22, 'Jan pay', '5,700 gone') + ENVELOPE(278, 'Feb pay', '5,700 gone') + ENVELOPE(534, 'Mar pay', '5,100 gone');
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/financial-gamification-bnpl-shadow-debt/voice/',
+  clips: ['later-1', 'later-2', 'later-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>On the way home</b>Short notes will appear here.',
+  hello: {title: 'How much is it really?', art: STREET(0, 'loop')},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, STREET(0)); x.controls(); p.top('<span>28 November</span>'); x.mood('wish');
+    await x.tell('Rehana is on her way home. In a shop window, she sees new shoes.', 'later-1');
+    p.think('Only Rs. 600? I can do that.');
+    await x.tell('They cost two thousand four hundred rupees. But the tag says, only six hundred today.', 'later-2');
+    x.mood('kind'); p.clear(); document.getElementById('shop').innerHTML = WINDOW(1); p.top('<span>3 December</span>'); x.blip();
+    await x.tell('It feels small, so she takes them. Then the next window lights up. What would you do?', 'later-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, STREET(1)), next = t => x.choose([[t, 1, 'main']]), mine = [GOODS[0]];
+    x.trick('You are Rehana now', '“Buy now, pay later” splits a price into parts. The tag shows only today’s part.');
+    const NOTES = [['A small first number', 'The full price is there too, in smaller print, on another page.'], ['Another small yes', 'Each plan has its own dates. Nobody has added them together for you.'], ['The biggest one', 'It looked like Rs. 3,000. It is Rs. 12,000.']];
+    for (let i = 1; i < 4; i++) {
+      const g = GOODS[i], key = 'g' + i;
+      p.up(); document.getElementById('shop').innerHTML = WINDOW(i); p.top(`<span>${g[3]}</span>`); x.mood('wish'); x.say(`${g[0]}. Only ${g[2]} rupees today.`);
+      p.think(['', 'Music on the way home!', 'It is nearly winter.', 'My old phone is so slow.'][i]);
+      const buy = await x.choose([[DO('buy', 'Buy it'), 1, 'warm'], [DO('sum', 'Add it up'), 0, 'cool']]);
+      if (buy) { mine.push(g); log[key] = `You bought it. ${N(g[2])} paid, ${N(g[1] - g[2])} still to pay.`; x.mood('kind'); x.blip(); p.told(`Yours for ${N(g[2])} today!`); x.trick(...NOTES[i - 1]); }
+      else {
+        const all = [...mine, g];
+        log[key] = 'You added it up, and left it in the shop.'; x.mood('unsure');
+        p.hold(all.map(a => `<p>${a[0]}<span>${N(a[1])}</span></p>`).join('') + `<p class="sum">All together<span>${N(all.reduce((s, a) => s + a[1], 0))}</span></p>`, 'paper');
+        x.trick('The whole price', 'No tag would show you this. You leave it in the shop for now.');
+      }
+      await next(i < 3 ? 'Next window' : 'Salary day');
+    }
+    const month = mine.reduce((s, a) => s + a[2], 0), left = month * 3 - 600; /* one part for the shoes was paid on 28 December */
+    p.top('<span>1 January: salary day</span>'); x.mood(mine.length > 2 ? 'sad' : 'unsure'); x.low();
+    p.hold(`<b>Salary: Rs. 24,000</b><div class="pay">${mine.map((a, i) => `<i style="width:${a[2] / 240}%;animation-delay:${.4 + i * .35}s"></i>`).join('')}</div><p>Gone before you start<span>${N(month)}</span></p><p>${mine.length > 1 ? 'And more in February and March' : 'And once more in February'}</p>`, 'paper');
+    x.trick('It was already spent', `Still to pay: ${N(left)}. This is why it is called shadow debt: no screen showed it to you.`);
+    await next('See what was going on');
+    return mine.length === 4 ? 'all' : mine.length === 1 ? 'none' : 'some';
+  },
+  reveal(how) {
+    const [head, lead] = {
+      all: ['Four small buys, <em>one big total.</em>', 'Each tag showed one small payment. Together, they took a piece of three salaries.'],
+      some: ['You stopped <em>to add it up.</em>', 'That is the step the tags leave out. Here is how it looks with all four.'],
+      none: ['You looked at <em>the whole price.</em>', 'Only the shoes came home. Here is how it looks with all four.'],
+      skip: ['Four small buys, <em>one big total.</em>', 'Rehana bought four things on “pay later”. Each looked small on its own.'],
+    }[how];
+    return {
+      head, lead,
+      picture: PICTURE, from: '18% 25%', zoom: 2.2,
+      spots: [
+        [262, 34, 'The small first payment', '“Only Rs. 3,000 today” was one quarter of a Rs. 12,000 phone.'],
+        [750, 46, 'The overlapping dates', 'Four plans fall due on the 3rd, 7th, 12th and 28th of the month.'],
+        [748, 224, 'The late fee', 'The terms for the shoes add Rs. 250 if a payment is late.'],
+        [700, 321, 'The one full total', 'Four things cost Rs. 22,800. Rs. 5,700 was paid at checkout and Rs. 17,100 was still to pay on 26 December.'],
+      ],
+      close: ['Put every bill on one page', 'Date, amount, late fee. If a date may be too hard, speak to the lender before it.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The headphones', '', 'g1'], ['The jacket', '', 'g2'], ['The phone', '', 'g3']],
+      gentle: true, stop: 9,
+      act: {title: 'One thing to do today', text: 'List your own “pay later” payments by date and add them up. If you are helping someone, start with a gentle question.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

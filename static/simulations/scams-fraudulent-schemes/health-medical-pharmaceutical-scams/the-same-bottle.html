@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Same Bottle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const EXPERT = {hair: 'older', colour: '#8d94a6', skin: '#dfa577', glasses: true, coat: true, bg: '#b9ead9', dots: '#93dcc3'};
+const BOTTLE = '<rect x="24" y="2" width="26" height="18" rx="4" fill="#0b5750"/><rect x="10" y="20" width="54" height="92" rx="12" fill="#0f766e"/><rect x="10" y="44" width="54" height="42" fill="#fff"/><path d="M37 50q14 8 0 28q-14-20 0-28z" fill="#22a06b"/>';
+const OLD_PERSON = (y, a, b) => FIGURE(84, y + 62, .95, '#475a8c') + BOX(150, y + 14, 224, 84, '#fff', 12) + TEXT(166, y + 48, 26, a, '#111827', SEMI) + TEXT(166, y + 82, 24, b, '#4b5563');
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0)
+  + OLD_PERSON(30, 'Tiredness', 'Aged 22') + OLD_PERSON(170, 'Joint pain', 'Aged 68') + OLD_PERSON(310, 'High sugar', 'Aged 45')
+  + '<path d="M380 86C440 86 440 214 500 220M380 226h118M380 366C440 366 440 246 500 234" stroke="#fde68a" stroke-width="7" fill="none" stroke-dasharray="4 13" stroke-linecap="round"/>'
+  + BOX(510, 50, 250, 330, '#fff', 18) + `<g transform="translate(565 64) scale(1.9)">${BOTTLE}</g>` + TEXT(635, 318, 30, 'VitaPure 21', '#111827', MID + ' ' + BOLD) + TEXT(635, 356, 27, 'Rs. 4,999', '#b42318', MID + ' ' + SEMI)
+  + BOX(60, 458, 680, 108, '#0b1220', 14) + TEXT(84, 502, 26, 'Answers received:  not used', '#fde68a') + TEXT(84, 544, 26, 'Always show:  VitaPure 21', '#fff', SEMI);
+
+const LINEWALL = (name, far = '#b9ead9') => WALLS('#fbe7c3') + PANE(290, 40, 110, 90) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? '<g class="plaque"><rect x="444" y="44" width="176" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(532, 74, 18, name) + '</g>' : '');
+const DESK = TABLETOP('#8a5a33', 396);
+const SURESH = {hair: 'older', colour: '#2a2320', skin: '#b5764a', shirt: '#2563eb'};
+const DOCTORLIKE = Object.assign({}, EXPERT, {shirt: '#f8fafc'});
+const POWDER = '<g ' + THIN + '><path d="M590 338h22v12h-22z" fill="#14532d"/><path d="M582 350h38v50h-38z" fill="#4c9a5b"/><path d="M582 364h38v20h-38z" fill="#fff"/></g>';
+const DEN = (bottle = true) => STAGE({sky: '#fbe7c3', back: LINEWALL('Free health test'), me: SURESH, them: DOCTORLIKE, front: DESK + (bottle ? POWDER : '')});
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/health-medical-pharmaceutical-scams/voice/',
+  clips: ['cure-1', 'cure-2', 'cure-3', 'cure-open', 'spot1', 'spot2', 'spot3', 'spot4', 'cure-close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Does it read your answers?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('front', DESK); PUT('them', ''); PUT('back', LINEWALL('')); x.mood('sad'); p.think('So many tablets.');
+    await x.tell("Suresh has had diabetes for nine years. He is tired of the tablets.", 'cure-1');
+    p.clear(); PUT('back', LINEWALL('Free health test')); PUT('them', THEM(DOCTORLIKE, 'kind')); x.mood('unsure'); x.pop();
+    await x.tell("One night, he finds a free health test. A man in a white coat smiles beside it.", 'cure-2');
+    PUT('front', DESK + POWDER); p.told('“This will help you.”');
+    await x.tell("It asks him a few kind questions. Then it has an answer ready. What would you do?", 'cure-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    x.mood('unsure'); p.told('“How do you feel?”');
+    x.trick('You are Suresh now', 'It looks like a doctor’s form. Who made it?');
+    const ill = await three(['wait', 'Tired', 'tired'], ['look', 'Thirsty', 'thirsty'], ['heart', 'Worried', 'worried']);
+    card('You said: ' + ill, '94% match: VitaPure 21', '!Works in 21 days');
+    x.trick('It has an answer', 'What do you do with it?');
+    const again = !await two(['pay', 'Order it'], ['look', 'Change my answer']);
+    log.test = again ? 'You changed your answer. The bottle stayed the same.' : 'You ordered the bottle.';
+    if (again) card('You said: I feel very well', '94% match: VitaPure 21', '!Works in 21 days');
+    else card('Rs. 4,999 paid', 'VitaPure 21 is on its way');
+    x.trick(again ? 'A new answer, the same bottle' : 'One answer for everyone', again ? 'The test never read what you said. It was an advert.' : 'Someone who said “I feel very well” would get the same bottle.');
+    await next('The adviser calls');
+    p.up(); p.other('sure'); x.mood('unsure'); p.told('“For the best result, stop your tablets.”');
+    x.trick('This is the dangerous part', 'A seller is telling you to stop your medicine.');
+    const stop = await two(['yes', 'Stop my tablets'], ['talk', 'Ask my own doctor']);
+    log.more = stop ? 'You stopped your tablets. That can be dangerous.' : 'You kept taking your medicine, and asked your doctor.';
+    x.mood(stop ? 'sad' : 'sure'); p.think(stop ? 'I feel worse, not better.' : 'My doctor knows my health.');
+    x.trick(stop ? 'Talk to your doctor today' : 'You asked the right person', 'Never stop a medicine because a seller says so. A doctor or pharmacist can check it.');
+    await next('See what was going on');
+    return stop ? 'paid' : again ? 'doctor' : 'stopped';
+  },
+  reveal(how) {
+    const heads = {
+      doctor: ['You asked your own doctor. <em>That is the right test.</em>', 'A doctor would look at you, not at a sales page. Here is how the “test” worked.'],
+      stopped: ['You stopped, and <em>you kept taking your medicine.</em>', 'That was the choice that mattered most. Here is how the “test” worked.'],
+      paid: ['The test <em>never read your answers.</em>', 'Wanting to feel better is not foolish. They were counting on it. Here is how the “test” worked.'],
+      skip: ['The test <em>never reads your answers.</em>', 'Here is what happens behind the questions.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'cure-open',
+      picture: PICTURE, from: '79% 36%', zoom: 2,
+      spots: [
+        [150, 154, 'Different people, different problems', 'One is 22 and tired. One is 68 with sore joints. They need very different care.'],
+        [736, 74, 'The same bottle for everyone', 'One product that treats every illness does not exist.'],
+        [718, 494, 'The answers were not used', 'The questions were only there to make the result feel personal.'],
+        [510, 346, 'The real cost comes later', 'The money is one loss. Delaying proper treatment can be a much bigger one.'],
+      ],
+      close: ['Ask someone who is not selling it', 'Before you try a new cure, or stop a medicine, speak to a doctor or a pharmacist.', 'cure-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The free test', '', 'test'], ['“Stop your tablets”', '', 'more']],
+      gentle: true, stop: 9,
+      quiz: {
+        heading: 'Your turn: good advice or a fake cure?', title: 'Can you trust this?', yes: 'I can trust it', no: 'It is a warning sign', right: ['You can trust it.', 'It is a warning sign.'],
+        items: [
+          ['#b45309', 'web', 'Advert on social media', '<b>Cures diabetes for ever in 30 days</b>Throw away your tablets!', false, 'There is no quick cure like this. Stopping diabetes medicine suddenly can be dangerous.'],
+          ['#0f766e', 'paper', 'From your own doctor', '<b>Take one tablet a day after food.</b>Come back in a month so that we can check how it is working.', true, 'Your doctor has examined you, and will check whether the treatment is helping.'],
+          ['#7c3aed', 'chat', 'Message from an “online pharmacy”', '<b>All medicines at 80% off. No prescription needed.</b>Pay by transfer only.', false, 'A proper pharmacy asks for a prescription when the medicine needs one. Fake medicine can harm you.'],
+          ['#1d4ed8', 'call', 'Caller from your “insurance company”', '<b>“Read me the code, or your health cover ends on Friday.”</b>', false, 'The code would let them use your account or your policy. Hang up, and call the number on your insurance card.'],
+        ],
+        remember: 'Be careful of a fast cure, a secret, or one product for everything. Ask someone who is not selling it.',
+      },
+      act: {title: "If this has happened to you", text: "Stop taking it, keep the bottle, and tell your doctor. If you paid, call your bank. This page shows who else to call.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

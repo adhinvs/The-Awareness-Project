@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Face He Knows</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const BHASKAR = {hair: 'older', colour: '#5b5a63', grey: true, glasses: true, skin: '#c98d5f', shirt: '#2f7d6b', bg: '#ffd9a0', dots: '#f8c477'};
+const HOME = {...BHASKAR, bg: '#cdeccf', dots: '#addcb2'};
+const L = 'stroke="#14203f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const HEAD = (look, x, y, s) => COMIC(look).replace('<svg ', `<svg x="${x}" y="${y}" width="${s}" height="${s}" overflow="visible" `);
+const CLOCK = x => BOX(x - 75, 96, 150, 46, '#fff', 14, L) + TEXT(x, 129, 28, '7:40 pm', '#14203f', MID + ' ' + BOLD);
+const PICTURE = BOX(0, 0, 800, 600, '#0d1838', 0)
+  /* Left: his home */
+  + BOX(12, 14, 382, 572, '#f7d9a0', 18) + '<path d="M12 450h382v118q0 18-18 18H30q-18 0-18-18z" fill="#b4693c"/>'
+  + BOX(72, 30, 262, 48, '#fff', 24, L) + TEXT(203, 64, 30, 'Real Bhaskar', '#14203f', MID + ' ' + BOLD)
+  + CLOCK(203)
+  + BOX(232, 186, 144, 200, '#2f4078', 8, L) + '<circle cx="344" cy="220" r="17" fill="#fde68a"/>'
+  + `<g class="cut bubble-art">${HEAD(HOME, 34, 190, 210)}</g>`
+  + `<path d="M75 386q64-22 128 0l12 110H63z" fill="#2f7d6b" ${L}/>`
+  + `<path d="M172 396q44 26 72 4" fill="none" stroke="#2f7d6b" stroke-width="28" stroke-linecap="round"/>`
+  + `<path d="M238 376h58v46h-58zM296 386l40-18 6 12-46 26zM240 380q-24 16 0 34" fill="#3b64d8" ${L}/>`
+  + [0, 1, 2].map(i => `<path class="drop" style="animation-delay:-${i * .45}s" d="M${340 + i * 8} ${386 + i * 12}q-7 12 0 14t0-14z" fill="#3b9ae8"/>`).join('')
+  + `<path d="M328 450q-30-14-24-44q28 6 24 44q0-46 32-48q4 36-32 48" fill="#4d8f5b" ${L}/><path d="M298 450h68l-10 62h-48z" fill="#c9785a" ${L}/>`
+  + BOX(30, 520, 130, 10, '#8a5434', 4) + BOX(58, 482, 74, 40, '#10172a', 8) + BOX(65, 488, 60, 28, '#3d4a6b', 4) + TEXT(95, 560, 26, 'Silent', '#fff', MID + ' ' + SEMI)
+  /* Right: the caller's room */
+  + BOX(406, 14, 382, 572, '#27325a', 18) + '<path d="M406 450h382v118q0 18-18 18H424q-18 0-18-18z" fill="#161e3c"/>'
+  + BOX(478, 30, 240, 48, '#fff', 24, L) + TEXT(598, 64, 30, 'The call', '#14203f', MID + ' ' + BOLD)
+  + CLOCK(598)
+  + BOX(560, 196, 210, 176, '#ffd9a0', 10, 'stroke="#c3d2f5" stroke-width="10"')
+  + `<g class="bubble-art">${HEAD(BHASKAR, 579, 200, 172)}</g>`
+  + BOX(652, 378, 26, 50, '#8d97ad', 3) + BOX(520, 424, 260, 22, '#8a5434', 6, L) + '<path d="M540 446v110M756 446v110" stroke="#8a5434" stroke-width="14"/>'
+  + `<path d="M430 286q0-22 24-22h54q22 0 22 22v128H430z" fill="#b4443b" ${L}/>` + BOX(426, 414, 120, 30, '#8d2b1f', 12, L) + `<path d="M486 444v72M444 552l42-36 42 36" fill="none" stroke="#aab7c7" stroke-width="12" stroke-linecap="round"/>`
+  + TEXT(660, 520, 26, 'Empty chair', '#fff', MID + ' ' + SEMI);
+
+const LINEWALL = (name, far = '#41598f') => WALLS('#fff0cf') + PANE(290, 40, 110, 90) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? '<g class="plaque"><rect x="444" y="44" width="176" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(532, 74, 18, name) + '</g>' : '');
+const DESK = TABLETOP('#8a5a33', 396);
+const NAVEEN = {hair: 'side', colour: '#1f1816', skin: '#b5764a', shirt: '#dc2626'};
+const DEN = () => STAGE({sky: '#fff0cf', back: LINEWALL('Video call'), me: NAVEEN, them: BHASKAR, front: DESK});
+experience({
+  voices: '/simulations/deceptive-communication/fake-content-deepfakes-ai-deception/voice/',
+  clips: ['face-1', 'face-2', 'face-3', 'c-bank', 'c-send', 'c-excuse', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Is it really him?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('them', ''); x.mood('calm');
+    await x.tell("Naveen looks after the money for his building. One evening, the chairman calls him on video.", 'face-1');
+    PUT('them', THEM(BHASKAR, 'kind')); x.mood('kind'); x.pop();
+    await x.tell("It is the face he knows, and the voice he knows. The lift company has a new bank account, he says.", 'face-2');
+    p.other('sure'); p.told('“Please send it tonight.”'); x.mood('unsure');
+    await x.tell("Please send the money tonight. What would you do?", 'face-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    const say = async (mood, text, clip) => { p.other(mood); p.clear(); p.el.insertAdjacentHTML('beforeend', '<div class="cloud told"><span id="caption"></span></div>'); const f = document.getElementById('other'); f.classList.add('talk'); await x.speak(text, clip); f.classList.remove('talk'); };
+    x.mood('unsure');
+    await say('sure', 'Please send the repair money to the new account tonight.', 'c-send');
+    x.trick('You are Naveen now', 'You know this face. The request is normal. Only the account is new.');
+    let c = await three(['pay', 'Send Rs. 2,40,000', 'pay'], ['ask', '“Why a new one?”', 'ask'], ['talk', 'Ring him back', 'ring']);
+    if (c === 'ask') { log.call = 'You asked a question, and he did not answer it.'; await say('unsure', 'Sorry, this line is bad. We\'ll talk later. The engineers are waiting, so send it now.', 'c-excuse'); x.trick('No answer, only an excuse', 'A bad line hides mistakes in a copied face. It also ends your questions.'); await next('A voice message comes'); }
+    else if (c === 'pay') log.call = 'You were ready to send the money.';
+    else log.call = 'You ended the call, to ring him back.';
+    if (c !== 'ring') {
+      p.up(); message('Bhaskar', '▶ Voice message, 8 seconds: “It is me. Please send it now.”', BHASKAR); x.mood('unsure');
+      x.trick('A voice can be copied too', 'A computer can learn a voice from a short recording. Hearing him proves nothing.');
+      c = await two(['pay', 'Send the money'], ['talk', 'Ring his saved number']) ? 'pay' : 'ring';
+    }
+    p.up(); PUT('back', LINEWALL(c === 'ring' ? 'His own number' : 'Next morning', '#2f7d6b')); PUT('them', THEM(BHASKAR, 'unsure')); x.mood(c === 'ring' ? 'sure' : 'sad');
+    p.told('“I never called you.”');
+    log.money = c === 'ring' ? 'You rang the number you had saved. It was not him on the call.' : 'You sent Rs. 2,40,000 to the new account.';
+    x.trick(c === 'ring' ? 'One call settled it' : 'It looked and sounded like him', c === 'ring' ? 'You did not have to judge the face. You used a number you already had.' : 'This is not your fault. Call your bank now, while the money may still be stopped.');
+    await next('See what was going on');
+    return c === 'ring' ? 'rang' : 'paid';
+  },
+  reveal(how, log) {
+    const heads = {
+      rang: ['You rang him back. <em>That settled it.</em>', 'You did not have to judge the face or the voice. Here are the two rooms at that same minute.'],
+      paid: ['It looked like him. <em>It was not him.</em>', 'There is no shame in this. A known face asking for help is very hard to doubt.'],
+      skip: ['His face called. <em>He did not.</em>', 'These are the two rooms you cannot see during a call like this.'],
+    };
+    const paid = how === 'paid';
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '75% 48%', zoom: 1.8,
+      spots: [
+        [748, 214, 'A copy of his face', 'A computer can make a face and a voice that seem real. Looking harder may not help.'],
+        [480, 350, 'An empty chair', 'Bhaskar was not there. A moving, talking face does not prove that a person is.'],
+        [139, 434, 'The real Bhaskar', 'He was at home with his plants. He knew nothing about the call or the new account.'],
+        [180, 504, 'His saved number', 'The caller could not control this. One call to it shows what is true.'],
+      ],
+      close: ['Check another way', 'Hang up, then ring a number you already have, or meet. A real friend will not mind.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The call', '', 'call'], ['The money', '', 'money']],
+      gentle: true, stop: 9,
+      act: {title: "If a call like this comes", text: how === 'paid' ? 'Call your bank now, and keep the account number and the payment record. This page shows who else to call.' : 'End the call, and ring the person on a number you already have.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

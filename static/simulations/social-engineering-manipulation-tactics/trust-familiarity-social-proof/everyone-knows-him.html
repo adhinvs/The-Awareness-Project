@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Everyone Knows Him</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .duet { --at: .8; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const MAN = {hair: 'wavy', colour: '#231b17', skin: '#c98a5c', shirt: '#0e7490', bg: '#ffe08a', dots: '#ffcf4d'};
+const AUNTY = {hair: 'long', colour: '#77737f', skin: '#d9a57c', shirt: '#b4456f', bg: '#ffd0dc', dots: '#ffb3c6', glasses: true};
+const R = (x, y, w, h, f, r = 0, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const DOOR = (x, y, n) => `<g transform="translate(${x - 50} ${y - 62})">${R(0, 0, 100, 124, '#7a4a2b', 8)}${R(7, 7, 86, 117, '#c5854f', 4)}${R(18, 56, 64, 56, '#a96b3f', 4)}<circle cx="78" cy="48" r="6" fill="#ffe08a"/>${TEXT(50, 42, 32, n, '#fff', MID + ' ' + BOLD)}</g>`;
+const PICTURE = R(0, 0, 800, 600, '#182a55')
+  + '<ellipse cx="400" cy="300" rx="270" ry="224" fill="none" stroke="#ffd86b" stroke-width="7" stroke-dasharray="2 18" stroke-linecap="round"/>'
+  /* arrowheads, each pointing on to the next door */
+  + [[525, 101, 25], [662, 300, 90], [525, 499, 155], [275, 499, 205], [138, 300, 270], [275, 101, 335]].map(a => `<path d="M-16 -16L18 0l-34 16z" fill="#ffd86b" transform="translate(${a[0]} ${a[1]}) rotate(${a[2]})"/>`).join('')
+  + DOOR(400, 80, 1) + DOOR(634, 188, 2) + DOOR(634, 412, 3) + DOOR(400, 520, 4) + DOOR(166, 412, 5) + DOOR(166, 188, 6)
+  + TEXT(400, 222, 36, '“I thought you', '#fff', MID + ' ' + SEMI) + TEXT(400, 268, 36, 'knew him.”', '#fff', MID + ' ' + SEMI)
+  + TEXT(400, 320, 30, 'Nobody had checked.', '#ffd86b', MID + ' ' + BOLD)
+  /* his list and the spare key */
+  + R(282, 340, 110, 110, '#fff', 10) + R(316, 332, 42, 18, '#8a93a8', 4) + [368, 394, 420].map(y => `<path d="M298 ${y}l8 8 14-16" fill="none" stroke="#15803d" stroke-width="6"/>` + R(330, y - 4, 46, 8, '#b8c2da', 4)).join('')
+  + '<g fill="none" stroke="#ffd86b" stroke-width="13" stroke-linecap="round"><circle cx="452" cy="394" r="23"/><path d="M475 394h58M513 394v22M533 394v16"/></g>';
+
+const KAVYA = {hair: 'long', colour: '#1f1a20', skin: '#cf9568', shirt: '#7c3aed'}, FRIEND = {hair: 'wavy', colour: '#3b2a1f', skin: '#d99a6c', shirt: '#16a34a', bg: '#d1fae5', dots: '#a7f3d0'};
+const LOBBY = WALLS('#ffe9c7') + '<path d="M-300 330h1500v200H-300z" fill="#d9a066"/><path d="M80 80h120v260H80z" fill="#8a5a33" ' + INK + '/><path d="M288 60h150v92H288z" fill="#a9b4c8" ' + INK + '/><path d="M288 90h150M288 121h150M338 60v92M388 60v92" ' + THIN + '/><g ' + THIN + '><path d="M590 250h54l-8 84h-38z" fill="#c96f4a"/><path d="M617 250q-40-34-30-96 28 26 30 60 0-60 14-90 24 40 2 126z" fill="#2f8f5b"/></g>';
+const BOXED = TABLETOP('#b5763f', 392) + '<g ' + INK + '><path d="M376 326h108v80H376z" fill="#d9a066"/><path d="M376 352h108M418 326v26h24v-26" fill="#e9c08a"/></g>';
+const LIST = TABLETOP('#b5763f', 392) + '<g transform="rotate(-5 430 366)"><rect x="378" y="318" width="104" height="104" rx="6" fill="#fff" ' + INK + '/>' + [1, 2, 3, 4].map(n => WORDS(410, 324 + n * 23, 16, 'Flat ' + n) + (n < 4 ? '<path d="M446 ' + (317 + n * 23) + 'l6 7 12-14" fill="none" stroke="#16a34a" stroke-width="5"/>' : '<path d="M446 ' + (318 + n * 23) + 'h18" stroke="#dc2626" stroke-width="5"/>')).join('') + '</g>';
+const DEN = (front = LIST) => STAGE({sky: '#ffe9c7', back: LOBBY, me: KAVYA, them: MAN, front});
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/trust-familiarity-social-proof/voice/',
+  clips: ['lobby-1', 'lobby-2', 'lobby-3', 'open', 'open-skip', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Do you know him?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('front', BOXED); x.mood('kind'); p.told('“Let me carry that for you!”');
+    await x.tell("Kavya has just moved in. On her first day, a cheerful man carries her heaviest box.", 'lobby-1');
+    PUT('front', TABLETOP('#b5763f', 392)); p.told('“Did your mother reach home?”');
+    await x.tell("She sees him every day. He looks after the water filters, and her neighbours greet him.", 'lobby-2');
+    PUT('front', LIST); x.mood('unsure'); p.told('“Only your flat is left.”');
+    await x.tell("Now he asks for six thousand rupees, and a spare key. What would you do?", 'lobby-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    x.mood('unsure'); p.told('“Rs. 6,000 and a spare key, please.”');
+    x.trick('You are Kavya now', 'A familiar face, kind neighbours and a signed list. Asking for proof feels rude.');
+    const paid = await two(['yes', 'Pay, give the key'], ['ask', 'Ask flat 2 first']);
+    if (paid) { log.key = 'You paid, and gave him a spare key.'; p.other('sly'); x.low(); x.mood('flat'); p.told('“Thank you! See you soon.”'); x.trick('A week later', 'Nobody has seen him. Each neighbour says, “I thought you knew him.”'); }
+    else { log.key = 'You asked a neighbour how she knew him.'; PUT('them', THEM(AUNTY, 'unsure')); PUT('front', TABLETOP('#b5763f', 392)); x.mood('sure'); p.told('“I thought somebody had checked!”'); x.trick('Nobody had checked', 'Each neighbour had only seen the others greet him. He has no company card.'); }
+    await next('That evening, online');
+    PUT('back', WALLS('#33406f') + PANE(470, 60, 130, 110, '#111a3a')); PUT('them', ''); PUT('front', TABLETOP('#7a4a2b')); x.mood('kind');
+    p.hold(TEXTED('Rohan M', 'Friend request. You have 14 friends in common.', FRIEND)); x.say('Friend request from Rohan M. You have 14 friends in common.');
+    x.trick('A familiar face online', 'You do not remember him, but your friends seem to know him.');
+    if (await two(['yes', 'Accept'], ['ask', 'Ask a friend first'])) { log.online = 'You accepted the request.'; x.low(); x.mood('unsure'); message('Rohan M', 'Hi! I am stuck. Can you send Rs. 3,000 today?', FRIEND); x.trick('Now you are number 15', 'The next person will see your name too. Photos can be copied. Do not send money.'); }
+    else { log.online = 'You asked a friend first.'; p.up(); PUT('them', THEM(FRIEND)); x.mood('sure'); p.told('“That is not me! My photo was copied.”'); x.trick('One question settled it', 'Shared friends show who clicked “Accept”. They do not show who he is.'); }
+    await next('See what was going on');
+    return paid ? 'paid' : 'checked';
+  },
+  reveal(how, log) {
+    const heads = {
+      checked: ['You asked for proof. <em>He had none.</em>', 'Your money and your key stayed with you. Here is how the whole building had come to trust him.'],
+      refused: ['You held back. <em>Your key stayed with you.</em>', 'It can feel rude to stop and check. It was the safe thing to do.'],
+      paid: ['Everyone knew his face. <em>Nobody knew him.</em>', 'There is no shame in this. He was kind, and your neighbours greeted him. Change your lock, and tell your bank today.'],
+      skip: ['He was a familiar face, <em>and nothing more.</em>', 'Here is how a whole building can come to trust one man.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: {skip: 'open-skip'}[how],
+      picture: PICTURE, from: '50% 45%', zoom: 2,
+      spots: [
+        [560, 150, 'Each door leaned on the next', 'Each neighbour saw the others greet him. So each one thought somebody had already checked.'],
+        [180, 300, 'Seen often is not checked', 'Nobody had seen a company card or called a company. A friendly face tells you nothing about who someone is.'],
+        [282, 446, 'The list only showed who said yes', 'It looked like proof. It was only the people who had said yes before you.'],
+        [540, 440, 'The key was the bigger loss', 'A spare key lets someone into your home while you are out. Change the lock if you gave one.'],
+      ],
+      close: ['Ask, “How do you know him?”', 'Ask before you give money or a key. Then call the company on a number you found yourself.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The money and the key', '', 'key'], ['The friend request', '', 'online']],
+      gentle: true, stop: 9,
+      act: {title: "When someone friendly asks for more", text: "Ask, “How do you know him?” Then call the company on a number you find yourself. If you gave a key, change the lock today.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

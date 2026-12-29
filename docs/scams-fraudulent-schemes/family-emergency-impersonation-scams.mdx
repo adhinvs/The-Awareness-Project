@@ -44,27 +44,9 @@ When Arthur finally called his daughter, **Leo was at his desk at work.** He had
 
 ## Experience It
 
-Now the call comes to you. Listen, choose what to say, and then see who was really on the line. It is only practice. Nothing is collected, and you can stop at any time.
+Now the call comes to you. Listen, choose what to say, and then see who was really on the line. It is only practice, and you can stop at any time.
 
-<iframe
-  id="emergency-iframe"
-  src="/simulations/scams-fraudulent-schemes/family-emergency-impersonation-scams/family-emergency-call.html"
-  width="100%"
-  style={{ height: '680px', border: 'none', borderRadius: '16px', display: 'block', margin: '16px 0 28px' }}
-  title="Family Emergency Call"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('emergency-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._emergencyHandler);
-    window._emergencyHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="scams-fraudulent-schemes/family-emergency-impersonation-scams/it-is-me.html" title="It Is Me" />
 
 <p className="bold-label">What the experience shows</p>
 

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Same Card</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .den { --at: .76; } .needle { transform-box: fill-box; transform-origin: 50% 100%; }
+  .busy .needle { animation: swing .35s ease-in-out infinite alternate; } @keyframes swing { from { transform: rotate(-70deg) } to { transform: rotate(80deg) } }
+  .busy .lamp { animation: lamp .3s steps(2) infinite; } @keyframes lamp { from { fill: #ffe14d } to { fill: #8c2b22 } } .lamp { fill: #f4c542; }
+  .stub { opacity: 0; } .out .stub { opacity: 1; transition: opacity .4s; } .loop .needle { animation: swing 1.6s ease-in-out infinite alternate; } .loop .lamp { animation: lamp 1.2s steps(2) infinite; } .loop .stub { opacity: 1; }
+  .looking > svg { bottom: 100px; } .looking .night { opacity: .55; }
+  .held { min-height: 0; display: block; width: min(340px, 95%); padding: 12px 16px 10px; border: 4px solid #8a5a22; border-bottom: 0; border-radius: 10px 10px 0 0; background: #fff6df; line-height: 1.35; } .held::before { content: none; }
+  .held b { margin-bottom: 4px; color: #8a2f1d; font-size: 1rem; } .held p { padding: 4px 0; border-top: 1px solid #d9b980; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+/* The same four lines go on every card. Only the heading follows the choice. */
+const LINES = [
+  'You work harder than people notice.',
+  'You worry more than you show.',
+  'You are careful, but you hate to miss a good chance.',
+  'A change you hope for is closer than you think.',
+];
+const ARJUN = {hair: 'neat', colour: '#241a18', skin: '#b97f52', shirt: '#0f766e', glasses: true};
+const COACH = x => `<g transform="translate(${x} 178)" ${INK}><path d="M0 0h290v128H0z" fill="#2f6f9f"/><path d="M0 84h290v16H0z" fill="#f2d9a0"/><path d="M20 24h54v44H20zM88 24h54v44H88zM156 24h54v44h-54zM224 24h46v44h-46z" fill="#cfeaf7"/></g>`;
+const PLATFORM = (cls = '') => SCENE('#a9d8f2', `<path d="M-300-500h1500v1000H-300z" fill="#a9d8f2"/><circle cx="390" cy="96" r="30" fill="#ffd65c"/><path d="M-300 250q150-90 300-30t300-30 300 20 300-30 300 60v200H-300z" fill="#8fbf86"/>
+  ${[-300, -8, 284, 576, 868].map(COACH).join('')}<path d="M-300 318h1500v300H-300z" fill="#d6bfa3"/><path d="M-300 318h1500v14H-300z" fill="#f4c542" ${INK}/>
+  <path d="M-300-20h1500v52H-300z" fill="#a8432f" ${INK}/><g ${INK}><path d="M60 330h150v18H60zM76 348v54M194 348v54M60 292h150v16H60z" fill="#9b6436"/><path d="M720 350h70v52h-70z" fill="#c9543a"/><path d="M740 350v-14h30v14" fill="none"/></g>
+  <g transform="translate(26 36)">  <ellipse cx="500" cy="392" rx="112" ry="16" fill="#7a5a3a" opacity=".35"/>
+  <g ${INK}>
+    <rect x="420" y="368" width="160" height="24" rx="6" fill="#4a3a34"/>
+    <path d="M436 368l10-22h108l10 22z" fill="#8c2b22"/>
+    <rect x="438" y="178" width="124" height="170" rx="12" fill="#c63b2d"/>
+    <circle cx="500" cy="122" r="62" fill="#c63b2d"/><circle cx="500" cy="122" r="48" fill="#fffaf0"/>
+    <path d="M500 80v9M500 155v9M458 122h9M533 122h9M470 92l7 7M530 92l-7 7" fill="none" stroke-width="2.5"/>
+    <path class="needle" d="M500 122v-36" fill="none" stroke="#1f4e8c" stroke-width="5"/><circle cx="500" cy="122" r="6" fill="#f4c542"/>
+    <rect x="448" y="192" width="104" height="56" rx="8" fill="#ffe9bd"/>
+    <rect x="462" y="262" width="34" height="34" rx="6" fill="#f4c542"/><path d="M479 270v18" fill="none" stroke-width="4"/>
+    <circle cx="530" cy="279" r="14" fill="#8c2b22"/>
+    <path class="stub" d="M466 318h68v34h-68z" fill="#fff6df"/>
+    <rect x="456" y="308" width="88" height="14" rx="5" fill="#2b1c16"/>
+    ${[450, 475, 500, 525, 550].map(c => `<circle class="lamp" cx="${c}" cy="191" r="6"/>`).join('')}
+  </g>
+  <g fill="#8c2b22" font-size="18" font-weight="700" text-anchor="middle"><text x="500" y="220">WEIGHT</text><text x="500" y="241">&amp; FATE</text></g></g>
+  ${PERSON(ARJUN, 254, 140, .92)}`, cls);
+const CARD = (head, lines = LINES) => `<b>${head}</b>${lines.map(l => `<p>${l}</p>`).join('')}`;
+
+/* The reveal: five passengers, one card. */
+const PEN = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const PEOPLE = [
+  [135, 152, {hair: 'wavy', colour: '#201a18', skin: '#c68a5a', shirt: '#e4772f', bg: '#bfe3f7', dots: '#9fd0ee'}],
+  [400, 152, {hair: 'older', colour: '#b9bfcc', skin: '#d99c6c', shirt: '#14776a', bg: '#ffe0a0', dots: '#f8c95f', glasses: true}, 2],
+  [665, 152, {hair: 'long', colour: '#2b1d1a', skin: '#b9784c', shirt: '#7b4fb8', bg: '#ffd3dc', dots: '#f7b4c3'}],
+  [118, 428, {hair: 'neat', colour: '#3a3440', skin: '#a96a42', shirt: '#3b64d8', bg: '#cdeccd', dots: '#aedcae', glasses: true, grey: true}],
+  [682, 428, {hair: 'long', colour: '#a7adbb', skin: '#e0a676', shirt: '#c2503c', bg: '#e4e3fb', dots: '#cccaf4', glasses: true}, 1],
+];
+/* Lines of age and a white moustache, so the passengers are plainly of different ages. */
+const LINED = 'M74 70q26-6 52 0M62 132l8 6M138 132l-8 6';
+const AGE = (x, y, moustache) => `<g transform="translate(${x - 68} ${y - 68}) scale(.68)" fill="none" stroke="#8a5a3a" stroke-width="4" stroke-linecap="round"><path d="${LINED}"/>${moustache ? '<path d="M100 126q-12-8-30 6 16 8 30-1 14 9 30 1-18-14-30-6z" fill="#e4e7ee" stroke="#14203f"/>' : ''}</g>`;
+const PASSENGER = ([x, y, look, age]) => `<clipPath id="c${x}-${y}"><circle cx="${x}" cy="${y}" r="68"/></clipPath>`
+  + `<g clip-path="url(#c${x}-${y})" class="bubble-art">${COMIC(look).replace('<svg ', `<svg x="${x - 68}" y="${y - 68}" width="136" height="136" `)}</g>`
+  + (age ? AGE(x, y, age === 2) : '')
+  + `<circle cx="${x}" cy="${y}" r="68" fill="none" ${PEN}/>`
+  + `<g ${PEN}><rect x="${x - 40}" y="${y + 52}" width="80" height="58" rx="7" fill="#fff6df"/><path d="M${x - 24} ${y + 66}h48M${x - 24} ${y + 78}h48M${x - 24} ${y + 90}h48M${x - 24} ${y + 101}h30" fill="none" stroke="#8a5a22" stroke-width="3"/><circle cx="${x - 40}" cy="${y + 86}" r="11" fill="${look.skin}"/><circle cx="${x + 40}" cy="${y + 86}" r="11" fill="${look.skin}"/></g>`
+  + `<g ${PEN} fill="#fff"><circle cx="${x + 34}" cy="${y - 68}" r="7"/><rect x="${x - 98}" y="${y - 134}" width="196" height="56" rx="28"/></g>`
+  + TEXT(x, y - 95, 33, 'That’s me!', '#111827', MID + ' ' + BOLD);
+const PICTURE = BOX(0, 0, 800, 600, '#ffdca6', 0) + BOX(0, 268, 800, 34, '#2f6f9f', 0) + BOX(0, 540, 800, 60, '#c9b39b', 0) + BOX(0, 540, 800, 10, '#f4c542', 0)
+  + PEOPLE.map(PASSENGER).join('')
+  + `<rect x="232" y="290" width="336" height="298" rx="18" fill="#fff6df" stroke="#8a5a22" stroke-width="6"/>`
+  + TEXT(400, 330, 32, 'Your card', '#8a2f1d', MID + ' ' + BOLD)
+  + ['Hard work', 'Hidden worry', 'Careful, keen', 'A change'].map((t, i) => BOX(248, 346 + i * 59, 304, 50, '#fff', 10, 'stroke="#b98a4a" stroke-width="3"') + TEXT(266, 382 + i * 59, 31, t, '#111827', SEMI)).join('');
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/mental-shortcuts-that-backfire/voice/',
+  clips: ['card-1', 'card-2', 'card-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Nothing is collected</b>Only your taps move the scene.',
+  hello: {title: 'How does it know you?', art: PLATFORM('loop')},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, PLATFORM('busy')); x.controls();
+    await x.tell('Arjun is waiting for a train. An old machine prints a card for him. It does not ask his name.', 'card-1');
+    p.cls('busy', false); p.cls('out'); p.hold(CARD('Your card', [LINES[0]])); x.mood('wish');
+    await x.tell('You work harder than people notice. Yes, he thinks. That is exactly me.', 'card-2');
+    p.up(); x.mood('kind'); p.told('Full reading: Rs. 200');
+    await x.tell('Now the machine offers a full reading, for a fee. What would you do?', 'card-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, PLATFORM()), next = t => x.choose([[t, 1, 'main']]);
+    const print = async () => { p.clear(); p.cls('out', false); p.cls('busy'); const stop = x.every(160, x.pop); await x.wait(1400); stop(); p.cls('busy', false); p.cls('out'); };
+    p.told('What matters most to you?');
+    x.trick('Now a card for you', 'Answer as yourself. Nothing is saved or sent.');
+    const work = await x.choose([[DO('heart', 'My family'), 0, 'warm'], [DO('work', 'My work'), 1, 'warm']]);
+    await print();
+    p.hold(CARD(work ? 'For one who thinks of work' : 'For one who cares about family')); x.say(LINES.join(' '));
+    x.trick('Your card is out', 'Read the four lines. Do they sound like you?');
+    const fit = await x.choose([[DO('yes', 'That is me'), 1, 'warm'], [DO('ask', 'Not really'), 0, 'cool']]);
+    log.fit = fit ? 'You said it sounds like you.' : 'You said it does not really fit.';
+    p.up(); x.mood('wish'); p.told('Full reading: Rs. 200');
+    x.trick(...(fit ? ['It feels like proof', 'If it knows you this well, perhaps the rest is worth paying for.'] : ['It still tries', 'Even a poor fit is followed by an offer.']));
+    const pay = await x.choose([[DO('pay', 'Pay for more'), 1, 'warm'], [DO('look', 'See Arjun’s card'), 0, 'cool']]);
+    log.pay = pay ? 'You paid for the full reading.' : 'You compared your card with Arjun’s.';
+    if (pay) {
+      await print();
+      p.hold(CARD('Your full reading', ['You have more to give than you have shown.', 'Someone is thinking of you.', 'Good news may come from far away.'])); x.low();
+      x.trick('More of the same', 'You paid, and the new lines are just as wide.');
+      await next('Arjun holds up his card');
+    }
+    p.hold(CARD('Arjun: for one who loves travel')); x.mood('unsure'); x.say('Arjun’s card has the same four lines as yours.');
+    x.trick('The same four lines', 'Words that fit almost anyone can feel made for you: the Barnum effect.');
+    await next('See what was going on');
+    return pay ? 'paid' : 'compared';
+  },
+  reveal(how) {
+    const [head, lead] = {
+      paid: ['It felt like you. <em>It was written to.</em>', 'Seeing yourself in these lines is natural. A good fit is no check on who wrote them.'],
+      compared: ['You checked the card, <em>not the feeling.</em>', 'One look at someone else’s card told you more than a full reading.'],
+      skip: ['One card, <em>made to fit almost anyone.</em>', 'A machine on a railway platform prints the same four lines for everyone.'],
+    }[how];
+    return {
+      head, lead,
+      picture: PICTURE, from: '50% 82%', zoom: 1.9,
+      spots: [
+        [528, 371, 'Hard work', '“' + LINES[0] + '” Much of what people do goes unseen, at home, at work or in study.'],
+        [528, 430, 'Hidden worry', '“' + LINES[1] + '” Many people keep some worries to themselves.'],
+        [528, 489, 'Careful, but keen', '“' + LINES[2] + '” It covers both sides, so a careful person and a bold one can each agree.'],
+        [528, 548, 'A change', '“' + LINES[3] + '” Most people hope for some change. No date is given, so it is hard to prove wrong.'],
+      ],
+      close: ['Could it fit someone else?', 'Feeling that a general description is about you is called the Barnum effect, or the Forer effect. A stranger can use it to win trust, and then ask for money.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The fit', '', 'fit'], ['The full reading', '', 'pay']],
+      gentle: true, stop: 9,
+      act: {title: 'Before you pay for a reading or advice', text: 'Ask whether the same words could be said to your neighbour. Check who the person is through a source you find yourself. Give yourself a day before any payment.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

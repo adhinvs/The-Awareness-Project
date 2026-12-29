@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Small Deposit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const ANKIT = {hair: 'side', glasses: true, shirt: '#334a8c', tie: '#d9482b', bg: '#a7ecd2', dots: '#7fdcba'};
+const LETTERS = [0, 1, 2, 3, 4, 5].map(i => {
+  const X = 468 + (i % 3) * 108, Y = 60 + Math.floor(i / 3) * 150;
+  return BOX(X, Y, 96, 132, '#fff', 6) + BOX(X + 10, Y + 14, 76, 8, '#1d4ed8', 4) + [36, 50, 64].map(d => BOX(X + 10, Y + d, 70, 6, '#c3d2f5', 3)).join('') + TEXT(X + 48, Y + 112, 26, ['Meera', 'Arun', 'Divya', 'Sahil', 'Neha', 'You'][i], '#b42318', MID + SEMI.replace('font', ' font'));
+}).join('');
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0) + '<path d="M0 430h800v170H0z" fill="#0d1838"/>'
+  /* The painted office, propped up in an empty room */
+  + '<path d="M60 408l-34 92M412 408l34 92" stroke="#8a6b45" stroke-width="12"/>'
+  + BOX(40, 60, 392, 350, '#5d7fd6', 6) + BOX(60, 82, 100, 84, '#a9c2ff', 6) + BOX(300, 82, 110, 130, '#3f60b4', 6)
+  + FIGURE(160, 270, 1.7, '#16264f') + FIGURE(312, 270, 1.7, '#1d3a80') + BOX(70, 336, 332, 60, '#c79a63', 6)
+  + TEXT(236, 48, 28, 'The "office"', '#fff', MID + ' ' + SEMI)
+  + LETTERS + TEXT(626, 46, 28, 'The same letter', '#fff', MID + ' ' + SEMI)
+  /* The payment and the papers */
+  + BOX(490, 400, 290, 172, '#fff', 14) + TEXT(510, 442, 28, 'Rs. 4,800 deposit', '#b42318', SEMI) + TEXT(510, 490, 28, 'ID card copy', '#111827', SEMI) + TEXT(510, 538, 28, 'Tax card copy', '#111827', SEMI)
+  + BOX(150, 470, 240, 92, '#fde68a', 6) + TEXT(270, 508, 28, 'Script', '#78350f', MID + ' ' + BOLD) + TEXT(270, 544, 26, 'Praise, then rush', '#78350f', MID);
+
+const LINEWALL = (name, far = '#a7ecd2') => WALLS('#fbe4ef') + PANE(290, 40, 110, 90) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? '<g class="plaque"><rect x="444" y="44" width="176" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(532, 74, 18, name) + '</g>' : '');
+const DESK = TABLETOP('#8a5a33', 396);
+const MEERA = {hair: 'long', colour: '#221817', skin: '#bd8055', shirt: '#7c3aed'};
+const LETTER = '<g transform="rotate(-5 400 370)"><path d="M346 310h112v100H346z" fill="#fff" ' + INK + '/>' + WORDS(402, 336, 17, 'Offer', '#1d4ed8') + '<path d="M360 352h84M360 368h84M360 384h50" stroke="#94a3b8" stroke-width="5"/></g>';
+const DEN = () => STAGE({sky: '#fbe4ef', back: LINEWALL('Video interview'), me: MEERA, them: ANKIT, front: DESK + LETTER});
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/job-work-employment-scams/voice/',
+  clips: ['job-1', 'job-2', 'job-3', 'meet', 'next', 'office', 'job-open', 'spot1', 'spot2', 'spot3', 'spot4', 'job-close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Is there really a job?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('front', DESK); PUT('them', ''); PUT('back', LINEWALL('')); x.mood('sad'); p.think('No reply again.');
+    await x.tell("Meera has looked for work for four months. Most companies never replied.", 'job-1');
+    p.clear(); PUT('back', LINEWALL('Video interview')); PUT('them', THEM(ANKIT, 'kind')); PUT('front', DESK + LETTER); x.mood('kind'); x.pop();
+    await x.tell("Then a recruiter writes to her. The interview goes well, and a letter arrives with her name on it.", 'job-2');
+    x.mood('unsure'); p.told('“Just a small deposit.”');
+    await x.tell("Before she starts, there is one small deposit to pay. What would you do?", 'job-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    const say = async (mood, text, clip) => { p.other(mood); p.clear(); p.el.insertAdjacentHTML('beforeend', '<div class="cloud told"><span id="caption"></span></div>'); const f = document.getElementById('other'); f.classList.add('talk'); await x.speak(text, clip); f.classList.remove('talk'); };
+    PUT('front', DESK); x.mood('kind');
+    x.trick('You are Meera now', 'Go back to the interview. Praise can make it harder to ask questions.');
+    await say('kind', 'Hi, I\'m Ankit. Thanks for joining us today. You\'re exactly the person we\'ve been looking for.', 'meet');
+    if (await two(['heart', '“Thank you!”'], ['ask', '“Can I visit you?”'])) { log.interview = 'You thanked him.'; await say('sure', 'I\'m sending your offer letter now. You\'ll have it by tomorrow morning.', 'next'); x.trick('It feels like proof', 'An interview proves that someone answered a video call, and nothing more.'); }
+    else { log.interview = 'You asked to visit the office. He had a reason to say no.'; x.mood('unsure'); await say('unsure', 'We\'re all working from home this month. Your offer letter is on its way.', 'office'); x.trick('No office to visit', 'A good question. Notice that he gave you no address at all.'); }
+    await next('Open the letter');
+    PUT('front', DESK + LETTER); x.mood('unsure');
+    card('Salary: Rs. 52,000 a month', 'From: hr.jobs@freemail.example', '!First pay Rs. 4,800, refundable');
+    x.trick('Read it slowly', 'A free email address, no office, and money to pay before your first day.');
+    const pay = await three(['pay', 'Pay it', 'pay'], ['ask', 'Take it from my pay', 'ask'], ['talk', 'Ask the company', 'check']);
+    let how = 'checked';
+    if (pay === 'ask') {
+      p.up(); p.other('push'); p.told('“Others are waiting for this job.”'); x.trick('Your fair idea, refused', 'A real employer pays you. He answers with a hurry.');
+      how = await two(['pay', 'Pay Rs. 4,800'], ['stop', '“Then no, thank you”']) ? 'pay' : 'refused';
+    }
+    log.fee = pay === 'check' ? 'You called the real company. There was no such job.' : how === 'refused' ? 'You refused to pay for a job.' : 'You paid Rs. 4,800.';
+    if (pay === 'pay' || how === 'pay') {
+      message('“HR”', 'Now send photos of your ID and your bank card.', ANKIT); x.mood('unsure');
+      x.trick('Now your identity', 'With these, someone could open accounts or take loans in your name.');
+      how = await two(['yes', 'Send the photos'], ['stop', 'Stop here']) ? 'paid' : 'stopped';
+      log.papers = how === 'paid' ? 'You sent your identity papers.' : 'You kept your identity papers.';
+    }
+    p.up(); PUT('them', ''); x.mood(how === 'paid' ? 'sad' : 'sure'); p.think(how === 'paid' ? 'He does not answer now.' : how === 'checked' ? 'They have never heard of him.' : 'Real jobs pay me.');
+    x.trick(how === 'paid' ? 'He used your hope' : 'You stopped it', how === 'paid' ? 'There is no shame in this. Tell your bank today, and keep the messages.' : 'Find the company’s number yourself, and ask if the job is real.');
+    await next('See what was going on');
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      checked: ['You checked first. <em>The job did not exist.</em>', 'The real company had never heard of Ankit. Here is what was behind the offer.'],
+      refused: ['You refused to pay. <em>That ended it.</em>', 'A real employer would never have asked. Here is what was behind the offer.'],
+      stopped: ['You stopped in time to <em>protect your identity.</em>', 'You lost the deposit, but they do not have your papers. Here is what was behind the offer.'],
+      paid: ['There was <em>never a job.</em>', 'There is no shame in this. They used your hope and your hard work against you.'],
+      skip: ['The recruiter, the interview and the letter <em>were all props.</em>', 'This is what you cannot see from your side of the screen.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'job-open',
+      picture: PICTURE, from: '29% 40%', zoom: 1.9,
+      spots: [
+        [236, 128, 'The office was only a picture', 'The people on the call were playing a part. An interview proves that someone answered a video call, and nothing more.'],
+        [447, 84, 'Everyone got the same letter', 'Only the name changed. The same offer and the same deposit went to many people.'],
+        [128, 500, 'The kindness was written down', 'Praise first, then an interview, then a deadline. Each step made the next one feel normal.'],
+        [752, 512, 'Your papers were worth more than the fee', 'The deposit was small. Your identity papers can be used again and again.'],
+      ],
+      close: ['Real employers pay you', 'If a job asks for money before your first salary, stop and contact the company yourself.', 'job-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The interview', '', 'interview'], ['The deposit', '', 'fee'], ...(how === 'paid' || how === 'stopped' ? [['Your papers', '', 'papers']] : [])],
+      gentle: true, stop: 9,
+      quiz: {
+        heading: 'Your turn: real job or scam?', title: 'Is this a real job step or a scam?', yes: 'It is real', no: 'It is a scam', right: ['It is real.', 'It is a scam.'],
+        items: [
+          ['#0f766e', 'chat', 'Message from a stranger', '<b>Earn Rs. 2,000 a day by rating hotels</b>You have made Rs. 300 already! Pay Rs. 1,000 to unlock the next set of tasks.', false, 'This is a task scam. The first small payment builds trust. After that, you are the one who pays.'],
+          ['#1d4ed8', 'mail', 'Email from the company\'s own address', '<b>Interview on Thursday, 11 am</b>Please come to our office. You can find the address on our website. There is nothing to pay.', true, 'The address matches the company, you can visit, and nobody asks for money. It is still wise to check the website yourself.'],
+          ['#7c3aed', 'money', 'Job advert', '<b>Payments assistant, work from home</b>Receive money in your own bank account, send it on, and keep 10%.', false, 'This is moving stolen money. It is called being a money mule, and your name is on the account the police will find.'],
+          ['#b45309', 'paper', 'On your first day at the office', '<b>Joining form</b>HR asks for your PAN and bank details, so that they can pay your salary.', true, 'You have checked the employer, met them and started work. This is when these details are normally needed.'],
+        ],
+        remember: 'Money should flow from the employer to you. If it flows the other way, or through your account, it is a scam.',
+      },
+      act: {title: "If this has happened to you", text: "Stop replying and keep the messages. If you paid or shared bank details, call your bank now. This page shows who else to call.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

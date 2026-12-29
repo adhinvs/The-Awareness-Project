@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Printed Police Station</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const PICTURE = `
+  <rect width="800" height="600" fill="#dbe6fd"/>
+  <path d="M0 0h800v70H0z" fill="#c7d7f9"/>
+  <path d="M600 95q60 40 20 120t40 130M90 330q-30 50 10 100" stroke="#a9bfee" stroke-width="5" fill="none" opacity=".55"/>
+  <rect y="470" width="800" height="130" fill="#8fa6dc"/>
+  <path d="M0 470h800" stroke="#6f88c4" stroke-width="5"/>
+  <rect x="300" y="26" width="200" height="11" rx="5" fill="#ffffff"/>
+  <g><rect x="46" y="96" width="156" height="170" fill="#ffffff" stroke="#33477f" stroke-width="6"/>
+    <g fill="#2b2b2b" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="700"><text x="60" y="126" font-size="17">THE SCRIPT</text>
+    <g font-size="14.5" font-weight="500"><text x="60" y="154">1. Scare them</text><text x="60" y="177">2. Show ID details</text><text x="60" y="200">3. Keep them alone</text><text x="60" y="223">4. Set a deadline</text><text x="60" y="246">5. Get the money</text></g></g></g>
+  <g><path d="M268 74v404M532 74v404M258 82h284" stroke="#1b2747" stroke-width="7" stroke-linecap="round"/>
+    <path d="M250 480h36M514 480h36" stroke="#1b2747" stroke-width="7" stroke-linecap="round"/>
+    <path d="M280 84h240v316q-22 8-34 34H280z" fill="#1d4ed8"/>
+    <path d="M486 434q4-28 34-34l-6 34z" fill="#dfe6ea"/>
+    <path d="M320 84v350M362 84v350M404 84v350M446 84v350M488 84v320" stroke="#1a43bd" stroke-width="5" opacity=".55"/>
+    <g transform="translate(400 134)"><circle r="27" fill="none" stroke="#f2d27a" stroke-width="4"/><path d="M0-17l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#f2d27a"/></g>
+    <text x="400" y="180" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif" letter-spacing="1">CYBER WING</text>
+    <path d="M288 76h12v18h-12zM500 76h12v18h-12z" fill="#d93a2b"/></g>
+  <g><path d="M372 452l-8 74h22l12-66zM428 452l8 74h-22l-12-66z" fill="#a9714b"/>
+    <path d="M362 440h76l4 50h-32l-10-20-10 20h-32z" fill="#ef6a4c"/>
+    <path d="M356 524h32v10h-32zM412 524h32v10h-32z" fill="#2563eb"/></g>
+  <g class="officer">
+    <path d="M314 436q0-92 52-106l34-8 34 8q52 14 52 106z" fill="#b69a63"/>
+    <path d="M388 318l12 26 12-26 10 14-14 24-8-10-8 10-14-24z" fill="#a3874f"/>
+    <path d="M400 350v86" stroke="#8d7341" stroke-width="3"/>
+    <g fill="#8d7341"><circle cx="400" cy="372" r="3"/><circle cx="400" cy="396" r="3"/></g>
+    <path d="M330 338l30-12 5 13-33 12zM470 338l-30-12-5 13 33 12z" fill="#6b2a22"/>
+    <rect x="424" y="368" width="42" height="13" rx="2" fill="#1d1d1d"/><text x="445" y="378" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif">SHARMA</text>
+    <path d="M338 372h34v24h-34z" fill="none" stroke="#8d7341" stroke-width="2.5"/>
+    <g class="head">
+      <path d="M383 296h34v30q-17 14-34 0z" fill="#95603d"/>
+      <path d="M360 248q0-44 40-44t40 44v18q0 46-40 50-40-4-40-50z" fill="#a9714b"/>
+      <path d="M358 250q-8 2-5 16 3 10 9 8zM442 250q8 2 5 16-3 10-9 8z" fill="#9b6642"/>
+      <path d="M369 243l23 9M431 243l-23 9" stroke="#241711" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g fill="#fff"><ellipse cx="382" cy="260" rx="8" ry="5"/><ellipse cx="418" cy="260" rx="8" ry="5"/></g>
+      <g fill="#1c120d"><circle cx="382" cy="260" r="3.8"/><circle cx="418" cy="260" r="3.8"/></g>
+      <g fill="#a9714b"><rect class="lid" x="373" y="254" width="18" height="12"/><rect class="lid" x="409" y="254" width="18" height="12"/></g>
+      <path d="M400 260l-5 17q5 4 10 0" fill="none" stroke="#7f4f30" stroke-width="3" stroke-linecap="round"/>
+      <path d="M378 288q10-9 22-4 12-5 22 4-11 4-22 1-11 3-22-1z" fill="#241711"/>
+      <ellipse class="mouth" cx="400" cy="297" rx="9" ry="4.5" fill="#5b1f1a"/>
+      <path d="M352 222q48-20 96 0l-4 14q-44-13-88 0z" fill="#1f1a15"/>
+      <path d="M350 221q-4-34 50-38 54 4 50 38-50-19-100 0z" fill="#a58a53"/>
+      <circle cx="400" cy="203" r="8" fill="#f2d27a"/>
+    </g>
+  </g>
+  <g><rect x="292" y="428" width="216" height="15" fill="#33477f"/><path d="M302 443v98M498 443v98" stroke="#263766" stroke-width="9"/>
+    <rect x="296" y="402" width="50" height="27" rx="2" fill="#ffffff"/><path d="M302 410h36M302 416h30M302 422h34" stroke="#8b8372" stroke-width="2"/></g>
+  <g><path d="M206 590l42-150 42 150M248 440v-40" stroke="#1d2024" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="248" cy="352" r="43" fill="none" stroke="#ffffff" stroke-width="11"/><rect x="234" y="326" width="28" height="52" rx="4" fill="#14181b"/><rect x="237" y="331" width="22" height="42" fill="#2563eb"/></g>
+  <g><rect x="574" y="420" width="214" height="13" fill="#33477f"/><path d="M588 433v120M776 433v120" stroke="#263766" stroke-width="9"/>
+    <path d="M620 366h62l8 54h-62z" fill="#1b2747"/>
+    <path d="M684 560q-8-120 6-160 28-24 58 0 16 50 6 160z" fill="#475a8c"/><circle cx="718" cy="358" r="29" fill="#8a5a3a"/><path d="M688 356q2-34 32-34t30 36q-12-18-30-16-20 0-32 14z" fill="#1d1512"/>
+    <path d="M690 356q4-38 30-38t28 38" stroke="#15181a" stroke-width="5" fill="none"/><rect x="684" y="350" width="11" height="20" rx="5" fill="#15181a"/>
+    <g transform="rotate(-3 675 190)"><rect x="600" y="130" width="158" height="118" fill="#ffffff"/><g fill="#2b2b2b" font-size="13" font-family="ui-sans-serif,system-ui,sans-serif"><text x="612" y="153" font-weight="700">BOUGHT LIST</text><path d="M612 164h132M612 184h132M612 204h132M612 224h132" stroke="#c7d7f9" stroke-width="1.5"/><text x="612" y="179">Name</text><text x="612" y="199">Address</text><text x="612" y="219">Aadhaar</text><text x="612" y="239">Phone</text></g></g></g>`;
+
+const LINEWALL = (name, far = '#6b5b4b') => WALLS('#fff0cf') + PANE(290, 40, 110, 90) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? '<g class="plaque"><rect x="444" y="44" width="176" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(532, 74, 18, name) + '</g>' : '');
+const DESK = TABLETOP('#8a5a33', 396);
+const SANJAY = {hair: 'side', colour: '#1f1816', skin: '#b97f52', shirt: '#0f766e'};
+const OFFICER = {hair: 'neat', colour: '#15181a', skin: '#a9714b', shirt: '#a98b52'};
+const SET = LINEWALL('') + '<path d="M446 34v400M622 34v400" stroke="#14203f" stroke-width="6"/><path d="M440 48h188v230q-46 14-94 0t-94 0z" fill="#dbe6fd" ' + INK + '/><path d="M452 40h14v20h-14zM602 40h14v20h-14z" fill="#94a3b8" ' + THIN + '/><g class="plaque">' + WORDS(534, 88, 21, 'POLICE', '#1d4ed8') + WORDS(534, 112, 15, 'printed sheet', '#475467') + '</g>';
+const CAP = '<g transform="translate(0 7)" ' + THIN + '><path d="M496 142q4-26 40-26t40 26q-40-12-80 0z" fill="#a98b52"/><path d="M500 146q36-14 72 0l6 8q-42-14-84 0z" fill="#14203f"/><circle cx="536" cy="130" r="5" fill="#fde047"/></g>';
+const DEN = () => STAGE({sky: '#fff0cf', back: SET, me: SANJAY, them: OFFICER, mood: 'flat', front: DESK + CAP});
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/government-impersonation-digital-arrest-scams/voice/',
+  clips: ['arrest-1', 'arrest-2', 'arrest-3', 'arrest-open', 'spot1', 'spot2', 'spot3', 'spot4', 'arrest-close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Is he really the police?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('unsure');
+    await x.tell("Sanjay is working at home. A video call comes in, and a man in uniform is on the screen.", 'arrest-1');
+    p.told('“You are under digital arrest.”'); x.pop();
+    await x.tell("You are under digital arrest, he says. Tell nobody, and stay on this call.", 'arrest-2');
+    p.clear(); p.other('unsure');
+    await x.tell("But look behind him. The police station is only a printed sheet. What would you do?", 'arrest-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    x.mood('unsure'); p.told('“You are under digital arrest.”');
+    x.trick('You are Sanjay now', '“Digital arrest” does not exist. The fear is there to keep you on the call.');
+    const first = await three(['wait', 'Keep listening', 'stay'], ['ask', 'Ask for a letter', 'letter'], ['hang', 'Hang up', 'hang']);
+    log.first = {stay: 'You kept listening.', letter: 'You asked for a letter. He sent a picture of one.', hang: 'You hung up.'}[first];
+    const over = async how => { p.up(); PUT('them', ''); PUT('front', DESK); x.mood('sure'); p.think('It is quiet. Nobody came.'); x.trick('That was enough', 'He has no power once you leave. Tell someone, then call the real office yourself.'); await next('See what was going on'); return how; };
+    if (first === 'hang') return over('officer');
+    if (first === 'letter') { message('“Cyber Wing”', 'Arrest notice. Case 4471. Keep this secret.'); x.trick('A letter proves nothing', 'Anyone can type a notice. Your own details may come from a leaked list.'); await next('Listen again'); p.up(); }
+    p.other('push'); x.mood('unsure'); p.told('“Tell nobody. Not even your family.”');
+    x.trick('He asks for secrecy', 'This is the clearest sign. One other person would see through it.');
+    const second = await three(['wait', 'Keep it secret', 'stay'], ['talk', 'Tell my sister', 'trust'], ['hang', 'Hang up', 'isolate']);
+    log.secret = {stay: 'You kept it secret, as he asked.', trust: 'You told your sister.', isolate: 'He said to keep quiet. You hung up.'}[second];
+    if (second !== 'stay') return over(second);
+    p.other('sure'); p.told('“Move your savings to a safe account.”');
+    x.trick('Now the money', 'No police force or court asks for money to clear your name.');
+    const third = await three(['pay', 'Move the money', 'paid'], ['door', 'Go to the station', 'pay-refused'], ['hang', 'Hang up', 'pay-refused']);
+    log.pay = third === 'paid' ? 'You moved Rs. 5,00,000.' : 'You did not pay.';
+    if (third !== 'paid') return over(third);
+    PUT('them', ''); PUT('front', DESK); x.mood('sad'); message('Your bank', 'Rs. 5,00,000 sent to a new account.');
+    x.trick('It was built to work on anyone', 'This is not your fault. Call your bank at once. The sooner, the better the chance.');
+    await next('See what was going on');
+    return 'paid';
+  },
+  reveal(how) {
+    const heads = {
+      officer: ['You hung up. <em>No police came.</em>', 'Look at what his camera was not showing you.'],
+      isolate: ['He said keep quiet. <em>You hung up.</em>', 'Look at what his camera was not showing you.'],
+      trust: ['You told someone. <em>That ended it.</em>', 'Look at what his camera was not showing you.'],
+      'pay-refused': ['You did not pay. <em>No police came.</em>', 'Look at what his camera was not showing you.'],
+      paid: ['There was no arrest. <em>There was only a set.</em>', 'Trained, educated people pay too. It is built to work on anyone.'],
+      skip: ['There is <em>no inspector.</em>', 'This is what the camera does not show during a “digital arrest”.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'arrest-open',
+      picture: PICTURE, from: '50% 45%', zoom: 1.8,
+      spots: [
+        [400, 480, 'The uniform is a costume', 'Shirt and cap above the desk, shorts and slippers below it. A real officer does not arrest anyone over video.'],
+        [496, 390, 'The office is a printed sheet', 'It hangs on a stand in a rented room. A background proves nothing about where someone is.'],
+        [752, 138, 'Your details came from a list', 'Names, addresses and ID numbers leak and get sold. Knowing them does not make him an officer.'],
+        [216, 282, 'Every line was planned', 'The fear, the secrecy and the deadline come in a fixed order. When you hang up, the script stops.'],
+      ],
+      close: ['Hang up, and tell one person', 'A real officer does not arrest anyone by video call. Call the office yourself, on a number that you find.', 'arrest-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['“You are under arrest”', '', 'first'], ...(how === 'officer' ? [] : [['“Tell nobody”', '', 'secret']]), ...(how === 'paid' || how === 'pay-refused' ? [['The money', '', 'pay']] : [])],
+      gentle: true, stop: 9,
+      act: {title: "If this has happened to you", text: "You are safe. Put the phone down. No one is coming. If you sent money, call your bank now. This page shows who else to call.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

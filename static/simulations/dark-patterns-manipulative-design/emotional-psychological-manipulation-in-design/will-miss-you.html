@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Friends Will Miss You</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card { justify-items: stretch; text-align: center; } .card p { font-weight: 600; } .card .big { padding: 11px; border-radius: 10px; background: #2563eb; color: #fff; font-weight: 600; } .card .faint { color: #64748b; font-size: .92rem; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const PREETI = {hair: 'long', colour: '#1d1618', skin: '#c98d62', shirt: '#2a8c82', bg: '#ffd9e4', dots: '#f9b6ca'};
+const OLD_INK = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const OLD_WORD = (x, y, size, t, fill = '#111827') => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+const SAD = (x, y) => `<g ${OLD_INK}><circle cx="${x}" cy="${y}" r="26" fill="#ffd45c"/><path d="M${x - 12} ${y + 13}q12-12 24 0" fill="none"/><path d="M${x - 9} ${y - 7}v3M${x + 9} ${y - 7}v3" fill="none"/></g>`;
+const DOT = (x, y) => `<circle cx="${x}" cy="${y}" r="17" fill="#dc2626" stroke="#fff" stroke-width="5"/>`;
+const PICTURE = BOX(0, 0, 800, 600, '#cdbbe6', 0) + BOX(0, 520, 800, 80, '#8d6aa8', 0)
+  + `<rect x="24" y="40" width="360" height="520" rx="38" fill="#fff0ee" stroke="#0b1220" stroke-width="10"/>`
+  + `<rect x="416" y="40" width="360" height="520" rx="38" fill="#fff" stroke="#0b1220" stroke-width="10"/>`
+  + SAD(108, 100) + SAD(204, 88) + SAD(300, 100)
+  + OLD_WORD(204, 224, 34, 'Your friends', '#7a1f4b') + OLD_WORD(204, 266, 34, 'will miss you!', '#7a1f4b')
+  + BOX(56, 300, 296, 92, '#b42318', 46) + OLD_WORD(204, 357, 32, 'Stay for them', '#fff')
+  + OLD_WORD(204, 474, 28, 'Leave my friends', '#4b5563')
+  + DOT(352, 302) + DOT(378, 50)
+  + OLD_WORD(596, 224, 34, 'Delete your') + OLD_WORD(596, 266, 34, 'account?')
+  + `<rect x="448" y="300" width="296" height="92" rx="46" fill="#fff" stroke="#14203f" stroke-width="4"/>` + OLD_WORD(596, 357, 32, 'Delete')
+  + `<rect x="448" y="420" width="296" height="92" rx="46" fill="#fff" stroke="#14203f" stroke-width="4"/>` + OLD_WORD(596, 477, 32, 'Cancel');
+
+const SADFACE = '<g ' + THIN + '><circle cx="534" cy="228" r="24" fill="#ffd45c"/><path d="M523 240q11-11 22 0M526 222v3M542 222v3" fill="none"/></g>';
+const PHOTO = '<g ' + THIN + '><rect x="504" y="206" width="60" height="44" rx="8" fill="#a78bfa"/><circle cx="534" cy="229" r="12" fill="#fff"/></g>';
+const BYE = (sad, shame) => SCREEN('Photo app', (sad ? SADFACE + WORDS(534, 280, 18, 'Your friends') + WORDS(534, 302, 18, 'will miss you') : PHOTO + WORDS(534, 290, 19, 'Delete the app?')) + '<rect x="466" y="322" width="136" height="42" rx="10" fill="#2563eb"/>' + WORDS(534, 349, 19, 'Stay', '#fff') + (shame ? WORDS(534, 394, 14, 'Leave my friends', '#64748b') : '<rect x="466" y="374" width="136" height="38" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(534, 399, 18, shame === null ? '?' : 'Delete')));
+const STUDY = WALLS('#fbdde6') + PANE(290, 40, 110, 90, '#33406f') + '<path d="M80 100h120v260H80z" fill="#a855f7" ' + INK + '/>';
+const TOP = TABLETOP('#a9714b', 404) + '<g ' + THIN + '><path d="M352 384h76v20h-76z" fill="#16a34a"/><path d="M358 364h66v20h-66z" fill="#f59e0b"/></g>';
+const DEN = (sad = false, shame = false) => STAGE({sky: '#fbdde6', back: STUDY, me: PREETI, front: TOP + BYE(sad, shame)});
+const POP = (text, big, small) => '<div class="card"><p>' + text + '</p><span class="big">' + big + '</span><span class="faint">' + small + '</span></div>';
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/emotional-psychological-manipulation-in-design/voice/',
+  clips: ['miss-1', 'miss-2', 'miss-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Why does leaving feel bad?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('kind'); p.think('I need quiet time to study.');
+    await x.tell("Preeti’s exams are close. She decides to delete a photo app.", 'miss-1');
+    PUT('front', TOP + BYE(true, true)); x.low(); x.mood('sad'); p.clear();
+    await x.tell("Your friends will miss you, says the screen. And the small button says, leave my friends.", 'miss-2');
+    p.think('Am I being unkind?');
+    await x.tell("Now step behind that screen. You choose the words. What would you do?", 'miss-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN(false, null)), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    x.mood('kind'); p.think('I will delete this app.');
+    x.trick('You write the screen now', 'Emotional design adds a feeling to a simple choice. Pick the headline.');
+    const sad = await two(['heart', '“Friends will miss you”'], ['ask', '“Delete the app?”']);
+    log.title = sad ? 'You added loneliness to the headline.' : 'You asked a plain question.';
+    PUT('front', TOP + BYE(sad, null)); x.pop(); x.mood(sad ? 'sad' : 'calm'); p.think(sad ? 'Will they think I dropped them?' : 'Yes. That is why I am here.');
+    x.trick(sad ? 'She has stopped' : 'She can read and decide', (sad ? 'The question is the same, but now it feels heavy. ' : 'No feeling was added. ') + 'Now name the button for leaving.');
+    const shame = await two(['hang', '“Leave my friends”'], ['yes', '“Delete”']);
+    log.button = shame ? 'You made her say something unkind about herself.' : 'You called the button “Delete”.';
+    const how = sad && shame ? 'loud' : sad || shame ? 'mixed' : 'plain';
+    PUT('front', TOP + BYE(sad, shame)); x.pop(); x.mood({loud: 'sad', mixed: 'unsure', plain: 'sure'}[how]);
+    p.think({loud: 'I will stay. Why do I feel guilty?', mixed: 'I am leaving. It still stings.', plain: 'Done. Back to my books.'}[how]);
+    x.trick({loud: 'She keeps the app', mixed: 'She leaves, with a sting', plain: 'She leaves, and feels fine'}[how], shame ? 'To leave, she had to press words that shame her. The button only means “Delete”.' : 'The button says what it does, so it is easier to press.');
+    await next('Now name the feeling');
+    const guess = async (card, spoken, right, title, text) => {
+      p.hold(card); x.say(spoken); x.$('choices').classList.add('three'); x.trick(title, text);
+      const a = await x.choose([[DO('wait', 'Fear of loss'), 'loss', 'cool'], [DO('heart', 'Guilt'), 'guilt', 'cool'], [DO('sure', 'Flattery'), 'flat', 'cool']]);
+      x.$('choices').classList.remove('three'); return a === right;
+    };
+    PUT('front', TOP); x.mood('unsure');
+    const one = await guess(POP('You will lose your 40-day streak!', 'Keep my streak', 'Lose it all'), 'A pop-up says: you will lose your 40-day streak!', 'loss', 'What does it use?', 'Real pop-ups lean on a feeling too. Which one is this?');
+    log.streak = one ? 'You named the fear of loss.' : 'It was the fear of loss.';
+    const two2 = await guess(POP('Smart people like you choose Premium', 'Yes, I am smart', 'No, I like paying more'), 'A pop-up says: smart people like you choose Premium.', 'flat', one ? 'Yes, fear of loss' : 'That was fear of loss', 'It made leaving look like losing. And this one?');
+    log.smart = two2 ? 'You named the flattery.' : 'It was flattery.';
+    p.up(); x.mood('sure'); p.think('Now I can see the feeling.');
+    x.trick(two2 ? 'Yes, flattery' : 'That was flattery', 'It praises you, then shames the other button. Naming it makes choosing easier.');
+    await next('See the two screens');
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      loud: ['The choice never changed. <em>The feeling did.</em>', 'Leaving was still allowed. It just came to feel like something to be sorry for.'],
+      mixed: ['One small push <em>can still sting.</em>', 'A single feeling added to a screen can make a simple choice heavier.'],
+      plain: ['Plain words <em>let her decide.</em>', 'Every screen can be written this way. Here is what a louder one looks like.'],
+      skip: ['One choice, <em>two ways to ask.</em>', 'Both screens ask about leaving. Only one of them makes you feel bad about it.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '26% 36%', zoom: 1.8,
+      spots: [
+        [60, 144, 'The feeling in the headline', 'It talks about your friends instead of your account. The question has not changed.'],
+        [348, 144, 'Faces and red dots', 'Sad faces and red dots make an ordinary choice look like a problem.'],
+        [204, 530, 'The shaming button', 'To leave, you have to say something unkind about yourself. Read it without those words: it only means delete.'],
+        [596, 136, 'The plain screen', 'It says what will happen and gives two clear buttons. Staying and leaving are both easy.'],
+      ],
+      close: ['Would you still press it?', 'Read a button without its feeling words. Then choose what you meant to do.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The headline', '', 'title'], ['The button', '', 'button'], ['The streak pop-up', '', 'streak'], ['The Premium pop-up', '', 'smart']],
+      gentle: true, stop: 9,
+      act: {title: "If an app makes leaving feel bad", text: "Read the button without its feeling words. You can delete or pause the app today, and tell friends another way to reach you.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

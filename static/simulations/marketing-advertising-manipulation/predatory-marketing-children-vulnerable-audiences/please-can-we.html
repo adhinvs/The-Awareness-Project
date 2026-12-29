@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Please, Can We?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const ADITI = {hair: 'long', colour: '#1f1714', skin: '#c58a5c', shirt: '#e8871e', bg: '#cfeaff', dots: '#a9d8fb'};
+const NALINI = {hair: 'long', colour: '#2a1c18', skin: '#b57649', shirt: '#2f7d6d', bg: '#ffe0a0', dots: '#f8c95f'};
+const OLD_INK = 'stroke="#14203f" stroke-linejoin="round" stroke-linecap="round"';
+const POMPO = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" ${OLD_INK} stroke-width="2.5">
+  <path d="M0 -27q-16-6-18-18 16-1 18 14 2-17 18-18 0 14-18 22" fill="#6abf4b"/>
+  <ellipse cx="-14" cy="29" rx="13" ry="7" fill="#ffcf3a"/><ellipse cx="14" cy="29" rx="13" ry="7" fill="#ffcf3a"/>
+  <circle r="30" fill="#2fbfb3"/><g fill="#fff"><ellipse cx="-11" cy="-7" rx="9" ry="11"/><ellipse cx="11" cy="-7" rx="9" ry="11"/></g>
+  <g fill="#14203f" stroke="none"><circle cx="-10" cy="-5" r="5"/><circle cx="10" cy="-5" r="5"/></g><g fill="#fff" stroke="none"><circle cx="-8" cy="-7" r="1.8"/><circle cx="12" cy="-7" r="1.8"/></g>
+  <g fill="#ff8a65" stroke="none"><circle cx="-20" cy="9" r="5"/><circle cx="20" cy="9" r="5"/></g><path d="M-10 11q10 11 20 0z" fill="#8c2430"/></g>`;
+const CODE = (x, y, u) => `<g transform="translate(${x} ${y})"><rect x="${-u}" y="${-u}" width="${9 * u}" height="${9 * u}" fill="#fff"/><g fill="#14203f">${['1110111', '1010101', '1110111', '0001000', '1101011', '1011001', '1110110'].map((r, j) => [...r].map((c, i) => c === '1' ? `<rect x="${i * u}" y="${j * u}" width="${u}" height="${u}"/>` : '').join('')).join('')}</g></g>`;
+const OLD_WORD = (x, y, size, t, fill = '#14203f', extra = '') => TEXT(x, y, size, t, fill, MID + ' ' + SEMI + ' ' + extra);
+const P = `${OLD_INK} stroke-width="4"`;
+const PICTURE = BOX(0, 0, 800, 292, '#f7e2bd', 0) + BOX(0, 292, 800, 308, '#e4e3fb', 0)
+  + OLD_WORD(150, 48, 32, 'Grown-up sees')
+  + BOX(80, 208, 640, 22, '#b9793f', 4, P)
+  + `<g ${P}><rect x="140" y="110" width="200" height="98" rx="10" fill="#5b7fd6"/><rect x="460" y="110" width="200" height="98" rx="10" fill="#ff7a9c"/></g>`
+  + OLD_WORD(400, 150, 30, 'Same') + OLD_WORD(400, 185, 30, 'size')
+  + BOX(165, 240, 150, 44, '#fff', 8, P) + OLD_WORD(240, 272, 32, 'Rs. 90') + BOX(485, 240, 150, 44, '#fff', 8, P) + OLD_WORD(560, 272, 32, 'Rs. 640')
+  + OLD_WORD(140, 340, 32, 'Aditi sees')
+  + `<g ${P}><rect x="20" y="372" width="170" height="132" rx="14" fill="#1c2742"/><rect x="32" y="384" width="146" height="108" rx="4" fill="#7b5ad6"/>
+      <rect x="215" y="390" width="250" height="126" rx="14" fill="#ff7a9c"/><rect x="500" y="372" width="118" height="146" rx="10" fill="#fff" transform="rotate(5 559 445)"/></g>`
+  + POMPO(105, 440, 1.05) + POMPO(340, 454, 1.55) + `<g transform="rotate(5 559 445)">${POMPO(559, 436, 1.05)}${OLD_WORD(559, 502, 24, '3 of 12')}</g>`
+  + BOX(646, 388, 126, 126, '#fff', 8, P) + CODE(660, 402, 14)
+  + BOX(0, 540, 800, 60, '#fff', 0) + OLD_WORD(105, 580, 30, 'The advert') + OLD_WORD(340, 580, 30, 'Her friend') + OLD_WORD(558, 580, 30, 'A card') + OLD_WORD(710, 580, 30, 'A code')
+  + '<rect id="dimUp" x="0" y="0" width="800" height="292" fill="#14203f" opacity="0"/><rect id="dimDown" x="0" y="292" width="800" height="308" fill="#14203f" opacity="0"/>';
+
+const KID = mood => PERSON(ADITI, 450, 196, .66, 'other', mood);
+const SHOP = WALLS('#fde9c8') + '<path d="M290 96h560" stroke="#8a5a33" stroke-width="12"/><g ' + THIN + '><path d="M330 58h70v32h-70zM420 58h70v32h-70zM510 58h70v32h-70z" fill="#cbd5e1"/></g>' + WORDS(455, 81, 17, 'Rs. 90');
+const LOW = TABLETOP('#8a5a33', 392) + '<rect x="500" y="318" width="112" height="74" rx="8" fill="#fde047" ' + INK + '/>' + POMPO(526, 356, .62) + WORDS(580, 361, 15, 'Rs. 640');
+const DEN = (mood = 'kind') => STAGE({sky: '#fde9c8', back: SHOP, me: NALINI, front: LOW}).replace('<g id="them">', '<g id="them">' + KID(mood));
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/predatory-marketing-children-vulnerable-audiences/voice/',
+  clips: ['pompo-1', 'pompo-2', 'pompo-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Who is the shelf talking to?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('kind');
+    await x.tell("Nalini takes Aditi, who is six, to buy a pencil box. The plain one costs ninety rupees.", 'pompo-1');
+    x.pop(); x.mood('unsure'); p.other('kind');
+    await x.tell("The one with Pompo costs six hundred and forty. Aditi cannot look away.", 'pompo-2');
+    p.told('“Can we get Pompo, please?”');
+    await x.tell("Can we get Pompo, please, she asks. What would you do?", 'pompo-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const say = async (mood, text, clip) => { p.other(mood); p.clear(); p.el.insertAdjacentHTML('beforeend', '<div class="cloud told"><span id="caption"></span></div>'); const f = document.getElementById('other'); f.classList.add('talk'); await x.speak(text, clip); f.classList.remove('talk'); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    x.mood('unsure'); p.told('“Can we get Pompo, please?”');
+    x.trick('You are Nalini now', 'The two boxes are the same size. One has a friend from an advert on it.');
+    const how = await three(['yes', '“Yes, you can”', 'yes'], ['wait', '“Not today”', 'no'], ['look', 'Crouch and look', 'crouch']);
+    log.first = {yes: 'You said yes, and then you looked together.', no: 'You said a calm no, and then you looked together.', crouch: 'You got down to her height and looked.'}[how];
+    p.hold('<div class="card"><div>Pompo smiles at her height</div><div>Card 3 of 12: collect them all</div><div>A code for the Pompo game</div></div>'); x.say('Pompo smiles at her height. Card 3 of 12, collect them all. A code for the Pompo game.');
+    x.trick('Any answer is fine', 'Now look together. Which part asks you to buy again and again?');
+    const card = await three(['heart', 'Pompo', 0], ['sum', 'The cards', 1], ['play', 'The game', 0]);
+    log.card = card ? 'You found the cards that ask for more buying.' : 'It was the cards. A set of twelve asks you to buy again.';
+    p.up(); x.mood('kind'); p.other('kind'); p.told('“The box is just a box!”');
+    x.trick(card ? 'Yes, the cards' : 'Mostly the cards', 'Twelve to collect means twelve to buy. The game keeps Pompo in her mind.');
+    await next('It is not only children');
+    PUT('them', ''); PUT('front', TABLETOP('#8a5a33', 392)); PUT('back', WALLS('#fde9c8') + PANE(470, 60, 130, 110)); x.mood('unsure');
+    message('Health advert', 'Over 70? Your knees will fail soon. Order this oil today.');
+    x.trick('Your father gets this', 'He is 72. What does this advert lean on?');
+    const fear = await two(['heart', 'His fear'], ['look', 'Proof']);
+    log.old = fear ? 'You saw that the advert leaned on fear.' : 'It gave no proof. It leaned on fear.';
+    message('Quick Cash', 'In debt? Get Rs. 5,000 in two minutes. No questions asked.');
+    x.trick(fear ? 'Yes, fear' : 'It gave no proof', 'It made him afraid, then sold the cure. Your neighbour, who is in debt, gets this one.');
+    const debt = !await two(['yes', 'It is help'], ['sum', 'It is more debt']);
+    log.debt = debt ? 'You saw that quick cash was one more debt.' : 'The quick cash was one more debt.';
+    p.up(); x.mood('sure'); p.think('Each one found a weak moment.');
+    x.trick(debt ? 'Yes, more debt' : 'It is one more debt', 'The worry is real, so fast money looks like help. Look together before anyone signs.');
+    await next('See what was going on');
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      yes: ['You said yes, <em>and then you both looked.</em>', 'A treat is fine. Now you have both seen how that box asks for it.'],
+      no: ['You said no, <em>and stayed to look.</em>', 'A calm no and a shared look can go well together.'],
+      crouch: ['You got down <em>to her height.</em>', 'From there you could see what was speaking to Aditi.'],
+      skip: ['One shelf <em>can show two different things.</em>', 'A grown-up’s eyes and a child’s eyes may land in different places.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '42% 75%', zoom: 1.9,
+      spots: [
+        [42, 390, 'The advert', 'Before the shop, Aditi had watched Pompo hold up this box in an advert.'],
+        [744, 70, 'What a grown-up sees', 'Price and size. The two boxes are the same size. One is Rs. 90 and one is Rs. 640.'],
+        [624, 366, 'A card to collect', 'This box shows card three of twelve. That gives a reason to want another box.'],
+        [764, 390, 'A game code', 'The code leads to a Pompo game. The shelf can send a child back to a screen.'],
+      ],
+      close: ['Do we like the box, or the friend on it?', 'Ask it gently, with no blame. Then either box can be a fair choice.'],
+      beatsTitle: 'How it works, step by step',
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['Aditi’s question', '', 'first'], ['The shelf', '', 'card'], ['The knee oil', '', 'old'], ['The quick cash', '', 'debt']],
+      gentle: true, stop: 9,
+      act: {title: "On your next shop visit", text: "Get down to your child’s height. Ask, “What here is made to catch your eye?” Let them find it. Then decide together, or decide kindly yourself.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

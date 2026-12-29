@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eleven Papers</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .duet { --at: .8; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const HELPER = {hair: 'side', glasses: true, colour: '#231c1a', skin: '#c68a5b', shirt: '#2f7d6d', bg: '#ffd65c', dots: '#f5b92e'};
+const CLERK = {hair: 'long', colour: '#2b1b17', skin: '#b97f55', shirt: '#8b3f9e', bg: '#d9ccff', dots: '#c0adfb'};
+const PAPER = (x, y, w, h, text, tilt = 0, fill = '#fff') => `<g transform="rotate(${tilt} ${x + w / 2} ${y + h / 2})">${BOX(x, y, w, h, fill, 8, 'stroke="#14203f" stroke-width="4"')}${text ? TEXT(x + w / 2, y + h / 2 + 9, 26, text, '#14203f', MID + ' ' + SEMI) : ''}</g>`;
+const PICTURE = BOX(0, 0, 800, 600, '#24396f', 0) + '<circle cx="400" cy="260" r="300" fill="#31498a"/>' + BOX(0, 470, 800, 130, '#8a5f40', 0) + '<path d="M0 470h800" stroke="#c99a6c" stroke-width="8"/>'
+  + BOX(46, 40, 300, 52, '#dcfce7', 26) + TEXT(196, 75, 28, 'Needed: 3', '#14532d', MID + ' ' + BOLD)
+  + PAPER(60, 252, 272, 64, 'Correction form') + PAPER(60, 326, 272, 64, 'ID copy') + PAPER(60, 400, 272, 64, 'Passbook copy')
+  + BOX(440, 40, 320, 52, '#fef0d0', 26) + TEXT(600, 75, 28, 'Added to confuse: 8', '#78350f', MID + ' ' + BOLD)
+  + ['Witness 2', 'Witness 1', 'Notary stamp', 'Indemnity bond', 'Gazette notice', 'Affidavit', 'Annexure B', 'Form 16'].map((t, i) => PAPER(464, 110 + i * 45, 272, 44, t, i % 2 ? 2 : -2, i % 2 ? '#fff' : '#f3f6ff')).join('')
+  + '<g transform="rotate(-5 260 530)">' + BOX(140, 492, 240, 90, '#fffef5', 8, 'stroke="#14203f" stroke-width="4"') + TEXT(260, 526, 26, 'Blank page', '#14203f', MID + ' ' + SEMI) + '<path d="M164 564h192" stroke="#64748b" stroke-width="3" stroke-dasharray="8 6"/>' + TEXT(260, 558, 30, 'Joseph', '#1d4ed8', MID + ' font-family="cursive"') + '</g>'
+  + `<g class="bubble-art"><clipPath id="hm"><circle cx="394" cy="170" r="56"/></clipPath><g clip-path="url(#hm)">${COMIC(HELPER).replace('<svg ', '<svg x="338" y="114" width="112" height="112" ')}</g><circle cx="394" cy="170" r="56" fill="none" stroke="#fff" stroke-width="5"/></g>`
+  + PAPER(450, 500, 310, 66, 'Your originals', 3, '#fde68a');
+
+const JOSEPH = {hair: 'older', grey: true, colour: '#a8adba', glasses: true, skin: '#b97a52', shirt: '#f8fafc'};
+const OFFICE = '<path d="M-300-500h1500v1000H-300z" fill="#bfe3f7"/><path d="M-300 30h1500v420H-300z" fill="#f1d7a5"/><g class="plaque"><path d="M300 52h300v44H300z" fill="#1d4ed8" ' + INK + '/>' + WORDS(450, 82, 22, 'Pension Office', '#fff') + '</g>' + PANE(110, 110, 90, 110) + PANE(690, 110, 90, 110) + '<path d="M370 128h76v260h-76z" fill="#8a5a33" ' + INK + '/>';
+const NAMES = ['Form 1-A', 'Form 4', 'Affidavit', 'Witness 1', 'Witness 2', 'Notary', 'Gazette', 'Annexure', 'Bond', 'Proof', 'Form 9'];
+const PILE = n => TABLETOP('#a9714b', 396) + NAMES.slice(0, n).map((t, i) => { const x = 290 + i % 4 * 84 + (i % 8 > 3 ? 12 : 0), y = 372 - Math.floor(i / 4) * 24; return '<g transform="rotate(' + [-6, 4, -3, 7, 5, -5, 3, -8, 4, -4, 6][i] + ' ' + (x + 40) + ' ' + (y + 15) + ')"><rect x="' + x + '" y="' + y + '" width="80" height="34" rx="4" fill="#fff" ' + THIN + '/>' + WORDS(x + 40, y + 22, 14, t) + '</g>'; }).join('');
+const BLANK = '<g transform="rotate(-4 450 390)"><rect x="372" y="344" width="156" height="88" rx="5" fill="#fffbe6" ' + INK + '/>' + WORDS(450, 372, 17, 'Blank page') + '<path d="M392 412h116" stroke="#dc2626" stroke-width="4"/>' + WORDS(450, 404, 15, 'Sign here', '#b91c1c') + '</g>';
+const SHORT = TABLETOP('#a9714b', 396) + ['Form', 'ID copy', 'Passbook'].map((t, i) => '<rect x="' + (300 + i * 98) + '" y="372" width="90" height="38" rx="4" fill="#fff" ' + THIN + '/>' + WORDS(345 + i * 98, 397, 16, t)).join('');
+const DEN = (n = 0) => STAGE({sky: '#bfe3f7', back: OFFICE, me: JOSEPH, them: HELPER, front: PILE(n)});
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/helplessness-overwhelm/voice/',
+  clips: ['papers-1', 'papers-2', 'papers-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Too much to do alone?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('kind'); p.told('“Sit, sir. I will help you.”');
+    await x.tell("Joseph’s name is spelt wrong in his pension record. He has come to put it right.", 'papers-1');
+    p.clear(); x.mood('unsure'); for (const n of [2, 5, 8, 11]) { setTimeout(() => { if (document.getElementById('front')) { PUT('front', PILE(n)); x.pop(); } }, n * 260); }
+    await x.tell("A friendly man outside begins a list. One form, then another. Eleven papers in all.", 'papers-2');
+    PUT('front', PILE(11) + BLANK); p.told('“Sign here. I will do the rest.”');
+    await x.tell("Then he says, leave your papers with me, and sign this blank page. What would you do?", 'papers-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN(11)), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    PUT('front', PILE(11) + BLANK); x.mood('unsure'); p.told('“Sign here. I will do the rest.”');
+    x.trick('You are Joseph now', 'Eleven papers and many hard words came first. Now one signature feels like relief.');
+    const signed = await two(['pen', 'Sign the page'], ['one', 'Ask for one next step']);
+    if (signed) { log.page = 'You signed the blank page and left your papers.'; PUT('front', TABLETOP('#a9714b', 396)); p.other('sly'); x.low(); x.mood('flat'); p.told('“Come back next month, sir.”'); x.trick('Now he holds your papers', 'He can fill that signed page with anything. You can still ask for it all back.'); }
+    else { log.page = 'You asked for one next step, at the help desk inside.'; PUT('them', THEM(CLERK)); PUT('front', SHORT); x.mood('kind'); p.told('“One form and two copies. That is all.”'); x.trick('One step at a time', 'You asked the office itself. In this story, the job needs three papers.'); }
+    await next('A week later, online');
+    PUT('back', WALLS('#dbe7f7') + PANE(470, 60, 130, 110)); PUT('them', ''); PUT('front', TABLETOP('#8a5a33')); x.mood('unsure');
+    message('Form Helper', 'Is the website too hard? Send me your password. I will log in for you.');
+    x.trick('The same offer on a screen', 'The page was full of warnings. A stranger says that only they can fix it.');
+    if (await two(['link', 'Send the password'], ['ask', 'Ask the help desk'])) { log.online = 'You sent your password to the helper.'; x.low(); x.mood('flat'); message('Form Helper', 'Got it. Now send me the code on your phone.'); x.trick('Your account in their hands', 'Send nothing more. Change the password at once, and tell the office.'); }
+    else { log.online = 'You asked the help desk, and kept your password.'; p.up(); PUT('them', THEM(CLERK)); x.mood('kind'); p.told('“Come in. We will do it together.”'); x.trick('Help you can check', 'Good help sits beside you. It does not need your password.'); }
+    await next('See what was going on');
+    return signed ? 'waited' : 'asked';
+  },
+  reveal(how) {
+    const heads = {
+      asked: ['You asked for <em>one step.</em>', 'That one question made a large job small again.'],
+      returned: ['You stopped and <em>took your papers back.</em>', 'It is not too late to say you have changed your mind.'],
+      waited: ['It felt like <em>too much to do alone.</em>', 'There is no shame in this. A long, confusing list would tire anyone. You can still ask for your papers back.'],
+      skip: ['The list came <em>before the offer.</em>', 'This is what is hard to see when papers are piling up in front of you.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '75% 40%', zoom: 1.8,
+      spots: [
+        [46, 252, 'Only three were needed', 'Only three papers were needed. One form, and two copies. A clerk could tell you that in a minute.'],
+        [752, 110, 'The rest was there to tire you', 'The rest of the stack was there to tire you. When a job looks too big, it is easy to let someone else take it.'],
+        [134, 494, 'A blank page', 'A blank page with your name on it can be filled with anything. Never sign one, for anybody.'],
+        [764, 500, 'Your originals', 'Your original papers are yours. Once someone else holds them, it is hard to walk away.'],
+      ],
+      close: ['Ask for one next step', 'When it all feels too much, stop and ask for one next step. Ask at the office itself, and ask for it in writing.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The eleven papers', '', 'page'], ['The online helper', '', 'online']],
+      gentle: true, stop: 9,
+      act: {title: "If it all feels too much", text: "Stop, and ask the office for one next step. Take someone you trust with you. Never sign a blank page, and never share a password.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

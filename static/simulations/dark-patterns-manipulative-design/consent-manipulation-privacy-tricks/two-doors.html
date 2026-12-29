@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two Doors</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .room svg text { font-weight: 600; }
+  .den { --at: .88; } .beam { animation: beam 1.6s ease-in-out infinite alternate; } @keyframes beam { from { opacity: .35 } to { opacity: .9 } }
+  .hatch { animation: fade .4s both; } .hatch:nth-of-type(2) { animation-delay: .5s; } .hatch:nth-of-type(3) { animation-delay: 1s; }
+  .slip { animation: slip .9s ease-in-out infinite alternate; } @keyframes slip { to { transform: translateY(10px) } }
+  #back > g { animation: fade .5s both; }
+  .looking > svg { bottom: 84px; } .looking .night { opacity: .55; }
+  .held { min-height: 0; display: block; } .held p { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 0; }
+  .sw { flex: none; position: relative; width: 44px; height: 24px; border-radius: 99px; background: #15803d; transition: background .3s; } .sw::after { content: ''; position: absolute; top: 3px; left: 23px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .3s; } .off .sw { background: #9aa6bd; } .off .sw::after { left: 3px; }
+  .ad { padding: 8px 12px; border-radius: 12px; background: #fff1d6; border: 2px solid #d97706; } .ad small { color: #6b4a00; } .ad.plain { background: #eef2f9; border-color: #9aa6bd; } .ad.plain small { color: #4b5563; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const RUKMINI = {hair: 'long', colour: '#2a1d18', skin: '#c98a5c', shirt: '#c2410c'};
+const COUSIN = {hair: 'wavy', colour: '#241a18', skin: '#b97f52', shirt: '#0f766e'};
+const FINE = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const T = (x, y, size, t, fill = '#14203f', extra = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" ${extra}>${t}</text>`;
+const R = (x, y, w, h, fill, rx = 8, extra = FINE) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
+
+const LABEL2 = (x, y, w, h, fill, t, size, ink) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${fill}" ${THIN}/><text x="${x + w / 2}" y="${y + h * .7}" font-size="${size}" text-anchor="middle" fill="${ink}">${t}</text>`;
+const SNOOP = (x, look) => `<g class="hatch"><clipPath id="h${x}"><path d="M${x} 130h92v96h-92z"/></clipPath><path d="M${x} 130h92v96h-92z" fill="#3b2414"/><g clip-path="url(#h${x})"><g transform="translate(${x - 20} 122) scale(.66)"><g class="bubble" data-mood="sly">${INNER(look)}</g></g></g><path d="M${x} 130h92v96h-92z" fill="none" ${INK}/><path d="M${x - 8} 226h108v12h-108z" fill="#e0a15a" ${INK}/><g class="slip"><path d="M${x + 30} 240h34v40h-34z" fill="#fff" ${THIN}/><path d="M${x + 37} 252h20M${x + 37} 262h20" stroke="#2563eb" stroke-width="3"/></g></g>`;
+const PLACES = {
+  /* The way in */
+  street: `<g><path d="M-300-500h1500v1000H-300z" fill="#bfe1fa"/><path d="M120 60h700v360H120z" fill="#d98a5b" ${INK}/><path d="M104 44h732v30H104z" fill="#8c4a30" ${INK}/><g stroke="#b56c42" stroke-width="4"><path d="M140 130h70M160 190h60M130 260h70M660 130h90M690 200h80M660 270h70"/></g>
+    <path d="M150 230h84v110h-84z" fill="#9bdcf7" ${INK}/><path d="M700 230h84v110h-84z" fill="#9bdcf7" ${INK}/><path d="M-300 420h1500v200H-300z" fill="#cbb79d"/>
+    <text x="484" y="112" font-size="27" text-anchor="middle" fill="#fff">Reading Room</text>
+    <path class="beam" d="M426 420l-40 60h170l-18-60z" fill="#ffe28a"/><path d="M426 180h112v240H426z" fill="#ffe9a6" ${INK}/><path d="M426 180l-18 16v230l18-6zM538 180l18 16v230l-18-6z" fill="#a8603a" ${INK}/>
+    ${LABEL2(412, 134, 140, 38, '#2563eb', 'Accept all', 22, '#fff')}
+    <path d="M574 290h36v130h-36z" fill="#5b2d1c" ${INK}/><circle cx="582" cy="358" r="3.5" fill="#ffd65c"/><text x="592" y="280" font-size="14" text-anchor="middle" fill="#14203f">Manage</text></g>`,
+  /* Along the wide way: the hatches */
+  hall: `<g><path d="M-300-500h1500v1000H-300z" fill="#ffe9a6"/><path d="M-300 380h1500v300H-300z" fill="#e0b56a"/><path d="M-300 380h1500" ${INK}/>${SNOOP(424, {hair: 'side', colour: '#1d1a24', skin: '#e0a676', shirt: '#334a8c'})}${SNOOP(536, {hair: 'neat', colour: '#5a3a24', skin: '#c98a5c', shirt: '#7c3aed', glasses: true})}${SNOOP(690, {hair: 'older', colour: '#6b6470', skin: '#d79a6a', shirt: '#0f766e'})}</g>`,
+  /* Later, on a bus */
+  bus: `<g><path d="M-300-500h1500v1000H-300z" fill="#f3c04b"/><path d="M-300 90h1500v170H-300z" fill="#9bdcf7" ${INK}/><path d="M60 90v170M420 90v170M660 90v170" ${INK}/><path d="M-300 340h1500v300H-300z" fill="#d99a1f"/><path d="M-300 340h1500M-300 40h1500" fill="none" ${INK}/>${PERSON(COUSIN, 446, 150, .88, 'other', 'wish')}<path d="M230 440v-66q0-24 26-24h150q26 0 26 24v66z" fill="#2f6f9f" ${INK} opacity="0"/></g>`,
+};
+const DEN = (where, cls) => SCENE('#bfe1fa', `<g id="back">${PLACES[where]}</g>${PERSON(RUKMINI, 250, 138, .9)}`, cls);
+const ARTICLE = '<b>Your article</b><p>Five things to know about your health.</p>';
+
+/* The reveal: the building from above, with the real banner below it. */
+const SLIP = (x, y, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})">${R(-19, -24, 38, 48, '#fff', 4, 'stroke="#14203f" stroke-width="3"')}<path d="M-10 -11h20M-10 0h20M-10 11h12" stroke="#2563eb" stroke-width="3"/></g>`;
+const PICTURE = R(0, 0, 800, 600, '#9ec9a2', 0, '')
+  /* the reading room */
+  + R(30, 18, 740, 176, '#f8e3bd', 10) + T(400, 62, 32, 'Reading room')
+  + [190, 340, 490].map(x => R(x, 92, 110, 62, '#a8693c', 8) + R(x + 34, 104, 42, 36, '#fffdf5', 3, '')).join('')
+  + `<g ${FINE}><path d="M662 92h72l-9 76h-54z" fill="#c9ced8"/><path d="M652 92h92" fill="none"/></g>` + SLIP(698, 110, 12)
+  /* the wide way, lit, with hatches */
+  + R(122, 194, 292, 250, '#ffe9a6', 0) + [236, 310, 384].map((y, i) => R(30, y - 32, 92, 64, '#c2503c', 6) + SLIP(76, y, (i - 1) * 9) + `<path d="M168 ${y}h-38m0 0l14-10m-14 10l14 10" fill="none" stroke="#b42318" stroke-width="5" stroke-linecap="round"/>`).join('')
+  + T(292, 292, 30, 'Copy') + T(292, 328, 30, 'hatches')
+  /* the narrow way */
+  + R(588, 194, 116, 250, '#e8edf8', 0) + T(646, 300, 27, 'Side') + T(646, 334, 27, 'way')
+  + `<g fill="none" stroke="#2563eb" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"><path d="M268 430V350M268 270V206M646 430V352M646 270V206"/></g>`
+  /* the real screen */
+  + R(30, 444, 740, 140, '#fff', 20) + T(495, 490, 26, 'We use', '#4b5563') + T(495, 524, 26, 'cookies', '#4b5563')
+  + R(122, 468, 292, 92, '#2563eb', 46, '') + T(268, 525, 34, 'Accept all', '#fff')
+  + R(588, 488, 148, 54, '#fff', 27, 'stroke="#64748b" stroke-width="3"') + T(662, 524, 26, 'Manage', '#4b5563');
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/consent-manipulation-privacy-tricks/voice/',
+  clips: ['door-1', 'door-2', 'door-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>One article</b>Short notes will appear here as you go.',
+  hello: {title: 'Which door would you take?', art: DEN('street')},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN('street')); x.controls();
+    p.think('Just one article.');
+    await x.tell('Rukmini wants to read one article about her health. It is inside this reading room.', 'door-1');
+    p.clear(); x.mood('wish');
+    await x.tell('One door is wide and bright. Its sign says, accept all. The other is small, and easy to miss.', 'door-2');
+    x.mood('unsure');
+    await x.tell('Both lead to the same article. What would you do?', 'door-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN('street')), next = t => x.choose([[t, 1, 'main']]), go = where => { document.getElementById('back').innerHTML = PLACES[where]; };
+    x.trick('You are Rukmini now', 'A cookie banner, drawn as a building. The trick: yes is easy, and no is slow.');
+    let wide = !(await x.choose([[DO('door', 'Accept all'), 0, 'warm'], [DO('look', 'Manage'), 1, 'cool']]));
+    log.door = wide ? 'You took the wide door, “Accept all”.' : 'You found the small door, “Manage”.';
+    if (!wide) {
+      p.hold('<div id="sws"><p>Measure my visits<i class="sw"></i></p><p>Share with partners<i class="sw"></i></p><p>Shape my adverts<i class="sw"></i></p></div>'); x.mood('unsure');
+      x.trick('Extra steps', 'Three switches, all turned on already. When no takes longer, it is easy to stop at yes.');
+      wide = !(await x.choose([[DO('door', 'Too slow'), 0, 'warm'], [DO('hang', 'Reject all'), 1, 'cool']]));
+      if (wide) log.door = 'You looked at “Manage”, then took the wide door.';
+      else { document.getElementById('sws').classList.add('off'); x.blip(); x.mood('kind'); log.door = 'You found the small door, and turned everything off.'; await x.wait(1100); }
+      p.up();
+    }
+    if (wide) {
+      go('hall'); x.mood('kind'); x.low(); p.told('“Welcome! We will just copy this.”');
+      x.trick('Along the wide way', 'Companies you have never met note your visit. The banner did not show you this.');
+      await next('Read the article');
+    }
+    p.hold(ARTICLE); x.mood('kind');
+    x.trick('The same article', wide ? 'You have what you came for. It feels finished.' : 'The small door led to the very same page.');
+    await next('A few days later');
+    go('bus');
+    if (wide) {
+      p.hold('<div class="ad"><small>Advert</small><b>Living with that illness?</b>We can help. Tap here.</div>'); x.mood('sad'); x.say('An advert about the illness appears on your phone. The person beside you can see it.');
+      x.trick('It followed you', 'You read about it once. Now the person beside you can see it too.');
+      const clear = await x.choose([[DO('link', 'Scroll past'), 0, 'warm'], [DO('hang', 'Clear cookies'), 1, 'cool']]);
+      log.end = clear ? 'You cleared the site’s cookies.' : 'You scrolled past the advert.';
+      if (clear) { p.up(); p.other('kind'); x.mood('kind'); p.told('Cookies cleared.'); x.trick('You can change your mind', 'Clearing cookies helps from today. It may not undo what was already shared.'); await next('See what was going on'); }
+    } else {
+      p.hold('<div class="ad plain"><small>Advert</small><b>Shoe sale this week</b>New styles in store.</div>'); x.mood('calm'); p.other('kind');
+      x.trick('Still adverts', 'You will still see some. In this story, they do not come from that visit.');
+      log.end = 'The article did not follow you.';
+      await next('See what was going on');
+    }
+    return wide ? 'walked' : 'rejected';
+  },
+  reveal(how) {
+    const heads = {
+      walked: ['You took the wide door, <em>as most doors invite.</em>', 'This is a normal thing to do. The way past the hatches was the bright, easy one.'],
+      rejected: ['You found <em>the other way in.</em>', 'It led to the same room, without the optional hatches.'],
+      skip: ['Two doors, <em>one reading room.</em>', 'The difference is what you pass on the way.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '34% 78%', zoom: 1.9,
+      spots: [
+        [122, 468, 'The wide door', 'This is the Accept all button. It is big and first, so it gets tapped.'],
+        [122, 206, 'The copy hatches', 'Accepting can let other companies set cookies, and link your visit with what you do elsewhere.'],
+        [704, 222, 'The side way', 'Manage, or Reject all, reaches the same room. Cookies the site needs to work can still stay.'],
+        [736, 90, 'The slip bin', 'You can change your mind. Clear the site’s cookies, or change your choice in its privacy settings.'],
+      ],
+      close: ['Look for the other way', 'Before you tap the big button, look for Reject all or Manage.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The door', '', 'door'], ['Afterwards', '', 'end']],
+      gentle: true, stop: 9,
+      act: {title: 'At the next banner', text: 'Tap Reject all, or open Manage and switch off what you do not want. Already accepted? Clear cookies in your browser and block third-party cookies.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>An Evening at the Fair</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .den { --sky: #35307e; }
+  .chips i { width: 9px; height: 9px; margin-right: -3px; border-radius: 50%; background: #d3daea; transition: background .4s; } .chips i.on { background: #f0a500; box-shadow: 0 0 0 1.5px #14203f; }
+  .bulbs circle { animation: glow 1.6s infinite alternate; } .bulbs circle:nth-child(2n) { animation-delay: -.8s; } @keyframes glow { from { opacity: .45 } to { opacity: 1 } }
+  .wheel { transform-box: view-box; transform-origin: 160px 220px; animation: round 40s linear infinite; } @keyframes round { to { transform: rotate(360deg) } }
+  #game > g { animation: fade .4s both; } #game .big { transform-box: fill-box; transform-origin: center; }
+  .roll .big { animation: roll .9s ease-in-out both; } @keyframes roll { 0% { transform: none } 50% { transform: translateY(-120px) rotate(400deg) } 100% { transform: rotate(720deg) } }
+  .up .coin { animation: up 1.3s cubic-bezier(.2,.7,.4,1) forwards; } @keyframes up { to { transform: translateY(-52px) } } .coin { transform-box: fill-box; transform-origin: center; }
+  .up .coin g, .loop .coin g { transform-box: fill-box; transform-origin: center; animation: spin .32s linear infinite alternate; } @keyframes spin { from { transform: scaleX(1) } to { transform: scaleX(.12) } }
+  .loop .coin { animation: toss 2.4s ease-in-out infinite; } @keyframes toss { 0%, 100% { transform: none } 50% { transform: translateY(-50px) } }
+  .claw, .claw + .bear { transition: transform .8s ease-in-out; } .down .claw { transform: translateY(74px); } .lifted .claw { transform: translateY(14px); } .lifted .claw + .bear { transform: translateY(-60px); }
+  .ring { transform-box: fill-box; transform-origin: center; animation: fling .9s ease-in both; } @keyframes fling { from { transform: translate(-150px, 60px) scale(1.6) } 70% { transform: translateY(-20px) } to { transform: translateY(40px) } }
+  .crowd g { animation: pop .3s both; animation-delay: calc(var(--i) * 12ms); transform-box: fill-box; transform-origin: center; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const INK = 'stroke="#14203f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"', THIN = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const INNER = look => COMIC({bg: 'none', dots: 'none', ...look}).replace(/^<svg[^>]*>/, '').replace('</svg>', '');
+const TARA = {hair: 'long', colour: '#5a2a1a', skin: '#d79a6a', shirt: '#0f8f80'};
+const PIPS = {1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]};
+const DIE = (x, y, s, n, cls = '') => `<g class="${cls}"><rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" rx="${s * .2}" fill="${n === 6 ? '#ffd65c' : '#fff'}" stroke="#14203f" stroke-width="${s > 50 ? 5 : 2.5}"/>${PIPS[n].map(([a, b]) => `<circle cx="${x + a * s * .26}" cy="${y + b * s * .26}" r="${s * .09}" fill="#14203f"/>`).join('')}</g>`;
+const COIN = (x, y, r, t) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd65c" stroke="#14203f" stroke-width="${r > 20 ? 5 : 2.5}"/><text x="${x}" y="${y + r * .38}" font-size="${r * 1.1}" fill="#14203f" text-anchor="middle">${t}</text>`;
+const BEAR = (x, y, c = '#d08a4e', s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" ${THIN}><circle cx="-13" cy="-15" r="8" fill="${c}"/><circle cx="13" cy="-15" r="8" fill="${c}"/><ellipse cy="22" rx="17" ry="18" fill="${c}"/><circle r="19" fill="${c}"/><ellipse cy="6" rx="8" ry="6" fill="#fff2dc"/><path d="M-7-4v1M7-4v1M-3 9q3 3 6 0" fill="none"/></g>`;
+const MINI = (x, y, c, joy) => `<g transform="translate(${x} ${y})" ${THIN}><path d="M-15 40q0-24 15-24t15 24z" fill="${c}"/><circle r="16" fill="${['#e0a676', '#8f5a37', '#f0c39c', '#c98a5c'][Math.abs(x * 3 + y | 0) % 4]}"/><path d="M-6-2v1M6-2v1M-6 ${joy ? 6 : 9}q6 ${joy ? 6 : -3} 12 0" fill="none"/></g>`;
+
+/* What stands on each stall. Everything sits between x 432 and 628, so a phone shows all of it. */
+const COINS = `<g>${[0, 1, 2, 3, 4].map(i => COIN(454 + i * 37, 200, 16, 'H')).join('')}<g class="coin"><g>${COIN(528, 306, 34, '?')}</g></g></g>`;
+const NINE = [3, 1, 5, 2, 4, 1, 3, 5, 2];
+const DICE = (list, last, cls = 'big') => `<g>${list.map((n, i) => DIE(456 + i % 5 * 36, 190 + (i / 5 | 0) * 35, 28, n)).join('')}${DIE(528, 303, 62, last, cls)}</g>`;
+const CLAWBOX = `<g><path d="M446 172h164v168H446z" fill="#bfe6ff" ${INK}/>${BEAR(476, 306, '#ff9db5', .8)}${BEAR(580, 306, '#8fd3a5', .8)}<g class="claw"><path d="M528 120v88" fill="none" ${INK}/><path d="M528 208q-24 4-22 28l10 8M528 208q24 4 22 28l-10 8" fill="none" ${INK}/></g><g class="bear">${BEAR(528, 300)}</g><path d="M458 182l22 0-24 50z" fill="#fff" opacity=".6"/></g>`;
+const PEGS = `<g>${[458, 505, 552, 599].map((x, i) => `<path d="M${x - 21} 178h42v50h-42z" fill="#fff" ${THIN}/>` + `<g transform="translate(${x} 205) scale(.8)">${MINI(0, 0, ['#d9482b', '#2563eb', '#0f8f80', '#d97706'][i], 1).replace('translate(0 0)', '')}</g>`).join('')}<g ${INK}><path d="M470 338v-50M528 338v-62M586 338v-50" fill="none"/></g></g>`;
+const CROWD = `<g class="crowd">${Array.from({length: 60}, (_, i) => { const win = [7, 22, 38, 51].includes(i); return `<g style="--i:${i}"><circle cx="${450 + i % 10 * 17.4}" cy="${188 + (i / 10 | 0) * 26}" r="7.5" fill="${win ? '#ffd65c' : '#a9b3cf'}" stroke="#14203f" stroke-width="2"/></g>`; }).join('')}</g>`;
+
+const FAIR = `<svg viewBox="0 0 900 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d="M0 0h900v440H0z" fill="#35307e"/><path d="M0 200q220-60 450-10t450-20v270H0z" fill="#5a3f9c"/><path d="M0 290q200-40 460-10t440-10v170H0z" fill="#8a4fa3"/>
+  <g fill="#fff"><circle cx="300" cy="40" r="2.5"/><circle cx="430" cy="24" r="2"/><circle cx="590" cy="50" r="2.5"/><circle cx="720" cy="30" r="2"/><circle cx="60" cy="50" r="2.5"/></g>
+  <g ${INK}><path d="M160 220L90 440M160 220l70 220" fill="none"/></g>
+  <g class="wheel"><g fill="none" stroke="#ffd65c" stroke-width="6"><circle cx="160" cy="220" r="118"/><path d="M42 220h236M160 102v236M77 137l166 166M243 137L77 303"/></g>${Array.from({length: 8}, (_, i) => { const a = i * Math.PI / 4; return `<circle cx="${160 + 118 * Math.cos(a)}" cy="${220 + 118 * Math.sin(a)}" r="17" fill="${['#ff7a59', '#37b3a2', '#ffd65c', '#60a5fa'][i % 4]}" ${THIN}/>`; }).join('')}</g>
+  <g ${INK}><path d="M676 250l110-90 110 90v190H676z" fill="#ff7a59"/><path d="M786 160l-40 280h80z" fill="#fff3d6"/><path d="M786 160v-34l34 12-34 12" fill="#ffd65c"/></g>
+  <path d="M0 404h900v36H0z" fill="#3d2a6b"/>
+  <g ${INK}><path d="M430 150h200v290H430z" fill="#fff3d6"/></g>
+  <g id="game"></g>
+  <g ${INK}><path d="M420 342h220v98H420z" fill="#d9482b"/><path d="M420 342h220v16H420z" fill="#ffd65c"/></g>
+  <g ${THIN}>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${414 + i * 38.6} 112h38.6v36q-19.3 20-38.6 0z" fill="${i % 2 ? '#fff' : '#d9482b'}"/>`).join('')}</g>
+  <text id="sign" x="532" y="400" font-size="22" fill="#fff" text-anchor="middle"></text>
+  <path d="M270 440q-6-108 50-126h50q56 18 50 126z" fill="#0f8f80" ${INK}/>
+  <g transform="translate(250 142) scale(.9)"><g class="bubble" id="face" data-mood="wish">${INNER(TARA)}</g></g>
+  <g class="bulbs"><path d="M-10 60q150 52 300 8t300 0 320 0" fill="none" stroke="#14203f" stroke-width="3"/>${Array.from({length: 22}, (_, i) => `<circle cx="${10 + i * 42}" cy="${84 + 12 * Math.sin(i * .9)}" r="7" fill="${['#ffd65c', '#7fdcba', '#ff9db5'][i % 3]}"/>`).join('')}</g>
+</svg>`;
+const DEN = (cls, game, sign) => `<div class="den ${cls}" id="den">${FAIR.replace('<g id="game"></g>', `<g id="game">${game}</g>`).replace(/(id="sign"[^>]*>)/, `$1${sign}`)}</div>`;
+const IC = {bet: `<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="11" cy="18" r="9" fill="#f0a500" stroke="#14203f" stroke-width="2"/><circle cx="19" cy="12" r="9" fill="#ffe28a" stroke="#14203f" stroke-width="2"/></svg>`,
+  go: '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 15h20M16 7l8 8-8 8" fill="none" stroke="#14532d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ask: '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 4h24v17H14l-7 6v-6H3z" fill="#fff" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 10q0-3 3-3t3 3q0 2-3 4M15 17v.5" fill="none" stroke="#14532d" stroke-width="2.5" stroke-linecap="round"/></svg>'};
+const DO = (icon, text) => `<span>${IC[icon]}${text}</span>`;
+
+function fair(x, game, sign) {
+  const el = id => document.getElementById(id);
+  x.scene(`${DEN('', game, sign)}<div class="foot"><div class="choices duo" id="choices"></div></div>`);
+  let cloud;
+  const words = (text, cls) => { if (cloud) cloud.remove(); if (text) { el('den').insertAdjacentHTML('beforeend', `<div class="cloud ${cls}">${text}</div>`); cloud = el('den').lastElementChild; } };
+  return {
+    cls: (name, on = true) => el('den').classList.toggle(name, on),
+    stall(html, title) { el('game').innerHTML = html; if (title) el('sign').textContent = title; el('den').classList.remove('roll', 'down', 'lifted', 'up'); },
+    think: text => { words(text, ''); x.say(text); }, told: text => { words(text, 'told'); x.say(text); },
+    chips(n, tokens) { let c = el('chips'); if (!c) { el('den').insertAdjacentHTML('beforeend', '<div class="chips" id="chips"></div>'); c = el('chips'); } c.innerHTML = `<span>Stall ${n} of 3</span><span aria-label="${tokens} tokens">${tokens}${Array.from({length: 10}, (_, i) => `<i class="${i < tokens ? 'on' : ''}"></i>`).join('')}</span>`; },
+  };
+}
+const THROW = () => 1 + Math.floor(Math.random() * 6), SAY = ['', 'A one', 'A two', 'A three', 'A four', 'A five', 'A six'];
+
+const STONE = (x, y, w, h, words, solid) => `<ellipse cx="${x}" cy="${y + 12}" rx="${w / 2 + 6}" ry="${h / 2}" fill="#1e4e8c" opacity=".35"/><ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${h / 2}" fill="${solid ? '#ffd65c' : '#e7ecf6'}" stroke="#14203f" stroke-width="4"/>`
+  + (solid ? '' : `<path d="M${x + w * .3} ${y - h * .4}l-12 18 16 12-10 14" fill="none" stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M${x - w * .32} ${y + h * .37}l10-14-8-8" fill="none" stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`)
+  + words.map((t, i) => TEXT(x, y + 9 + (i - (words.length - 1) / 2) * 30, 26, t, '#111827', MID + ' ' + BOLD + (solid ? '' : ' stroke="#e7ecf6" stroke-width="8" paint-order="stroke"'))).join('');
+const PICTURE = BOX(0, 0, 800, 600, '#a9d3f5', 0)
+  + '<path d="M0 0h800v70q-200 34-400 10T0 84zM0 600h800v-62q-210-30-420-6T0 524z" fill="#8fcf9b"/>'
+  + '<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"><path d="M40 300q30-14 60 0t60 0M600 190q30-14 60 0t60 0M330 110q30-14 60 0t60 0M620 440q30-14 60 0t60 0M60 470q30-14 60 0"/></g>'
+  + STONE(205, 180, 290, 118, ['It is due']) + STONE(585, 260, 300, 118, ['I have paid too', 'much to stop']) + STONE(215, 345, 300, 118, ['They all did well']) + STONE(575, 410, 290, 118, ['It came after,', 'so because of it'])
+  + STONE(330, 510, 400, 96, ['What has really changed?'], 1);
+
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/broken-logic-you-use-on-yourself/voice/',
+  clips: ['fair-1', 'fair-2', 'fair-5', 'four-open', 'four-1', 'fair-stop', 'fair-wall', 'four-4', 'four-close'],
+  quietNote: '<b>Nothing yet</b>Each thought will be named here as it comes up.',
+  hello: {title: 'Five heads. What comes next?', art: DEN('loop', COINS, 'HEADS OR TAILS')},
+  ask: 'What would you do?',
+  async watch(x) {
+    const f = fair(x, COINS, 'HEADS OR TAILS');
+    x.controls();
+    await x.tell('Tara is at the fair, at the coin stall. Five throws so far, and every one was heads.', 'fair-1');
+    f.think('Tails must be next!'); x.mood('kind');
+    await x.tell('A thought arrives. Tails must be next. It feels like good sense.', 'fair-2');
+    f.cls('up'); x.mood('wish');
+    await x.tell('What would you do?', 'fair-5');
+  },
+  async play(x) {
+    const {log} = x;
+    let left = 10, careful = 0;
+    const f = fair(x, DICE(NINE, 2), 'LUCKY SIX');
+    const next = async label => { await x.choose([[label, 1, 'main']]); };
+    const start = (n, game, sign, thought, title, text) => { f.stall(game, sign); f.chips(n, left); f.think(thought); x.mood('wish'); x.trick(title, text); };
+    /* A real, fair throw. Nothing about it is arranged. */
+    const roll = async (list, bet) => {
+      const n = THROW(); left -= bet; f.think(''); f.cls('roll'); x.pop();
+      await x.wait(900); f.stall(DICE(list, n)); if (n === 6) left += bet * 2;
+      x.mood(n === 6 ? 'kind' : 'flat'); f.told(`${SAY[n]}. ${n === 6 ? 'Lucky!' : 'No luck.'}`);
+      return n;
+    };
+
+    start(1, DICE(NINE, 2), 'LUCKY SIX', 'Nine throws, no six. It is due!', 'You are Tara now', 'A thought that sounds right but does not hold is called a fallacy. You have ten tokens. How many will you bet?');
+    let bet = await x.choose([[DO('bet', 'Bet 3'), 3, 'warm'], [DO('bet', 'Bet 1'), 1, 'cool']]);
+    if (bet === 1) careful++;
+    let n = await roll(NINE, bet); f.chips(1, left);
+    log.dice = `You bet ${bet === 1 ? 'one token' : 'three tokens'}. ${SAY[n]} came up.`;
+    x.trick('“It is due”', n === 6 ? 'That was luck. A die keeps no count, so a six was never due.' : 'A die keeps no count. A six was one chance in six, as always.');
+    await next('Next stall');
+
+    left -= 2; f.stall(CLAWBOX, 'GRAB A BEAR'); f.chips(2, left); f.think('');
+    x.trick('Two tokens in', 'You try for the bear.');
+    f.cls('down'); await x.wait(900); f.cls('down', false); f.cls('lifted'); x.mood('kind'); await x.wait(800); f.cls('lifted', false); x.low(); x.mood('flat'); await x.wait(500);
+    f.think('I have paid too much to stop!'); x.trick('It slipped', 'Two tokens are gone. Another try costs two more.');
+    if (await x.choose([[DO('bet', 'Try again'), 1, 'warm'], [DO('go', 'Walk away'), 0, 'cool']])) {
+      left -= 2; f.think(''); f.chips(2, left);
+      f.cls('down'); await x.wait(900); f.cls('down', false); f.cls('lifted'); await x.wait(700); f.cls('lifted', false); x.low(); x.mood('flat');
+      f.told('It slipped again.'); log.claw = 'You put in two more tokens.';
+      x.trick('“I have paid too much to stop”', 'The first two were gone either way. They could not help the second try.');
+    } else {
+      careful++; x.mood('calm'); f.told('Two tokens saved.'); log.claw = 'You walked away.';
+      x.trick('“I have paid too much to stop”', 'Those two were gone either way. You kept the next two.');
+    }
+    await next('One last stall');
+
+    start(3, PEGS, 'EASY RINGS', 'Everyone wins here!', 'A wall of winners', 'Four happy faces. One token a try.');
+    if (await x.choose([[DO('bet', 'Play'), 1, 'warm'], [DO('ask', 'How many tried?'), 0, 'cool']])) {
+      left--; f.think(''); f.chips(3, left);
+      f.stall(PEGS.replace(/<\/g>$/, `<ellipse class="ring" cx="528" cy="286" rx="30" ry="11" fill="none" stroke="#2563eb" stroke-width="8"/></g>`));
+      await x.wait(1100); x.mood('flat'); f.told('It bounced off.'); await x.wait(900); log.wall = 'You played one token.';
+    } else { careful++; log.wall = 'You asked how many had tried.'; }
+    f.stall(CROWD); f.told('Sixty tried. Four won.'); if (log.wall.includes('asked')) x.mood('calm');
+    x.trick('“They all did well”', 'The wall shows only the winners. Nobody hangs up the rest.');
+    await next('See what was going on');
+    return careful > 1 ? 'held' : 'quick';
+  },
+  reveal(how) {
+    const [head, lead] = {
+      quick: ['They sounded right. <em>That is the point.</em>', 'Nobody had to trick you. Your own mind offers these thoughts, often when you are hopeful.'],
+      held: ['You tested <em>before you stepped.</em>', 'These thoughts still come to everyone, most of all after a loss.'],
+      skip: ['Four thoughts <em>that do not hold.</em>', 'Nobody needs to trick you with these. Your own mind offers them.'],
+    }[how];
+    return {
+      head, lead, picture: PICTURE, from: '26% 30%', zoom: 2.2, open: 'four-open', count: 'Four thoughts, and one question that holds.',
+      spots: [
+        [72, 138, '“It is due”', 'After a long wait, a win feels close. But a die does not remember. Each throw starts again.', 'four-1'],
+        [450, 214, '“I have paid too much to stop”', 'Those tokens are gone, whether you stay or leave. Only the ones in your hand are still yours.', 'fair-stop'],
+        [80, 300, '“They all did well”', 'We see the winners on the wall. Nobody hangs up the rest. Ask how many tried.', 'fair-wall'],
+        [444, 366, '“It came after, so it was because of it”', 'Two things can happen in a row by chance. Ask what would have happened anyway.', 'four-4'],
+      ],
+      close: ['One question that holds', 'Before a big choice, write your limit down. Then ask: “What has really changed?”', 'four-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The dice', '“It is due” is the gambler’s fallacy.', 'dice'], ['The bear', '“Too much to stop” is the sunk cost effect.', 'claw'], ['The winners', 'Seeing only winners is survivorship bias.', 'wall'], ],
+      gentle: true, stop: 9,
+      quiz: {
+        heading: 'Will this thought hold?', title: 'Is this a sound reason?', yes: 'It holds', no: 'It does not',
+        right: ['It is a sound reason.', 'It does not hold.'],
+        items: [
+          ['#1d4ed8', 'chat', 'A thought', '<b>I have failed the driving test twice. I will pass this time.</b>I have not practised since.', false, 'Failing does not make a pass due. Practice changes the chance. Waiting does not.'],
+          ['#0f766e', 'paper', 'A repair', '<b>The new part costs less than another car, and the mechanic says it should last.</b>I will repair it.', true, 'This looks at what happens next. It does not lean on what was already spent.'],
+          ['#7c3aed', 'web', 'A video', '<b>“I left school early and became rich. You can too.”</b>', false, 'You are hearing from one who made it. Ask how many tried the same and what happened to them.'],
+          ['#b45309', 'money', 'At work', '<b>We changed the sign, and sales rose that week.</b>It was also a holiday week.', false, 'The holiday could explain it. Compare it with an ordinary week.'],
+        ],
+        remember: 'A sound reason looks at what is true now and what happens next. It does not lean on past losses, or only on the winners you can see.',
+      },
+      act: {title: 'Before you begin', text: 'Write down the most time or money you will spend, while you are still calm. Show it to someone you trust.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

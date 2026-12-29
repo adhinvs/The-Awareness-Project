@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Free Page</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .den { --at: .8; } #dark { transition: opacity 1.2s; } #sun { transition: transform 1.2s; } #boat { transition: transform 2.600s ease-in; } #boat.gone { transform: translateX(700px); }
+  .cook { transform-box: fill-box; transform-origin: 50% 100%; animation: cook .3s ease-in-out infinite alternate; } .cook + .cook { animation-delay: -.15s; } @keyframes cook { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
+  .ad1 { animation: fade .5s both; } .looking > svg { bottom: 88px; } .looking .night { opacity: .35; }
+  .held { display: block; min-height: 0; padding: 24px 12px 10px; } .from { display: flex; align-items: center; gap: 9px; } .from .bubble { width: 46px; height: 46px; border-width: 2px; } .held p { margin-top: 6px; padding: 8px 12px; border-radius: 4px 14px 14px 14px; background: #fff1d6; font-weight: 500; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const SAVITRI = {hair: 'wavy', colour: '#3a2b2a', skin: '#c98a5c', shirt: '#7a3f8c', bg: '#bfe6fb', dots: '#9fd4f5', glasses: true};
+const RED = {hair: 'neat', colour: '#1f1a18', skin: '#c68a5a', shirt: '#c6362c', bg: '#ffd65c', dots: '#f5b92e'};
+const GREEN = {hair: 'older', colour: '#4a3a30', skin: '#e0a676', shirt: '#23803f', bg: '#cdeec0', dots: '#a9dd9a'};
+const BUYER = {hair: 'side', colour: '#2a1d18', skin: '#d79a6a', shirt: '#334a8c', tie: '#d9482b', bg: '#ffd65c', dots: '#f5b92e'};
+const BOAT = `<svg viewBox="0 0 180 80" aria-hidden="true"><g stroke="#14203f" stroke-width="3" stroke-linejoin="round"><path d="M6 46h168l-20 28H28z" fill="#fff"/><path d="M6 46h168l-5 8H12z" fill="#d9573b"/><path d="M32 20h104v26H32z" fill="#ffd65c"/><path d="M26 20h118l-8-10H40z" fill="#1d5c63"/><g fill="#bfe3f7"><rect x="42" y="27" width="17" height="13"/><rect x="66" y="27" width="17" height="13"/><rect x="90" y="27" width="17" height="13"/><rect x="114" y="27" width="13" height="13"/></g></g></svg>`;
+const COOKED = (look, x) => `<g class="cook"><g transform="translate(${x} 246) scale(.4)"><g class="bubble" data-mood="push">${INNER(look)}</g><path d="M60 40V18Q36-4 48-22q16-18 40-8 14-14 36-4 22 8 18 26-6 18-10 18v22z" fill="#fff" stroke="#14203f" stroke-width="6" stroke-linejoin="round"/></g></g>`;
+/* What her phone shows */
+const SHOWS = {
+  wait: () => '<path d="M452 224h164v150H452z" fill="#fff"/><g fill="#cbd5e1"><rect x="470" y="246" width="128" height="16" rx="8"/><rect x="470" y="276" width="100" height="16" rx="8"/><rect x="470" y="306" width="116" height="16" rx="8"/></g>',
+  time: () => '<path d="M452 224h164v150H452z" fill="#e6f6f8"/><rect x="466" y="240" width="136" height="112" rx="10" fill="#1d5c63" stroke="#8a5a33" stroke-width="6"/><text x="534" y="278" font-size="19" text-anchor="middle" fill="#fff">Last ferry</text><text x="534" y="326" font-size="42" text-anchor="middle" fill="#fff3c4">6:30</text>',
+  fight: () => `<path d="M452 224h164v150H452z" fill="#ffc09a"/><path d="M534 236l12 26 26-8-10 26 22 14-28 8 4 28-26-14-26 14 4-28-28-8 22-14-10-26 26 8z" fill="#ffd65c" opacity=".9"/>${COOKED(RED, 452)}${COOKED(GREEN, 536)}<rect x="452" y="336" width="164" height="38" fill="#b4322b"/><text x="534" y="362" font-size="19" text-anchor="middle" fill="#fff">“Six chillies?!”</text>`,
+  next: () => `<path d="M452 224h164v150H452z" fill="#2b2f55"/><g opacity=".45">${COOKED(RED, 452)}${COOKED(GREEN, 536)}</g><rect x="452" y="224" width="164" height="112" fill="#0b1433" opacity=".35"/><circle cx="534" cy="284" r="26" fill="#fff"/><path d="M526 270l22 14-22 14z" fill="#14203f"/><text x="534" y="362" font-size="18" text-anchor="middle" fill="#fff">Up next: part two</text>`,
+};
+const PHONE = (show, ad) => `<rect x="440" y="184" width="188" height="252" rx="22" fill="#0b1220"/><path d="M452 194h164v30H452z" fill="#eaf0fe"/><text x="534" y="216" font-size="17" text-anchor="middle" fill="#1d4ed8">Harbour page</text>${SHOWS[show]()}<path d="M452 374h164v46H452z" fill="#ffd65c"/>${ad ? `<text class="ad1" x="534" y="403" font-size="18" text-anchor="middle" fill="#14203f">Ad: ${ad}</text>` : ''}`;
+const JETTY = (show = 'fight', ad = 'soap') => SCENE('#8f97d8', `<path d="M-300-500h1500v1000H-300z" fill="#8f97d8"/><path d="M-300 40h1500v200H-300z" fill="#f2a98c"/><path d="M-300 96h1500v200H-300z" fill="#ffc98f"/><circle id="sun" cx="400" cy="120" r="30" fill="#ffb13d"/>
+  <path d="M-300 160q120-44 260-14 130-44 270-6 140-36 280 0 160-42 330-4 180-34 360 4v60H-300z" fill="#46508a"/><path d="M-300 168h1500v300H-300z" fill="#4a7fa8"/><path d="M60 208h90M240 226h70M700 212h120M120 290h110M690 300h140" stroke="#bfe3f7" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+  <g id="boat">${BOAT.replace('<svg ', '<svg x="470" y="112" width="142" height="63" ')}</g><path id="dark" d="M-300-500h1500v1000H-300z" fill="#0b1433" opacity="0"/>
+  ${PERSON(SAVITRI, 250, 134, .9)}<path d="M-300 404h1500v200H-300z" fill="#8a5a33"/><path d="M-300 404h1500" ${INK}/><g id="phone">${PHONE(show, ad)}</g>`);
+
+/* The reveal: the jetty clock cut like a cake. Minute 18 to minute 40 of the face. */
+const CX = 400, CY = 262;
+const PT = (deg, r) => [CX + r * Math.sin(deg * Math.PI / 180), CY - r * Math.cos(deg * Math.PI / 180)].map(n => +n.toFixed(1));
+const SLICE = (from, mins, colour, pull) => {
+  const a = from * 6, b = (from + mins) * 6, m = (a + b) / 2 * Math.PI / 180;
+  return `<path transform="translate(${(pull * Math.sin(m)).toFixed(1)} ${(-pull * Math.cos(m)).toFixed(1)})" d="M${CX} ${CY}L${PT(a, 140)}A140 140 0 0 1 ${PT(b, 140)}z" fill="${colour}" stroke="#14203f" stroke-width="3" stroke-linejoin="round"/>`;
+};
+const RECEIPT = (x, y, colour, mins, ad) => `<path d="M${x} ${y}h170v104l-17-9-17 9-17-9-17 9-17-9-17 9-17-9-17 9-17-9-17 9z" fill="#fffdf6" stroke="#14203f" stroke-width="3" stroke-linejoin="round"/><rect x="${x + 2}" y="${y + 2}" width="166" height="14" fill="${colour}"/>`
+  + TEXT(x + 85, y + 54, 34, mins, '#111827', MID + ' ' + BOLD) + TEXT(x + 85, y + 84, 25, ad, '#374151', MID + ' ' + SEMI);
+const C = ['#b42318', '#f08a24', '#f2c230', '#2f8f5b', '#3b64d8'];
+const PICTURE = BOX(0, 0, 800, 600, '#182a5c', 0)
+  + `<circle cx="${CX}" cy="${CY}" r="208" fill="#fff6e0" stroke="#8a5a33" stroke-width="14"/>`
+  + Array.from({length: 12}, (_, i) => { const [x, y] = PT((i + 1) * 30, 180); return TEXT(x, y + 10, 28, i + 1, '#111827', MID + ' ' + BOLD); }).join('')
+  + SLICE(18, 1, C[0], 18) + SLICE(19, 6, C[1], 12) + SLICE(25, 5, C[2], 12) + SLICE(30, 7, C[3], 12) + SLICE(37, 3, C[4], 12)
+  + TEXT(CX, 190, 40, '22 minutes', '#111827', MID + ' ' + BOLD) + TEXT(CX, 228, 26, '6:18 to 6:40', '#374151', MID + ' ' + SEMI)
+  + TEXT(95, 52, 26, 'Rent paid by', '#fff', MID + ' ' + SEMI) + TEXT(95, 84, 26, 'advertisers', '#fff', MID + ' ' + SEMI) + TEXT(705, 196, 28, 'Ferry time', '#ffd65c', MID + ' ' + BOLD)
+  + RECEIPT(620, 214, C[0], '1 min', 'Soap ad') + RECEIPT(620, 372, C[1], '6 min', 'Cooker ad') + RECEIPT(315, 486, C[2], '5 min', 'Phone ad')
+  + RECEIPT(10, 372, C[3], '7 min', 'Sandal ad') + RECEIPT(10, 214, C[4], '3 min', 'Biscuit ad');
+
+
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/the-attention-economy-you-are-the-product/voice/',
+  clips: ['page-1', 'page-2', 'page-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Your page</b>Short notes will appear here as you go.',
+  hello: {title: 'Who pays for a free page?', art: JETTY()},
+  ask: 'What would you show her?',
+  async watch(x) {
+    const p = place(x, JETTY('wait', '')); x.controls(); x.mood('calm'); p.top('<span>6:18 pm</span>'); p.think('When is the last ferry?');
+    await x.tell('Savitri opens a free page. She wants one thing, the time of the last ferry home.', 'page-1');
+    p.clear(); document.getElementById('phone').innerHTML = PHONE('wait', 'soap'); x.pop(); x.mood('wish');
+    await x.tell('The page costs her nothing. It earns when she looks at adverts.', 'page-2');
+    x.mood('unsure');
+    await x.tell('Now imagine that the page is yours. What would you show her first?', 'page-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, JETTY('wait', 'soap')), next = t => x.choose([[t, 1, 'main']]);
+    const at = (time, ads) => p.top(`<span>${time} pm</span><span>Adverts seen: ${ads}</span>`), show = (k, ad) => { document.getElementById('phone').innerHTML = PHONE(k, ad); x.pop(); };
+    const dusk = d => { document.getElementById('dark').setAttribute('opacity', d); document.getElementById('sun').style.transform = `translateY(${d * 160}px)`; };
+    const sail = async (time, ads) => {
+      p.up(); show('time', ads > 1 ? 'cookers' : 'soap'); at(time, ads); x.mood('kind'); p.think('6:30! I can make it.');
+      x.trick('She got what she came for', 'She closes your page and goes. You earned less, and she may trust it next time.');
+      await next('See what was going on');
+      return 'closed';
+    };
+    at('6:18', 0); p.think('When is the last ferry?');
+    x.trick('The page is yours now', 'More time on the page means more adverts seen. That is how it pays its bills.');
+    let quick = await x.choose([[DO('play', 'A lively fight'), 0, 'warm'], [DO('wait', 'The ferry time'), 1, 'cool']]);
+    log.first = quick ? 'You showed the ferry time first.' : 'You showed the cooks’ quarrel first.';
+    if (quick) {
+      show('time', 'soap'); at('6:19', 1); x.mood('kind');
+      const words = 'She left after one minute? Hold her longer, and I pay more.';
+      p.hold(`<div class="from">${FACE(BUYER, 'push', 'buyer', '')}<b>The soap company</b></div><p>${words}</p>`); x.say('The soap company writes: ' + words);
+      x.trick('The advertiser is your customer', 'Savitri pays nothing. Her attention is what this company is paying for.');
+      quick = await x.choose([[DO('play', 'Add the fight'), 0, 'warm'], [DO('wait', 'Keep it quick'), 1, 'cool']]);
+      if (quick) { log.end = 'You kept the page quick. She caught the ferry.'; return sail('6:19', 1); }
+      log.first = 'You showed the time first, then hid it behind a quarrel.'; p.up();
+    }
+    show('fight', 'cookers'); at('6:25', 2); dusk(.18); x.mood('kind'); p.think('Six chillies? In a chutney!');
+    x.trick('It is working', 'A quarrel with no ending keeps her here. The cooks also earn from views.');
+    if (await x.choose([[DO('play', 'Play part two'), 0, 'warm'], [DO('wait', 'Show the time'), 1, 'cool']])) { log.end = 'You showed her the time. She caught the ferry.'; return sail('6:26', 2); }
+    show('next', 'biscuits'); at('6:40', 5); dusk(.45); document.getElementById('boat').classList.add('gone'); x.low(); x.mood('sad'); p.think('Oh no. The ferry has gone.');
+    log.end = 'You played part two. She looked up at 6:40.';
+    x.trick('A good evening for the page', 'Five adverts seen. The cost to her never shows on your screen.');
+    await next('See what was going on');
+    return 'missed';
+  },
+  reveal(how) {
+    const heads = {
+      closed: ['You gave her the time, <em>and she caught the ferry.</em>', 'In the story, Savitri stayed 22 minutes. Here is where they went.'],
+      missed: ['The ferry left <em>while the page earned.</em>', 'You did what many pages are built to do. Here is where her 22 minutes went.'],
+      skip: ['She came for a time. <em>She stayed 22 minutes.</em>', 'Savitri opened a free page to find the last ferry. Here is where the minutes went.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 44%', zoom: 1.7,
+      spots: [
+        [705, 112, 'The ferry time: 1 minute', 'The thing she came for got the thinnest slice. Then the video began.'],
+        [705, 540, 'The quarrel: 11 minutes', 'Two slices, six minutes and five. The cooks grew louder and new adverts appeared.'],
+        [95, 540, 'The replies: 7 minutes', 'Reading what others wrote, and answering, kept her on the page.'],
+        [95, 170, 'The next video: 3 minutes', 'It started on its own. All the slices together make 22 minutes.'],
+      ],
+      close: ['Who pays for a free page?', 'Often advertisers do. “You are the product” is a saying, not a law. It means your time and attention help to pay.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['What came first', '', 'first'], ['How it ended', '', 'end']],
+      gentle: true, stop: 9,
+      act: {title: 'Next time, before you open a free page', text: 'Say what you came for, such as “the ferry time”. Keep facts you often need in a photo or a bookmark. A lost half hour is not a failure.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

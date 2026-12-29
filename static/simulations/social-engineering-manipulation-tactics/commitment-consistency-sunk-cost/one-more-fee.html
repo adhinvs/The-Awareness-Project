@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One More Fee</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .duet { --at: .8; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const ORG = {hair: 'side', colour: '#1e1a22', skin: '#d99a6c', shirt: '#7c2d92', tie: '#f2c14e', bg: '#ffd65c', dots: '#f5b92e'};
+const SINGER = {hair: 'neat', colour: '#23181a', skin: '#b97a52', shirt: '#9a8a55', bg: '#9fd8ff', dots: '#7cc5f5'};
+const BRICKS = Array.from({length: 14}, (_, r) => Array.from({length: 11}, (_, c) => BOX(c * 80 - (r % 2) * 40, r * 34, 76, 30, (r + c) % 3 ? '#a4523d' : '#94442f', 3)).join('')).join('');
+const CURTAIN = `<path d="M0 0h150q-20 130-52 220q-36 100-10 380H0z" fill="#a01f31"/><path d="M28 0q4 200-6 300t6 300M76 0q0 120-26 230t-8 370M118 0q-12 130-48 220" fill="none" stroke="#6f1020" stroke-width="12"/>`;
+const SLIP = (x, y, w, h, amount) => `<g transform="translate(${x} ${y})">${BOX(-w / 2, 0, w, h, '#fffaf0', 6, 'stroke="#14203f" stroke-width="3"')}<circle cx="0" cy="2" r="6" fill="#f2c14e" stroke="#14203f" stroke-width="2"/>${TEXT(0, 40, 26, amount, '#111827', MID + ' ' + SEMI)}<path d="M${-w / 2 + 14} ${h - 16}h${w - 28}" stroke="#94a3b8" stroke-width="4"/></g>`;
+const DISC = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f6c445" stroke="#8a5a0a" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r * .5}" fill="#fde28a"/>`;
+const PILE = [[250,392],[288,382],[326,394],[364,376],[402,390],[440,374],[478,392],[516,380],[552,394],[270,362],[310,354],[348,346],[388,356],[426,342],[464,356],[502,348],[532,364],[332,320],[372,314],[410,308],[448,320],[486,326],[392,282],[430,288]].map(([x, y]) => DISC(x, y, 23)).join('');
+const PICTURE = BOX(0, 0, 800, 600, '#8a3b29', 0) + BRICKS
+  + BOX(0, 512, 800, 88, '#6b4226', 0) + '<path d="M0 512h800" stroke="#f2c14e" stroke-width="6"/>'
+  /* the crate of medals */
+  + PILE + BOX(218, 396, 366, 140, '#c99358', 8, 'stroke="#5b3413" stroke-width="5"') + '<path d="M218 430h366M218 502h366M252 396v140M550 396v140" stroke="#5b3413" stroke-width="4"/>'
+  + BOX(272, 444, 258, 46, '#fff', 8, 'stroke="#14203f" stroke-width="3"') + TEXT(401, 477, 30, 'Finalist medals', '#111827', MID + ' ' + SEMI)
+  + BOX(304, 246, 192, 46, '#14203f', 23) + TEXT(400, 278, 28, 'No stage', '#fff', MID + ' ' + SEMI)
+  + CURTAIN + `<g transform="translate(800) scale(-1 1)">${CURTAIN}</g>` + BOX(0, 0, 800, 34, '#8f1b2c', 0) + BOX(0, 0, 800, 10, '#f2c14e', 0)
+  /* a garland of receipts, growing */
+  + '<path d="M95 70Q400 210 705 70" fill="none" stroke="#f2c14e" stroke-width="5"/>'
+  + SLIP(176, 102, 88, 74, '1,500') + SLIP(280, 132, 96, 80, '5,000') + SLIP(396, 142, 112, 88, '10,000') + SLIP(516, 133, 116, 98, '15,000') + SLIP(636, 101, 118, 110, '30,000')
+  + `<g class="bubble-art"><clipPath id="host"><circle cx="694" cy="430" r="66"/></clipPath><g clip-path="url(#host)">${COMIC(ORG).replace('<svg ', '<svg x="628" y="364" width="132" height="132" ')}</g><circle cx="694" cy="430" r="66" fill="none" stroke="#fff" stroke-width="5"/></g>`;
+
+const HALL = '<path d="M-300-500h1500v1000H-300z" fill="#2b1f4d"/><path d="M400-500L230 420h340z" fill="#fff3c4" opacity=".25"/><path d="M-300-500h400q0 500-60 900h-340zM1200-500H800q0 500 60 900h340z" fill="#a01f31" ' + INK + '/><g fill="#ffd65c">' + Array.from({length: 22}, (_, i) => '<circle cx="' + (i * 42 + 10) + '" cy="34" r="8"/>').join('') + '</g>' + '<g class="plaque"><path d="M288 60h324v42H288z" fill="#7c2d92" ' + INK + '/>' + WORDS(450, 90, 25, 'Star Voice', '#ffd65c') + '</g>';
+const MEDALS = n => TABLETOP('#7a4a2b', 404) + '<path d="M432 300v104M412 404h40" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/><ellipse cx="432" cy="288" rx="14" ry="19" fill="#334155" ' + INK + '/>' + Array.from({length: n}, (_, i) => '<g transform="translate(' + (314 + i * 34) + ' ' + (330 + i % 2 * 10) + ')"><path d="M-9-30h8l5 22h-8zM9-30H1l-5 22h8z" fill="#3b82f6" ' + THIN + '/><circle r="14" cy="4" fill="#f6c445" ' + THIN + '/></g>').join('');
+const DEN = (n = 1) => STAGE({sky: '#2b1f4d', back: HALL, me: SINGER, them: ORG, front: MEDALS(n)});
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/commitment-consistency-sunk-cost/voice/',
+  clips: ['song-1', 'song-2', 'song-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Would you pay once more?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('front', MEDALS(0)); x.mood('kind'); p.told('“What a voice! You are in!”');
+    await x.tell("Harish loves to sing. He goes to a free audition, and he is selected.", 'song-1');
+    PUT('front', MEDALS(1)); p.top('<span>Paid: Rs. 1,500</span>'); x.blip(); p.clear();
+    await x.tell("A small fee will hold his place. He pays it, and wins a medal.", 'song-2');
+    x.mood('unsure'); p.told('“The final round! Rs. 5,000.”');
+    await x.tell("Now there is another final round, and a bigger fee. What would you do?", 'song-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const paid = n => p.top('<span>Paid: ' + RS(n) + '</span>');
+    paid(1500); x.mood('unsure'); p.told('“The final round! Rs. 5,000.”');
+    x.trick('You are Harish now', 'The first step was free. The next was small. Each one makes the next feel normal.');
+    let how = 'early';
+    if (await two(['pay', 'Pay Rs. 5,000'], ['stop', 'Stop here'])) {
+      log.first = 'You paid Rs. 5,000 for the final round.'; PUT('front', MEDALS(2)); paid(6500); x.blip(); x.mood('kind'); p.told('“Superb! Now the super final. Rs. 30,000.”');
+      x.trick('The final has moved', 'You were told that was the last round. Now there is another, and it costs more.');
+      if (await two(['pay', 'Pay again'], ['stop', 'Stop now'])) { how = 'more'; log.second = 'You paid Rs. 30,000 more.'; PUT('front', MEDALS(3)); paid(36500); x.low(); x.mood('flat'); p.told('“One last mega final…”'); x.trick('Still no show', 'Paying did not bring the end closer. There is always one more round.'); }
+      else { how = 'late'; log.second = 'You stopped at the super final.'; }
+    } else log.first = 'You stopped at the final round.';
+    if (how !== 'more') { p.other('sad'); x.mood('unsure'); p.told('“But your money will be wasted!”'); x.trick('Your own money, used on you', 'That money is gone either way. Only the next payment is still yours to decide.'); }
+    await next('That night, online');
+    PUT('back', WALLS('#33406f') + PANE(470, 60, 130, 110, '#111a3a')); PUT('them', ''); PUT('front', TABLETOP('#7a4a2b')); p.top(''); x.mood('kind');
+    message('Easy Tasks', 'Three tasks done! You have earned Rs. 5,000. Pay Rs. 2,000 to unlock it.');
+    x.trick('The same steps on a screen', 'You liked a few posts for “pay”. Now your own earnings are the reason to pay.');
+    if (await two(['pay', 'Pay to unlock'], ['stop', 'Leave it'])) { log.task = 'You paid Rs. 2,000 to unlock your earnings.'; x.low(); x.mood('flat'); message('Easy Tasks', 'Almost there! Pay Rs. 8,000 to finish.'); x.trick('Another lock', 'Each payment unlocks a request for the next one.'); }
+    else { log.task = 'You left the “earnings” locked.'; p.up(); x.mood('sure'); p.think('It was never mine to lose.'); x.trick('A clean stop', 'Real work pays you. You do not pay to collect it.'); }
+    await next('See what was going on');
+    return how;
+  },
+  reveal(how, log) {
+    const heads = {
+      none: ['You stopped <em>at the first fee.</em>', 'A free audition did not make you owe a paid round. That is a sound choice.'],
+      early: [`You paid, and then <em>you stopped.</em>`, 'The money already paid was not a reason to pay more. Stopping was the right move.'],
+      late: ['You came a long way, <em>and still stopped.</em>', 'That is very hard to do. It kept the next fee in your hands.'],
+      more: ['You kept going <em>so it would not be wasted.</em>', 'There is no shame in this. Stopping hurts most when you have already given a lot.'],
+      skip: ['The final was always <em>one payment away.</em>', 'This is what is hard to see from inside the contest.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 62%', zoom: 1.8,
+      spots: [
+        [400, 72, 'The fees grew', 'Rs. 1,500, then 5,000, 10,000, 15,000 and 30,000. Together that is Rs. 61,500.'],
+        [228, 372, 'Medals are cheap to hand out', 'In this story there are hundreds. Anyone who pays can be called a finalist.'],
+        [258, 266, 'No stage behind the curtain', 'No show was waiting. The next round existed so that there was a next fee.'],
+        [694, 352, 'Praise came before each price', 'The organiser was warm when you paid and hurt when you stopped. Both kept you in.'],
+      ],
+      close: ['Judge the next fee by itself', 'Ask if you would pay it had you paid nothing before. Money already gone does not need more to follow it.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The final round', '', 'first'], ['The super final', '', 'second'], ['The online tasks', '', 'task']],
+      gentle: true, stop: 9,
+      act: {title: "If you have paid something like this", text: "Pay nothing more, even to get money back. Keep the receipts and chats, tell your bank, and tell someone you trust.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

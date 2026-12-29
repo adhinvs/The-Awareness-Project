@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pay Vikas K?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const LATA = {hair: 'long', colour: '#241a18', skin: '#bd7d52', shirt: '#c2417a', bg: '#ffe08a', dots: '#f7c948'};
+const DOTS = (x, y, size, seed, ink = '#14203f') => {
+  const s = size / 11;
+  let out = '';
+  for (let r = 0; r < 11; r++) for (let c = 0; c < 11; c++) {
+    const corner = (r < 4 && (c < 4 || c > 6)) || (r > 6 && c < 4);
+    if (!corner && ((r * 7 + c * 13 + r * c * seed + seed) % 5) < 2) out += `<circle cx="${x + (c + .5) * s}" cy="${y + (r + .5) * s}" r="${s * .46}" fill="${ink}"/>`;
+  }
+  [[0, 0], [7, 0], [0, 7]].forEach(([c, r]) => { out += `<circle cx="${x + (c + 2) * s}" cy="${y + (r + 2) * s}" r="${s * 1.6}" fill="none" stroke="${ink}" stroke-width="${s * .8}"/>`; });
+  return out;
+};
+const GOODS = (cx, name) => '<g stroke="#14203f" stroke-width="4">' + (name === 'Lata' ? [[-92, 440], [-70, 440], [-81, 421]].map(([d, y]) => `<circle cx="${cx + d}" cy="${y}" r="13" fill="#a6d854"/>`).join('')
+  : name === 'Flowers' ? [[-92, 414, '#ff7aa8'], [-70, 424, '#ffb703']].map(([d, y, c]) => `<path d="M${cx + d - 9} 434h18l-3 18h-12z" fill="#4f7fd6"/><circle cx="${cx + d}" cy="${y}" r="13" fill="${c}"/>`).join('')
+  : [-96, -74].map(d => `<path d="M${cx + d} 428h18l-3 24h-12z" fill="#e0954a"/>`).join('')) + '</g>';
+const PLACE = (cx, roof, name, seed) => `<g stroke="#14203f" stroke-width="5" stroke-linejoin="round">
+  <path d="M${cx - 92} 322v180h184V322z" fill="#8a5a41"/><path d="M${cx - 112} 322l22-44h180l22 44z" fill="${roof}"/>
+  <rect x="${cx - 112}" y="452" width="224" height="50" rx="8" fill="#b9754a"/></g>
+  <rect x="${cx - 52}" y="338" width="104" height="108" rx="10" fill="#fff" stroke="#14203f" stroke-width="5"/>${DOTS(cx - 40, 350, 80, seed, '#8b93ad')}
+  <g transform="rotate(20 ${cx + 46} 440)"><rect x="${cx - 16}" y="360" width="94" height="94" rx="4" fill="#fff6d8" stroke="#b42318" stroke-width="5"/>${DOTS(cx - 6, 370, 74, seed + 2)}</g>`
+  + GOODS(cx, name)
+  + BOX(cx - 112, 516, 224, 66, '#fff', 14, 'stroke="#14203f" stroke-width="4"') + TEXT(cx, 544, 26, name, '#14203f', MID + ' ' + SEMI) + TEXT(cx, 573, 28, 'got Rs. 0', '#b42318', MID + ' ' + BOLD);
+const PAY = d => `<path d="${d}" fill="none" stroke="#14203f" stroke-width="13" stroke-linecap="round"/><path class="flow" d="${d}" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/>`;
+const PICTURE = BOX(0, 0, 800, 600, '#141c45', 0) + BOX(0, 500, 800, 100, '#3a3057', 0)
+  + '<circle cx="716" cy="66" r="28" fill="#fff3c4"/><circle cx="728" cy="56" r="26" fill="#141c45"/>'
+  + '<g fill="#fff">' + [[40, 40], [110, 120], [190, 60], [620, 130], [760, 180], [60, 210], [650, 40]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3"/>`).join('') + '</g>'
+  + '<path d="M0 236q100 34 200 0t200 0t200 0t200 0" fill="none" stroke="#56628f" stroke-width="3"/>' + Array.from({length: 16}, (_, i) => { const a = 25 + i * 50, t = (a % 200) / 200; return `<circle cx="${a}" cy="${244 + 68 * t * (1 - t)}" r="7" fill="#ffe08a"/>`; }).join('')
+  + PLACE(140, '#e4572e', 'Tea stall', 3) + PLACE(400, '#1f8a63', 'Lata', 2) + PLACE(660, '#7c5cd6', 'Flowers', 5)
+  + PAY('M140 340C140 240 240 230 300 172') + PAY('M400 340V172') + PAY('M660 340C660 240 560 230 500 172')
+  + BOX(222, 16, 356, 156, '#fff', 20, 'stroke="#b42318" stroke-width="7"')
+  + '<g fill="#2c2352"><path d="M248 120q0-46 34-46t34 46z"/><circle cx="282" cy="62" r="26"/></g><ellipse cx="282" cy="66" rx="15" ry="17" fill="#8b93ad"/>'
+  + TEXT(440, 62, 26, 'One stranger', '#14203f', MID + ' ' + SEMI) + TEXT(440, 104, 34, 'Vikas K', '#b42318', MID + ' ' + BOLD)
+  + TEXT(400, 152, 26, 'All the payments', '#14203f', MID);
+
+const SPOTS = [
+  ['A code on top of a code', 'This is Lata’s stall. Someone stuck their own code over hers. It looked almost the same, so nobody noticed.'],
+  ['The other stalls too', 'The tea stall and the flower stall had stickers as well. Their customers’ money went the same way.'],
+  ['One account for all', 'Every one of those payments ran to a single account. It belonged to a stranger, not to any seller.'],
+  ['The sellers got nothing', 'Customers saw the word paid, and they had paid. But the money had gone to someone else, and Lata’s speaker stayed silent all evening.'],
+];
+
+const MARKET = (extra = '') => WALLS('#ffd9a0') + '<g ' + INK + '><path d="M424 40h204v44q-17 18-34 0t-34 0-34 0-34 0-34 0-34 0z" fill="#dc2626"/></g>' + '<path d="M458 40h34v44q-17 18-34 0zM526 40h34v44q-17 18-34 0zM594 40h34v44q-17 18-34 0z" fill="#fff"/><g class="plaque">' + WORDS(526, 122, 20, 'Lata Fruits') + '</g>' + extra;
+const FRUIT = TABLETOP('#9a6638', 396) + [[556, '#f97316'], [586, '#f97316'], [571, '#facc15']].map(([x, c], i) => '<circle cx="' + x + '" cy="' + (i === 2 ? 364 : 384) + '" r="15" fill="' + c + '" ' + THIN + '/>').join('');
+/* The stand on the counter. The false code sits a little crooked on top. */
+const STAND = '<g ' + THIN + '><path d="M352 312h84v88h-84z" fill="#fff"/><g transform="rotate(5 394 352)"><path d="M362 322h64v64h-64z" fill="#fff"/></g></g><g transform="rotate(5 394 352)" fill="#14203f"><path d="M368 328h18v18h-18zM402 328h18v18h-18zM368 362h18v18h-18zM392 350h8v8h-8zM404 362h8v8h-8zM412 370h8v8h-8zM394 370h6v8h-6z"/></g>';
+const BUYER = {hair: 'wavy', colour: '#231a17', skin: '#c98d61', shirt: '#0f766e'};
+const DEN = () => STAGE({sky: '#ffd9a0', back: MARKET(), me: BUYER, them: LATA, front: FRUIT + STAND});
+experience({
+  voices: '/simulations/deceptive-communication/quishing-physical-digital-attack-convergence/voice/',
+  clips: ['scan-1', 'scan-2', 'scan-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Who gets the money?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('kind'); p.told('“Fresh today! Rs. 60.”');
+    await x.tell("It is a busy evening at the market. Lata sells fruit, and people pay by scanning her code.", 'scan-1');
+    p.clear(); x.pop();
+    await x.tell("There is a queue behind you. You scan the code, as you always do.", 'scan-2');
+    x.mood('unsure'); p.think('Vikas K? Who is that?');
+    await x.tell("A name appears on your screen, but it is not Lata. What would you do?", 'scan-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    x.mood('unsure');
+    message('Your payment app', 'Pay Rs. 60 to Vikas K?');
+    x.trick('You are at the stall now', 'Her name is Lata. This name is the clue you get before the money leaves.');
+    const pay = await two(['pay', 'Pay Rs. 60'], ['ask', '“Is this you?”']);
+    let how = 'caught';
+    if (pay) {
+      log.name = 'You paid Rs. 60 to Vikas K.'; p.up(); p.other('unsure'); p.told('“My speaker did not ring.”');
+      x.trick('The money went elsewhere', 'You have paid, and Lata has nothing. What do you do?');
+      how = await two(['door', 'Walk away'], ['talk', 'Show her the name']) ? 'left' : 'shown';
+    } else log.name = 'You asked before you paid.';
+    if (how !== 'left') { p.up(); PUT('front', FRUIT); p.other('unsure'); x.mood('sure'); p.told('“Someone covered my code!”'); x.trick('You found the sticker', 'She can take it down now, and warn the tea stall and the flower stall.'); }
+    else { p.up(); p.other('sad'); x.mood('unsure'); p.think('Something was wrong.'); x.trick('The sticker is still there', 'The next person will pay Vikas K too. A minute with her could stop it.'); }
+    log.tell = {caught: 'You helped Lata find the sticker.', shown: 'You showed Lata the name, and she found the sticker.', left: 'You left, and the sticker stayed.'}[how];
+    await next('Walk on');
+    p.clear(); PUT('them', ''); PUT('front', ''); PUT('back', WALLS('#cfe6ff') + '<g ' + INK + '><path d="M452 96h152v220H452z" fill="#fde047"/><path d="M528 316v130" /></g>' + WORDS(528, 132, 24, 'WIN') + WORDS(528, 158, 18, 'a free phone') + '<path d="M484 176h88v88h-88z" fill="#fff" ' + THIN + '/><path d="M492 184h24v24h-24zM540 184h24v24h-24zM492 232h24v24h-24zM524 216h10v10h-10zM542 234h12v12h-12z" fill="#14203f"/>' + WORDS(528, 296, 18, 'Scan here'));
+    x.mood('unsure'); card('It opens: win-a-phone.example', '!Enter your card number');
+    x.trick('This code opens a website', 'A code can also hide a web address. Your eyes cannot read it before you scan.');
+    log.poster = await two(['pen', 'Fill it in'], ['hang', 'Close the page']) ? 'You gave your card number to an unknown website.' : 'You closed the page.';
+    p.up(); x.mood(log.poster.includes('closed') ? 'sure' : 'sad');
+    x.trick(log.poster.includes('closed') ? 'Nothing was lost' : 'Tell your bank today', log.poster.includes('closed') ? 'Scanning only opened a page. Giving your details is the part that hurts.' : 'They can block the card before it is used.');
+    await next('See the whole market');
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      caught: ['You stopped <em>before the money left.</em>', 'Your question also helped Lata find the sticker.'],
+      shown: ['You paid a stranger, <em>then helped find out.</em>', 'There is no shame in this. The stand looked normal. Showing her the name stops the next payment.'],
+      left: ['Your money went <em>to a stranger.</em>', 'There is no shame in this. The stand looked normal and people were waiting.'],
+      skip: ['Lata’s code <em>was not Lata’s.</em>', 'This is what was hard to see from the front of the stall.'],
+    };
+    
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 66%', zoom: 1.9,
+      spots: [[468, 350], [72, 350], [604, 70], [296, 530]].map((p, i) => [...p, ...SPOTS[i]]),
+      close: ['Read the name before you pay', 'If it is not the seller’s name, stop and ask. A sticker can be hard to see, so trust the check more than your eyes.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The name', '', 'name'], ['Telling Lata', '', 'tell'], ['The poster', '', 'poster']],
+      gentle: true, stop: 9,
+      act: {title: "At the next stall", text: how === 'caught' ? 'Read the name your app shows before you pay. If it does not match, ask the seller.' : 'Tell your bank at once, and show the seller the name. Keep the payment record. This page shows who else to call.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -295,3 +295,12 @@ table.compare { display: table; width: 100%; margin: 1.5rem 0; table-layout: fix
 [data-theme='dark'] .busters .myth { border-color: #2b3c68; background: #0d1428; box-shadow: none; }
 [data-theme='dark'] .busters .myth .claim, [data-theme='dark'] .busters .myth .fact::before { background: #24141a; }
 [data-theme='dark'] .busters .myth .fact { background: #14224a; }
+
+/* Phones: text inside blocks is a step smaller than the running text. The sizes are set in src/css/custom.css. Keep this last. */
+@media (max-width: 480px) {
+  .myths .myth p, .chain li, .stats .stat p, .shareKey li, .steps ol > li, .why ol span, .change p, .delay p,
+  .induce th, .induce td strong, .rule p, .rule button { font-size: var(--phone-block-text); }
+  .stats .stat p + p, .myth b, .growth figcaption p, .induce th small, .induce td small, .induce .induceNote { font-size: var(--phone-block-small); }
+  .stats .stat .value, .why ol strong, .growth .growthTitle, .bustersTitle strong, .rule .ruleText, .induce td small::first-letter { font-size: var(--phone-block-title); }
+  .rule { padding: 1.5rem 1.25rem; }
+}

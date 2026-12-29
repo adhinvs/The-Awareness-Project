@@ -177,7 +177,7 @@
 
 @media screen and (max-width: 576px) {
   .heroBanner { padding: 2.25rem 0; }
-  .heroTitle { font-size: clamp(2.15rem, 10vw, 3rem); }
+  .heroTitle { font-size: clamp(1.85rem, 8.5vw, 2.6rem); }
   .heroSubtitle { font-size: 1rem; line-height: 1.6; }
   .heroBadge { padding: 0.45rem 0.85rem; font-size: 0.8rem; }
   .primaryButton { width: 100%; justify-content: center; }

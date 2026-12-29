@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Use My Code</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const KABIR = {hair: 'wavy', colour: '#241a17', skin: '#c48657', shirt: '#1f7a6b', bg: '#ffe3a8', dots: '#f8cd6a'};
+const OLD_INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const PAN = `<svg viewBox="0 0 150 90" aria-hidden="true"><g ${OLD_INK}><path d="M18 78h90v10H18z" fill="#475467"/><path d="M36 78q6-10 12 0M58 78q6-12 12 0M80 78q6-10 12 0" fill="#ff9d3b" stroke="none"/><path d="M106 42l38-12 4 10-40 16z" fill="#c0392b"/><path d="M12 40h100q-4 30-30 30H42Q16 70 12 40z" fill="#2b3142"/><ellipse cx="62" cy="40" rx="50" ry="11" fill="#4a5266"/><g fill="#fff7dc" stroke="none"><circle cx="42" cy="39" r="5"/><circle cx="58" cy="42" r="6"/><circle cx="76" cy="38" r="5"/><circle cx="88" cy="42" r="4"/></g><g fill="#2f8f5b" stroke="none"><circle cx="50" cy="37" r="2.5"/><circle cx="68" cy="37" r="2.5"/><circle cx="82" cy="43" r="2.5"/></g><path d="M44 24q-8-8 0-18M68 22q-8-8 0-18" fill="none" stroke="#fff"/></g></svg>`;
+const W = (x, y, size, t, fill = '#111827') => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+const PICTURE = BOX(0, 0, 800, 600, '#f3d9b1', 0) + BOX(0, 392, 800, 18, '#7a5330', 0) + BOX(0, 410, 800, 190, '#b9793f', 0)
+  /* The camera on its stand, with the script taped beside the lens */
+  + `<g ${OLD_INK}><path d="M292 300l-30 92M292 300l30 92M292 300v92" fill="none" stroke-width="7"/><rect x="255" y="140" width="74" height="162" rx="14" fill="#22304f"/><circle cx="292" cy="178" r="17" fill="#8fc4ee"/><circle cx="292" cy="178" r="7" fill="#14203f"/>
+      <rect x="30" y="70" width="212" height="190" rx="6" fill="#fff"/><path d="M226 120h40v28h-40z" fill="#ffd65c"/></g>`
+  + W(136, 126, 30, 'SCRIPT', '#1d4ed8') + W(136, 176, 32, '“My own') + W(136, 216, 32, 'favourite”')
+  /* The cook */
+  + `<g ${OLD_INK}><path d="M330 394q6-134 94-134t94 134z" fill="#1f7a6b"/><path d="M376 394l10-90h76l10 90z" fill="#e4572e"/></g><clipPath id="round"><circle cx="424" cy="198" r="72"/></clipPath><g clip-path="url(#round)"><svg class="bubble-art" data-mood="kind" x="352" y="126" width="144" height="144" viewBox="0 0 200 200">${COMIC(KABIR).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g><circle cx="424" cy="198" r="72" fill="none" stroke="#fff" stroke-width="6"/>`
+  /* His usual steel pan, on its hook */
+  + `<g ${OLD_INK}><path d="M634 40v26" fill="none" stroke-width="6"/><path d="M624 66h20l-4 52h-12z" fill="#8a94a6"/><circle cx="634" cy="172" r="62" fill="#aab4c4"/><circle cx="634" cy="172" r="44" fill="#d5dbe6"/><path d="M610 160q10-18 30-18M652 196l10-12" fill="none" stroke="#7c879b"/></g>`
+  + BOX(526, 248, 216, 46, '#fff', 12) + W(634, 280, 28, 'His usual pan')
+  /* The new pan on the stove */
+  + `<g transform="translate(415 322)">${PAN.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`
+  /* The payment letter */
+  + `<g ${OLD_INK}><path d="M46 436h274v134H46z" fill="#fff" transform="rotate(-2 183 503)"/></g>` + W(183, 482, 30, 'PAYMENT', '#1d4ed8') + W(183, 522, 28, 'for the pan') + W(183, 556, 28, 'video')
+  /* The courier box, opened */
+  + `<g ${OLD_INK}><path d="M500 440l-30-34h100l20 34zM742 440l30-34H672l-20 34z" fill="#d9ae77"/><path d="M500 440h242v134H500z" fill="#c99a63"/><path d="M510 462h222v92H510z" fill="#fff"/></g>` + W(621, 500, 28, 'From the') + W(621, 538, 28, 'pan company');
+
+const MALINI = {hair: 'long', colour: '#221817', skin: '#bd8055', shirt: '#db2777'};
+const FRYPAN = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" ' + INK + '><path d="M50-6l54-14 5 13-56 18z" fill="#dc2626"/><path d="M-52-10H52q0 34-30 34h-44q-30 0-30-34z" fill="#334155"/><ellipse cx="0" cy="-10" rx="52" ry="11" fill="#64748b"/></g>';
+const SHOWROOM = WALLS('#dff3ea') + '<path d="M430-300h800v800H430z" fill="#ffe3a8"/><path d="M430-300v800" ' + INK + '/><path d="M452 74h190" stroke="#8a5a33" stroke-width="10"/><g ' + THIN + '><path d="M470 40h24v30h-24zM506 46h24v24h-24z" fill="#1f7a6b"/></g>' + PANE(290, 40, 110, 90);
+const COUNTER = (code) => TABLETOP('#b5763f', 392) + FRYPAN(536, 372, .9) + (code ? '<g transform="rotate(-4 520 324)"><rect x="462" y="300" width="146" height="34" rx="8" fill="#fde047" ' + THIN + '/>' + WORDS(535, 324, 19, 'Code KABIR10') + '</g>' : '');
+const DEN = (code = true) => STAGE({sky: '#dff3ea', back: SHOWROOM, me: MALINI, them: KABIR, front: COUNTER(code)});
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/influencer-marketing-sponsored-content-disclosure-deception/voice/',
+  clips: ['pan-1', 'pan-2', 'pan-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'A tip, or an advert?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('front', TABLETOP('#b5763f', 392)); x.mood('kind');
+    await x.tell("Malini has watched Kabir cook for years. His recipes always work.", 'pan-1');
+    PUT('front', COUNTER(false)); p.told('“My own favourite!”');
+    await x.tell("Today he holds up a new pan. My own favourite, he says.", 'pan-2');
+    PUT('front', COUNTER(true)); x.pop(); x.mood('unsure'); p.told('“Use my code today!”');
+    await x.tell("There is a code on the screen, for a lower price. What would you do?", 'pan-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    x.mood('unsure'); p.told('“My own favourite! Use my code today.”');
+    x.trick('You are Malini now', 'You trust his recipes. That trust can spread to anything he holds up.');
+    const buy = await two(['buy', 'Buy with his code'], ['ask', '“Were you paid?”']);
+    if (buy) { log.pan = 'You bought the pan with his code.'; p.other('sure'); x.mood('kind'); p.told('“Thank you, friends!”'); x.trick('What the code does', 'It can show the seller which sales came from him, and it may earn him money.'); }
+    else { log.pan = 'You asked if he was paid, and waited.'; p.other('unsure'); x.mood('sure'); p.told('“I only share what I love!”'); x.trick('A warm reply, but no answer', 'He did not say yes or no. A clear label would. You decide to wait.'); }
+    await next('Now sort three posts');
+    PUT('back', WALLS('#dff3ea') + PANE(290, 40, 110, 90)); PUT('them', ''); PUT('front', TABLETOP('#b5763f', 392)); x.mood('unsure');
+    const sort = async (text, right, title, note) => {
+      message('Kabir’s Kitchen', text, KABIR); x.trick(title, note); x.$('choices').classList.add('three');
+      const a = await x.choose([[DO('yes', 'Marked as paid'), 'paid', 'cool'], [DO('ask', 'Not clear'), 'vague', 'cool'], [DO('heart', 'Not paid'), 'own', 'cool']]);
+      x.$('choices').classList.remove('three'); return a === right;
+    };
+    let good = 0;
+    let ok = await sort('Ad. A knife company paid me to make this video.', 'paid', 'Post one', 'Look for a plain word at the start. What does this post tell you?'); good += ok;
+    ok = await sort('So grateful to my friends at PanHouse! Link below.', 'vague', ok ? 'Yes, that one was marked' : 'That one was marked as paid', '“Ad” at the start is clear. And this one?'); good += ok;
+    ok = await sort('I bought this old steel pan myself, ten years ago.', 'own', ok ? 'Yes, not clear' : 'That one was not clear', '“Friends” and a link may hide a payment. One more.'); good += ok;
+    log.sort = 'You read ' + good + ' of 3 posts correctly.';
+    p.up(); x.mood('sure'); p.think('One plain word makes it clear.');
+    x.trick(ok ? 'Yes, he paid for it himself' : 'He says he paid for it himself', 'Paid posts are fine when they say so. Free gifts and invented influencers should be marked too.');
+    await next('See what was going on');
+    return buy ? 'bought' : 'waited';
+  },
+  reveal(how) {
+    const heads = {
+      bought: ['You trusted <em>a cook you know.</em>', 'That is a fair reason to listen. What you did not have was one fact: he was paid.'],
+      earlier: ['You looked back, and <em>a question opened.</em>', 'An old video can raise a doubt. A clear label would have settled it at once.'],
+      waited: ['You gave it <em>a little time.</em>', 'Other buyers can tell you about the pan. They cannot tell you who paid the cook.'],
+      skip: ['The advice was warm. <em>It was also paid for.</em>', 'A cook showed a new pan as his own favourite, and the video had no paid label.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '53% 40%', zoom: 2.2,
+      spots: [
+        [36, 72, 'The script', 'Taped beside the lens. It had the words “my own favourite” ready for him to say.'],
+        [322, 438, 'The payment letter', 'The pan company paid him for this video. That is the fact a viewer needed.'],
+        [756, 444, 'The courier box', 'The company sent him the new pan. A free product should be marked too.'],
+        [724, 112, 'The old steel pan', 'This is the pan he usually cooks in. It stayed out of the picture.'],
+      ],
+      close: ['Paid work is fine when it is said.', 'He may simply not have marked it. A clear word at the start would have let you weigh his advice.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The new pan', '', 'pan'], ['The three posts', '', 'sort']],
+      gentle: true, stop: 9,
+      act: {title: "Before you buy from a video", text: "Look for a paid label and a code. Ask what the person used before. If you have already bought, check the last date for returns today.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

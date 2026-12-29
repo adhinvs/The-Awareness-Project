@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Before Nine O’Clock</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .duet { --at: .8; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const DESK = {hair: 'neat', colour: '#1f2433', skin: '#d99a6c', shirt: '#1d4ed8', bg: '#cfe0ff', dots: '#a9c4ff'};
+const R = (x, y, w, h, f, r = 0, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const PICTURE = R(0, 0, 800, 600, '#ffd99a') + R(0, 452, 800, 148, '#a86343') + '<ellipse cx="420" cy="540" rx="300" ry="40" fill="#c2513f"/>'
+  /* The neighbour's lit windows */
+  + R(40, 50, 250, 210, '#fff6e2', 12) + R(52, 62, 226, 186, '#2b4288', 6) + R(72, 110, 90, 138, '#13214f') + R(180, 84, 80, 164, '#13214f')
+  + [[86, 126], [126, 126], [86, 170], [126, 170], [194, 100], [228, 100], [194, 146], [228, 146]].map(p => R(p[0], p[1], 22, 26, '#ffd86b', 3)).join('')
+  + TEXT(150, 296, 26, 'Neighbour is home', '#5b2b16', MID + ' ' + SEMI)
+  /* The clock */
+  + '<circle cx="415" cy="120" r="66" fill="#fff" stroke="#7a4a2b" stroke-width="10"/><path d="M415 120h-40M415 120V72" stroke="#14203f" stroke-width="8" stroke-linecap="round"/>' + TEXT(415, 232, 34, '9:00', '#14203f', MID + ' ' + BOLD)
+  /* The door and the notice */
+  + R(560, 40, 200, 412, '#6b3d26', 10) + R(574, 54, 172, 398, '#9a5b33', 6) + R(590, 140, 140, 180, '#fffbe8', 6) + R(590, 140, 140, 34, '#b42318', 6)
+  + [204, 228, 252].map(y => R(606, y, 108, 9, '#b8b09e', 4)).join('') + TEXT(660, 296, 24, 'Pay now', '#111827', MID + ' ' + BOLD) + TEXT(660, 358, 22, 'No office name', '#fff', MID + ' ' + SEMI)
+  /* The open drawer with the paid bill */
+  + R(70, 400, 420, 180, '#7a4a2b', 14) + R(94, 420, 372, 40, '#4f2e19', 8)
+  + R(112, 330, 336, 190, '#fff', 10) + R(132, 350, 150, 12, '#1d4ed8', 6) + TEXT(132, 394, 26, 'Last bill', '#111827', SEMI)
+  + '<g transform="rotate(-8 370 388)">' + R(312, 362, 116, 52, 'none', 10, 'stroke="#15803d" stroke-width="7"') + TEXT(370, 399, 32, 'PAID', '#15803d', MID + ' ' + BOLD) + '</g>'
+  + R(130, 436, 300, 66, '#e3ecff', 10) + TEXT(280, 478, 28, 'Official number', '#1d4ed8', MID + ' ' + BOLD)
+  + R(82, 520, 396, 48, '#a96b3f', 8) + '<circle cx="280" cy="544" r="10" fill="#f3c969"/>';
+
+const NANDINI = {hair: 'long', colour: '#261a1c', skin: '#bf8257', shirt: '#db2777'}, SON = {hair: 'neat', colour: '#1c1718', skin: '#c78b5e', shirt: '#facc15'};
+const CLOCK = m => '<circle cx="548" cy="66" r="44" fill="#fff" ' + INK + '/><path d="M548 66L' + (548 + 20 * Math.sin((8 + m / 60) * Math.PI / 6)).toFixed(1) + ' ' + (66 - 20 * Math.cos((8 + m / 60) * Math.PI / 6)).toFixed(1) + 'M548 66L' + (548 + 32 * Math.sin(m * Math.PI / 30)).toFixed(1) + ' ' + (66 - 32 * Math.cos(m * Math.PI / 30)).toFixed(1) + '" ' + INK + '/>';
+const HOME = m => WALLS('#ffe3ad') + '<path d="M330-300v340" ' + INK + '/><path d="M330 40l-40 44h80z" fill="#f59e0b" ' + INK + '/><circle cx="330" cy="92" r="12" fill="#fff7cc" ' + THIN + '/>' + CLOCK(m) + '<path d="M80 100h120v260H80z" fill="#8a5a33" ' + INK + '/>';
+const BOOKS = TABLETOP('#a9714b', 392) + '<path d="M476 384q30-18 60 0 30-18 60 0v30q-30-16-60 0-30-16-60 0z" fill="#fff" ' + THIN + '/>';
+const NOTICE = '<g transform="rotate(-5 390 366)"><rect x="322" y="312" width="140" height="112" rx="5" fill="#fff" ' + INK + '/><path d="M322 312h140v30H322z" fill="#dc2626"/>' + WORDS(392, 334, 18, 'FINAL NOTICE', '#fff') + WORDS(392, 366, 16, 'Power cut at 9') + WORDS(392, 390, 16, 'Pay Rs. 2,340') + WORDS(392, 412, 14, 'Call this number') + '</g>';
+const BILL = '<g transform="rotate(4 390 366)"><rect x="326" y="312" width="132" height="110" rx="5" fill="#eff6ff" ' + INK + '/>' + WORDS(392, 340, 17, 'Last bill') + '<g transform="rotate(-10 392 372)"><rect x="348" y="354" width="88" height="38" rx="6" fill="none" stroke="#16a34a" stroke-width="5"/>' + WORDS(392, 381, 24, 'PAID', '#15803d') + '</g></g>';
+const DEN = (notice = true, m = 20) => STAGE({sky: '#ffe3ad', back: HOME(m), me: NANDINI, them: SON, mood: 'calm', front: BOOKS + (notice ? NOTICE : '')});
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/urgency-fear-threat-framing/voice/',
+  clips: ['nine-1', 'nine-2', 'nine-3', 'open', 'open-paid', 'open-skip', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Is there really no time?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('front', BOOKS); x.mood('kind');
+    await x.tell("It is twenty past eight. Nandini’s son has an exam tomorrow.", 'nine-1');
+    PUT('front', BOOKS + NOTICE); x.low(); x.mood('unsure'); p.other('unsure'); p.told('“Amma, will the light go?”');
+    await x.tell("There is a notice on the door. Her electricity will be cut at nine o’clock.", 'nine-2');
+    PUT('back', HOME(40)); p.think('Only twenty minutes…');
+    await x.tell("Pay now, it says, and it gives a number to call. What would you do?", 'nine-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN(true, 40)), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    x.mood('unsure'); p.other('unsure'); p.think('Only twenty minutes…');
+    x.trick('You are Nandini now', 'The notice gives a time before anything else. Fear for your son does the rest.');
+    const paid = await two(['pay', 'Call and pay'], ['look', 'Find my last bill']);
+    if (paid) { log.notice = 'You called the number and paid Rs. 2,340.'; PUT('back', HOME(65)); x.low(); x.mood('flat'); p.think('The lights are still on. Now they want it again.'); x.trick('A second deadline', 'Nine o’clock came and nothing happened. Someone who pays once is often asked again.'); }
+    else { log.notice = 'You found your last bill and called the number on it.'; PUT('back', WALLS('#dbe7f7') + PANE(470, 50, 130, 100)); PUT('front', TABLETOP('#a9714b', 392) + BILL); PUT('them', THEM(DESK)); x.mood('sure'); p.told('“Nothing is due. That notice is not ours.”'); x.trick('A number you can trust', 'Your own bill has the real number on it. You called that one.'); }
+    await next('Later that night');
+    PUT('back', WALLS('#33406f') + PANE(470, 60, 130, 110, '#111a3a')); PUT('them', ''); PUT('front', TABLETOP('#7a4a2b')); x.mood('unsure');
+    message('Bank Alert', 'LAST WARNING. Your account closes in 30 minutes. Log in: bank-help.example');
+    x.trick('The same clock on a phone', 'A short time, a big loss and one way out. That is the whole pattern.');
+    if (await two(['link', 'Log in now'], ['look', 'Open my bank app'])) { log.bank = 'You opened the link in the message.'; x.low(); x.mood('flat'); message('bank-help.example', 'Enter your password and PIN. 28 minutes left.'); x.trick('Look at the address', 'This is not your bank. Close it. If you typed anything, call the number on your card.'); }
+    else { log.bank = 'You opened your own bank app.'; p.up(); x.mood('sure'); p.think('No warning here. All is well.'); x.trick('You chose the way in', 'If a warning is true, you will find it in the real app too.'); }
+    await next('See what was going on');
+    return paid ? 'paid' : 'checked';
+  },
+  reveal(how, log) {
+    const heads = {
+      checked: ['You paused. <em>The lights stayed on.</em>', 'Your last bill was already paid. Here is what the dark room was hiding.'],
+      paid: ['The nine o’clock deadline <em>was made up.</em>', 'There is no shame in this. A clock and an exam would hurry anyone.'],
+      skip: ['The notice <em>came from no office.</em>', 'Here is the whole room, with every lamp on.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: {paid: 'open-paid', skip: 'open-skip'}[how],
+      picture: PICTURE, from: '82% 38%', zoom: 2.3,
+      spots: [
+        [138, 340, 'The bill was already paid', 'The last bill was in the drawer, marked paid. Nothing was due tonight. There was no one you needed to pay.'],
+        [448, 470, 'The real number was at home', 'The official number is printed on your bill. Use that one, never the number on a surprise notice. It was within reach the whole time.'],
+        [268, 70, 'The neighbour’s lights are on', 'They found the same notice. One short talk can show that a warning went to many doors. You do not have to work it out alone.'],
+        [730, 150, 'The notice names no office', 'No office and no consumer number. Only a time, a threat and a way to pay. A real notice tells you who it is from.'],
+      ],
+      close: ['A real notice gives you days', 'For an unpaid monthly bill, the law gives at least fifteen days of written notice. If a message gives you minutes, stop and check.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The notice', '', 'notice'], ['The bank message', '', 'bank']],
+      gentle: true, stop: 9,
+      act: {title: "When a message gives you minutes", text: "Stop, and find the number on your own bill, card or app. If you have already paid, call your bank now and keep the notice.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

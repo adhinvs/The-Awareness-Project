@@ -40,27 +40,9 @@ The CBI had no record of any such case. **The “police station” was a rented 
 
 ## Experience It
 
-Take a practice call from a fake inspector. You can hang up at any moment, and you will then see what was really on the other side of the camera. Nothing you do here is real, and no details are collected.
+Take a calm practice call from a false inspector. There is no shouting, and you can hang up at any moment. You will then see what was really on the other side of the camera. Nothing you do here is real.
 
-<iframe
-  id="digital-arrest-iframe"
-  src="/simulations/scams-fraudulent-schemes/government-impersonation-digital-arrest-scams/digital-arrest-simulator.html"
-  width="100%"
-  style={{ height: '680px', border: 'none', borderRadius: '16px', display: 'block', margin: '16px 0 28px' }}
-  title="Digital Arrest Call Simulator"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('digital-arrest-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._digitalArrestHandler);
-    window._digitalArrestHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="scams-fraudulent-schemes/government-impersonation-digital-arrest-scams/the-printed-police-station.html" title="The Printed Police Station" />
 
 <p className="bold-label">What the experience shows</p>
 

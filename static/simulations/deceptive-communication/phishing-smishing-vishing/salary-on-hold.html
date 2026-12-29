@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Salary on Hold</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .den { --at: .72; }
+  .den .chips .due { background: #d92d20; color: #fff; }
+  .held { min-height: 0; flex-direction: column; align-items: stretch; gap: 8px; width: min(330px, 94%); } .looking > svg { bottom: 92px; }
+  .held.pc { border-radius: 14px 14px 0 0; padding-top: 12px; width: min(360px, 96%); } .held.pc::before { content: none; }
+  .from2 { display: flex; align-items: center; gap: 10px; line-height: 1.3; } .from2 .bubble.small { width: 46px; height: 46px; border-width: 2px; box-shadow: none; } .from2 small { display: block; font-size: .8rem; overflow-wrap: anywhere; color: #374151; }
+  .link2 { align-self: flex-start; padding: 6px 14px; border-radius: 8px; background: #1d4ed8; color: #fff; font-weight: 600; } .sms2 { padding: 10px 14px; border-radius: 6px 18px 18px; background: #e8edf8; overflow-wrap: anywhere; }
+  .page2 b { font-size: 1.05rem; } .page2 span { display: block; margin-top: 6px; padding: 5px 12px; border: 2px solid #c3cbdc; border-radius: 8px; } .page2 em { display: block; margin-top: 8px; font-style: normal; font-weight: 600; color: #1d4ed8; }
+  .call2 { text-align: center; } .call2 .caption { min-height: 3em; }
+  #kiran { display: none; } .met #kiran { display: inline; animation: fade .5s both; } .met :is(#screen2, #clock) { display: none; }
+  .loop #new { animation: gap 1s ease-in-out infinite alternate; } @keyframes gap { from { opacity: .25 } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const ZEENAT = {hair: 'long', colour: '#2a1d18', skin: '#b97f52', shirt: '#c2410c'};
+const KIRAN = {hair: 'side', colour: '#2a1d18', skin: '#cf9366', shirt: '#1d7a6b', bg: '#ffd65c', dots: '#f5b92e', glasses: true};
+const OFFICE = (cls = '') => SCENE('#bfe0d6', `<path d="M-300-500h1500v1000H-300z" fill="#bfe0d6"/>
+  <g ${INK}><path d="M40 80h170v130H40z" fill="#9bdcf7"/><path d="M125 80v130M40 145h170" fill="none"/><path d="M690 70h170v130H690z" fill="#c98a4f"/><path d="M708 88h52v40h-52z" fill="#fff"/><path d="M780 94h58v36h-58z" fill="#ffd65c"/><path d="M716 144h60v40h-60z" fill="#f08a86"/><path d="M700 300h100v70H700z" fill="#7a8fc4"/><path d="M80 316h84v14H80zM86 330h84v14H86zM80 344h84v22H80z" fill="#fff"/></g>
+  <g id="clock"><circle cx="450" cy="92" r="28" fill="#fff" ${INK}/><path d="M450 76v16l13 8" fill="none" ${INK}/></g>
+  ${PERSON(ZEENAT, 254, 132, .92)}<g id="kiran">${PERSON(KIRAN, 440, 150, .88, 'other', 'unsure')}</g>
+  <g ${INK}><path d="M-300 366h1500v300H-300z" fill="#b9794f"/><path d="M-300 366h1500" fill="none"/></g>
+  <g id="screen2" ${INK}><path d="M516 330h36v30h-36z" fill="#a9b7d6"/><path d="M444 212h180v122H444z" fill="#0b1220"/><path d="M458 226h152v94H458z" fill="#fff"/><g id="new"><path d="M492 244h84v58h-84z" fill="#ffd65c"/><path d="M492 246l42 32 42-32" fill="none"/></g><path d="M488 360h92" fill="none"/></g>
+  <g ${INK}><path d="M296 384h70v44h-70z" fill="#fff"/><path d="M308 398h44M308 412h30" fill="none" stroke-width="4"/></g>`, cls);
+const EMAIL = `<div class="from2">${FACE(KIRAN, 'kind', 'who')}<div><b>Kiran from Payroll</b><small>kiran@hillview-payroll.example</small></div></div><div>Your salary is on hold. Sign in before 5 pm to release it.</div><div class="link2">Open salary page</div>`;
+const SMS = `<b>Unknown number</b><div class="sms2">PAYROLL: salary on hold. Sign in before 5 pm: <u>hillview-payroll.example</u></div>`;
+const CALL = `<div class="call2"><b>Unknown number is calling</b><div class="caption" id="caption"></div></div>`;
+const COPY = `<div class="page2"><b>Hillview School: staff sign-in</b><span>zeenat</span><span>••••••••</span><em>Please wait…</em></div>`;
+
+/* ---------- The reveal: under the water, one boat and one rod with three lines ---------- */
+const HOOKS = [['email', 150], ['text', 400], ['call', 650]];
+const CARD = x => `<path d="M${x} 296v24q0 26 22 20 14-6 6-20" fill="none" stroke="#e5e7eb" stroke-width="6" stroke-linecap="round"/>`
+  + BOX(x - 92, 342, 184, 178, '#fff', 14, 'stroke="#14203f" stroke-width="4"') + BOX(x - 92, 342, 184, 26, '#cbd5e1', 12)
+  + TEXT(x, 408, 34, 'Sign in', '#111827', MID + ' ' + BOLD) + BOX(x - 66, 424, 132, 20, '#e2e8f0', 6) + BOX(x - 66, 452, 132, 20, '#e2e8f0', 6) + BOX(x - 66, 482, 132, 26, '#1d4ed8', 8);
+const FISH = (x, y, c, s) => `<g transform="translate(${x} ${y}) scale(${s} 1)" fill="${c}"><path d="M-26 0q22-24 48 0-26 24-48 0l-16 14v-28z"/><circle cx="10" cy="-4" r="4" fill="#14203f"/></g>`;
+const PICTURE = BOX(0, 0, 800, 150, '#bfe3ff', 0) + '<circle cx="690" cy="62" r="34" fill="#ffd65c"/>'
+  + BOX(0, 140, 800, 460, '#14528a', 0) + BOX(0, 300, 800, 300, '#0f3f6e', 0) + BOX(0, 470, 800, 130, '#0b2f55', 0)
+  + '<path d="M0 142q25-12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0" fill="none" stroke="#e0f2fe" stroke-width="6"/>'
+  /* the boat, the one holding the rod, and the rod */
+  + '<path d="M60 112h190l-28 40H92z" fill="#8a5530" stroke="#14203f" stroke-width="4"/>'
+  + '<path d="M114 112q0-46 34-46t34 46z" fill="#374151" stroke="#14203f" stroke-width="4"/><circle cx="148" cy="56" r="24" fill="#4b5563" stroke="#14203f" stroke-width="4"/><circle cx="154" cy="60" r="13" fill="#111827"/>'
+  + '<path d="M168 92Q280 20 400 34" fill="none" stroke="#3b2414" stroke-width="7" stroke-linecap="round"/>'
+  + HOOKS.map(([, x]) => `<path d="M400 34L${x} 250V300" fill="none" stroke="#f8fafc" stroke-width="3"/>`).join('')
+  + HOOKS.map(([t, x]) => BOX(x - 70, 226, 140, 58, '#fde68a', 29, 'stroke="#14203f" stroke-width="4"') + TEXT(x, 267, 34, t, '#111827', MID + ' ' + BOLD) + CARD(x)).join('')
+  + FISH(280, 180, '#f59e0b', 1) + FISH(540, 556, '#f08a86', -1) + FISH(268, 562, '#7fdcba', 1)
+  + '<path d="M40 600q-14-50 6-90M62 600q18-40 4-70M740 600q-20-60 4-100M764 600q16-36 2-64" fill="none" stroke="#2f8f6b" stroke-width="9" stroke-linecap="round"/>';
+
+experience({
+  voices: '/simulations/deceptive-communication/phishing-smishing-vishing/voice/',
+  clips: ['pay-1', 'pay-2', 'pay-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close', 'call'],
+  quietNote: '<b>Salary day</b>Short notes will appear here.',
+  hello: {title: 'Is your salary really on hold?', art: OFFICE('loop')},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, OFFICE()); x.controls();
+    await x.tell('It is salary day. Zeenat has bills to pay, and a very busy desk.', 'pay-1');
+    p.hold(EMAIL, 'pc'); x.mood('unsure');
+    await x.tell('An email comes from Kiran in payroll. Her salary is on hold. She must sign in before five.', 'pay-2');
+    x.mood('flat');
+    await x.tell('The name is right. The page looks right. What would you do?', 'pay-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, OFFICE()); let signed = false, pressed = false;
+    const time = t => p.top(`<span>${t}</span><span class="due">Due by 5 pm</span>`), next = t => x.choose([[t, 1, 'main']]);
+    const copied = async pc => {
+      p.hold(COPY, pc); x.mood('unsure'); x.low();
+      x.trick('A copied page', signed ? 'The same page again. Someone now has your password twice.' : 'It looked like yours. Now someone else has your password.');
+      signed = true; await next('Back to work'); p.up();
+    };
+    const kiran = (mood, words) => { p.up(); p.cls('met'); p.other(mood); p.told(words); };
+
+    time('10:10 am'); p.hold(EMAIL, 'pc'); x.mood('unsure'); x.blip();
+    x.trick('By email: phishing', 'A message that tricks you into signing in, paying or sharing a code.');
+    if (await x.choose([[DO('link', 'Sign in'), 1, 'warm'], [DO('talk', 'Ask Kiran'), 0, 'cool']])) { log.one = 'You signed in from the email.'; await copied('pc'); }
+    else {
+      log.one = 'You asked Kiran in person.'; kiran('unsure', '“I sent no email today.”'); x.mood('kind');
+      x.trick('Ask another way', 'Go in person, or use a number you already have. Never the one in the message.');
+      await next('Back to my desk'); p.cls('met', false); p.clear();
+    }
+
+    time('10:25 am'); p.hold(SMS); x.mood('unsure'); x.blip();
+    x.trick('By text: smishing', 'Two messages that agree can feel true. One person may have sent both.');
+    if (await x.choose([[DO('link', 'Tap the link'), 1, 'warm'], [DO('hang', 'Leave it'), 0, 'cool']])) { log.two = 'You signed in from the text.'; await copied(''); }
+    else log.two = 'You left the text alone.';
+
+    time('10:30 am'); p.hold(CALL); x.mood('sad'); x.ring();
+    await x.wait(1100);
+    await x.speak('Your salary account closes tonight. Press one to keep it open.', 'call');
+    x.trick('By phone: vishing', 'A recorded voice gives you until tonight, so that you act before you ask.');
+    if (await x.choose([[DO('one', 'Press one'), 1, 'warm'], [DO('hang', 'Hang up'), 0, 'cool']])) {
+      pressed = true; log.three = 'You pressed one, then hung up.';
+      document.getElementById('caption').textContent = '“Now read me the code on your phone.”'; x.say('Now read me the code on your phone.');
+      x.trick('One more step', 'They want the code too. You can hang up at any moment.');
+      await next('Hang up now');
+    } else log.three = 'You hung up.';
+
+    p.top(''); x.mood(signed ? 'sad' : 'kind');
+    kiran(signed ? 'sad' : 'kind', signed ? '“That was not me. Change your password now.”' : pressed ? '“We never rang you. I will warn everyone.”' : '“Nothing came from me. Your salary is safe.”');
+    x.trick('The real Kiran', signed ? 'Use the staff page you always open. Then ring the bank.' : 'One short walk answered the email, the text and the call.');
+    await next('See what was going on');
+    log.signed = signed;
+    return !signed && !pressed ? 'safe' : signed && pressed ? 'lost' : 'part';
+  },
+  reveal(how, log) {
+    const heads = {
+      safe: ['You asked <em>the real person.</em>', 'You gave nothing away. Checking another way is what did it.'],
+      part: ['You stopped it <em>part of the way.</em>', log.signed ? 'The copied page got your sign-in. Change that password straight away.' : 'You answered the recorded call. Hanging up and telling payroll was a good next step.'],
+      lost: ['One trap, <em>three tries.</em>', 'You signed in and answered the call. There is no shame in this. It was made for a busy salary day.'],
+      skip: ['Three messages. <em>One trap.</em>', 'Here is what is hard to see from an office desk.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '26% 14%', zoom: 2.2,
+      spots: [
+        [52, 62, 'One boat, one rod', 'One person can send all three. When a second message agrees with the first, it starts to feel true. It may only be the same hand, trying again.'],
+        [150, 556, 'The email line', 'The email carried a name she knew. Anyone can type a name. The sender’s details can warn you, but even a correct address does not prove who wrote.'],
+        [400, 556, 'The text line', 'The text came to hurry her along. Open your salary page the way you always do, not through a message.'],
+        [650, 556, 'The call line', 'A recorded voice gave her until tonight. You owe it no answer. You can simply hang up.'],
+      ],
+      close: ['The same page on every hook', 'Do not sign in through a message. Ask the person another way, at their desk or on a number you already have.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The email', '', 'one'], ['The text', '', 'two'], ['The call', '', 'three']],
+      gentle: true, stop: 9,
+      quiz: {
+        heading: 'Would you do what it asks?', title: 'Is it safe to do what this message asks?', yes: 'Safe to do', no: 'Check first',
+        right: ['It is safe to do.', 'Check first.'],
+        items: [
+          ['#1d4ed8', 'mail', 'Email', '<b>Salary slips are ready</b>See yours in the staff app, the way you always open it. Send us nothing.', true, 'You go in your own way, and it asks you for nothing. If anything looks odd, ask payroll.'],
+          ['#0f766e', 'chat', 'Text message', '<b>Your parcel is waiting</b>Pay a small fee today at parcel-help.example or it goes back.', false, 'A small fee and a link in a text. Check in the shop’s own app.'],
+          ['#7c3aed', 'call', 'Phone call', '<b>“This is your bank.”</b>Please read me the code we have just sent you.', false, 'Do not read out a code to a caller. Hang up and ring the number on your card.'],
+          ['#b45309', 'mail', 'Email from the Principal’s real address', '<b>I am in a meeting</b>Buy gift cards now and send me the codes. Tell no one.', false, 'A real account can be taken over. Ring the Principal or walk over.'],
+        ],
+        remember: 'Ask the person another way before you sign in, pay or share a code.',
+      },
+      act: {title: 'If you have signed in or paid', text: 'Change the password from the app or address you always use. Tell your office and your bank. If money has gone, call your bank first, then <a href="/docs/get-help-in-your-country" target="_top">find who to contact in your country</a>.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

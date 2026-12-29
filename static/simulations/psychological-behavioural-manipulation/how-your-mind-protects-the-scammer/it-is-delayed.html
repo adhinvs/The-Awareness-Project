@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>It Is Delayed</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const GAURI = {hair: 'long', colour: '#2a1c1a', skin: '#c98b5f', shirt: '#7b3fa0', bg: '#cdeccb', dots: '#a9dca6'};
+const LINE = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const OLD_WORD = (x, y, t, size = 29, fill = '#111827') => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+const BUNDLE = (y, colour, excuse, fear) => `<g ${LINE}><rect x="130" y="${y}" width="264" height="92" rx="14" fill="${colour}"/><rect x="144" y="${y + 18}" width="236" height="56" rx="8" fill="#fff"/>
+  <path d="M394 ${y + 46}h16" fill="none"/><rect x="410" y="${y}" width="260" height="92" rx="14" fill="#14203f"/></g>` + OLD_WORD(262, y + 56, excuse) + OLD_WORD(540, y + 56, fear, 29, '#fff');
+const PICTURE = BOX(0, 0, 800, 600, '#f3d9b4', 0) + BOX(0, 572, 800, 28, '#a9744c', 0)
+  + `<g ${LINE}><path d="M96 24L22 50v400l74 14zM704 24l74 26v400l-74 14z" fill="#b9793f"/><rect x="96" y="14" width="608" height="450" rx="8" fill="#8a5a34"/><rect x="112" y="28" width="576" height="420" fill="#3d2616"/></g>`
+  + OLD_WORD(262, 66, 'Said aloud', 27, '#ffe3b0') + OLD_WORD(540, 66, 'Kept inside', 27, '#ffe3b0')
+  + BUNDLE(84, '#e4572e', '“Delayed”', 'I look foolish')
+  + BUNDLE(212, '#2f8f5b', '“Seller is away”', 'Money is gone')
+  + BUNDLE(340, '#2563eb', '“Next week”', 'She will be upset')
+  + `<g transform="rotate(-2 400 530)"><rect x="220" y="480" width="360" height="108" rx="8" fill="#fff" ${LINE}/><path d="M248 544h304M248 566h304" stroke="#98a2b3" stroke-width="4" stroke-dasharray="14 8" fill="none"/>` + OLD_WORD(400, 524, 'Complaint form', 32) + '</g>';
+
+const DILIP = {hair: 'side', colour: '#231a17', skin: '#b5764a', shirt: '#2563eb'};
+const HOME = WALLS('#f6d3a4') + PANE(290, 44, 100, 90, '#3b4a86') + '<g class="plaque"><rect x="470" y="50" width="120" height="70" rx="6" fill="#fff" ' + INK + '/><path d="M484 104l28-30 20 18 16-14 28 26z" fill="#86b98a"/></g>';
+const DEN = () => STAGE({sky: '#f6d3a4', back: HOME, me: DILIP, them: GAURI, front: TABLETOP('#8a5a33', 396)});
+experience({
+  voices: '/simulations/psychological-behavioural-manipulation/how-your-mind-protects-the-scammer/voice/',
+  clips: ['mind-1', 'mind-2', 'mind-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'mind-close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Why not just tell her?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('them', ''); x.mood('sad'); p.think('Rs. 42,000. Gone.');
+    await x.tell("Dilip paid forty two thousand rupees for a used scooter. It never came.", 'mind-1');
+    PUT('them', THEM(GAURI, 'kind')); x.mood('unsure'); p.clear(); x.pop();
+    await x.tell("When will it arrive, asks his wife, Gauri. It is delayed, he says.", 'mind-2');
+    p.other('unsure'); p.told('“When will the scooter come?”');
+    await x.tell("The next evening, she asks again. What would you do?", 'mind-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    x.mood('unsure'); p.other('unsure'); p.told('“When will the scooter come?”');
+    x.trick('You are Dilip now', 'After a loss, shame and hope can keep us silent. That silence helps the scammer.');
+    const first = await three(['wait', '“Next week”', 'hope'], ['door', '“The seller is away”', 'gone'], ['heart', 'Tell her', 'tell']);
+    let how = 'soon';
+    if (first !== 'tell') {
+      log.first = first === 'hope' ? 'You said “Next week”. The thought behind it was hope.' : 'You said “The seller is away”. The thought behind it was shame.';
+      p.other('calm'); x.mood('sad'); p.think(first === 'hope' ? 'It may still come right.' : 'I will look foolish.');
+      x.trick(first === 'hope' ? 'Behind it: hope' : 'Behind it: shame', first === 'hope' ? 'Hope feels better than the loss. But waiting gives the scammer more time.' : 'Shame says you should have known. The scammer planned this. You did not.');
+      await next('Another evening');
+      p.other('sad'); x.mood('unsure'); p.told('“I am worried about you.”');
+      x.trick('She asks again', 'The first excuse now needs another one.');
+      how = await two(['hang', '“It is nothing”'], ['heart', 'Tell her']) ? 'asked' : 'later';
+      if (how === 'asked') { x.mood('sad'); p.think('I must protect her from this.'); x.trick('Behind it: protecting her', 'It is love, and it keeps you alone with the loss. She can already see your worry.'); await next('Take a breath, and tell her'); }
+    }
+    if (first === 'tell') log.first = 'You told her the first time she asked.';
+    else log.more = how === 'later' ? 'You told her the next time.' : 'You said it was nothing, to protect her. Then you told her.';
+    p.clear(); x.mood('unsure'); p.other('calm');
+    x.trick('One sentence is enough', 'How would you begin? Any of these is a good start.');
+    const words = await three(['pay', '“I lost money”', 'I lost money.'], ['ask', '“I need your help”', 'I need your help.'], ['heart', '“This is hard to say”', 'This is hard to say.']);
+    log.end = 'You began with “' + words + '”';
+    p.other('kind'); x.mood('kind'); p.told('“Were you carrying this alone?”');
+    x.trick('Said out loud', 'The loss is still there. Now two people can report it and work on it.');
+    await next('See what was going on');
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      soon: ['You told her <em>the first time she asked.</em>', 'That can be very hard to do. Dilip kept it in for two months, and here is what filled his cupboard.'],
+      later: ['It took a while, <em>and you still told her.</em>', 'Putting it off is very human when something hurts. It is not too late to speak.'],
+      asked: ['The excuses grew, <em>and she was still there.</em>', 'Hiding a loss often starts as a way to get through one evening. It is not too late to speak.'],
+      skip: ['Behind each excuse <em>there was a fear.</em>', 'Hiding a loss can start as a way to get through one evening.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 40%', zoom: 1.8,
+      spots: [
+        [64, 130, '“It is delayed”', 'On the back: “I will look foolish.” That fear can feel very heavy.'],
+        [736, 258, '“The seller is away”', 'On the back: “The money is gone.” Saying it aloud would make it feel real.'],
+        [64, 386, '“Next week, for sure”', 'On the back: “She will be upset.” Dilip had not yet given her the chance to answer.'],
+        [650, 534, 'The complaint form', 'It is still blank. It can still be filled in, and reporting late is worth doing.'],
+      ],
+      close: ['Tell one person, then report it', 'Hiding it does not make you foolish. Late still counts. If anyone asks a fee to get your money back, stop. It may be another scam.', 'mind-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The first question', '', 'first'], ...(how !== 'soon' ? [['The next evening', '', 'more']] : []), ['Telling her', '', 'end']],
+      gentle: true, stop: 9,
+      act: {title: "Tell one person first", text: "Try one sentence: “I lost money and I need help.” Then report it, together if you can. This page shows who to call.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

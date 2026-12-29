@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>It Is Me</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const PICTURE = `
+  <rect width="800" height="600" fill="#dbe6fd"/>
+  <path d="M0 0h800v60H0z" fill="#c7d7f9"/>
+  <rect x="300" y="24" width="200" height="11" rx="5" fill="#ffffff"/>
+  <g><rect x="44" y="82" width="216" height="168" fill="#ffffff" stroke="#33477f" stroke-width="6"/>
+    <g fill="#2b2b2b" font-family="ui-sans-serif,system-ui,sans-serif"><text x="60" y="112" font-size="18" font-weight="700">THE SCRIPT</text>
+    <g font-size="16" font-weight="500"><text x="60" y="140">1. Cry first</text><text x="60" y="164">2. Let them say a name</text><text x="60" y="188">3. Ask for secrecy</text><text x="60" y="212">4. Rush them</text><text x="60" y="236">5. Get the codes</text></g></g></g>
+  <g><rect x="536" y="82" width="224" height="206" fill="#ffffff" stroke="#33477f" stroke-width="6"/>
+    <text x="552" y="112" font-size="18" font-weight="700" fill="#2b2b2b" font-family="ui-sans-serif,system-ui,sans-serif">THE FAMILY</text>
+    <path d="M648 172L590 226M648 172L706 226" stroke="#8ea4d4" stroke-width="3"/>
+    <g fill="#dbe6fd" stroke="#8ea4d4" stroke-width="2"><rect x="622" y="124" width="52" height="52" rx="6"/><rect x="564" y="206" width="52" height="52" rx="6"/><rect x="680" y="206" width="52" height="52" rx="6"/></g>
+    <g fill="#475a8c"><circle cx="648" cy="143" r="9"/><path d="M632 175q0-20 16-20t16 20z"/><circle cx="590" cy="225" r="9"/><path d="M574 257q0-20 16-20t16 20z"/><circle cx="706" cy="225" r="9"/><path d="M690 257q0-20 16-20t16 20z"/></g>
+    <g fill="#2b2b2b" font-size="15" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif"><text x="682" y="156">Leo</text><text x="590" y="277" text-anchor="middle">Mum</text><text x="706" y="277" text-anchor="middle">Dad</text></g></g>
+  <g><path d="M316 420q0-76 50-92l34-8 34 8q50 16 50 92z" fill="#33477f"/>
+    <path d="M372 326q28 26 56 0l-6 26q-22 14-44 0z" fill="#263766"/>
+    <path d="M383 296h34v30q-17 14-34 0z" fill="#95603d"/>
+    <path d="M360 248q0-44 40-44t40 44v18q0 46-40 50-40-4-40-50z" fill="#a9714b"/>
+    <path d="M356 246q-6-54 44-54t44 54q-8-26-24-28-30 6-48-2-12 8-16 30z" fill="#241711"/>
+    <path d="M371 247l19-3M429 247l-19-3" stroke="#241711" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g fill="#fff"><ellipse cx="382" cy="261" rx="8" ry="5"/><ellipse cx="418" cy="261" rx="8" ry="5"/></g>
+    <g fill="#1c120d"><circle cx="380" cy="262" r="3.8"/><circle cx="416" cy="262" r="3.8"/></g>
+    <path d="M400 262l-5 16q5 4 10 0" fill="none" stroke="#7f4f30" stroke-width="3" stroke-linecap="round"/>
+    <path d="M388 295q12 5 24 0" fill="none" stroke="#5b1f1a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M354 254q-2-70 46-70t46 70" fill="none" stroke="#15181a" stroke-width="7"/><rect x="346" y="244" width="15" height="30" rx="7" fill="#15181a"/><rect x="439" y="244" width="15" height="30" rx="7" fill="#15181a"/>
+    <path d="M353 272q2 30 28 32" fill="none" stroke="#15181a" stroke-width="4"/><circle cx="383" cy="304" r="6" fill="#15181a"/></g>
+  <rect y="410" width="800" height="22" fill="#33477f"/><rect y="432" width="800" height="168" fill="#475a8c"/>
+  <path d="M60 432v168M740 432v168" stroke="#33477f" stroke-width="14"/>
+  <g><rect x="70" y="284" width="206" height="122" rx="8" fill="#1b2747"/><rect x="80" y="294" width="186" height="102" rx="3" fill="#0b1433"/>
+    <text x="92" y="318" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif">VOICE COPY</text>
+    <path d="M94 352v10M106 344v26M118 334v46M130 346v22M142 338v38M154 350v14M166 332v50M178 342v30M190 336v42M202 348v18M214 340v34M226 350v14M238 344v26M250 352v10" stroke="#7fa6ff" stroke-width="6" stroke-linecap="round"/>
+    <path d="M52 406h242l8 8H44z" fill="#263766"/></g>
+  <g><g transform="rotate(-9 610 372)"><rect x="560" y="344" width="104" height="62" rx="8" fill="#2563eb"/><path d="M560 362h104" stroke="#ffffff" stroke-width="4"/><path d="M612 344v62" stroke="#ffffff" stroke-width="4"/></g>
+    <g transform="rotate(5 690 372)"><rect x="642" y="346" width="104" height="62" rx="8" fill="#ffffff" stroke="#33477f" stroke-width="3"/><text x="654" y="368" font-size="14" font-weight="700" fill="#1d4ed8" font-family="ui-sans-serif,system-ui,sans-serif">GIFT CARD</text><path d="M654 388h80" stroke="#2b2b2b" stroke-width="8" stroke-dasharray="10 5"/></g></g>`;
+
+const ARTHUR = {hair: 'older', colour: '#c9ccd6', grey: true, glasses: true, skin: '#e0b08c', shirt: '#7c5a3a'};
+const STRANGER = {hair: 'neat', colour: '#15181a', skin: '#a9714b', shirt: '#475467'};
+const LEO = {hair: 'wavy', colour: '#6b4a2f', skin: '#e0b08c', shirt: '#16a34a'};
+const SPLIT = (name, dark) => WALLS('#fff0cf') + PANE(290, 40, 110, 90) + '<path d="M430-300h800v800H430z" fill="' + (dark ? '#2b3a63' : '#bfe6d2') + '"/><path d="M430-300v800" ' + INK + '/><g class="plaque"><rect x="444" y="44" width="176" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(532, 74, 18, name) + '</g>';
+const DEN = () => STAGE({sky: '#fff0cf', back: SPLIT('Unknown number', 1), me: ARTHUR, them: STRANGER, mood: 'sad', front: TABLETOP('#8a5a33', 400)});
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/family-emergency-impersonation-scams/voice/',
+  clips: ['leo-1', 'leo-2', 'leo-3', 'hello', 'leo', 'who', 'crash', 'secret', 'word', 'pay', 'safe', 'leo-open', 'spot1', 'spot2', 'spot3', 'spot4', 'leo-close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Is it really Leo?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('unsure'); p.told('“It’s me. I’m in trouble.”');
+    await x.tell("Arthur is having a quiet morning. Then the phone rings, and a young man is crying.", 'leo-1');
+    x.pop(); x.mood('sad'); p.think('Leo? Is that you?');
+    await x.tell("Leo, is that you, asks Arthur. And now the caller has a name to use.", 'leo-2');
+    p.told('“Please don’t tell Mum or Dad.”');
+    await x.tell("Please do not tell Mum or Dad, says the voice. What would you do?", 'leo-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const say = async (mood, text, clip) => { p.other(mood); p.clear(); p.el.insertAdjacentHTML('beforeend', '<div class="cloud told"><span id="caption"></span></div>'); const f = document.getElementById('other'); f.classList.add('talk'); await x.speak(text, clip); f.classList.remove('talk'); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    x.mood('unsure');
+    x.trick('You are Arthur now', 'You see what Arthur could not: a stranger on the line. Your mind fills in the voice.');
+    await say('sad', 'Hello? It\'s me. Please, I\'m in trouble. I need your help.', 'hello');
+    if (await two(['heart', '“Leo? Is that you?”'], ['ask', '“Who is this?”'])) { log.name = 'You said the name Leo. The caller only had to say yes.'; await say('sad', 'Yes, yes, it\'s Leo. Thank God you picked up.', 'leo'); x.trick('You gave the name', 'The caller did not know it. Anyone who loves a Leo would have said it.'); }
+    else { log.name = 'You asked who it was, and gave no name.'; await say('push', 'It\'s me. Don\'t you know my voice? I\'ve been crying. Please, I don\'t have much time.', 'who'); x.trick('No name', 'A real relative can say their own name. Tears hide a voice that is wrong.'); }
+    await next('Keep listening');
+    x.mood('sad');
+    await say('sad', 'There was an accident. Someone is hurt. I\'m at the police station, and they have taken my phone.', 'crash');
+    await say('sad', 'Please don\'t tell Mum or Dad. Please. Promise me you\'ll keep this between us.', 'secret');
+    x.trick('A promise of secrecy', 'One call to the family would end this. That is why it must stay secret.');
+    let act = await three(['heart', '“I promise”', 'promise'], ['ask', '“Our safe word?”', 'word'], ['hang', 'Hang up, call Leo', 'call']);
+    log.secret = {promise: 'You promised to tell nobody.', word: 'You asked for the family safe word. The caller did not know it.', call: 'You hung up and called Leo.'}[act];
+    if (act === 'word') { await say('push', 'What? I can\'t think. I\'m so scared. Please, please, just help me.', 'word'); x.mood('unsure'); x.trick('No safe word', 'A caller who does not know it is not proved to be family. What now?'); act = await two(['wait', 'Keep listening'], ['hang', 'Hang up, call Leo']) ? 'promise' : 'call'; }
+    let how = 'trust';
+    if (act !== 'call') {
+      await say('push', 'The lawyer needs eighty thousand rupees, or they will lock me up! You can pay with gift cards. Please, please, stay on the phone with me!', 'pay');
+      p.hold('<div class="card"><div>Gift cards for “the lawyer”</div><div class="stopit">Rs. 80,000. Twenty seconds left.</div></div>');
+      x.trick('A clock and gift cards', 'Police, lawyers and hospitals do not take gift cards.');
+      how = await two(['pay', 'Read out the codes'], ['hang', 'Hang up, call Leo']) ? 'paid' : 'refused';
+      log.pay = how === 'paid' ? 'You read out the codes. Then you called Leo.' : 'You did not pay. You called Leo.';
+    }
+    p.up(); PUT('back', SPLIT('Leo, saved number')); PUT('them', THEM(LEO, 'calm')); x.mood('unsure');
+    await say('calm', 'Hi. I\'m at work. No, there was no accident. I\'m fine. Is everything all right?', 'safe');
+    x.mood(how === 'paid' ? 'sad' : 'kind');
+    x.trick('Leo is at work', how === 'paid' ? 'There is no shame in this. The call works on anyone who loves someone.' : 'One call to a number you already had was enough.');
+    await next('See who was on the line');
+    return how;
+  },
+  reveal(how, log) {
+    const heads = {
+      trust: ['You called Leo. <em>That ended it.</em>', 'Here is who was really crying on the phone.'],
+      refused: ['You did not pay. <em>Leo is safe.</em>', 'Here is who was really crying on the phone.'],
+      paid: ['Leo was safe <em>the whole time.</em>', 'There is no shame in this. The call is built to work on anyone who loves someone.'],
+      skip: ['The voice is <em>not your family.</em>', 'This is what you cannot see on a family emergency call.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'leo-open',
+      picture: PICTURE, from: '50% 45%', zoom: 1.9,
+      spots: [
+        [400, 366, 'The caller is a stranger', 'It was never Leo. The crying is part of the act, because fear is hard to question.'],
+        [168, 354, 'The voice can be copied', 'Some tools can copy a voice from a short clip posted online. Tears and a bad line hide the mistakes.'],
+        [752, 90, 'The family details are easy to find', 'Names and photos are often public. Sometimes we say the name ourselves.'],
+        [640, 378, 'Gift cards are hard to get back', 'Once you read out a code, a stranger can spend it. That is why the caller asked for them.'],
+      ],
+      close: ['If a real call like this comes', 'Hang up. Call your loved one on the number you already have. Choose a family safe word today.', 'leo-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['“It’s me”', '', 'name'], ['The secret', '', 'secret'], ...(how === 'trust' ? [] : [['The gift cards', '', 'pay']])],
+      gentle: true, stop: 9,
+      act: {title: "If a real call like this comes", text: "Hang up. Call your loved one on the number you already have. If they do not answer, call someone close to them. If you have already paid, call your bank and the gift card company now. This page shows who else to call.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

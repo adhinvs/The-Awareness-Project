@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Rupee to Join</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const SUSHMA = {hair: 'long', colour: '#2a1a17', skin: '#bd7f52', shirt: '#7c3aed', bg: '#bfe3f7', dots: '#9fd0ee'};
+
+const OLD_INK = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+
+const W = (x, y, size, t, fill = '#111827') => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const TILES = MONTHS.map((m, i) => {
+  const x = 26 + (i % 4) * 190, y = 96 + Math.floor(i / 4) * 164, mid = x + 89;
+  const paid = [4, 5, 6, 8, 9, 10, 11].includes(i), fill = paid ? '#ffe3dc' : i === 7 ? '#fef0d0' : '#eef1f7';
+  let body = '';
+  if (i === 4) body = BOX(x + 8, y + 50, 162, 44, '#dbe7ff', 8) + W(mid, y + 82, 30, '11th: Rs. 1', '#1e3a8a') + W(mid, y + 134, 28, '18th: 499', '#912018');
+  else if (i === 11) body = W(mid, y + 82, 32, 'Rs. 499', '#912018') + `<g transform="rotate(-4 ${mid} ${y + 124})">` + BOX(x + 14, y + 100, 150, 46, '#dcfce7', 6, OLD_INK) + W(mid, y + 133, 28, '19th ✓', '#14532d') + '</g>';
+  else if (paid) body = W(mid, y + 94, 36, 'Rs. 499', '#912018') + W(mid, y + 132, 26, i === 8 ? 'back again' : '18th', '#4b5563');
+  else if (i === 7) body = `<g fill="#b45309"><rect x="${mid - 20}" y="${y + 58}" width="14" height="44" rx="4"/><rect x="${mid + 6}" y="${y + 58}" width="14" height="44" rx="4"/></g>` + W(mid, y + 134, 28, 'paused', '#78350f');
+  return BOX(x, y, 178, 154, fill, 12, 'stroke="#14203f" stroke-width="3"') + TEXT(x + 14, y + 36, 30, m, paid || i === 7 ? '#111827' : '#667085', SEMI) + body;
+}).join('');
+const PICTURE = BOX(0, 0, 800, 600, '#cfa77a', 0) + BOX(10, 14, 780, 580, '#fffaf0', 18, OLD_INK)
+  + Array.from({length: 11}, (_, i) => `<path d="M${90 + i * 62} 28v-22" stroke="#475467" stroke-width="9" stroke-linecap="round"/><circle cx="${90 + i * 62}" cy="30" r="7" fill="#14203f"/>`).join('')
+  + TEXT(30, 76, 36, 'Kishore, 2026', '#111827', BOLD) + TEXT(770, 76, 36, 'Paid Rs. 3,494', '#b42318', 'text-anchor="end" ' + BOLD)
+  + TILES;
+
+const KISHORE = {hair: 'side', colour: '#1c1718', skin: '#b97a52', shirt: '#ea580c'};
+const FIT = (big, lens) => SCREEN('Fitness plan', '<g ' + INK + '><path d="M500 236h68" stroke-width="9"/><rect x="484" y="214" width="16" height="44" rx="5" fill="#7c3aed"/><rect x="568" y="214" width="16" height="44" rx="5" fill="#7c3aed"/></g>' + WORDS(534, 296, 21, '1 week for') + WORDS(534, 330, 32, 'Rs. 1') + '<rect x="470" y="344" width="128" height="40" rx="10" fill="#16a34a"/>' + WORDS(534, 371, 21, big, '#fff') + WORDS(534, 400, 9, 'then Rs. 499 a month,', '#94a3b8') + WORDS(534, 413, 9, 'until you call to cancel', '#94a3b8')) + (lens ? '<circle cx="534" cy="396" r="48" fill="#fffbeb" ' + INK + '/><path d="M569 430l20 18" stroke="#14203f" stroke-width="12" stroke-linecap="round"/>' + WORDS(534, 383, 15, 'then') + WORDS(534, 403, 18, 'Rs. 499', '#b91c1c') + WORDS(534, 421, 15, 'a month') : '');
+const HOME = WALLS('#d9f0e3') + PANE(290, 40, 110, 90) + '<path d="M80 100h120v260H80z" fill="#c2703d" ' + INK + '/>';
+const DESKROOM = '<path d="M430-300h800v800H430z" fill="#e4d8fb"/><path d="M430-300v800" ' + INK + '/>';
+const DEN = (big = 'Join now', lens = false) => STAGE({sky: '#d9f0e3', back: HOME, me: KISHORE, front: TABLETOP('#a9714b', 404) + FIT(big, lens)});
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/subscription-traps-hidden-charges/voice/',
+  clips: ['rupee-1', 'rupee-2', 'rupee-3', 'pause', 'half', 'done', 'stay', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Easy to join. Easy to leave?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('wish'); p.think('Only one rupee!');
+    await x.tell("Kishore wants to get fit. He sees a fitness plan, one week for one rupee.", 'rupee-1');
+    PUT('front', TABLETOP('#a9714b', 404) + FIT('Joined!', false)); x.blip(); x.mood('kind'); p.clear();
+    await x.tell("Joining takes one minute. One tap, and he is in.", 'rupee-2');
+    PUT('front', TABLETOP('#a9714b', 404) + FIT('Join now', true)); x.mood('unsure');
+    await x.tell("But under the button, there is a line in very small print. What would you do?", 'rupee-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    x.mood('wish'); p.think('Only one rupee!');
+    x.trick('You are Kishore now', 'A subscription trap is easy to join, hard to leave, and charges quietly in between.');
+    const join = await two(['play', 'Join now'], ['look', 'Read the tiny line']);
+    log.join = join ? 'You joined in one tap.' : 'You read the small line before you joined.';
+    PUT('front', TABLETOP('#a9714b', 404) + FIT(join ? 'Joined!' : 'Join now', !join)); x.blip(); x.mood(join ? 'kind' : 'sure'); p.think(join ? 'That was easy!' : 'Rs. 499 a month, and I must call.');
+    x.trick(join ? 'One minute to join' : 'Now you know the price', join ? 'The small line said Rs. 499 a month. The money will leave by itself.' : 'You join to try it, and note the date. Leaving still means a phone call.');
+    await next('Months later, call to cancel');
+    /* Sushma's words are spoken, and appear in the cloud as she says them. */
+    const sushma = async (mood, text, clip) => { p.other(mood); p.clear(); p.el.insertAdjacentHTML('beforeend', '<div class="cloud told"><span id="caption"></span></div>'); const f = document.getElementById('other'); f.classList.add('talk'); await x.speak(text, clip); f.classList.remove('talk'); };
+    PUT('back', HOME + DESKROOM); PUT('them', THEM(SUSHMA)); PUT('front', TABLETOP('#a9714b', 404)); p.top('<span>On a call</span>'); x.mood('unsure');
+    x.trick('A friendly voice', 'You have paid Rs. 499 a month since May. You ask her to cancel.');
+    await sushma('kind', 'I understand. Why not pause for a month? You pay nothing in January.', 'pause');
+    let how = 'cancelled';
+    if (await two(['wait', 'All right, pause it'], ['talk', 'Please cancel it'])) { how = 'paused'; log.pause = 'You took the pause.'; }
+    else {
+      log.pause = 'You asked again to cancel.'; x.mood('unsure'); x.trick('She sounds let down', 'This can make you want to please her. Wanting to leave is not rude.');
+      await sushma('sad', 'Oh. We would be sorry to lose you. What if I make it half price for three months?', 'half');
+      how = await two(['pay', 'Take half price'], ['talk', 'Cancel, in writing']) ? 'half' : 'cancelled';
+      log.half = how === 'half' ? 'You took half price.' : 'You said it once more, and asked for it in writing.';
+    }
+    if (how === 'cancelled') { x.mood('sure'); x.trick('The same sentence worked', 'You gave no reason, and you did not need one. Keep the written reply.'); await sushma('calm', 'Right. I am cancelling it now. The written confirmation will reach you today.', 'done'); }
+    else { x.mood('kind'); x.trick(how === 'paused' ? 'A pause has an end date' : 'A discount has an end date', 'The plan is still there. ' + (how === 'paused' ? 'It will charge again by itself, unless you cancel.' : 'The full price comes back by itself.')); await sushma('kind', 'Lovely. I have set that up for you. Have a good day.', 'stay'); }
+    await next('See the whole year');
+    return how;
+  },
+  reveal(how, log) {
+    const heads = {
+      cancelled: ['You kept it simple, <em>and the plan ended.</em>', 'You did not have to win an argument. Now see Kishore’s year on the wall.'],
+      paused: ['The plan is <em>resting, not ended.</em>', 'A pause can suit someone who plans to return. It starts charging again by itself.'],
+      half: ['The plan costs less, <em>and is still running.</em>', 'Half price can suit someone who wants the plan. The full price comes back.'],
+      skip: ['One minute to join. <em>Months to leave.</em>', 'Small monthly charges are easy to miss. Here they are together.'],
+    };
+    const acts = {
+      cancelled: 'Save the written confirmation. Then open your bank or payment app, stop the automatic payment for this plan, and check next month’s statement.',
+      paused: 'Note 18 February now. If you do not want the plan, you can still ask to cancel today and get it in writing.',
+      half: 'Ask for the offer in writing and note when the full price returns. If you do not want the plan, you can still cancel.',
+      skip: 'Open your bank or payment app and look for automatic payments. For one you do not want, cancel with the company, keep proof, and stop the payment too.',
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '14% 45%', zoom: 2.3,
+      spots: [
+        [184, 270, 'The trial’s last night', 'The one rupee week ended on Sunday, 17 May. Rs. 499 left his account the next day.'],
+        [752, 270, 'The pause', 'In July he paused and thought he had stopped. In September the charges started again, by themselves.'],
+        [420, 64, 'The sum', 'Seven charges of Rs. 499 make Rs. 3,493. With the first rupee, Rs. 3,494.'],
+        [752, 434, 'Written confirmation', 'A message with the date the plan ends is proof. Ask for it, and keep it.'],
+      ],
+      close: ['“Please cancel, and confirm in writing.”', 'You do not owe anyone your reasons. Then check your bank or payment app and stop the automatic payment too.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The one-rupee week', '', 'join'], ['The pause', '', 'pause'], ['Half price', '', 'half']],
+      gentle: true, stop: 9,
+      act: {title: "What to do now", text: acts[how], call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

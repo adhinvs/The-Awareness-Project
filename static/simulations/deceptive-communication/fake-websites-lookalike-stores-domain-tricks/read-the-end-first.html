@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Read the End First</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const range = n => Array.from({length: n}, (_, i) => i);
+const WHEELS = xs => xs.map(x => `<circle cx="${x}" cy="372" r="22" fill="#2b2b36" stroke="#14203f" stroke-width="4"/><circle cx="${x}" cy="372" r="7" fill="#c9d2e6"/>`).join('');
+const COACH = (x, w, word) => BOX(x, 270, w, 92, '#e9a23b', 14, 'stroke="#14203f" stroke-width="4"') + BOX(x - 4, 258, w + 8, 18, '#9a5f36', 8)
+  + BOX(x + 8, 292, w - 16, 52, '#fff8e8', 10) + TEXT(x + w / 2, 329, 30, word, '#111827', MID + ' ' + BOLD) + WHEELS(w > 100 ? [x + 34, x + w - 34] : [x + 22, x + w - 22]) + `<path d="M${x + w} 350h14" stroke="#14203f" stroke-width="7"/>`;
+const PICTURE = BOX(0, 0, 800, 600, '#bfe3f7', 0) + '<circle cx="660" cy="86" r="44" fill="#ffe08a"/>'
+  + '<path d="M0 300q130-90 280-20t280-30 240 20v330H0z" fill="#8fbf5a"/><path d="M0 390q200-30 420 0t380-10v220H0z" fill="#6fa84a"/>'
+  /* the town the name belongs to, left behind */
+  + [[36, 170, '#d9826a'], [106, 148, '#7a8fc4'], [176, 180, '#d9a441']].map(([x, y, c]) => BOX(x, y, 62, 250 - y, c, 4) + `<path d="M${x - 6} ${y}l37-28 37 28z" fill="#8f2f2a"/>` + BOX(x + 18, y + 20, 24, 24, '#fff0bd', 4)).join('')
+  + BOX(30, 46, 280, 74, '#fff', 14, 'stroke="#14203f" stroke-width="4"') + TEXT(170, 77, 25, 'Morvika’s own', '#111827', MID) + TEXT(170, 108, 26, 'morvika.example', '#14532d', MID + ' ' + BOLD)
+  /* the other town */
+  + BOX(520, 140, 244, 74, '#4a3a5e', 14) + TEXT(642, 171, 26, 'Another town', '#fff', MID + ' ' + BOLD) + TEXT(642, 202, 24, 'another owner', '#e9ddff', MID) + '<path d="M642 214v40" stroke="#4a3a5e" stroke-width="8"/>'
+  /* track */
+  + '<path d="M0 398h800M0 414h800" stroke="#5c3b3b" stroke-width="6"/>' + range(17).map(i => BOX(i * 50 + 6, 394, 16, 28, '#7b4a2e', 3)).join('')
+  + COACH(14, 156, 'morvika') + COACH(184, 92, '.co') + COACH(290, 92, '.in.')
+  /* the engine, at the end of the address */
+  + BOX(400, 248, 290, 114, '#1d4ed8', 18, 'stroke="#14203f" stroke-width="4"') + BOX(690, 286, 66, 76, '#2b3a67', 20, 'stroke="#14203f" stroke-width="4"') + BOX(698, 232, 34, 58, '#14203f', 6)
+  + '<path d="M756 340l38 36h-44z" fill="#d9482b" stroke="#14203f" stroke-width="4"/><g fill="#fff" opacity=".9"><circle cx="735" cy="112" r="16"/><circle cx="764" cy="84" r="22"/></g>'
+  + BOX(412, 262, 266, 86, '#fff', 12) + TEXT(545, 298, 32, 'festive-deals', '#1d4ed8', MID + ' ' + BOLD) + TEXT(545, 334, 30, '.example', '#1d4ed8', MID + ' ' + BOLD)
+  + WHEELS([436, 498, 592, 654, 722])
+  /* the padlock on a coach */
+  + '<path d="M214 252v-14a16 16 0 0132 0v14" fill="none" stroke="#14203f" stroke-width="7"/>' + BOX(204, 242, 52, 34, '#22c55e', 7, 'stroke="#14203f" stroke-width="4"')
+  /* labels */
+  + BOX(30, 446, 340, 82, '#fff', 14) + TEXT(200, 479, 26, 'Front coaches:', '#111827', MID + ' ' + BOLD) + TEXT(200, 512, 25, 'only for show', '#111827', MID)
+  + BOX(430, 446, 340, 82, '#1d4ed8', 14) + TEXT(600, 479, 26, 'The engine:', '#fff', MID + ' ' + BOLD) + TEXT(600, 512, 25, 'decides where you go', '#fff', MID);
+
+const HOMEWALL = (extra = '') => WALLS('#d9f0e6') + PANE(290, 40, 110, 90) + extra;
+const DESK = TABLETOP('#8a5a33', 396);
+const HARPREET = {hair: 'long', colour: '#231916', skin: '#c98d60', shirt: '#7c3aed'};
+const MOTHER = {hair: 'long', colour: '#8b8790', skin: '#c98d60', glasses: true, shirt: '#c2456b'};
+const SHOP = (address, real) => SCREEN(address, '<path d="M452 224h164v200H452z" fill="' + (real ? '#f8fafc' : '#fff1f2') + '"/>' + WORDS(534, 252, 22, 'Morvika', real ? '#1d4ed8' : '#b4234f') + '<g ' + THIN + '><path d="M506 268h48l-6 46h-36z" fill="#d7ecf2"/><path d="M502 314h64l8 34h-80z" fill="#b4234f"/></g>' + WORDS(534, 376, 20, real ? 'Rs. 4,350' : 'Rs. 1,299', '#14203f') + (real ? '' : '<rect x="470" y="386" width="128" height="28" rx="8" fill="#b91c1c"/>' + WORDS(534, 406, 17, '70% off 4:59', '#fff')), '#fff');
+const DEN = () => STAGE({sky: '#d9f0e6', back: HOMEWALL(), me: HARPREET, front: DESK + SHOP('Morvika sale')});
+experience({
+  voices: '/simulations/deceptive-communication/fake-websites-lookalike-stores-domain-tricks/voice/',
+  clips: ['shop-1', 'shop-2', 'shop-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Whose shop is this?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('front', DESK); PUT('them', THEM(MOTHER, 'kind')); x.mood('kind');
+    await x.tell("Harpreet wants to surprise her mother with a new mixer.", 'shop-1');
+    PUT('them', ''); PUT('front', DESK + SHOP('Morvika sale')); x.pop();
+    await x.tell("The first shop she finds has the famous name, and a price that is seventy percent lower.", 'shop-2');
+    x.mood('unsure'); p.think('Only 1,299?');
+    await x.tell("There is a padlock, and a clock counting down. What would you do?", 'shop-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    x.mood('unsure'); let where = 'fake';
+    const read = async () => {
+      log.read = true; log.addr = 'You read the end of the address.';
+      card('Address: morvika.co.in.festive-deals.example', 'In front: any words you like', '!At the end: festive-deals.example owns it');
+      x.trick('The end shows the owner', 'Read the last part, just before the first single slash. This is not Morvika.');
+      return three(['pay', 'Buy it anyway', 'pay'], ['link', 'Type the real address', 'real'], ['hang', 'Close the page', 'left']);
+    };
+    x.trick('You are Harpreet now', 'The logo, the padlock and the clock can be put on any page.');
+    let c = await two(['buy', 'Buy it now'], ['look', 'Read the address']);
+    if (c) {
+      log.addr = 'You went to pay without reading the address.';
+      p.up(); message('Checkout', 'Pay Rs. 1,299 to: Festive Deals. Offer ends in 2:10.'); x.trick('A last chance to look', 'The name you are paying is not Morvika.');
+      c = await three(['pay', 'Pay now', 'pay'], ['look', 'Read the address', 'read'], ['hang', 'Close the page', 'left']);
+      if (c === 'read') c = await read();
+    } else c = await read();
+    p.up();
+    if (c === 'pay') { log.lost = 1299; log.pay = 'You paid Rs. 1,299 to another shop.'; PUT('front', DESK); PUT('them', THEM(MOTHER, 'unsure')); x.mood('sad'); p.told('“Did the parcel come?”'); x.trick('Nothing came', 'The page was made to look right. Call your bank, and keep the full address.'); }
+    else if (c === 'real') { log.pay = 'You typed the address from the maker’s box, and bought it there.'; PUT('front', DESK + SHOP('morvika.example', true)); PUT('them', ''); x.mood('kind'); p.think('This is the real one.'); x.trick('Now you are in the real shop', 'It costs more, and it will arrive. Save the address for next time.'); }
+    else { log.pay = 'You closed the page before paying.'; PUT('front', DESK); PUT('them', THEM(MOTHER, 'kind')); x.mood('sure'); p.told('“There is no hurry, dear.”'); x.trick('A real bargain can wait', 'Closing a page is always allowed, even at the last step.'); }
+    await next('See how the address works');
+    return {pay: 'lost', real: 'safe', left: 'left'}[c];
+  },
+  reveal(how, log) {
+    const heads = {
+      safe: ['You bought from <em>the real shop.</em>', log.read ? 'You checked the end of the address. That habit works on any website.' : 'It went well. Reading the end of the address is how to be surer next time.'],
+      left: ['You left <em>before paying.</em>', 'No money went anywhere. Closing a page is always allowed, even at the last step.'],
+      lost: ['The name in front <em>was only for show.</em>', `${RS(log.lost || 0)} went to a shop that was not Morvika. This is no shame. The page was made to look right.`],
+      skip: ['A famous name can sit <em>anywhere in an address.</em>', 'Here is how to see where an address really leads.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '20% 52%', zoom: 1.8,
+      spots: [
+        [92, 234, 'The front coaches', 'The famous name rides in front. Whoever holds the address can put any words there. Even a name you have trusted for years.'],
+        [450, 222, 'The engine', 'The end of the name decides where you go. Read the ending and the one word before it.'],
+        [306, 226, 'The padlock', 'A padlock means the connection is private. A fake shop can have one too. So it cannot tell you who you are paying.'],
+        [346, 82, 'The real address', 'Take it from the box, the bill or the warranty card. Then type it yourself, and save it as a bookmark for next time.'],
+      ],
+      close: ['Read the end first', 'Before you pay, find the real name in the address. If it is not the one you know, close the page. A real bargain can wait while you look.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The address', '', 'addr'], ['The payment', '', 'pay']],
+      gentle: true, stop: 9,
+      act: {title: "Before you pay a new shop", text: how === 'lost' ? 'Call your bank, using the number on your card. Keep the full web address and the payment record. This page shows who else to call.' : 'Read the end of the address first. If you have already paid a false shop, call your bank.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Small Box</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .duet { --at: .8; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const MAN = {hair: 'wavy', colour: '#2a1d18', skin: '#c98c5e', shirt: '#1d7a6b', bg: '#ffd65c', dots: '#f5b92e'};
+const BAGS = `<svg viewBox="0 0 120 110" aria-hidden="true"><g stroke="#14203f" stroke-width="3"><path d="M30 44q0-22 20-22t20 22" fill="none"/><rect x="10" y="40" width="72" height="66" rx="12" fill="#c2413b"/><path d="M10 64h72" fill="none"/><rect x="60" y="62" width="52" height="44" rx="14" fill="#35508f"/><path d="M72 64q0-16 14-16t14 16" fill="none"/></g><rect x="38" y="57" width="16" height="14" rx="3" fill="#ffd65c"/></svg>`;
+const PARCEL = name => `<svg viewBox="0 0 120 96" aria-hidden="true"><g stroke="#14203f" stroke-width="3" stroke-linejoin="round"><path d="M8 28h104v64H8z" fill="#c99a62"/><path d="M8 28l14-18h76l14 18z" fill="#e0b57c"/></g><path d="M52 10h16v82H52z" fill="#8a5a2b" opacity=".75"/>${name ? '<rect x="18" y="50" width="84" height="30" rx="4" fill="#fff" stroke="#14203f" stroke-width="3"/><text x="60" y="71" font-family="Poppins,sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#14203f">Your name</text>' : '<text x="60" y="76" font-family="Poppins,sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#fff" stroke="#14203f" stroke-width="1.5">?</text>'}</svg>`;
+
+const LABEL = (x, y, w, text, fill = '#fff') => BOX(x - w / 2, y - 27, w, 42, fill, 21) + TEXT(x, y + 3, 26, text, '#111827', MID + ' ' + SEMI);
+const PAN = (x, y) => `<path d="M${x} ${y - 190}L${x - 130} ${y}M${x} ${y - 190}L${x + 130} ${y}" stroke="#d9a441" stroke-width="5" fill="none"/><path d="M${x - 145} ${y}h290q-28 48-145 48t-145-48z" fill="#e9b94f" stroke="#7a5312" stroke-width="4"/>`;
+const PICTURE = BOX(0, 0, 800, 600, '#283a73', 0)
+  + '<circle cx="400" cy="300" r="270" fill="#35498d"/>'
+  + BOX(0, 500, 800, 100, '#6b4a3a', 0)
+  + '<path d="M388 130h24l14 380h-52z" fill="#e9b94f" stroke="#7a5312" stroke-width="4"/>' + BOX(320, 500, 160, 30, '#c8932e', 10)
+  + '<path d="M180 108L620 196" stroke="#e9b94f" stroke-width="16" stroke-linecap="round"/><circle cx="400" cy="152" r="22" fill="#fff3cf" stroke="#7a5312" stroke-width="5"/>'
+  + PAN(180, 298) + PAN(620, 386)
+  /* The free favours, light and high */
+  + LABEL(180, 186, 210, 'Lower berth', '#dcfce7') + LABEL(180, 232, 210, 'Bags lifted', '#dcfce7') + LABEL(180, 278, 210, 'Kind words', '#dcfce7')
+  + LABEL(180, 392, 190, 'Free help')
+  /* The parcel, heavy and low */
+  + '<path d="M520 252h200v134H520z" fill="#c99a62" stroke="#14203f" stroke-width="5"/><path d="M520 252l26-30h148l26 30z" fill="#e0b57c" stroke="#14203f" stroke-width="5" stroke-linejoin="round"/>'
+  + TEXT(620, 318, 66, '?', '#fff', MID + ' ' + SEMI) + LABEL(620, 364, 170, 'Your name')
+  + LABEL(620, 478, 250, 'Unknown parcel')
+  /* The big favour that came first */
+  + '<g opacity=".8" stroke="#14203f" stroke-width="4"><path d="M200 462v-16h30v16M262 452v-14h28v14" fill="none"/><rect x="185" y="460" width="60" height="68" rx="8" fill="#7c4bc4"/><rect x="250" y="450" width="54" height="78" rx="8" fill="#b9814f"/></g>'
+  + LABEL(245, 570, 190, 'Big favour')
+  /* The man, already leaving */
+  + `<g class="bubble-art"><clipPath id="man"><circle cx="704" cy="86" r="62"/></clipPath><g clip-path="url(#man)">${COMIC(MAN).replace('<svg ', '<svg x="642" y="24" width="124" height="124" ')}</g><circle cx="704" cy="86" r="62" fill="none" stroke="#fff" stroke-width="5"/></g>`;
+
+const GOPAL = {hair: 'neat', colour: '#241a18', skin: '#b97a52', shirt: '#2563eb'};
+const COACH = (bags = true) => WALLS('#b9d3ea') + '<path d="M-300-20h1500v20H-300z" fill="#6b7f99"/><path d="M-300 96h1500v26H-300z" fill="#2f6fa8" ' + INK + '/><path d="M284 150h150v76H284z" fill="#1b2a55" ' + INK + '/><circle cx="406" cy="172" r="9" fill="#fdf0c2"/><path d="M-300 236h1500v200H-300z" fill="#2f6fa8"/>' + (bags ? BAGS.replace('<svg ', '<svg x="474" y="2" width="104" height="96" ') : '');
+const SEAT = (box, name) => TABLETOP('#1f4f7d', 396) + (box ? PARCEL(name).replace('<svg ', '<svg x="384" y="316" width="112" height="92" ') : '');
+const DEN = (box = true) => STAGE({sky: '#b9d3ea', back: COACH(), me: GOPAL, them: MAN, front: SEAT(box)});
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/reciprocity-duty-obligation/voice/',
+  clips: ['berth-1', 'berth-2', 'berth-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'berth-close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Do you owe him now?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('back', COACH(false)); PUT('front', SEAT(false) + BAGS.replace('<svg ', '<svg x="384" y="304" width="112" height="100" ')); x.mood('unsure');
+    await x.tell("Gopal boards a night train with two heavy bags.", 'berth-1');
+    PUT('back', COACH()); PUT('front', SEAT(false)); x.mood('kind'); p.told('“We travellers help each other!”');
+    await x.tell("A friendly man gives him the lower berth, and lifts his bags into place.", 'berth-2');
+    PUT('front', SEAT(true)); x.mood('unsure'); p.told('“Just this one box, brother.”');
+    await x.tell("Near midnight, the man asks for a small favour. Just carry this one box. What would you do?", 'berth-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    x.mood('unsure'); p.told('“Two suitcases were too much? Then just this box.”');
+    x.trick('You are Gopal now', 'First he asked you to carry two suitcases. Next to that, one box looks tiny.');
+    let how = 'refused';
+    if (await two(['yes', 'Take the box'], ['talk', 'Thank him, say no'])) {
+      log.box = 'You took the sealed box.'; PUT('back', COACH(false).replace('#1b2a55', '#ffd9a0')); PUT('them', ''); PUT('front', SEAT(true, true)); x.low(); x.mood('unsure'); p.think('It has my name on it.');
+      x.trick('Morning, and he has gone', 'You do not know what is inside. If there is a problem, you are the one holding it.');
+      how = await two(['work', 'Carry it out'], ['ask', 'Tell the railway staff']) ? 'carried' : 'told';
+      log.end = how === 'told' ? 'You left it closed and told the railway staff.' : 'You carried it out, as you had promised.';
+      x.mood(how === 'told' ? 'sure' : 'flat'); p.think(how === 'told' ? 'They will check it safely.' : 'I hope this is all right.');
+      if (how === 'told') x.trick('It is never too late', 'You kept it closed and handed it over. That was the safe way out.'); else x.trick('A promise to a stranger', 'You kept your word, but you still do not know what you carried.');
+    } else { log.box = 'You thanked him, and said no.'; p.other('sad'); p.told('“After all I did for you?”'); x.mood('sure'); x.trick('The hurt face', 'It makes a fair answer feel rude. You can be thankful and still say no.'); }
+    await next('A week later, online');
+    PUT('back', WALLS('#33406f') + PANE(470, 60, 130, 110, '#111a3a')); PUT('them', ''); PUT('front', TABLETOP('#7a4a2b')); x.mood('kind');
+    message('Career Friend', 'I fixed your CV for free! Small favour: some money will reach your account. Send it on to my cousin.');
+    x.trick('Free help, then a favour', 'You did not ask what the help would cost. Now it feels like your turn.');
+    if (await two(['yes', 'Help him back'], ['hang', 'Thank him, say no'])) { log.online = 'You agreed to pass the money on.'; x.low(); x.mood('flat'); message('Career Friend', 'You are the best! More is coming tomorrow.'); x.trick('Your name on the money', 'It may be stolen. The bank would see it pass through you. Stop, and tell your bank.'); }
+    else { log.online = 'You thanked him, and kept your account out of it.'; p.up(); x.mood('sure'); p.think('A free CV is not a debt.'); x.trick('A kind no', 'A real friend accepts it. Never move money for someone else.'); }
+    await next('See what was going on');
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      refused: ['You took the help and <em>still said no.</em>', 'You can be thankful for a kindness and refuse what comes after it.'],
+      told: ['You took the box, then <em>you stopped.</em>', 'It is never too late to hand it to the railway staff. That was the right move.'],
+      carried: ['You carried it <em>to repay a kindness.</em>', 'There is no shame in this. Most of us do not like to seem ungrateful.'],
+      skip: ['The favours came <em>before the parcel.</em>', 'This is what is hard to see from inside a friendly journey.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '78% 55%', zoom: 1.9,
+      spots: [
+        [46, 232, 'The help came first', 'A berth and two lifted bags cost him very little. They made you feel you owed him something.'],
+        [132, 500, 'The big favour made room', 'Next to two suitcases across the city, one box looked like almost nothing.'],
+        [740, 272, 'Nobody showed you inside', 'What the parcel held is unknown. A kind manner tells you nothing about it.'],
+        [492, 338, 'Your name, not his', 'He can walk away. If there is a problem with the parcel, you are the one holding it.'],
+      ],
+      close: ['A favour is not a debt', 'Say thank you, and keep your no. Never carry something you did not see packed for someone you do not know.', 'berth-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The small box', '', 'box'], ['The morning', '', 'end'], ['The free CV', '', 'online']],
+      gentle: true, stop: 9,
+      act: {title: "When a favour comes with a request", text: "Say thank you, and say no. If you are already holding something, keep it closed and tell the staff. If it is money, tell your bank.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

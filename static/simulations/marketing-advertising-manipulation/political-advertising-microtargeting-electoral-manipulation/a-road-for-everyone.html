@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Road for Everyone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const FARMER = {hair: 'older', colour: '#4a4038', grey: true, skin: '#a96c43', shirt: '#e8dcc4', bg: '#e9d9bd', dots: '#ddc9a5'};
+const TEACHER = {hair: 'long', colour: '#2a1f1c', skin: '#c98d62', shirt: '#7a4f5c', glasses: true, bg: '#e4ddd2', dots: '#d5ccbd'};
+
+const LINE = 'stroke="#4a2f18" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const W = (x, y, size, t, fill = '#111827', extra = SEMI) => TEXT(x, y, size, t, fill, `${MID} ${extra}`);
+const PIECE = (y, name) => BOX(352, y, 420, 68, '#5d5750', 10, LINE)
+  + `<path d="M368 ${y + 13}h388M368 ${y + 55}h388" stroke="#f3e9d6" stroke-width="4" stroke-dasharray="20 16" fill="none"/>`
+  + W(562, y + 45, 32, name, '#fff');
+const PICTURE = BOX(0, 0, 800, 600, '#eee7da', 0)
+  + BOX(16, 14, 768, 316, '#d9b27f', 22, LINE)
+  + `<path d="M34 196q190-12 380 0t352-4M34 312q220-10 420 2t312-6" stroke="#c79c67" stroke-width="3" fill="none"/>`
+  /* bus stand, fields, school */
+  + `<g ${LINE}><rect x="90" y="52" width="140" height="76" rx="14" fill="#f3e3c3"/><path d="M104 66h30v28h-30zM146 66h30v28h-30zM188 66h28v28h-28z" fill="#c9bda8"/><circle cx="122" cy="130" r="14" fill="#6b5a48"/><circle cx="198" cy="130" r="14" fill="#6b5a48"/></g>`
+  + `<g ${LINE}><rect x="326" y="56" width="148" height="88" rx="10" fill="#b98b5e"/><path d="M340 76h120M340 100h120M340 124h120" stroke="#f3e3c3" stroke-width="10" fill="none" stroke-dasharray="4 12"/></g>`
+  + `<g ${LINE}><path d="M572 84l68-48 68 48z" fill="#a9764a"/><rect x="584" y="84" width="112" height="60" fill="#f3e3c3"/><rect x="626" y="106" width="28" height="38" fill="#8a6a4c"/><circle cx="640" cy="66" r="9" fill="#f3e3c3"/></g>`
+  + W(160, 182, 32, 'Bus stand') + W(400, 182, 32, 'Fields') + W(640, 182, 32, 'School')
+  + BOX(190, 222, 420, 70, '#9a7248', 10, 'stroke="#4a2f18" stroke-width="4" stroke-dasharray="14 10"')
+  + W(400, 268, 32, 'Room for one road', '#fff')
+  /* the phone, returning from the first moment */
+  + BOX(26, 346, 290, 240, '#111827', 30) + BOX(40, 360, 262, 212, '#fff', 18)
+  + W(171, 400, 30, 'Your message', '#4b5563') + W(171, 456, 34, 'A new road') + W(171, 500, 34, 'to the') + W(171, 544, 34, 'bus stand')
+  + PIECE(346, 'To the bus stand') + PIECE(432, 'To the fields') + PIECE(518, 'To the school');
+
+const PRAKASH = {hair: 'neat', colour: '#1f1816', skin: '#b5764a', shirt: '#d97706'};
+const TOWN = WALLS('#fbe7c3') + '<path d="M-300 130h1500v300H-300z" fill="#e2c188"/><g ' + THIN + '><path d="M282 30h344v26H282z" fill="#c2413b"/><path d="M282 56h43v16h-43zM368 56h43v16h-43zM454 56h43v16h-43zM540 56h43v16h-43z" fill="#fff"/></g>';
+const TEAS = TABLETOP('#8a5a33', 392) + '<g ' + THIN + '><path d="M516 352h30l-5 40h-20z" fill="#c98545"/><path d="M560 352h30l-5 40h-20z" fill="#c98545"/></g>';
+const HAND = '<g ' + INK + '><rect x="318" y="316" width="78" height="112" rx="12" fill="#0b1220"/><rect x="326" y="328" width="62" height="86" rx="5" fill="#eaf0fe" stroke="none"/></g>' + WORDS(357, 362, 15, 'A new') + WORDS(357, 382, 15, 'road!');
+const MIDDLE = PERSON(FARMER, 352, 104, .62, 'farmer', 'kind');
+const DEN = (phone = true) => STAGE({sky: '#fbe7c3', back: TOWN + MIDDLE, me: PRAKASH, them: TEACHER, front: TEAS + (phone ? HAND : '')});
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/political-advertising-microtargeting-electoral-manipulation/voice/',
+  clips: ['road-1', 'road-2', 'road-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'A promise made for you?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('front', TEAS); PUT('back', TOWN); PUT('them', '');
+    await x.tell("Prakash runs a tea stall by the bus stand. One morning, a campaign message arrives.", 'road-1');
+    PUT('front', TEAS + HAND); x.pop(); x.mood('kind'); p.think('A road for me!');
+    await x.tell("We will build a new road to the bus stand, it says. He is delighted.", 'road-2');
+    p.clear(); PUT('back', TOWN + MIDDLE); PUT('them', THEM(TEACHER, 'kind')); x.mood('unsure');
+    await x.tell("Two neighbours sit on his bench. They have messages too. What would you do?", 'road-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const say = async (mood, text, clip) => { p.other(mood); p.clear(); p.el.insertAdjacentHTML('beforeend', '<div class="cloud told"><span id="caption"></span></div>'); const f = document.getElementById('other'); f.classList.add('talk'); await x.speak(text, clip); f.classList.remove('talk'); };
+    x.mood('kind');
+    p.hold('<div class="card"><div>Tea seller: wants customers</div><div>Farmer: wants to reach the fields</div><div>Teacher: wants a safe school road</div></div>'); x.say('Tea seller: wants customers. Farmer: wants to reach the fields. Teacher: wants a safe school road.');
+    x.trick('First, a list', 'A campaign can sort people by what they want. Then it writes to each group.');
+    await next('See your message');
+    message('Campaign message', 'Prakash ji, we will build a new road to the bus stand.');
+    x.trick('You are Prakash now', 'It says just what you hoped for. What do you do?');
+    const compare = !await two(['heart', 'Share it happily'], ['ask', 'Compare messages']);
+    log.first = compare ? 'You asked your neighbours what theirs said.' : 'You shared it. Then your neighbours read theirs out.';
+    p.hold('<div class="card"><div>You: a road to the bus stand</div><div>Farmer: a road to the fields</div><div>Teacher: a road to the school</div></div>'); x.say('You: a road to the bus stand. Farmer: a road to the fields. Teacher: a road to the school.'); x.mood('unsure'); p.other('unsure');
+    x.trick('Three promises, one road', 'The town has money and land for only one. Nobody could see that alone.');
+    await next('Another message arrives');
+    message('Town News', 'Voting is moved to next week. Stay at home today.');
+    x.trick('No name, no source', 'Some messages try to keep people from voting. What do you do?');
+    const check = !await two(['sure', 'Stay at home'], ['look', 'Check the notice']);
+    log.vote = check ? 'You checked the official notice.' : 'You believed the message. The date had not changed.';
+    p.up(); x.mood('sure'); p.other('sure'); p.told('“The date has not changed.”');
+    x.trick(check ? 'You checked first' : 'The message was false', 'Check voting dates only with the election office. What will you ask the campaign?');
+    const shared = !await two(['one', 'About my road'], ['talk', 'One question from us all']);
+    log.q = shared ? 'You asked together: which one road, and where is it written?' : 'You asked only about your own road.';
+    x.mood('kind'); p.other('kind'); p.told(shared ? '“Which road? Where is it written?”' : '“And what about our roads?”');
+    x.trick(shared ? 'One answer for everyone' : 'One more private answer', shared ? 'Now all three of you will hear the same answer, and can check it.' : 'A private question gets a private answer. Asking together lets everyone check it.');
+    await next('See what was going on');
+    return compare && shared ? 'open' : shared ? 'asked' : 'later';
+  },
+  reveal(how) {
+    const heads = {
+      open: ['You put the messages <em>side by side.</em>', 'That is how the three promises could be seen together. Then you asked one question for everyone.'],
+      asked: ['One question <em>for all three of you.</em>', 'A message that pleases you is easy to pass on or keep. You still compared and asked together.'],
+      later: ['Each promise sounded fine <em>on its own.</em>', 'It is natural to like a message about your own need. You can still compare and ask, today or later.'],
+      skip: ['Three neighbours, <em>three different roads.</em>', 'A campaign sent each of them a promise of a new road. There is money and land for only one.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 45%', zoom: 1.7,
+      spots: [
+        [316, 348, 'Your message', 'It spoke about what you care about. That alone is normal. Campaigns may speak to different people about different needs.'],
+        [648, 257, 'One gap', 'The money and land are enough for one new road. Any one of the three pieces fits.'],
+        [774, 500, 'Three pieces', 'Together they cannot fit. This shows up when the three messages are side by side.'],
+        [58, 257, 'One shared question', 'Ask where everyone can see: which road, and where is it written? All of you then get the same answer to check.'],
+      ],
+      close: ['Read it aloud, then ask', 'See who paid, compare with a neighbour and ask together. How anyone votes stays their own choice.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The promise', '', 'first'], ['The voting message', '', 'vote'], ['Your question', '', 'q']],
+      gentle: true, stop: 9,
+      act: {title: "Next time a message pleases you", text: "Ask a neighbour what theirs says. Look for who paid, and look for the same promise in the campaign’s published plans.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

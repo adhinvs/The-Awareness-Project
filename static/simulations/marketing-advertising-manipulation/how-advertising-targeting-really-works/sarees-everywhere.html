@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sarees Everywhere</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .den .told #caption, .den .told #caption * { font-style: normal !important; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; } .card div:nth-child(n+2)::before { content: '↓ '; color: #2563eb; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const MUM = {hair: 'long', colour: '#6f6a75', skin: '#c2855a', shirt: '#8a2f6b', bg: '#ffd9a0', dots: '#f7c272', glasses: true, grey: true};
+const OLD_INK = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const OLD_WORD = (x, y, t, s = 28, f = '#111827') => TEXT(x, y, s, t, f, MID + ' ' + SEMI);
+const PADDLE = (x, a, b, c) => FIGURE(x, 548, 1.25, c) + `<path d="M${x} 505V440" ${OLD_INK}/>` + BOX(x - 92, 350, 184, 100, '#fff8e6', 16, OLD_INK) + OLD_WORD(x, 392, a) + OLD_WORD(x, 428, b);
+const PICTURE = BOX(0, 0, 800, 600, '#4a2540', 0) + BOX(0, 540, 800, 60, '#8a5a33', 0)
+  + '<path d="M0 0h70q-10 180-70 260zM800 0h-70q10 180 70 260z" fill="#8f2f3f"/>'
+  /* The lot: a page with one empty space */
+  + BOX(230, 24, 340, 250, '#16203a', 22, OLD_INK) + BOX(244, 38, 312, 222, '#ffffff', 10)
+  + '<path d="M266 62h180M266 82h120" stroke="#d5dced" stroke-width="10" stroke-linecap="round"/>'
+  + BOX(264, 104, 272, 140, '#fff8e6', 12, 'stroke="#c98a1d" stroke-width="5" stroke-dasharray="14 10"')
+  + OLD_WORD(400, 162, 'For sale:', 28) + OLD_WORD(400, 206, 'her next glance', 30)
+  + `<path d="M400 274v24M340 300h120" ${OLD_INK}/>`
+  /* The auctioneer's gavel */
+  + BOX(40, 250, 160, 30, '#b97c46', 8, OLD_INK) + `<g transform="rotate(-35 120 190)">` + BOX(78, 150, 96, 48, '#d29a62', 10, OLD_INK) + BOX(116, 196, 20, 66, '#b97c46', 8, OLD_INK) + '</g>'
+  + OLD_WORD(120, 318, 'Auction', 28, '#fff')
+  /* The shared tablet at home */
+  + BOX(612, 140, 160, 110, '#16203a', 14, OLD_INK) + BOX(622, 150, 140, 90, '#cfe6f5', 6) + FIGURE(660, 214, .55, '#8a2f6b') + FIGURE(724, 214, .55, '#2f7d5b')
+  + OLD_WORD(692, 284, 'One tablet', 28, '#fff')
+  + PADDLE(140, 'looked at', 'sarees', '#2f8f8a') + PADDLE(400, 'same', 'city', '#c9643a') + PADDLE(660, 'this', 'week', '#5a6fb5');
+
+const TARA = {hair: 'long', colour: '#1f1719', skin: '#c2855a', shirt: '#2563eb'};
+const CLOTH = (x, y, c) => '<g ' + THIN + '><path d="M' + x + ' ' + y + 'h52v40h-52z" fill="' + c + '"/><path d="M' + x + ' ' + (y + 28) + 'h52v6h-52z" fill="#f2c14e"/></g>';
+const KITCHEN = WALLS('#fff0cf') + PANE(290, 40, 120, 90, '#ffe08a') + '<path d="M480 86h150" stroke="#8a5a33" stroke-width="10"/><g ' + THIN + '><path d="M500 50h26v32h-26z" fill="#dc2626"/><path d="M540 44h26v38h-26z" fill="#16a34a"/><path d="M580 54h26v28h-26z" fill="#f59e0b"/></g>';
+const TABLET = (mode) => TABLETOP('#b5763f', 392) + '<rect x="330" y="306" width="164" height="120" rx="12" fill="#0b1220"/><path d="M342 318h140v96H342z" fill="#fff"/>' + (mode ? CLOTH(352, 328, '#1f8a5f') + CLOTH(420, 328, '#c2385a') + WORDS(412, 398, 18, mode) : WORDS(412, 360, 18, 'Recipes') + '<path d="M360 378h104M360 394h80" stroke="#cbd5e1" stroke-width="5"/>');
+const DEN = (mode = 'Buy now!') => STAGE({sky: '#fff0cf', back: KITCHEN, me: TARA, them: MUM, mood: 'unsure', front: TABLET(mode)});
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/how-advertising-targeting-really-works/voice/',
+  clips: ['mum-1', 'mum-2', 'mum-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'How did it know?', art: DEN()},
+  ask: 'So, who told her?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('them', ''); PUT('front', TABLET('')); x.mood('kind'); p.think('She must not know!');
+    await x.tell("Tara’s mother turns sixty next week. The new saree is a secret.", 'mum-1');
+    PUT('front', TABLET('Sarees')); p.clear(); x.pop();
+    await x.tell("Tara looks for sarees on the family tablet. Then she puts it back on the table.", 'mum-2');
+    PUT('them', THEM(MUM, 'unsure')); PUT('front', TABLET('Buy now!')); x.mood('unsure'); p.told('“Why all these sarees?”');
+    await x.tell("At breakfast, her mother picks it up, and sarees are everywhere. So, who told her?", 'mum-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const say = async (mood, text, clip) => { p.other(mood); p.clear(); p.el.insertAdjacentHTML('beforeend', '<div class="cloud told"><span id="caption"></span></div>'); const f = document.getElementById('other'); f.classList.add('talk'); await x.speak(text, clip); f.classList.remove('talk'); };
+    x.mood('unsure'); p.told('“Why does it show me sarees?”');
+    x.trick('You are Tara now', 'Adverts are often chosen from clues. What gave the secret away?');
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    const first = await three(['talk', 'The microphone', 'mic'], ['ask', 'Your brother', 'bro'], ['look', 'Your search', 'why']);
+    log.first = first === 'why' ? 'You thought of your own search.' : first === 'mic' ? 'You blamed the microphone. A search was enough.' : 'You blamed your brother. Nobody had to tell.';
+    p.hold('<div class="card"><div>You search for sarees</div><div>Shops note this tablet</div><div>Mum opens a recipe</div><div>A saree advert fills the space</div></div>'); x.say('You search for sarees. Shops note this tablet. Mum opens a recipe. A saree advert fills the space.');
+    x.trick(first === 'why' ? 'Yes, the search' : 'It was the search', 'The advert followed the tablet. It could not tell who was holding it.');
+    await next('Try another advert');
+    message('Shoe shop', 'Hello! We are two streets away from you. Come in today.');
+    x.trick('Another clue', 'You have never searched for shoes. What did this advert use?');
+    const clue = await three(['door', 'Where you are', 1], ['look', 'A search', 0], ['heart', 'A friend', 0]);
+    log.clue = clue ? 'You spotted that it used your location.' : 'It used your location.';
+    p.up(); x.mood('sure'); p.think('So the clues can be changed.');
+    x.trick(clue ? 'Yes, your location' : 'It was your location', 'Others use people who seem like you, or a shop’s own customer list. What will you change?');
+    const how = await three(['hang', 'Hide the advert', 'hide'], ['stop', 'Clear searches', 'clear'], ['one', 'My own profile', 'profile']);
+    log.end = {hide: 'You hid the saree advert.', clear: 'You cleared the saree searches.', profile: 'You moved to a profile of your own.'}[how];
+    PUT('front', TABLET('')); p.other('kind'); x.mood('kind'); p.told('“I saw nothing. But I like green.”');
+    x.trick({hide: 'Fewer sarees', clear: 'One clue less', profile: 'A space of your own'}[how], 'Each setting does a different job. A separate profile works best before you start shopping.');
+    await next('See what was going on');
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      hide: ['You told the tablet <em>what to show less.</em>', 'That is a real control. It changes which adverts you see, and some may still slip through.'],
+      clear: ['You took away <em>one clue.</em>', 'Clearing searches helps. Other signals can remain for a while.'],
+      profile: ['You gave the surprise <em>a space of its own.</em>', 'It works best before the shopping starts. It can still help from now on.'],
+      skip: ['An advert can <em>give a surprise away.</em>', 'Nobody did anything wrong. A shared tablet can carry one person’s search to another.'],
+    };
+    const acts = {
+      hide: 'For the next surprise, search from a guest or separate profile. Open “Why this advert?” when something feels odd.',
+      clear: 'Next time, use a guest or separate profile before you search. Then there is less to clear.',
+      profile: 'Also clear the earlier searches from the family profile, and hide the saree advert if it comes back.',
+      skip: 'Before your next surprise on a shared device, switch to a guest or separate profile. Then search.',
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 24%', zoom: 1.9,
+      spots: [
+        [236, 40, 'The space', 'A page can have an empty space for an advert. As the page opens, an automatic auction can run for it.'],
+        [308, 350, 'The reasons', 'Advertisers set in advance whom they want to reach: a search, a place, a recent visit.'],
+        [62, 160, 'The winner', 'The space goes to an advert that suits. The price counts, and so does how well it fits.'],
+        [752, 138, 'The shared tablet', 'The auction may not know who is holding the tablet. So Mum can see what follows from your search.'],
+      ],
+      close: ['It was an auction, working from clues', 'Adverts are often useful. When one gives too much away, you can look at why, and change what it learns from.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The first guess', '', 'first'], ['The shoe advert', '', 'clue'], ['What you changed', '', 'end']],
+      gentle: true, stop: 9,
+      act: {title: "Keep the next surprise", text: acts[how], call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

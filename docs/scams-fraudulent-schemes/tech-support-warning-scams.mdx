@@ -42,25 +42,7 @@ The man offered a lifetime firewall. **Mark paid at once.** While he typed in hi
 
 Now the warning fills your screen. Choose what to do, and then see what was really there. It is only practice. Nothing is collected, and you can stop at any time.
 
-<iframe
-  id="tech-support-iframe"
-  src="/simulations/scams-fraudulent-schemes/techscam/fake-warning.html"
-  width="100%"
-  style={{ height: '680px', border: 'none', borderRadius: '16px', display: 'block', margin: '16px 0 28px' }}
-  title="Fake Virus Warning"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('tech-support-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._supportIframeHandler);
-    window._supportIframeHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="scams-fraudulent-schemes/techscam/the-red-page.html" title="The Red Page" />
 
 <p className="bold-label">What the experience shows</p>
 

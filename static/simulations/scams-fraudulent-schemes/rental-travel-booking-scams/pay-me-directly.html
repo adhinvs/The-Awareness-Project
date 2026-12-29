@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pay Me Directly</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const VILLA = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0h320v190H0z" fill="#8fd0f5"/><circle cx="270" cy="38" r="20" fill="#fff3c4"/><path d="M0 104h320v30H0z" fill="#2f8fd0"/><path d="M0 128h320v62H0z" fill="#f0d9a8"/><path d="M92 62h136l14 14H78z" fill="#b45f3c"/><path d="M88 76h144v66H88z" fill="#fff"/><path d="M104 90h34v30h-34zM182 90h34v30h-34z" fill="#7fb6e6"/><path d="M150 96h22v46h-22z" fill="#8a5a3a"/><rect x="70" y="150" width="180" height="24" rx="12" fill="#45b3e0"/><path d="M40 142q4-40 0-66M284 146q-4-34 0-58" stroke="#8a5a3a" stroke-width="6" fill="none"/><path d="M40 76q-26-14-36 6M40 76q-8-26-30-22M40 76q22-20 38-2M40 76q14-26 34-20M284 88q-22-14-32 4M284 88q20-16 34 0M284 88q-6-22-24-20M284 88q10-22 28-16" stroke="#2f7d4f" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0)
+  + BOX(40, 70, 330, 400, '#fff', 16) + VILLA(52, 84, .955) + TEXT(60, 306, 29, 'Sea Breeze House', '#111827', BOLD) + TEXT(60, 348, 27, 'Rs. 18,000 a night', '#111827') + TEXT(60, 388, 27, 'Pay on the website', '#15803d', SEMI) + TEXT(60, 428, 27, 'Rooms free: none')
+  + BOX(430, 70, 330, 400, '#fff', 16) + VILLA(442, 84, .955) + TEXT(450, 306, 29, 'Blue Shore Villa', '#111827', BOLD) + TEXT(450, 348, 27, 'Rs. 9,500 a night', '#b42318', SEMI) + TEXT(450, 388, 27, 'Pay by transfer', '#b42318', SEMI) + TEXT(450, 428, 27, '62 kind reviews')
+  + TEXT(205, 48, 30, 'The real listing', '#fff', MID + ' ' + SEMI) + TEXT(595, 48, 30, 'The copy', '#fff', MID + ' ' + SEMI)
+  + '<path d="M376 180h44m-14-14l16 14-16 14" stroke="#fde68a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+  + BOX(150, 500, 500, 74, '#fde68a', 8) + TEXT(400, 548, 28, 'Say: "Another family is asking"', '#78350f', MID + ' ' + SEMI);
+
+const OWNER = {hair: 'side', colour: '#4a3326', skin: '#e2a878', shirt: '#e0673c', bg: '#ffe08a', dots: '#fbcf5c'};
+const MAN = {hair: 'older', colour: '#d5d9e2', skin: '#c98d61', shirt: '#4d7c5a', bg: '#cfe3f5', dots: '#b4d2ec'};
+
+const LINEWALL = (name, far = '#aee0fb') => WALLS('#fff0cf') + PANE(290, 40, 110, 90) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? '<g class="plaque"><rect x="444" y="44" width="176" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(532, 74, 18, name) + '</g>' : '');
+const DESK = TABLETOP('#8a5a33', 396);
+const PRIYA = {hair: 'long', colour: '#2b1b17', skin: '#c8875a', shirt: '#dc2626'};
+const SEASIDE = '<g class="plaque"><g ' + THIN + '><path d="M446 122h176v16H446z" fill="#38bdf8"/><path d="M470 122V78h96v44z" fill="#fff"/><path d="M462 80l56-32 56 32z" fill="#c2413b"/><path d="M488 92h20v30h-20z" fill="#8a5a33"/><path d="M526 90h24v18h-24z" fill="#aee0fb"/><path d="M596 122q4-40-4-56" fill="none"/></g><path d="M592 66q-26-10-30 10 16-12 30-10 24-14 34 10-16-14-34-10z" fill="#16a34a"/></g>';
+const DEN = () => STAGE({sky: '#fff0cf', back: LINEWALL('') + SEASIDE, me: PRIYA, them: OWNER, front: DESK});
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/rental-travel-booking-scams/voice/',
+  clips: ['villa-1', 'villa-2', 'villa-3', 'villa-open', 'spot1', 'spot2', 'spot3', 'spot4', 'villa-close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Is it really his villa?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('them', ''); x.mood('kind');
+    await x.tell("Priya has found the perfect villa by the sea. It has a pool, and the price is low.", 'villa-1');
+    PUT('them', THEM(OWNER, 'kind')); x.pop(); p.told('“Pay me, and save 10%.”');
+    await x.tell("The owner is quick and friendly. Pay me directly, he says, and I will take off ten percent.", 'villa-2');
+    p.other('push'); x.mood('unsure'); p.told('“Another family wants it.”');
+    await x.tell("Another family wants it too, he adds. What would you do?", 'villa-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    x.mood('unsure'); p.told('“Pay me directly, and save 10%.”');
+    x.trick('You are Priya now', 'The booking website protects your payment. He asks you to leave it.');
+    const go = await two(['pay', 'Pay Rs. 38,000'], ['look', 'Check first']);
+    log.direct = go ? 'You decided to pay him directly.' : 'You checked before paying.';
+    let pay = go;
+    if (!go) {
+      p.other('push'); p.told('“Decide by six. Another family wants it.”');
+      x.trick('You cannot see that family', 'Check where he has no control. Pick one.');
+      const way = await three(['look', 'Search the photo', 0], ['door', 'Look at the map', 1], ['talk', 'Call the resort', 2]);
+      card(['The same photo is on another page', 'The map shows a family home', 'The resort has never heard of him'][way], '!It is not his villa');
+      log.check = ['You searched for the photo. It was on another page.', 'You looked at the map. It showed a family home.', 'You called the resort. They did not know him.'][way]; x.mood('unsure');
+      x.trick('One check was enough', 'It was free, and it took a minute. What now?');
+      pay = await two(['pay', 'Pay anyway'], ['stop', 'Do not book']);
+    }
+    log.pay = pay ? 'You paid Rs. 38,000 to him.' : 'You did not book, and reported the listing.';
+    p.up(); PUT('back', LINEWALL(''));
+    if (pay) { PUT('them', THEM(MAN, 'sad')); x.mood('sad'); p.told('“I am sorry. This is my home.”'); x.trick('Three weeks later', 'The photos were copied, and the address belongs to somebody else.'); }
+    else { PUT('them', ''); x.mood('sure'); p.think('We will find another one.'); x.trick('The holiday can wait a day', 'Stay on the booking website, and pay there.'); }
+    await next('See what was going on');
+    return pay ? 'paid' : 'walked';
+  },
+  reveal(how) {
+    const heads = {
+      walked: ['A few minutes of checking <em>saved Rs. 38,000.</em>', 'You found your proof in places the owner could not control. Here is the real villa beside the copy.'],
+      paid: ['The villa is real. <em>He never owned it.</em>', 'It could happen to anyone who is happy about a holiday. Here is the real villa beside the copy.'],
+      skip: ['The villa is real. <em>He never owned it.</em>', 'Here is the real listing beside the copy.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'villa-open',
+      picture: PICTURE, from: '74% 32%', zoom: 1.8,
+      spots: [
+        [400, 128, 'The photos were copied', 'Anyone can save a picture and post it again. An image search often shows you the original.'],
+        [754, 292, 'The price was bait', 'It was about half of what the real villa costs. It is meant to make you hurry.'],
+        [754, 404, 'He moved you off the website', 'Once you pay a person directly, the booking website cannot protect you.'],
+        [150, 537, 'There was no other family', 'It was a line he used with everyone. It stops people from checking.'],
+      ],
+      close: ['Check it where he has no control', 'Search for the photo, look at the map, and call a number that you found yourself.', 'villa-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['“Pay me directly”', '', 'direct'], ...(how === 'walked' ? [['Your check', '', 'check']] : []), ['The deposit', '', 'pay']],
+      gentle: true, stop: 9,
+      quiz: {
+        heading: 'Your turn: the real website or a copy?', title: 'The real site is harbourstays.example. Is this it?', yes: 'It is real', no: 'It is a copy', right: ['It is the real site.', 'It is a copy.'],
+        items: [
+          ['#1d4ed8', 'web', 'Web address', '<span class="url">www.harbourstays.example/goa</span>', true, 'Find the first single slash, then read the words just before it. They say harbourstays.example, and that is the real site.'],
+          ['#7c3aed', 'web', 'Web address', '<span class="url">harbourstays.example.pay-now.example/goa</span>', false, 'Look just before the slash. This one belongs to pay-now.example. The real name was only added at the front.'],
+          ['#b45309', 'web', 'Web address', '<span class="url">harbourstays-offers.example/villa</span>', false, 'An extra word joined with a dash makes it a different website. Anyone could have bought this name.'],
+          ['#0f766e', 'web', 'Web address', '<span class="url">my.harbourstays.example/bookings</span>', true, 'The words just before the slash are still harbourstays.example. A word and a dot in front of it is normal.'],
+        ],
+        remember: 'Read the name just before the first single slash. To be safest, type the address yourself or use the official app.',
+      },
+      act: {title: "If this has happened to you", text: "Keep the listing, the chat and the payment details. Call your bank now, even if your trip is weeks away. This page shows who else to call.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Just Ours</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .den { --at: .8; } #back > g { animation: fade .5s both; }
+  .looking > svg { bottom: 96px; } .looking .night { opacity: .35; }
+  .held { display: block; min-height: 0; padding: 24px 12px 10px; } .from { display: flex; align-items: center; gap: 9px; } .from .bubble { width: 42px; height: 42px; border-width: 2px; }
+  .held p { margin-top: 6px; padding: 8px 12px; border-radius: 4px 14px 14px 14px; background: #eaf0fe; font-weight: 500; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const LAKSHMI = {hair: 'long', grey: true, colour: '#33262e', skin: '#cf9066', shirt: '#b0306a', bg: '#ffd9a0', dots: '#ffc46b'};
+/* Her own head: a sari edge in place of the shirt collar, and a bindi. */
+const HER = COMIC(LAKSHMI)
+  .replace(/<path d="M80 170l20 18[^>]*\/>/, '<path d="M46 204q10-24 36-33l62 33z" fill="#f2b134" stroke="#14203f" stroke-width="5" stroke-linejoin="round"/>')
+  .replace('<path class="sweat"', '<circle cx="100" cy="74" r="5" fill="#b3122f"/><path class="sweat"');
+const NIECE = {hair: 'long', colour: '#1f1720', skin: '#c98a5c', shirt: '#0f766e'};
+const DANIEL = {hair: 'side', colour: '#6b5a48', skin: '#e6b08a', shirt: '#334a8c', bg: '#bfe3f7', dots: '#a5d3ee'};
+/* Her sari and bindi, added to the shared person */
+const AUNT = (x, y, s, id, mood) => PERSON(LAKSHMI, x, y, s, id, mood).replace('/><g transform', `/><path d="M${x + 128 * s} ${y + 180 * s}q26 14 32 56L${x + 92 * s} ${y + 420 * s}h-${70 * s}z" fill="#f2b134" ${THIN}/><g transform`).replace('<path class="sweat"', '<circle cx="100" cy="74" r="5" fill="#b3122f"/><path class="sweat"');
+const PLANT = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-34 0h68l-10 54h-48z" fill="#c25a3a" ${INK}/><g fill="#3fa862" ${THIN}><ellipse cy="-40" rx="14" ry="40"/><ellipse cx="-26" cy="-22" rx="12" ry="32" transform="rotate(-36 -26 -22)"/><ellipse cx="26" cy="-22" rx="12" ry="32" transform="rotate(36 26 -22)"/></g></g>`;
+const PLATE = x => `<ellipse cx="${x}" cy="408" rx="46" ry="14" fill="#fff" ${THIN}/><ellipse cx="${x}" cy="405" rx="24" ry="7" fill="#f5c93f"/>`;
+const SEAT = '<path d="M462 400V206q0-26 66-26t66 26v194h-24V240H486v160z" fill="#a0602f" ' + INK + '/><path d="M486 262h84v20h-84zM486 318h84v20h-84z" fill="#c9823f" ' + THIN + '/>';
+const WALL = colour => `<path d="M-300-500h1500v1000H-300z" fill="${colour}"/>`;
+const PLACES = {
+  home: night => `<g>${WALL('#f6d9a8')}<path d="M456 70h140v120H456z" fill="${night ? '#26356e' : '#aee0fb'}" ${INK}/><circle cx="560" cy="104" r="15" fill="${night ? '#fdf0c2' : '#ffc24d'}"/><path d="M526 70v120M456 130h140" fill="none" ${INK}/><path d="M70 90h110v90H70z" fill="#fff" ${INK}/><path d="M80 170l30-44 22 26 16-16 24 34z" fill="#7cb992"/><path d="M690 200h140v200H690z" fill="#9c5f36" ${INK}/></g>`,
+  lunch: () => `<g>${WALL('#f3cf97')}<path d="M80 80h120v110H80z" fill="#aee0fb" ${INK}/><path d="M140 80v110" ${INK}/><path d="M690 90h110v80H690z" fill="#fff" ${INK}/><path d="M700 160l28-38 22 24 16-16 26 30z" fill="#7cb992"/><path d="M400-500V20" stroke="#5a3a30" stroke-width="5"/><path d="M364 54q36-46 72 0z" fill="#2d8a7a" ${INK}/>${SEAT}</g>`,
+};
+const FRONT = {
+  home: PLANT(546, 336),
+  lunch: `${PLATE(340)}${PLATE(528)}<path d="M404 384h60q-4 34-30 34t-30-34z" fill="#2d8a7a" ${THIN}/>`,
+};
+const TOP = '<path d="M-300 390h1500v200H-300z" fill="#b9753c"/><path d="M-300 390h1500" ' + INK + '/>';
+const DEN = () => SCENE('#f6d9a8', `<g id="back">${PLACES.home()}</g><g id="who">${AUNT(250, 128, .9, 'face', 'kind')}</g>${TOP}<g id="front">${FRONT.home}</g>`);
+const NOTE = text => `<div class="from">${FACE(DANIEL, 'kind', 'dan', '')}<div><b>Daniel</b></div></div><p>${text}</p>`;
+
+/* The reveal: the lunch table, her empty chair, and his words under the plates. */
+const SLIP = (x, one, two, tilt) => `<g transform="rotate(${tilt} ${x} 470)">${BOX(x - 118, 388, 236, 140, '#fff6c9', 8, 'stroke="#14203f" stroke-width="3"')}${TEXT(x, 468, 30, one, '#111827', MID + ' ' + SEMI)}${TEXT(x, 506, 30, two, '#111827', MID + ' ' + SEMI)}</g>`;
+const DISH = x => `<ellipse cx="${x}" cy="390" rx="108" ry="40" fill="#fff" stroke="#14203f" stroke-width="4"/><ellipse cx="${x}" cy="386" rx="70" ry="22" fill="#eef2fc" stroke="#c9d2ea" stroke-width="3"/>`;
+const PICTURE = BOX(0, 0, 800, 600, '#3d2a52', 0)
+  + '<circle cx="400" cy="170" r="220" fill="#56396b"/>'
+  + '<g stroke="#3a1f14" stroke-width="5" stroke-linejoin="round"><path d="M310 340V92q0-40 90-40t90 40v248h-30V126H340v214z" fill="#b06a34"/><path d="M340 160h120v28H340zM340 236h120v28H340z" fill="#c9823f"/><path d="M386 188h28v48h-28z" fill="#c9823f"/></g>'
+  + BOX(290, 6, 220, 40, '#fff', 20) + TEXT(400, 35, 26, 'Her chair', '#111827', MID + ' ' + SEMI)
+  + BOX(0, 300, 800, 300, '#9a5a2e', 0) + BOX(0, 300, 800, 252, '#f7e2ba', 0) + '<path d="M0 552h800" stroke="#d9574a" stroke-width="12"/>'
+  /* The plant she was so happy about */
+  + '<path d="M82 252h96l-14 84h-68z" fill="#c25a3a" stroke="#14203f" stroke-width="4"/><g fill="#3fa862" stroke="#14203f" stroke-width="3"><ellipse cx="130" cy="190" rx="22" ry="60"/><ellipse cx="90" cy="218" rx="19" ry="46" transform="rotate(-36 90 218)"/><ellipse cx="170" cy="218" rx="19" ry="46" transform="rotate(36 170 218)"/></g>'
+  + BOX(40, 92, 180, 40, '#fff', 20) + TEXT(130, 121, 26, 'New joy', '#14532d', MID + ' ' + SEMI)
+  + `<g class="bubble-art"><clipPath id="her"><circle cx="678" cy="140" r="78"/></clipPath><g clip-path="url(#her)">${HER.replace('<svg ', '<svg x="600" y="62" width="156" height="156" ')}</g><circle cx="678" cy="140" r="78" fill="none" stroke="#fff" stroke-width="6"/></g>`
+  + BOX(596, 228, 164, 40, '#fff', 20) + TEXT(678, 257, 26, 'Lakshmi', '#111827', MID + ' ' + SEMI)
+  + SLIP(140, 'Keep us', 'private', -4) + SLIP(400, 'They will be', 'jealous', 0) + SLIP(660, 'Sundays', 'are ours', 4)
+  + DISH(140) + DISH(400) + DISH(660)
+  + '<rect x="512" y="312" width="70" height="40" rx="9" fill="#35415f" stroke="#14203f" stroke-width="4" transform="rotate(-8 547 332)"/>';
+
+experience({
+  voices: '/simulations/social-engineering-manipulation-tactics/romance-emotional-manipulation/voice/',
+  clips: ['love-1', 'love-2', 'love-3', 'love-close', 'open', 'spot1', 'spot2', 'spot3', 'spot4'],
+  quietNote: '<b>Sunday</b>Short notes will appear here as you go.',
+  hello: {title: 'Why did she stop coming?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls(); x.mood('kind');
+    await x.tell('Lakshmi lives alone. A man from her gardening group helped to save her plant. Now he writes every morning.', 'love-1');
+    p.hold(NOTE('Good morning! Let us keep this private. Just ours.')); 
+    await x.tell('She smiles again, and that joy is real. Then he writes, let us keep this private.', 'love-2');
+    p.up(); x.mood('unsure'); p.think('Lunch is at one.');
+    await x.tell('Today is Sunday, and her family is waiting with lunch. What would you do?', 'love-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const from = text => { p.hold(NOTE(text)); x.say('Daniel writes: ' + text); };
+    p.top('<span>Sunday, 12:30</span>'); x.mood('unsure'); from('Stay and talk to me today. They are only jealous of us.');
+    x.trick('You are Lakshmi now', 'He asked you to keep him private. Now he explains your family to you.');
+    const stay = await x.choose([[DO('heart', 'Stay home'), 1, 'warm'], [DO('door', 'Go to lunch'), 0, 'cool']]);
+    log.l1 = stay ? 'You stayed home to talk to Daniel.' : 'You went to lunch.';
+    p.up();
+    if (stay) { x.mood('kind'); p.think('He needs me today.'); x.trick('Turning you away', 'Next time your family worries, it will sound like jealousy.'); }
+    else { x.mood('kind'); p.think('It was good to see them.'); x.trick('A seat kept warm', 'People who know you can notice what you may miss.'); }
+    await next('That evening');
+
+    document.getElementById('back').innerHTML = PLACES.home(true); p.top('<span>That evening</span>'); x.mood('sad'); x.low(); from(stay ? 'One hour to reply? I thought you cared.' : 'You chose them over me. I thought you cared.');
+    x.trick('Warm, then cold', 'He was sweet this morning. A test like this can make you work to win him back.');
+    const sorry = await x.choose([[DO('heart', 'Say sorry'), 1, 'warm'], [DO('look', 'Ask to see him'), 0, 'cool']]);
+    log.l2 = sorry ? 'You said sorry.' : 'You asked for a video call.';
+    if (sorry) { x.mood('kind'); from('I forgive you. But no more Sundays, please.'); x.trick('Each sorry costs a little', 'The warmth is back, and he has asked for more.'); }
+    else { x.mood('unsure'); from('My camera is broken. Don’t you trust me?'); x.trick('No way to check', 'You asked a fair question. He made it about trust.'); }
+    await next('Weeks later');
+
+    /* The other side of the table: the niece */
+    p.up(); document.getElementById('back').innerHTML = PLACES.lunch(); document.getElementById('front').innerHTML = FRONT.lunch;
+    document.getElementById('who').innerHTML = PERSON(NIECE, 246, 134, .9, 'face', 'sad');
+    p.top('<span>Weeks later</span>'); p.told('“Sorry. I cannot come today.”');
+    x.trick('Now you are her niece', 'In the story, her chair is empty. What will you write to her?');
+    const harsh = await x.choose([[DO('point', 'He is a fake!'), 1, 'warm'], [DO('talk', 'Come for tea?'), 0, 'cool']]);
+    const sit = () => { document.getElementById('who').insertAdjacentHTML('beforeend', AUNT(446, 150, .84, 'other', 'kind')); x.mood('kind'); x.blip(); };
+    log.l3 = harsh ? 'You warned her sharply, then wrote again.' : 'You invited her for tea, with no questions.';
+    if (harsh) {
+      x.mood('flat'); x.low(); p.told('“He said you would say that.”');
+      x.trick('Your worry, already explained', 'You may be right. But it sounds just as he told her it would.');
+      await next('Write again, kindly');
+      sit(); p.told('“I have been missing it too.”');
+      x.trick('It was not too late', 'You wrote, “Sorry. Your chair is still here.” A sharp word can be mended.');
+    } else { sit(); p.told('“Only one cup.”'); x.trick('A way back', 'You asked nothing about him. She came, and now she can talk.'); }
+    await next('See what was going on');
+    return harsh ? 'later' : 'sat';
+  },
+  reveal(how) {
+    const heads = {
+      sat: ['She sat down, and <em>began to talk.</em>', 'One quiet cup of tea can do what an argument cannot.'],
+      later: ['You wrote again, <em>and she came.</em>', 'A sharp word or a joke can be mended. Families say these things when they are worried.'],
+      skip: ['First she was happy. <em>Then she was far away.</em>', 'This is hard to see from across a lunch table.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 25%', zoom: 1.8,
+      spots: [
+        [196, 176, 'The joy was real', 'He gave her attention when she was lonely. Mocking that joy can push her towards him.'],
+        [60, 388, 'A secret comes first', '“Keep us private” means nobody else hears what he says, or questions it.'],
+        [500, 388, 'Your worry is explained away', 'Once she expects jealousy, a warning from you sounds like proof that he was right.'],
+        [318, 290, 'The chair can be filled again', 'He asked for her Sundays. A seat kept without questions gives her a way back.'],
+      ],
+      close: ['Keep the chair', 'Stay close, ask gently, and let her know she can come back without being laughed at.', 'love-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['Sunday', '', 'l1'], ['That evening', '', 'l2'], ['As her niece', '', 'l3']],
+      gentle: true, stop: 9,
+      act: {title: 'If someone you love is drifting', text: 'Invite them without conditions. You could begin with: “How do you feel after you talk to them?”', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

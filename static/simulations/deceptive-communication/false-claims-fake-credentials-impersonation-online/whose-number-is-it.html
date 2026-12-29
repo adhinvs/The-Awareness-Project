@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Whose Number Is It?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const MANOJ = {hair: 'neat', colour: '#1f1a17', skin: '#c98d5e', shirt: '#22304f', tie: '#c2410c', bg: '#bfe3ff', dots: '#9fd0fa'};
+const KAMALA = {hair: 'long', colour: '#2b1b17', skin: '#c8875a', shirt: '#d9467a', bg: '#ffd65c', dots: '#f5b92e'};
+const FARIDA = {hair: 'wavy', colour: '#3a2a24', skin: '#d99a6c', glasses: true, shirt: '#0f766e', bg: '#c7f0dc', dots: '#a2e2c4'};
+
+const CUT = 'stroke="#14203f" stroke-width="5" stroke-linejoin="round"';
+const TAG = (x, y, price) => `<g transform="translate(${x} ${y}) rotate(-6)"><path d="M0 0l26-28h116v56H26z" fill="#fde68a" ${CUT}/><circle cx="24" cy="0" r="7" fill="#fff" stroke="#14203f" stroke-width="4"/>` + TEXT(88, 10, 28, price, '#78350f', MID + ' font-weight="700"') + '</g>';
+const PIECE = (x, y, w, h) => BOX(x, y, w, h, '#fff', 12, CUT) + BOX(x + 8, y + 8, w - 16, h - 16, 'none', 8, 'stroke="#8ea4d4" stroke-width="3" stroke-dasharray="10 8"');
+const TAB = (x, y, a) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0-22h40l10 10v24l-10 10H0z" fill="#fff" ${CUT}/>`;
+const PICTURE = BOX(0, 0, 800, 600, '#c99a68', 0)
+  + '<g stroke="#b98755" stroke-width="3">' + Array.from({length: 7}, (_, i) => `<path d="M0 ${60 + i * 90}h800"/>`).join('') + '</g>'
+  /* the doll */
+  + `<g ${CUT} fill="#fff"><path d="M350 420l-10 40h50l10-40zM450 420l10 40h-50l-10-40z" fill="#3b4a6b"/><path d="M325 265l-70 90 26 18 62-70zM475 265l70 90-26 18-62-70z" fill="#22304f"/><path d="M340 250h120l22 180H318z" fill="#22304f"/><path d="M372 250l28 44 28-44z"/><path d="M392 280h16l9 76-17 18-17-18z" fill="#c2410c"/></g>`
+  + `<g class="bubble-art"><clipPath id="doll"><circle cx="400" cy="168" r="88"/></clipPath><g clip-path="url(#doll)">${COMIC(MANOJ).replace('<svg ', '<svg x="312" y="80" width="176" height="176" ')}</g><circle cx="400" cy="168" r="91" fill="none" stroke="#fff" stroke-width="12"/><circle cx="400" cy="168" r="100" fill="none" stroke="#14203f" stroke-width="4" stroke-dasharray="11 9"/></g>`
+  /* badge */
+  + TAB(236, 110, 8) + PIECE(30, 34, 220, 150) + '<path d="M140 50l13 24 27 5-19 20 4 27-25-12-25 12 4-27-19-20 27-5z" fill="#2563eb" stroke="#14203f" stroke-width="5"/>'
+  + TEXT(140, 172, 28, 'Badge', '#111827', MID + ' ' + SEMI) + TAG(60, 226, 'Rs. 500')
+  /* followers and reviews */
+  + TAB(564, 120, 172) + PIECE(550, 34, 222, 150) + TEXT(661, 82, 30, 'Followers', '#111827', MID + ' ' + SEMI) + TEXT(661, 126, 38, '\u2605\u2605\u2605\u2605\u2605', '#b45309', MID) + TEXT(661, 166, 28, 'Reviews', '#111827', MID + ' ' + SEMI) + TAG(580, 226, 'Rs. 900')
+  /* certificate */
+  + TAB(248, 340, -12) + PIECE(30, 272, 220, 138) + BOX(52, 292, 176, 98, '#fffaea', 4, 'stroke="#b8860b" stroke-width="5"') + TEXT(140, 330, 28, 'Certificate', '#78350f', MID + ' ' + SEMI) + '<path d="M92 350h96M106 366h68" stroke="#b8860b" stroke-width="5"/>' + TAG(60, 450, 'Rs. 200')
+  /* the borrowed number */
+  + TAB(552, 340, 192) + PIECE(550, 272, 222, 112) + TEXT(661, 318, 26, 'Member no.', '#111827', MID) + TEXT(661, 358, 27, 'PRACTICE-417', '#1d4ed8', MID + ' font-weight="700"')
+  + '<path d="M661 384v92" stroke="#b42318" stroke-width="6" stroke-dasharray="12 9"/>'
+  + BOX(210, 476, 562, 106, '#fff', 14, 'stroke="#b42318" stroke-width="7"') + TEXT(491, 520, 30, 'Real owner: CA Farida', '#b42318', MID + ' font-weight="700"') + TEXT(491, 562, 28, 'Koyalpur, another city', '#111827', MID + ' ' + SEMI);
+
+const LINEWALL = (name, far = '#bfe3ff') => WALLS('#ffe9c7') + PANE(290, 40, 110, 90) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? '<g class="plaque"><rect x="444" y="44" width="176" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(532, 74, 18, name) + '</g>' : '');
+const DESK = TABLETOP('#8a5a33', 396);
+const PAPER = '<g transform="rotate(4 400 366)"><path d="M344 318h112v88H344z" fill="#fff" ' + INK + '/>' + WORDS(400, 344, 15, 'Certificate', '#1d4ed8') + '<path d="M358 358h84M358 372h56" stroke="#94a3b8" stroke-width="5"/><circle cx="438" cy="386" r="11" fill="#f59e0b" ' + THIN + '/></g>';
+const DEN = () => STAGE({sky: '#ffe9c7', back: LINEWALL('✓ Trusted'), me: KAMALA, them: MANOJ, front: DESK + PAPER});
+experience({
+  voices: '/simulations/deceptive-communication/false-claims-fake-credentials-impersonation-online/voice/',
+  clips: ['badge-1', 'badge-2', 'badge-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Is he a real accountant?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('front', DESK); PUT('them', ''); PUT('back', LINEWALL('')); x.mood('sad'); p.think('Friday is so close.');
+    await x.tell("Kamala runs a small bakery, and her tax is due on Friday.", 'badge-1');
+    p.clear(); PUT('back', LINEWALL('✓ Trusted')); PUT('them', THEM(MANOJ, 'kind')); PUT('front', DESK + PAPER); x.mood('kind'); x.pop();
+    await x.tell("She finds an accountant online. He has a certificate, kind reviews, and a membership number.", 'badge-2');
+    p.other('sure'); x.mood('unsure'); p.told('“Send me the tax money.”');
+    await x.tell("Send me the tax money, he says, and I will pay it for you. What would you do?", 'badge-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    x.mood('unsure'); p.told('“Send me Rs. 38,000. I will pay your tax.”');
+    x.trick('You are Kamala now', 'A tick, a certificate and kind reviews can all be made by anyone.');
+    let c = await three(['pay', 'Send the money', 'paid'], ['look', 'Look up his number', 'look'], ['work', 'Pay it myself', 'own']);
+    if (c === 'look') {
+      log.check = 'You looked the number up in the official register.';
+      p.up(); card('Member number: found', 'Name: Farida', '!City: not his city'); 
+      x.trick('The number is real', 'But it belongs to someone else. A number only helps when you see whose it is.');
+      c = await three(['talk', 'Ring Farida', 'confirmed'], ['stop', 'Do not hire him', 'stopped'], ['pay', 'Pay him anyway', 'paid']);
+    } else log.check = 'You did not look up his number.';
+    p.up(); PUT('front', DESK);
+    log.money = {confirmed: 'You rang the real owner of the number. Your money stayed with you.', stopped: 'You did not hire him. Your money stayed with you.', own: 'You paid the tax straight to the government.', paid: 'You sent him Rs. 38,000.'}[c];
+    if (c === 'confirmed') { PUT('back', LINEWALL('The register')); PUT('them', THEM(FARIDA, 'unsure')); x.mood('sure'); p.told('“That is my number, not his.”'); x.trick('The real owner answers', 'You rang the number in the register, not the one that he gave you.'); }
+    else { PUT('back', LINEWALL('')); PUT('them', ''); x.mood(c === 'paid' ? 'sad' : 'sure'); p.think(c === 'paid' ? 'My tax was never paid.' : 'My tax money is safe.'); x.trick(c === 'paid' ? 'He has gone' : 'It stayed with you', c === 'paid' ? 'The profile was built to look right. Call your bank now, and keep the messages.' : 'You can pay tax straight to the government, from your own account.'); }
+    await next('See what was going on');
+    return c;
+  },
+  reveal(how) {
+    const heads = {
+      confirmed: ['You asked the <em>real owner</em> of the number.', 'That settled it. Here is what was behind the profile.'],
+      stopped: ['You looked, and you <em>did not hire him.</em>', 'A different name was reason enough. Here is what was behind the profile.'],
+      own: ['Your tax money <em>stayed with you.</em>', 'Paying it yourself kept it safe. Here is what was behind the profile.'],
+      paid: ['The number was real. <em>It was not his.</em>', 'There is no shame in this. The profile was built to look right.'],
+      skip: ['The accountant was <em>dressed up to be trusted.</em>', 'Here is what is hard to see on a profile page.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 28%', zoom: 2,
+      spots: [
+        [236, 44, 'The badge was only a sticker', 'The tick looked official. It was not a licence to work as an accountant.'],
+        [556, 44, 'Followers and reviews can be bought', 'Big numbers and kind words made him look busy. Neither shows that he is qualified.'],
+        [236, 280, 'The certificate was a picture', 'A picture can be copied and edited. It cannot show who really holds a licence.'],
+        [772, 260, 'The number was borrowed', 'The number was real. It belonged to CA Farida, in another city. So match the name, the city and the contact details.'],
+      ],
+      close: ['Check it yourself', 'Look up the number in the official register. Then ring the number shown there. Pay your tax from your own account.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['His number', '', 'check'], ['The money', '', 'money']],
+      gentle: true, stop: 9,
+      act: {title: "Before you hire anyone", text: how === 'paid' ? 'Call your bank straight away, and check that your tax is paid. Keep the messages and the profile. This page shows who else to call.' : 'Check the official register yourself, and pay your tax from your own account.', call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

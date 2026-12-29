@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Better Experience</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; }
+  .card div { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 6px 10px; border-radius: 10px; background: #eaf0fe; line-height: 1.3; } .card div b { font-size: 1rem; } .card div small { grid-row: 2; color: #475569; } .card div i { grid-row: 1 / 3; grid-column: 2; width: 38px; height: 22px; border-radius: 11px; background: radial-gradient(circle at 27px 11px, #fff 7.5px, #2563eb 8.2px); }
+  .card p { text-align: center; font-weight: 600; } .card .big { display: block; padding: 11px; border-radius: 10px; background: #2563eb; color: #fff; text-align: center; font-weight: 600; } .card .faint { display: block; color: #94a3b8; font-size: .85rem; text-align: center; }
+  .card .tick { grid-template-columns: auto 1fr; gap: 10px; } .card .tick u { width: 24px; height: 24px; border-radius: 5px; background: #2563eb; color: #fff; text-align: center; text-decoration: none; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const OLD_WORD = (x, y, t, fill = '#111827', size = 26) => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+const PLATE = (x, y, w, t, fill, ink) => BOX(x, y, w, 56, fill, 10, 'stroke="#14203f" stroke-width="4"') + OLD_WORD(x + w / 2, y + 37, t, ink);
+const WIRE = (d, c) => `<path d="${d}" fill="none" stroke="#14203f" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+const PIN = (x, y, t, dx = 0, dy = 34) => `<path d="M${x} ${y}q-14-16-14-24a14 14 0 0128 0q0 8-14 24z" fill="#d92d20" stroke="#14203f" stroke-width="3"/><circle cx="${x}" cy="${y - 24}" r="5" fill="#fff"/>` + OLD_WORD(x + dx, y + dy, t, '#111827', 24);
+const PICTURE = BOX(0, 0, 800, 600, '#3b2a22', 0) + BOX(14, 14, 772, 572, '#6b4a33', 18)
+  /* The window with the map */
+  + BOX(400, 28, 372, 284, '#7a5330', 8) + BOX(412, 40, 348, 260, '#f6edd6', 4)
+  + '<path d="M412 130q120-30 348 30M520 40q10 120 60 260M412 244q180-20 348-60" fill="none" stroke="#d8c9a3" stroke-width="12"/>'
+  + '<path d="M470 118Q560 60 662 108C745 112 748 200 694 230Q596 168 502 230" fill="none" stroke="#2563eb" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/>'
+  + PIN(470, 122, 'Home') + PIN(668, 110, 'Work') + PIN(692, 238, 'Tea stall', -10) + PIN(500, 236, 'Parents')
+  /* The wires */
+  + WIRE('M162 116C162 140 162 140 162 156', '#f04438') + WIRE('M290 184C340 184 350 150 412 140', '#f04438')
+  + WIRE('M290 378C390 378 400 455 500 455', '#53b1fd') + WIRE('M290 455C390 455 400 378 500 378', '#fdb022') + WIRE('M290 532C380 532 420 532 500 532', '#47cd89')
+  + PLATE(34, 58, 256, 'Better experience', '#ffe08a') + PLATE(34, 156, 256, 'Your location', '#ffd5cf', '#7a1a12')
+  /* The last question, as it was asked */
+  + BOX(34, 232, 256, 104, '#fff', 12, 'stroke="#14203f" stroke-width="4"') + BOX(46, 242, 232, 46, '#2563eb', 23) + OLD_WORD(162, 274, 'Keep it better', '#fff')
+  + OLD_WORD(162, 322, 'Stop', '#64748b', 24)
+  + PLATE(34, 350, 256, 'Stay in sync', '#fff7e6') + PLATE(34, 427, 256, 'Stay in the loop', '#fff7e6') + PLATE(34, 504, 256, 'Help us improve', '#fff7e6')
+  + PLATE(500, 350, 260, 'Offer alerts', '#dcefe4') + PLATE(500, 427, 260, 'Keeps your cart', '#dcefe4') + PLATE(500, 504, 260, 'Crash reports', '#dcefe4');
+
+const JATIN = {hair: 'wavy', colour: '#1c1617', skin: '#c08457', shirt: '#0f766e'};
+const ROW = (y, text) => '<rect x="460" y="' + y + '" width="148" height="44" rx="9" fill="#eaf0fe"/>' + '<text x="467" y="' + (y + 27) + '" font-size="12" fill="#14203f">' + text + '</text><rect x="574" y="' + (y + 13) + '" width="28" height="17" rx="8.5" fill="#2563eb"/><circle cx="593" cy="' + (y + 21.5) + '" r="6" fill="#fff"/>';
+const PLAIN = SCREEN('Shop settings', ['Account', 'Orders', 'Payments', 'Language'].map((t, i) => '<path d="M460 ' + (236 + i * 48) + 'h148" stroke="#cbd5e1" stroke-width="3"/>' + WORDS(534, 224 + i * 48, 17, t)).join(''));
+const WALL = SCREEN('App experience', ROW(202, 'Smart picks') + ROW(256, 'Stay in the loop') + ROW(310, 'Better exp…') + ROW(364, 'Quick start'));
+const HOME = WALLS('#fde9c9') + PANE(290, 40, 110, 90) + '<path d="M80 100h120v260H80z" fill="#c2703d" ' + INK + '/>';
+const DEN = (screen = PLAIN) => STAGE({sky: '#fde9c9', back: HOME, me: JATIN, front: TABLETOP('#a9714b', 404) + screen});
+const CARD = html => '<div class="card">' + html + '</div>', LINE = (name, small) => '<div><b>' + name + '</b><small>' + small + '</small><i></i></div>';
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/distraction-misdirection-obfuscation/voice/',
+  clips: ['switch-1', 'switch-2', 'switch-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Can you find the switch?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('kind'); p.think('Stop following me, please.');
+    await x.tell("Jatin wants a shopping app to stop following his location.", 'switch-1');
+    PUT('front', TABLETOP('#a9714b', 404) + WALL); x.mood('unsure'); p.clear();
+    await x.tell("He opens its settings. Smart picks. Stay in the loop. Better experience. None of them says location.", 'switch-2');
+    p.think('Which one is it?');
+    await x.tell("The switch is here, under a pleasant name. Can you find it?", 'switch-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN(WALL)), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    PUT('front', TABLETOP('#a9714b', 404)); x.mood('unsure');
+    p.hold(CARD(LINE('Smart picks', 'Shows things you may like') + LINE('Stay in the loop', 'Sends you news and offers') + LINE('Better experience', 'Uses places you visit'))); x.say('Three switches. Smart picks: shows things you may like. Stay in the loop: sends you news and offers. Better experience: uses places you visit.');
+    x.trick('You are Jatin now', 'Obfuscation means hiding a choice in plain sight. Which one is location?');
+    x.$('choices').classList.add('three');
+    const found = await x.choose([[DO('look', 'Smart picks'), 0, 'cool'], [DO('talk', 'Stay in the loop'), 0, 'cool'], [DO('heart', 'Better experience'), 1, 'cool']]);
+    x.$('choices').classList.remove('three');
+    log.name = found ? 'You read the small print and found the switch.' : 'You guessed first. It was called “Better experience”.';
+    p.hold(CARD('<p>Are you sure you want a worse experience?</p><span class="big">Keep it better</span><span class="faint">switch off</span>')); x.say('Are you sure you want a worse experience? A big blue button says: keep it better. Small grey words say: switch off.');
+    x.trick(found ? 'Yes, that one' : 'It was “Better experience”', 'Now the page asks again. One answer is bright. The other is faded.');
+    const kept = await two(['yes', 'The big button'], ['look', 'The small grey words']);
+    log.faded = kept ? 'You pressed the big button. It kept location on.' : 'You pressed the small grey words. Location is off.';
+    p.hold(CARD('<div class="tick"><u>✓</u><b>Do not stop sending me offers</b></div>')); x.say('A ticked box says: do not stop sending me offers.');
+    x.trick(kept ? 'It is still on' : 'Location is off', (kept ? 'Many people press the bright one. ' : '') + 'One more screen: you want no offers.');
+    const left = await two(['yes', 'Leave the tick'], ['stop', 'Remove the tick']);
+    log.double = left ? 'You left the tick, so the offers keep coming.' : 'You removed the tick, so the offers stop.';
+    p.up(); x.mood(left ? 'unsure' : 'sure'); p.think(left ? 'Wait, that means go on!' : 'Do not stop… means go on!');
+    x.trick('A double negative', '“Do not stop” means “go on”. ' + (left ? 'Anyone can trip over that. ' : '') + 'Say it in plain words first.');
+    await next('See what was going on');
+    return found ? 'print' : 'guess';
+  },
+  reveal(how) {
+    const heads = {
+      guess: ['You found it, <em>behind a pleasant name.</em>', 'The name did not say what it did. Guessing works, but it can take a while.'],
+      print: ['The small print <em>said more than the name.</em>', 'One line under the label told you what the switch was for.'],
+      list: ['Searching <em>took you straight there.</em>', 'A plain word can get past a wall of pleasant ones.'],
+      gave: ['Stopping here <em>is very common.</em>', 'A confusing menu can tire anyone. The phone itself offers a shorter way.'],
+      skip: ['The switch was called <em>“Better experience”.</em>', 'It sounded like a gain. It was the switch for location.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '20% 14%', zoom: 2.1,
+      spots: [
+        [326, 70, 'A pleasant name', '“Better experience” was the switch for location. The name talks of a gain and leaves out what is shared.'],
+        [412, 40, 'The wire out of the window', 'In this story it carried a map of Jatin’s day: home, work, the tea stall and his parents’ flat.'],
+        [322, 266, 'The last question', 'The big button said “Keep it better”. To stop, there was only the small word under it.'],
+        [400, 416, 'The other switches', 'Some names are only vague. Not every confusing menu is planned, so check what a switch does.'],
+      ],
+      close: ['Go round the menu', 'Your phone’s own settings list what each app may use, in plain words. Look there for location.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The pleasant name', '', 'name'], ['The faded button', '', 'faded'], ['The ticked box', '', 'double']],
+      gentle: true, stop: 9,
+      act: {title: "Now try your own phone", text: "Open the phone’s Settings, find one shopping app and look at its location permission. Choose the least it needs.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

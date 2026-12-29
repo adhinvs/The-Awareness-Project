@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thirteen Weeks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const ARJUN = {hair: 'wavy', colour: '#3a2418', skin: '#e8b48a', shirt: '#0f766e', bg: '#ffc2cf', dots: '#ff9fb2'};
+const PHONE = (X, Y, name) => BOX(X, Y, 118, 150, '#0b1220', 14) + BOX(X + 6, Y + 8, 106, 134, '#fff', 8) + BOX(X + 12, Y + 46, 94, 54, '#dbe6fd', 10) + TEXT(X + 59, Y + 34, 24, name, '#111827', MID + ' ' + SEMI) + TEXT(X + 59, Y + 70, 21, 'Good', '#1e3a8a', MID) + TEXT(X + 59, Y + 92, 21, 'morning', '#1e3a8a', MID);
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0) + '<path d="M0 470h800v130H0z" fill="#8a6b45"/>'
+  + PHONE(34, 40, 'Priya') + PHONE(166, 40, 'You') + PHONE(298, 40, 'Sara') + PHONE(34, 206, 'Anil') + PHONE(166, 206, 'Kavya') + PHONE(298, 206, 'John')
+  /* The plan on the wall */
+  + BOX(450, 34, 316, 226, '#fde68a', 6) + ['Weeks 1-5: trust', 'Week 6: go private', 'Week 9: hint at it', 'Week 13: ask'].map((t, i) => TEXT(468, 82 + i * 48, 27, t, '#78350f', i === 3 ? BOLD : '')).join('')
+  /* The writer, holding a face that is not his */
+  + FIGURE(600, 420, 1.9, '#475a8c') + '<path d="M690 372l34 96" stroke="#5a4632" stroke-width="9"/>' + `<g class="bubble-art" data-mood="kind"><clipPath id="mask"><circle cx="706" cy="330" r="62"/></clipPath><g clip-path="url(#mask)"><g transform="translate(644 268) scale(.62)">${COMIC(ARJUN).replace(/<\/?svg[^>]*>/g, '')}</g></g><circle cx="706" cy="330" r="62" fill="none" stroke="#fff" stroke-width="6"/></g>`
+  /* The notes */
+  + BOX(60, 410, 400, 150, '#fff', 8) + TEXT(80, 450, 27, 'Notes about you', '#1d4ed8', SEMI) + TEXT(80, 494, 27, 'Mum: check-up Tuesday') + TEXT(80, 536, 27, 'Lonely on Sundays', '#b42318');
+
+
+const LINEWALL = (name, far = '#ffc2cf') => WALLS('#fff0cf') + PANE(290, 40, 110, 90) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? '<g class="plaque"><rect x="444" y="44" width="176" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(532, 74, 18, name) + '</g>' : '');
+const DESK = TABLETOP('#8a5a33', 396);
+const RAHUL = ARJUN;
+const NISHA = {hair: 'long', colour: '#2a1a14', skin: '#c98d60', shirt: '#7c3aed', glasses: true};
+const FRIEND = {hair: 'wavy', colour: '#231a17', skin: '#a9693f', shirt: '#16a34a'};
+const WEEK = n => LINEWALL('Week ' + n);
+const DEN = (n = 1) => STAGE({sky: '#fff0cf', back: WEEK(n), me: NISHA, them: RAHUL, front: DESK});
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/romance-dating-relationship-scams/voice/',
+  clips: ['love-1', 'love-2', 'love-3', 'love-open', 'spot1', 'spot2', 'spot3', 'spot4', 'love-close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Who writes every morning?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('kind'); p.told('“Good morning, Nisha!”');
+    await x.tell("Nisha matches with Arjun. Every morning, he writes to her. He remembers the small things.", 'love-1');
+    p.clear(); PUT('back', WEEK(6)); x.pop(); p.think('I would love to meet him.');
+    await x.tell("Weeks go by, and she looks forward to his messages. But they have never met.", 'love-2');
+    PUT('back', WEEK(9)); p.other('sure'); x.mood('unsure'); p.told('“A way to save, for us.”');
+    await x.tell("Then he tells her about a way to save, for the two of them. What would you do?", 'love-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    PUT('back', WEEK(3)); x.mood('kind'); p.told('“How was your mother’s check-up?”');
+    x.trick('You are Nisha now', 'Being remembered feels like love. It can also be a note on a list.');
+    log.w3 = await two(['heart', '“You remembered!”'], ['ask', '“Shall we video call?”']) ? 'You thanked him for remembering.' : 'You asked for a video call. He had a reason to say no.';
+    if (log.w3.includes('video')) { p.other('unsure'); x.mood('unsure'); p.told('“My camera is broken. Soon!”'); x.trick('A reason not to be seen', 'There will always be a reason. This one question tells you a lot.'); }
+    else { p.told('“I remember all that you say.”'); x.trick('Warm and patient', 'He still asks for nothing. Trust is being built slowly, on purpose.'); }
+    await next('Eight weeks later');
+    PUT('back', WEEK(11)); p.other('sure'); x.mood('unsure');
+    message('Rahul', 'Put Rs. 15,000 into this app. It is for the two of us.', RAHUL);
+    x.trick('“For us”', 'Now saying no to the money feels like saying no to him.');
+    if (!await two(['pay', 'Send Rs. 15,000'], ['talk', 'Tell a friend'])) {
+      log.w11 = 'You told a friend about him.'; p.up(); PUT('back', LINEWALL('')); PUT('them', THEM(FRIEND, 'kind')); x.mood('sad'); p.told('“His photo has another name.”');
+      x.trick('Someone else looked too', 'From the inside, no message seems strange. A friend can see the whole.');
+      await next('See what was going on'); return 'friend';
+    }
+    log.w11 = 'You sent Rs. 15,000.';
+    PUT('back', WEEK(13)); p.other('sad');
+    message('Rahul', 'My account is frozen. Only you can help. Please send Rs. 1,80,000.', RAHUL);
+    x.trick('A crisis', 'Thirteen weeks of kindness were leading to this message.');
+    const sent = await two(['pay', 'Send the money'], ['door', 'End the chat']);
+    log.w13 = sent ? 'You sent Rs. 1,80,000.' : 'You ended the chat.';
+    p.up(); PUT('them', ''); PUT('back', LINEWALL('')); x.mood('sad'); p.think(sent ? 'He has stopped writing.' : 'It hurts. It was right.');
+    x.trick(sent ? 'You were kind' : 'That took strength', sent ? 'You were not foolish. Tell one person you trust, and call your bank today.' : 'Missing him is natural. Tell one person, so that you are not alone with it.');
+    await next('See what was going on');
+    return sent ? 'paid' : 'ended';
+  },
+  reveal(how) {
+    const heads = {
+      friend: ['You told a friend. <em>That broke the spell.</em>', 'Your friend looked up his photo and found it under another name. Here is who was writing to you.'],
+      ended: ['You ended it. <em>That took real strength.</em>', 'You asked for one simple thing, and his answer told you everything. Here is who was writing to you.'],
+      paid: ['Your feelings were real. <em>He was not.</em>', 'You were not foolish. You were kind, and someone used it. Here is who was writing to you.'],
+      skip: ['One writer, <em>many “good mornings”.</em>', 'This is what is on the other side of the messages.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'love-open',
+      picture: PICTURE, from: '28% 18%', zoom: 3,
+      spots: [
+        [159, 198, 'The same message, many people', 'Every “good morning” was copied and sent again. Only the name was changed.'],
+        [450, 418, 'He wrote it down', 'He did not remember your mother\'s check-up. It was in his notes, ready to use.'],
+        [756, 384, 'The face was not his', 'Photos can be stolen from a real person or made by a computer.'],
+        [752, 232, 'The plan came first', 'Trust, then a private chat, then money. It was on the wall before he ever wrote to you.'],
+      ],
+      close: ['Your kindness was not the mistake', 'Meet in person first. Never send money to someone you have not met.', 'love-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['Week 3', '', 'w3'], ['Week 11', '', 'w11'], ...(how === 'friend' ? [] : [['Week 13', '', 'w13']])],
+      gentle: true, stop: 9,
+      act: {title: "If this has happened to you", text: "You do not have to face it alone. Tell one person you trust. If you sent money, call your bank now. This page shows who else to call.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

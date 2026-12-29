@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ready to Go</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .den { --at: .8; } #bag > g { animation: fade .3s both; } .peep { animation: peep 1.4s ease-in-out infinite alternate; } @keyframes peep { to { transform: translateY(-5px) } }
+  .looking > svg { bottom: 112px; } .looking .night { opacity: .45; }
+  .held { display: block; min-height: 0; } .held.list { width: min(340px, 96%); padding: 10px 10px 8px; border: 5px solid #5b3417; border-bottom: 0; border-radius: 18px 18px 0 0; background: #fff6e6; } .held.list::before { content: none; }
+  .extra { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 2px 8px; border: 0; border-bottom: 1px solid #e7c392; background: none; color: #111827; font: inherit; font-size: .92rem; text-align: left; cursor: pointer; }
+  .extra svg { flex: none; width: 32px; height: 32px; } .extra b { flex: 1; } .extra u { font-size: .8125rem; color: #4b5563; min-width: 58px; text-align: right; } .extra.gone svg { opacity: .3; } .extra.gone b, .extra.gone span { color: #5b6475; } .extra.gone u { color: #1d4ed8; font-weight: 600; }
+  .held .sum { display: flex; justify-content: space-between; padding: 7px 8px 0; font-weight: 700; }
+  @media (max-width: 350px) { .extra { font-size: .84rem; gap: 6px; padding: 2px 4px; } .extra svg { width: 26px; } }
+  .msg { padding: 8px 12px; border-radius: 12px; background: #fff1d6; border: 2px solid #d97706; } .msg small { color: #6b4a00; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const BHAVNA = {hair: 'long', colour: '#231a1c', skin: '#c98a5c', shirt: '#be185d'};
+const CLERK = {hair: 'side', colour: '#2a1d18', skin: '#c98d60', shirt: '#1f4e8c', tie: '#e4772f', bg: '#ffd65c', dots: '#f5b92e'};
+const FARE = 8600;
+const FINE = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+/* Drawn things, 80 by 80. */
+const DRAW = {
+  ins: `<g ${FINE}><path d="M8 40q4-32 32-32t32 32q-8-8-16 0-8-8-16 0-8-8-16 0-8-8-16 0z" fill="#2563eb"/><path d="M40 40v24q0 10-10 8" fill="none"/></g>`,
+  seat: `<g ${FINE} fill="#7b4fb8"><path d="M10 14q10-6 14 2l6 32h8v12H18z"/><path d="M42 14q10-6 14 2l6 32h8v12H50z"/><path d="M20 60v12M34 60v12M52 60v12M66 60v12" fill="none"/></g>`,
+  gift: `<g ${FINE}><rect x="18" y="20" width="44" height="52" rx="8" fill="#e4772f"/><rect x="14" y="14" width="52" height="10" rx="4" fill="#ffd27a"/><path d="M33 8h14" fill="none"/><path d="M40 62q-22-13-12-24 7-6 12 3 5-9 12-3 10 11-12 24z" fill="#fff"/></g>`,
+  num: `<g ${FINE}><path d="M40 4q-12 6-8 18" fill="none"/><path d="M22 28l18-10 18 10v44q0 4-4 4H26q-4 0-4-4z" fill="#ffd65c"/><circle cx="40" cy="31" r="4" fill="#fff"/><path d="M32 44q2 18 18 22l4-7-8-5-3 3q-5-2-6-7l3-3-3-8z" fill="#15803d"/></g>`,
+};
+const ART = k => `<svg viewBox="0 0 80 80" aria-hidden="true">${DRAW[k]}</svg>`;
+const EXTRAS = [['ins', 'Insurance', 640], ['seat', 'Seats', 450], ['gift', 'Donation', 50], ['num', 'Your number', 0]];
+const price = p => p ? RS(p) : 'Share for offers';
+
+/* The airport hall, in the morning. */
+const HALL = `<g transform="translate(-50 0)">
+  <path d="M-300-500h1600v1000H-300z" fill="#dbeefd"/><rect x="40" y="30" width="920" height="230" rx="14" fill="#a9dbfb" stroke="#5b7ba6" stroke-width="8"/>
+  <circle cx="880" cy="92" r="30" fill="#ffd65c"/><path d="M270 30v230M500 30v230M730 30v230" stroke="#5b7ba6" stroke-width="6"/>
+  <path d="M560 190h220q34 0 40-14t-30-18l-60-2-60-58h-28l30 58-80 2-28-34h-20l18 48z" fill="#fff" stroke="#5b7ba6" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M90 100q30-30 62-6 34-10 40 16H90z" fill="#fff"/><rect x="-300" y="260" width="1600" height="180" fill="#e8d3b4"/>
+  <path d="M0 330h1000M0 392h1000" stroke="#d3b98f" stroke-width="3"/></g>`;
+/* The suitcase on the desk. What was packed looks out of it until it is taken out or zipped in. */
+const CASE = (gone = {}, zipped) => `<g>${zipped ? '<path d="M414 268v-20q0-12 12-12h42q12 0 12 12v20" fill="none" stroke="#14203f" stroke-width="10"/><rect x="336" y="268" width="222" height="124" rx="18" fill="#a8642f" ' + INK + '/><path d="M348 316h198" fill="none" stroke="#ffd27a" stroke-width="4" stroke-dasharray="7 6"/><rect x="528" y="318" width="14" height="24" rx="4" fill="#ffd65c" ' + THIN + '/>'
+  : `<path d="M336 330l14-52h194l14 52z" fill="#7a4420" ${INK}/>${EXTRAS.map(([k], i) => gone[k] ? '' : `<g transform="translate(${342 + i * 53} ${268 + i % 2 * 6}) scale(.68)"><g class="peep" style="animation-delay:-${i * .4}s">${DRAW[k]}</g></g>`).join('')}<rect x="330" y="318" width="234" height="74" rx="16" fill="#a8642f" ${INK}/><path d="M342 336h210" fill="none" stroke="#ffd27a" stroke-width="4" stroke-dasharray="7 6"/>`}<path d="M378 ${zipped ? 270 : 320}v${zipped ? 120 : 70}M516 ${zipped ? 270 : 320}v${zipped ? 120 : 70}" stroke="#6d3d1a" stroke-width="11"/></g>`;
+const MORNING = `<g><path d="M-300-500h1500v1000H-300z" fill="#fdebc8"/><path d="M470 90h140v150H470z" fill="#a9dbfb" ${INK}/><circle cx="574" cy="128" r="17" fill="#ffd65c"/><path d="M540 90v150M470 165h140" fill="none" ${INK}/><path d="M510 344h54v46h-54z" fill="#fff" ${INK}/><path d="M564 352q22 2 0 24M526 330q-6-10 2-18M546 330q-6-10 2-18" fill="none" ${INK}/><path d="M60 100h130v90H60z" fill="#fff" ${INK}/><path d="M70 180l36-48 26 30 18-18 30 36z" fill="#7cb992"/></g>`;
+const DESK = (cls = '') => SCENE('#dbeefd', `<g id="where">${HALL}</g>${PERSON(BHAVNA, 250, 122, .88)}<g id="clerk">${PERSON(CLERK, 450, 122, .84, 'other', 'kind')}</g><path id="desk" d="M-300 390h1500v200H-300z" fill="#1f4e8c"/><path d="M-300 390h1500" ${INK}/><g id="bag">${CASE()}</g>`, cls);
+
+/* The reveal: the suitcase opened flat. */
+const WORD = (x, y, t, size = 28, fill = '#111827') => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+function PICTURE(tags) {
+  const part = (x, y, k, name) => {
+    const t = tags[k], fill = t === 'You packed' ? '#bbf7d0' : t === 'Taken out' ? '#e5e7eb' : '#fde68a';
+    return BOX(x, y, 338, 222, '#fff6e6', 16) + `<g transform="translate(${x + 112} ${y + 6}) scale(1.45)"${t === 'Taken out' ? ' opacity=".35"' : ''}>${DRAW[k]}</g>`
+      + WORD(x + 169, y + 155, name) + BOX(x + 58, y + 168, 222, 42, fill, 21, t === 'Taken out' ? 'stroke="#6b7280" stroke-width="3" stroke-dasharray="7 6"' : '') + WORD(x + 169, y + 198, t, 26);
+  };
+  return BOX(0, 0, 800, 600, '#9fd4f5', 0)
+    + BOX(120, 14, 560, 66, '#fff', 14, 'stroke="#14203f" stroke-width="3"') + WORD(400, 57, 'Tickets: You packed')
+    + BOX(26, 98, 370, 486, '#9a5b2c', 24, 'stroke="#5b3417" stroke-width="6"') + BOX(404, 98, 370, 486, '#9a5b2c', 24, 'stroke="#5b3417" stroke-width="6"')
+    + part(42, 112, 'ins', 'Insurance ' + RS(640)) + part(420, 112, 'gift', 'Donation ' + RS(50))
+    + part(42, 346, 'seat', 'Seats ' + RS(450)) + part(420, 346, 'num', 'Your number')
+    + `<path d="M400 296v26" stroke="#14203f" stroke-width="3"/>` + BOX(341, 320, 118, 36, '#fff', 6, 'stroke="#14203f" stroke-width="3"') + TEXT(400, 345, 24, 'remove', '#6b7280', MID + ' text-decoration="underline"');
+}
+
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/nudging-defaults-assumption-abuse/voice/',
+  clips: ['bag-1', 'bag-2', 'bag-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>At the desk</b>Short notes will appear here as you go.',
+  hello: {title: 'Who packed this?', art: DESK()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DESK()); x.controls(); p.top('<span>Two tickets: ' + RS(FARE) + '</span>'); x.mood('kind');
+    await x.tell('Bhavna is sending her parents on a flight. At the desk, their suitcase is already half packed.', 'bag-1');
+    p.told('“All ready! Just zip it up.”'); x.mood('wish');
+    await x.tell('It is all ready, says the clerk. Just zip it up.', 'bag-2');
+    p.think('I did not pack that.'); x.mood('unsure');
+    await x.tell('But who put those things inside? What would you do?', 'bag-3');
+  },
+  async play(x) {
+    const {log} = x, gone = {}, packed = {}, p = place(x, DESK()), next = t => x.choose([[t, 1, 'main']]);
+    let opened = false;
+    const out = () => EXTRAS.filter(([k]) => gone[k]).length, total = () => FARE + EXTRAS.reduce((a, [k, , c]) => a + (gone[k] ? 0 : c), 0);
+    const show = zipped => { document.getElementById('bag').innerHTML = CASE(gone, zipped); };
+    const zip = () => { p.up(); show(true); x.blip(); };
+    /* Every row can be tapped: out, or back in */
+    const look = async () => {
+      opened = true; show(false); x.mood('unsure'); p.other('unsure');
+      p.hold(EXTRAS.map(([k, name, c]) => `<button type="button" class="extra" data-k="${k}">${ART(k)}<b>${name}</b><span>${c ? RS(c) : 'Shared'}</span><u>remove</u></button>`).join('') + '<p class="sum">To pay<span id="sum"></span></p>', 'list');
+      p.el.querySelector('.held').dataset.free = ''; /* these rows can be tapped any number of times */
+      const paint = () => { p.el.querySelectorAll('.extra').forEach(b => { const g = !!gone[b.dataset.k]; b.classList.toggle('gone', g); b.querySelector('u').textContent = g ? 'put back' : 'remove'; }); document.getElementById('sum').textContent = RS(total()); show(false); };
+      p.el.querySelectorAll('.extra').forEach(b => { b.onclick = () => { const k = b.dataset.k; gone[k] = !gone[k]; if (!gone[k]) packed[k] = true; paint(); x.pop(); x.say((gone[k] ? 'Taken out. ' : 'Put back. ') + 'To pay: ' + RS(total())); }; });
+      paint();
+      x.trick('Four things you did not pick', 'Tap one to take it out. Notice how small “remove” is.');
+      if (await x.choose([[DO('yes', 'Zip it up'), 0, 'warm'], [DO('hang', 'Take all out'), 1, 'cool']])) {
+        EXTRAS.forEach(([k]) => { gone[k] = true; }); paint(); x.pop(); x.mood('kind');
+        x.trick('All out', 'You can still put back anything you would like to have.');
+        await next('Zip it up');
+      }
+      zip();
+    };
+    p.top('<span>Two tickets: ' + RS(FARE) + '</span>'); x.mood('unsure'); p.told('“All ready! Just zip it up.”');
+    x.trick('You are Bhavna now', 'This is a flight booking, drawn as a suitcase. The extras are boxes that came ticked.');
+    if (await x.choose([[DO('yes', 'Zip it up'), 0, 'warm'], [DO('look', 'Look inside'), 1, 'cool']])) await look();
+    else {
+      zip(); p.other('kind'); x.mood('unsure'); p.told('“' + RS(total()) + ', please.”');
+      x.trick('A bigger total', 'Your tickets were ' + RS(FARE) + '. The rest was packed for you.');
+      if (await x.choose([[DO('pay', 'Pay'), 0, 'warm'], [DO('look', 'Open it'), 1, 'cool']])) await look();
+    }
+    log.open = !opened ? 'You did not look inside.' : out() ? `You looked inside and took out ${out()} of 4.` : 'You looked inside and left all four in.';
+    log.end = 'You paid ' + RS(total()) + '.';
+    p.other('kind'); x.mood('kind'); p.told('“' + RS(total()) + '. Have a good flight!”');
+    x.trick(out() === 4 ? 'Only the tickets' : opened ? 'You saw it first' : 'Easy to miss', out() === 4 ? 'You paid the fare, and nothing else.' : opened ? 'What is in the bag now is there because you let it stay.' : 'Nobody lied. Nobody asked you, either.');
+    await next('The next morning');
+    document.getElementById('where').innerHTML = MORNING; document.getElementById('clerk').innerHTML = document.getElementById('bag').innerHTML = ''; document.getElementById('desk').setAttribute('fill', '#a9714b'); p.top('<span>The next morning</span>');
+    x.mood(gone.num ? 'kind' : 'flat');
+    if (gone.num) { p.think('A quiet morning.'); x.trick('No messages', 'You took your number out, so it was not shared from here.'); }
+    else { p.hold('<div class="msg"><small>Unknown sender</small><b>Holiday deals for you!</b>Reply now to save.</div>'); x.low(); x.trick('Your number went too', opened ? 'It cost nothing, so it was easy to leave in.' : 'It cost nothing, so it never showed in the total.'); }
+    await next('See inside the suitcase');
+    this.state = {gone: {...gone}, packed: {...packed}, total: total()};
+    return !opened ? 'zipped' : !out() ? 'looked' : out() === 4 ? 'none' : 'some';
+  },
+  reveal(how) {
+    const {gone, packed, total} = how === 'skip' ? {gone: {}, packed: {}, total: FARE + 1140} : this.state;
+    const tags = {}, state = {};
+    EXTRAS.forEach(([k]) => {
+      tags[k] = gone[k] ? 'Taken out' : packed[k] ? 'You packed' : 'Packed for you';
+      state[k] = gone[k] ? 'You took it out.' : packed[k] ? 'You took it out, then chose to put it back.' : how === 'skip' ? 'It arrives ticked.' : 'It stayed in.';
+    });
+    const heads = {
+      zipped: ['Your bag left <em>with things you did not pick.</em>', `You would pay ${RS(total)}. Zipping up a ready bag is easy, and it is how a ticked box works.`],
+      looked: ['You looked, <em>and left them in.</em>', `You would pay ${RS(total)}. Some extras may be worth having. Now you have seen that they were packed before you chose.`],
+      some: ['You chose <em>what stays in your bag.</em>', `You would pay ${RS(total)}. Keeping one thing and dropping another is a fair choice.`],
+      none: ['You took out <em>everything packed for you.</em>', `You would pay ${RS(total)}, the fare alone. You can still add anything you want yourself.`],
+      skip: ['Part of this bag <em>was packed for you.</em>', `The fare is ${RS(FARE)}. With ticked extras left in, the total becomes ${RS(total)}.`],
+    };
+    const acts = {
+      zipped: 'On your next booking, stop at the summary. Read each line and untick what you did not mean to choose.',
+      looked: 'Ask of each extra: would I have added this myself? Keep it if the answer is yes.',
+      some: 'Read the summary once more before paying. The total should match what you chose.',
+      none: 'Check the total on the payment screen too. It should still be the fare alone.',
+      skip: 'Before you pay for anything, read the summary line by line. Keep only what you want.',
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE(tags), from: '50% 57%', zoom: 2,
+      spots: [
+        [66, 136, 'The insurance', 'Travel insurance can be a good thing to have. But the box was ticked before anyone asked you. ' + state.ins],
+        [736, 136, 'The donation tin', 'Giving is kind. It is still your money, so the choice to give should be yours. ' + state.gift],
+        [736, 370, 'The tag with your number', 'A ticked box let the site share it with partners for offers. It added no rupees, so it was easy to miss. ' + state.num],
+        [400, 282, 'The tiny “remove”', 'The way out was there. It was just much smaller than the button to continue.'],
+      ],
+      close: ['Who chose it?', 'Not every default is bad. Some help you, like a lock that switches on by itself. The question is who chose. Before you pay, read each line of the booking summary.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The suitcase', '', 'open'], ['At the desk', '', 'end']],
+      gentle: true, stop: 9,
+      act: {title: 'Check the summary first', text: acts[how], call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

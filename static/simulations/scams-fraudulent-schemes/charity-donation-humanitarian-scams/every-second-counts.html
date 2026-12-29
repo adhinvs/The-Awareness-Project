@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every Second Counts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0)
+  + BOX(300, 24, 200, 84, '#fff', 42) + TEXT(400, 78, 32, 'Rs. 1,000', '#1d4ed8', MID + ' ' + BOLD)
+  + '<path d="M360 112Q200 150 190 176M440 112Q600 150 610 176" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/>'
+  /* The real road */
+  + BOX(40, 180, 320, 90, '#dcfce7', 12) + TEXT(200, 236, 28, 'Registered charity', '#14532d', MID + ' ' + SEMI) + BOX(40, 316, 320, 90, '#dcfce7', 12) + TEXT(200, 372, 28, 'Food and blankets', '#14532d', MID + ' ' + SEMI) + BOX(40, 452, 320, 110, '#fff', 12) + FIGURE(110, 516, .72, '#15803d') + FIGURE(172, 524, .52, '#15803d') + TEXT(280, 518, 28, 'A family', '#14532d', MID + ' ' + SEMI)
+  + '<path d="M200 272v38M200 408v38" stroke="#4ade80" stroke-width="10" stroke-linecap="round"/>'
+  /* The fake road */
+  + BOX(440, 180, 320, 90, '#fee4e2', 12) + TEXT(600, 236, 28, 'A 2-day-old page', '#912018', MID + ' ' + SEMI) + BOX(440, 316, 320, 90, '#fee4e2', 12) + TEXT(600, 372, 28, 'A private account', '#912018', MID + ' ' + SEMI) + BOX(440, 452, 320, 110, '#fff', 12) + FIGURE(510, 520, .8, '#475a8c') + TEXT(655, 500, 27, 'Your card is', '#111827', MID) + TEXT(655, 538, 27, 'used again', '#b42318', MID + ' ' + SEMI)
+  + '<path d="M600 272v38M600 408v38" stroke="#f87171" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 18"/>';
+
+const DAVID = {hair: 'side', colour: '#3a2a20', skin: '#d9a27a', shirt: '#2563eb'};
+const CAFE = WALLS('#dcefe6') + PANE(290, 40, 110, 90);
+const FLOOD = '<path d="M452 190h164v96H452z" fill="#9db4cc"/><path d="M500 262v-34l30-24 30 24v34z" fill="#c2413b" ' + THIN + '/><path d="M452 254q14-10 28 0t28 0 28 0 28 0 28 0 24 0v32H452z" fill="#3b6ea5"/>';
+const APPEAL = SCREEN('Rescue Fund', FLOOD + WORDS(534, 314, 18, 'Every second') + WORDS(534, 336, 18, 'counts!') + '<rect x="474" y="352" width="120" height="36" rx="18" fill="#dc2626"/>' + WORDS(534, 376, 18, 'Give now', '#fff'));
+const GONE = SCREEN('Rescue Fund', WORDS(534, 290, 18, 'Page not found', '#475467'));
+const KNOWN = SCREEN('River Aid', '<path d="M534 270q-40-28-26-48 14-14 26 6 12-20 26-6 14 20-26 48z" fill="#16a34a" ' + THIN + '/>' + WORDS(534, 304, 17, 'Since 1998') + WORDS(534, 330, 17, 'Reg. number ✓') + WORDS(534, 356, 17, 'No rush'));
+const DEN = (screen = APPEAL) => STAGE({sky: '#dcefe6', back: CAFE, me: DAVID, front: TABLETOP('#8a5a33', 400) + screen});
+const SHOW = screen => PUT('front', TABLETOP('#8a5a33', 400) + screen);
+experience({
+  voices: '/simulations/scams-fraudulent-schemes/charity-donation-humanitarian-scams/voice/',
+  clips: ['gift-1', 'gift-2', 'gift-3', 'gift-open', 'spot1', 'spot2', 'spot3', 'spot4', 'gift-close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Where will your gift go?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    SHOW(SCREEN('News', FLOOD + WORDS(534, 320, 19, 'Floods today'))); x.mood('sad');
+    await x.tell("There are terrible floods in the news. You want to help.", 'gift-1');
+    SHOW(APPEAL); x.pop();
+    await x.tell("An appeal appears in your feed. Every second counts, it says. Hundreds have already given.", 'gift-2');
+    x.mood('unsure'); p.think('I cannot just scroll past.');
+    await x.tell("You do not want to be the one who scrolls past. What would you do?", 'gift-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const say = async (mood, text, clip) => { p.other(mood); p.clear(); p.el.insertAdjacentHTML('beforeend', '<div class="cloud told"><span id="caption"></span></div>'); const f = document.getElementById('other'); f.classList.add('talk'); await x.speak(text, clip); f.classList.remove('talk'); };
+    const three = async (...list) => { x.$('choices').classList.add('three'); const a = await x.choose(list.map(([icon, text, v]) => [DO(icon, text), v, 'cool'])); x.$('choices').classList.remove('three'); return a; };
+    x.mood('unsure');
+    x.trick('You are David now', 'Caring is a good thing. A false appeal wants you to pay before you check.');
+    let give = await two(['heart', 'Give now'], ['look', 'Check the page']);
+    if (give) log.see = 'You wanted to give at once.';
+    else {
+      p.hold('<div class="card"><div>Made two days ago</div><div>No registration number</div><div>Pay to: one person’s account</div></div>'); x.say('Made two days ago. No registration number. Pay to one person’s account.');
+      log.see = 'You checked the page first.';
+      x.trick('A minute is not cruelty', 'Checking decides who gets your kindness. What will you do now?');
+      const then = await three(['heart', 'Give elsewhere', 'real'], ['wait', 'Not today', 'closed'], ['pay', 'Give here', 'here']);
+      if (then === 'real') { log.pay = 'You gave through a charity you chose yourself.'; p.up(); SHOW(KNOWN); x.mood('kind'); p.think('I can take my time here.'); x.trick('What a real one shows', 'Who it is, its number, and where the money goes. It does not rush you.'); }
+      if (then === 'closed') { log.pay = 'You closed the page.'; p.up(); x.mood('sure'); p.think('I can help another day.'); x.trick('You are allowed to', 'You can say no to a page and still care. Help later, in a way you choose.'); }
+      if (then !== 'here') { await next('See what was going on'); return then; }
+      log.see = 'You checked the page, and still wanted to give.';
+    }
+    p.hold('<div class="card"><div>Your gift: Rs. 1,000</div><div>Card number: ••••</div><div class="stopit">Save my card ✓</div></div>'); x.say('Your gift: Rs. 1,000. Card number. Save my card is already ticked.'); x.mood('unsure');
+    x.trick('It asks for your card', '“Save my card” is already ticked. A saved card can be used again.');
+    const paid = await two(['pay', 'Pay Rs. 1,000'], ['stop', 'Stop here']);
+    p.up();
+    if (paid) { log.pay = 'You paid by card. The page kept your card details.'; SHOW(GONE); x.mood('sad'); p.think('Where did the page go?'); x.trick('It was never about the floods', 'The page is gone. The comments and the picture were made by a computer.'); }
+    else { log.pay = 'You stopped before giving your card.'; x.mood('sure'); p.think('I will find one I know.'); x.trick('Your card is safe', 'You can still help the same families, through a charity you choose yourself.'); }
+    await next('See what was going on');
+    return paid ? 'paid' : 'stopped';
+  },
+  reveal(how) {
+    const heads = {
+      real: ['You gave, and <em>it reached someone.</em>', 'You did not stop caring. You just checked first. Here are the two roads your money could have taken.'],
+      closed: ['You closed it. <em>You are allowed to.</em>', 'You can still help another day, in a way that you choose. Here is where the money would have gone.'],
+      stopped: ['You stopped <em>before the card.</em>', 'Your kindness is safe, and so is your account. Here is where the money would have gone.'],
+      paid: ['Your kindness was real. <em>The charity was not.</em>', 'Please do not stop giving. Here are the two roads your money could have taken.'],
+      skip: ['One gift, <em>two roads.</em>', 'This is where your money could go.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'gift-open',
+      picture: PICTURE, from: '50% 11%', zoom: 2.6,
+      spots: [
+        [778, 196, 'A page with no history', 'It was made two days after the floods, by someone who was watching the news.'],
+        [778, 332, 'One person\'s account', 'A real charity has an account in its own name.'],
+        [778, 470, 'Your card was the prize', 'The gift was small. The card details could be used again and again.'],
+        [22, 510, 'This road is still open', 'Real charities reach real families. Checking first is how you help them.'],
+      ],
+      close: ['Keep giving. Choose where.', 'Pick the charity yourself, type its address, and check its registration number.', 'gift-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The appeal', '', 'see'], ['Your gift', '', 'pay']],
+      gentle: true, stop: 9,
+      quiz: {
+        heading: 'Your turn: real appeal or fake?', title: 'Would you trust this appeal?', yes: 'I can trust it', no: 'I would not', right: ['You can trust it.', 'Do not trust it.'],
+        items: [
+          ['#7c3aed', 'chat', 'Forwarded message', '<b>Baby Aarav needs surgery TODAY!</b>Send any amount to this number. Forward this to ten people.', false, 'There is no hospital, no doctor and no way to check. The photo may belong to another family.'],
+          ['#0f766e', 'web', 'A charity whose address you typed yourself', '<b>Registration number shown.</b>You find the same number on the government\'s own list.', true, 'You chose the charity, and you checked it in a place that it does not control.'],
+          ['#b45309', 'money', 'A person at your door', '<b>“We only take cash, or a transfer to my account.”</b>He has a badge, but no receipt book.', false, 'A badge is easy to print. Take the name, and give through the charity\'s own website instead.'],
+          ['#1d4ed8', 'call', 'A caller from a charity you support', '<b>“Take your time. You can give on our website whenever you like.”</b>', true, 'No rush, and you pay in a place that you already know. Type the address yourself to be sure.'],
+        ],
+        remember: 'A real charity is as happy with your gift tomorrow as it is today.',
+      },
+      act: {title: "If this has happened to you", text: "Call your bank and ask them to block the card. This page shows who else to call. Then give again, to a charity that you have checked.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

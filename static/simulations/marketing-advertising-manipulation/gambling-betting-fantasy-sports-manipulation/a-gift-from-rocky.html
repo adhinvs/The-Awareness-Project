@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Gift from Rocky</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .den .told #caption, .den .told #caption * { font-style: normal !important; } .card { text-align: center; } .card p { font-weight: 600; } .tiles { display: flex; justify-content: center; gap: 8px; } .tiles span { width: 58px; height: 58px; display: grid; place-content: center; border: 3px solid #14203f; border-radius: 10px; background: #fff; font-size: 1.7rem; } .tiles .off { background: #e2e8f0; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const ROCKY = {hair: 'neat', colour: '#1d1a22', skin: '#d39a6c', shirt: '#6d2e8c', bg: '#f7c6e0', dots: '#eca6cc'};
+const BROTHER = {hair: 'wavy', colour: '#241a14', skin: '#b97f52', glasses: true, shirt: '#2f7d5b', bg: '#cfe8ff', dots: '#a9d2f7'};
+const WINNER = {hair: 'side', colour: '#38251a', skin: '#e3ad7d', shirt: '#d97a2b', bg: '#ffe59a', dots: '#f8cf55'};
+
+const SEATS = (() => {
+  let s = '';
+  for (let r = 0; r < 17; r++) for (let c = 0; c < 52; c++) {
+    const px = 8 + c * 15.3 + (r % 2) * 7, py = Math.round(150 + r * 21 - Math.pow((px - 400) / 400, 2) * 46);
+    if (Math.hypot(px - 400, (py - 290) * 1.1) < 92) continue;
+    s += `<path d="M${px.toFixed(0)} ${py}h11v7h-11z" fill="#2b3a68"/><circle cx="${(px + 5.5).toFixed(0)}" cy="${py - 4}" r="4" fill="${(r * 7 + c) % 5 ? '#48578a' : '#5b6a9e'}"/>`;
+  }
+  return s;
+})();
+const LAMP = x => `<g transform="translate(${x} 0)"><path d="M0 130V46" stroke="#8d9bc4" stroke-width="7"/><rect x="-46" y="14" width="92" height="44" rx="6" fill="#53618f"/>${[0, 1, 2, 3].map(i => `<circle cx="${-30 + i * 20}" cy="28" r="7" fill="#fff6c9"/><circle cx="${-30 + i * 20}" cy="46" r="7" fill="#fff6c9"/>`).join('')}</g>`;
+const PILL = (x, y, w, t) => BOX(x - w / 2, y - 28, w, 40, '#fff', 20) + TEXT(x, y, 26, t, '#111827', MID + ' ' + SEMI);
+const PICTURE = BOX(0, 0, 800, 600, '#0b1230', 0) + LAMP(70) + LAMP(730)
+  + '<path d="M0 110Q400 190 800 110V520H0z" fill="#17224a"/>' + SEATS
+  + '<path d="M70 58L330 330h140z" fill="#fff3b0" opacity=".2"/><circle cx="400" cy="290" r="88" fill="#fff3b0" opacity=".35"/>'
+  + '<clipPath id="lit"><circle cx="400" cy="284" r="54"/></clipPath>'
+  + `<g class="bubble-art" clip-path="url(#lit)"><svg x="346" y="230" width="108" height="108" viewBox="0 0 200 200">${COMIC(WINNER)}</svg></g>`
+  + '<circle cx="400" cy="284" r="54" fill="none" stroke="#fff" stroke-width="6"/>' + PILL(400, 388, 170, 'The advert')
+  /* A gift left on a seat, and a phone still lit on another */
+  + '<g transform="translate(628 372)" stroke="#14203f" stroke-width="4" stroke-linejoin="round"><rect width="62" height="46" y="14" fill="#e85d75"/><rect x="-5" y="4" width="72" height="16" fill="#f28a9c"/><path d="M31 4v56" stroke="#ffd65c" stroke-width="9"/><path d="M31 4q-22-24-22-4zM31 4q22-24 22-4z" fill="#ffd65c"/></g>'
+  + '<circle cx="190" cy="392" r="50" fill="#8fc7ff" opacity=".25"/><g stroke="#14203f" stroke-width="4"><rect x="166" y="356" width="48" height="76" rx="9" fill="#22304f"/><rect x="172" y="366" width="36" height="52" rx="3" fill="#e8f4ff"/></g><path d="M177 378h24M177 388h18M177 398h24" stroke="#6d2e8c" stroke-width="4"/>'
+  + '<path d="M0 500Q400 440 800 500v100H0z" fill="#23703f"/><path d="M370 500h60l20 100h-100z" fill="#c9a76c"/>'
+  + PILL(400, 560, 370, 'The seats left dark');
+
+const KARTHIK = {hair: 'neat', colour: '#1f1816', skin: '#b97f52', shirt: '#2563eb'};
+const LIVING = WALLS('#33406f') + '<rect x="372" y="8" width="200" height="104" rx="10" fill="#0b1433" ' + INK + '/><path d="M382 18h180v84H382z" fill="#2f8f5b"/><ellipse cx="472" cy="72" rx="78" ry="24" fill="#4aa96f"/><g fill="#fff"><circle cx="446" cy="58" r="5"/><path d="M441 64h10v16h-10z"/><circle cx="500" cy="62" r="5"/><path d="M495 68h10v16h-10z"/></g>';
+const SOFA = '<path d="M-300 376h1500v300H-300z" fill="#8b4a62"/><path d="M-300 376h1500" ' + INK + '/>';
+const CHAT = '<g ' + INK + '><rect x="352" y="318" width="78" height="112" rx="12" fill="#0b1220"/><rect x="360" y="330" width="62" height="86" rx="5" fill="#eaf0fe" stroke="none"/></g><rect x="366" y="342" width="50" height="26" rx="6" fill="#6d2e8c"/>' + WORDS(391, 360, 15, 'Gift!', '#fff') + WORDS(391, 392, 13, 'Rocky');
+const DEN = (phone = true) => STAGE({sky: '#33406f', back: LIVING, me: KARTHIK, them: BROTHER, mood: 'calm', front: SOFA + (phone ? CHAT : '')});
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/gambling-betting-fantasy-sports-manipulation/voice/',
+  clips: ['bet-1', 'bet-2', 'bet-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'bet-close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Is it really a gift?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    PUT('front', SOFA); x.mood('kind');
+    await x.tell("Karthik likes watching cricket with his brother. Once, he put two hundred rupees on a match.", 'bet-1');
+    PUT('front', SOFA + CHAT); x.pop(); x.mood('unsure');
+    await x.tell("Now an app keeps writing to him. A gift is waiting, says Rocky, his VIP host.", 'bet-2');
+    p.think('Is it really a gift?');
+    await x.tell("But the gift opens only if Karthik adds his own money. What would you do?", 'bet-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    const say = async (mood, text, clip) => { p.other(mood); p.clear(); p.el.insertAdjacentHTML('beforeend', '<div class="cloud told"><span id="caption"></span></div>'); const f = document.getElementById('other'); f.classList.add('talk'); await x.speak(text, clip); f.classList.remove('talk'); };
+    PUT('front', SOFA); x.mood('unsure');
+    message('Rocky, VIP host', 'Your Rs. 500 gift is ready! Add Rs. 500 to open it. Ten minutes left.', ROCKY);
+    x.trick('You are Karthik now', 'Betting apps are built to bring you back. No bet is placed here. You only answer messages.');
+    const open = await two(['look', 'Read the rule'], ['hang', 'Ignore it']);
+    log.gift = open ? 'You read the rule behind the gift.' : 'You left the gift alone.';
+    if (open) { message('The small print', 'Bet the gift ten times over before you can take any money out.'); x.mood('flat'); x.trick('A locked gift', 'It needs your money first, and then many bets. A gift like that is a way to get you to pay.'); }
+    else { message('Rocky, VIP host', 'You went quiet, champion! I saved you a bigger gift.', ROCKY); x.mood('flat'); x.trick('Warm, then pushy', 'You went quiet, so he wrote again. His job is to keep people playing.'); }
+    await next('Another trick to know');
+    p.hold('<div class="card"><p>So close! Try again?</p><div class="tiles"><span>🏏</span><span>🏏</span><span class="off">🍋</span></div></div>'); x.say('Two pictures match and the third does not. The app says: so close, try again?');
+    x.trick('A near miss', 'Two match, and the third does not. The app says “So close!” What is this?');
+    const near = await two(['wait', 'Almost a win'], ['stop', 'A loss']);
+    log.near = near ? 'It felt almost like a win. It was a loss.' : 'You saw that it was a loss.';
+    p.up(); x.mood('unsure'); p.think('The next try is no closer.');
+    x.trick(near ? 'It feels that way' : 'Yes, a loss', 'A near miss is a loss that feels like a win. That feeling is meant to keep you playing.');
+    const told = !await two(['hang', 'Mute and block'], ['talk', 'Tell my brother']);
+    log.end = told ? 'You showed your brother the messages.' : 'You muted Rocky and blocked the app.';
+    x.mood(told ? 'kind' : 'sure'); p.other('kind');
+    if (told) p.told('“I am glad you told me.”'); else p.think('It is quiet now.');
+    x.trick(told ? 'Not alone with it' : 'Quiet now', told ? 'Together you can block the app, and ask the bank to stop payments to it.' : 'That helps. Telling one person makes it easier to stay away.');
+    await next('See what was going on');
+    return told ? 'told' : 'muted';
+  },
+  reveal(how) {
+    const heads = {
+      told: ['You told your brother, <em>and you had company.</em>', 'One person beside you can help you block the app and stay away.'],
+      muted: ['You muted him, <em>and the pushing stopped.</em>', 'That helps. Blocking the app and telling one person help even more.'],
+      skip: ['The advert lights <em>one seat.</em>', 'From a sofa on match night, the other seats are hard to see.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '50% 47%', zoom: 2.4,
+      spots: [
+        [478, 232, 'The winner in the advert', 'The light is on one seat, so a win can look very close. In India, adverts for online money games are against the law.'],
+        [110, 250, 'The dark seats', 'Around that seat are people who lost. Adverts do not show them. This is a picture, not a count.'],
+        [720, 356, 'The gift', 'The app’s gift needed your own money first. A gift like that is a way to get you to pay.'],
+        [128, 436, 'The host', 'Rocky sounds like a friend. When a player goes quiet, he pushes. His job is to keep people playing.'],
+      ],
+      close: ['It is not too late to stop', 'Do not try to win it back. Tell one person you trust, and look at the help on this page.', 'bet-close'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The gift', '', 'gift'], ['The near miss', '', 'near'], ['The way out', '', 'end']],
+      gentle: true, stop: 9,
+      act: {title: "If this is happening to you", text: "Stop, and do not try to win it back. Tell one person today. This page shows who can help, for you or someone you love.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

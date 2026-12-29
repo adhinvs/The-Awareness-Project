@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Only a Haircut</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .den { --at: .8; } .note1 { animation: pop .4s both; transform-box: fill-box; transform-origin: center; }
+  .duo.three { grid-template-columns: repeat(3, 1fr); } .duo.three span { flex-direction: column; gap: 2px; } .duo.three button { padding: 6px 4px; } .duo.three svg { width: 24px; height: 24px; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const SALIM = {hair: 'older', colour: '#3a3340', grey: true, skin: '#b9784c', shirt: '#0f766e'};
+const YOU = {hair: 'neat', colour: '#241c1a', skin: '#d89a6c', shirt: '#dfe8fb', bg: '#e2f3f5', dots: '#e2f3f5'};
+const NOSE = '<path d="M101 104';
+ICONS.fear = ico(K, '<path d="M15 4L27 25H3z" fill="#fff"/><path d="M15 12v6M15 21.5v.1"/>'); ICONS.dream = ico(K, '<path d="M15 3l3.500 8 8.500 1-6.500 5.500 2 8.500-7.500-4.500-7.500 4.500 2-8.500L3 12l8.500-1z" fill="#fff"/>');
+ICONS.group = ico(K, '<circle cx="10" cy="10" r="4.500" fill="#fff"/><circle cx="21" cy="11" r="3.800" fill="#fff"/><path d="M2 25q0-8 8-8t8 8zM18 18q9-2 10 7h-7"/>');
+/* The reader in the mirror: the same face from start to end. Only the expression moves a little. */
+const REFLECTION = (() => {
+  const beard = '<path d="M56 116q2 49 44 52 42-3 44-52-10 16-22 11-10-6-22-4-12-2-22 4-12 5-22-11z" fill="#241c1a" opacity=".3"/>';
+  return COMIC(YOU).replace(/^<svg viewBox="0 0 200 200"/, '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet"')
+    .replace(/<path d="M0 0h200v200H0z"[\s\S]*?<\/g>/, '').replace(NOSE, beard + NOSE);
+})();
+
+
+const YUSUF = PERSON(YOU, 250, 122, .92, 'face', 'calm').replace(NOSE, '<path d="M56 116q2 49 44 52 42-3 44-52-10 16-22 11-10-6-22-4-12-2-22 4-12 5-22-11z" fill="#241c1a" opacity=".3"/>' + NOSE);
+const TACHE = PERSON(SALIM, 448, 96, .86, 'other', 'kind').replace(NOSE, '<path d="M76 130q12-9 24 0 12-9 24 0-12 10-24 3-12 7-24-3z" fill="#3a3340"/>' + NOSE);
+/* What Salim says, the note it leaves on the mirror, and the bottle that comes with it */
+const ROUNDS = [
+  {key: 'r1', feeling: 'Fear', price: 1250, worry: 'Tired eyes', name: 'Eye gel', line: '“Tired eyes, sir. People notice.”', why: 'You are shown a problem you had not noticed, with a gel ready for it.',
+    art: '<rect x="-14" y="-58" width="28" height="58" rx="8" fill="#7cc4ff" ' + THIN + '/><rect x="-7" y="-70" width="14" height="12" fill="#fff" ' + THIN + '/>'},
+  {key: 'r2', feeling: 'Desire', price: 1450, worry: 'Dull skin', name: 'Glow cream', line: '“You will shine in every photo!”', why: 'You are shown a happy day, and the cream seems to be the way in.',
+    art: '<rect x="-25" y="-36" width="50" height="36" rx="9" fill="#f6b26b" ' + THIN + '/><rect x="-25" y="-49" width="50" height="14" rx="4" fill="#fff" ' + THIN + '/>'},
+  {key: 'r3', feeling: 'Identity', price: 1200, worry: 'Dry beard', name: 'Beard serum', line: '“Smart men here all use this.”', why: 'It says who you could be. The serum becomes part of fitting in.',
+    art: '<rect x="-15" y="-46" width="30" height="46" rx="7" fill="#86c98a" ' + THIN + '/><path d="M-5-46v-10H5v10" fill="#fff" ' + THIN + '/><circle cy="-62" r="8" fill="#2563eb" ' + THIN + '/>'},
+];
+const SHELF = (n, named, bare) => ROUNDS.slice(0, n).map((r, i) => `<g transform="translate(${330 + i * 118} 0)"><g class="${i === n - 1 && !named ? 'note1' : ''}"><g transform="translate(-28 372)">${r.art}</g><path d="M-10 318h58v54h-58z" fill="#ffe680" stroke="#8a6d00" stroke-width="2.500" transform="rotate(${[-4, 3, -2][i]} 20 345)"/><text x="19" y="341" font-size="14" text-anchor="middle" fill="#14203f">${r.worry.split(' ')[0]}</text><text x="19" y="358" font-size="14" text-anchor="middle" fill="#14203f">${r.worry.split(' ')[1]}</text></g>${!bare && (i < n - 1 || named) ? `<rect x="-50" y="386" width="100" height="27" rx="13" fill="#14203f"/><text y="405" font-size="16" text-anchor="middle" fill="#ffd65c">${r.feeling}</text>` : ''}</g>`).join('');
+const SHOP = (n = 0, bare) => SCENE('#cfe3df', `<path d="M-300-500h1500v1000H-300z" fill="#cfe3df"/><path d="M-300-30h1500M-300 60h1500M-300 150h1500M-300 240h1500M40-500v900M150-500v900M750-500v900M860-500v900" stroke="#b7d2cd" stroke-width="3"/>
+  <rect x="208" y="28" width="484" height="352" rx="30" fill="#e6f6f8" stroke="#14203f" stroke-width="24"/><rect x="208" y="28" width="484" height="352" rx="30" fill="none" stroke="#b5793f" stroke-width="14"/><path d="M250 60h44l-50 90zM330 60h20L250 240v-36z" fill="#fff" opacity=".7"/>
+  <g ${INK}><rect x="100" y="80" width="30" height="130" rx="15" fill="#fff"/><path d="M103 108l24-18M103 142l24-18M103 176l24-18" stroke="#d94f3d" stroke-width="9"/></g><path d="M740 210h140" stroke="#8a5a32" stroke-width="10"/><g ${THIN}><rect x="760" y="150" width="28" height="56" rx="7" fill="#f08a5d"/><rect x="806" y="136" width="28" height="70" rx="7" fill="#ffd65c"/></g>
+  ${YUSUF}${TACHE}<path d="M${260} 420q6-120 90-124 84 4 90 124z" fill="#fff" ${INK}/><path d="M-300 372h1500v200H-300z" fill="#a8693c"/><path d="M-300 372h1500" ${INK}/><g id="shelf">${SHELF(n, false, bare)}</g>`);
+
+/* The reveal: each note turned over. */
+const W = (x, y, size, t, fill = '#111827', extra = SEMI) => TEXT(x, y, size, t, fill, extra);
+const LINE = 'stroke="#14203f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const BACK = (y, name, price, worry, jar) => BOX(352, y, 430, 138, '#fff3a6', 10, 'stroke="#c9a227" stroke-width="3"') + jar(468, y + 112) + W(530, y + 48, 34, name, '#111827', BOLD) + W(530, y + 88, 32, price) + W(530, y + 122, 26, 'for “' + worry + '”', '#5f5410', '');
+const PICTURE = BOX(0, 0, 800, 600, '#cfe3df', 0)
+  + BOX(18, 18, 314, 434, '#e2f3f5', 26, 'stroke="#8a5a32" stroke-width="14"')
+  + BOX(66, 368, 218, 76, '#a23b32', 30, LINE)
+  + `<g class="bubble-art" transform="translate(25 145) scale(1.5)">${REFLECTION.replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/<path class="sweat"[^>]*\/>/, '')}</g>`
+  + W(175, 72, 30, 'Same face', '#111827', MID + ' ' + BOLD)
+  + BACK(18, 'Eye gel', 'Rs. 1,250', 'tired eyes', (x, y) => `<g ${LINE}><rect x="${x - 26}" y="${y - 84}" width="52" height="84" rx="14" fill="#7cc4ff"/><rect x="${x - 12}" y="${y - 100}" width="24" height="18" fill="#fff"/></g>`)
+  + BACK(166, 'Glow cream', 'Rs. 1,450', 'dull skin', (x, y) => `<g ${LINE}><rect x="${x - 40}" y="${y - 58}" width="80" height="58" rx="14" fill="#f6b26b"/><rect x="${x - 40}" y="${y - 78}" width="80" height="22" rx="6" fill="#fff"/></g>`)
+  + BACK(314, 'Beard serum', 'Rs. 1,200', 'dry beard', (x, y) => `<g ${LINE}><rect x="${x - 24}" y="${y - 66}" width="48" height="66" rx="10" fill="#86c98a"/><path d="M${x - 8} ${y - 66}v-14h16v14" fill="#fff"/><circle cx="${x}" cy="${y - 90}" r="12" fill="#2563eb"/></g>`)
+  + BOX(18, 472, 764, 112, '#fff', 14, 'stroke="#2563eb" stroke-width="4"')
+  + W(420, 518, 30, 'The company’s sales card', '#1d4ed8', MID + ' ' + BOLD)
+  + W(420, 562, 30, '1. Worry   2. Dream   3. Group', '#111827', MID + ' ' + SEMI);
+
+
+experience({
+  voices: '/simulations/marketing-advertising-manipulation/fear-desire-identity-based-selling/voice/',
+  clips: ['mirror-1', 'mirror-2', 'mirror-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>In the chair</b>Short notes will appear here as you go.',
+  hello: {title: 'What is he really selling?', art: SHOP(3, true)},
+  ask: 'What is being sold here?',
+  async watch(x) {
+    const p = place(x, SHOP(0)); x.controls(); x.mood('kind'); p.top('<span>Haircut: Rs. 150</span>');
+    await x.tell('Yusuf needs a haircut for a wedding. It costs one hundred and fifty rupees.', 'mirror-1');
+    p.told(ROUNDS[0].line); document.getElementById('shelf').innerHTML = SHELF(1); x.mood('unsure');
+    await x.tell('Salim, his barber, looks at him in the mirror. Tired eyes, sir, he says. People notice.', 'mirror-2');
+    p.think('Do I look that tired?');
+    await x.tell('Yusuf had not thought about his eyes. Now he cannot stop looking. What is being sold here?', 'mirror-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, SHOP(0)), shelf = document.getElementById('shelf'), box = document.getElementById('choices');
+    const next = t => { box.classList.remove('three'); return x.choose([[t, 1, 'main']]); };
+    const bill = n => p.top(`<span>To pay: ${RS(150 + n)}</span>`);
+    bill(0);
+    for (const [i, r] of ROUNDS.entries()) {
+      shelf.innerHTML = SHELF(i + 1); x.pop(); x.mood(['unsure', 'wish', 'flat'][i]); p.other('kind'); p.told(r.line);
+      x.trick(['You are Yusuf now', 'Another bottle', 'And one more'][i], ['Each remark sells a feeling first. Which one is this?', 'A new remark, and a new note beside it. Which feeling is it?', 'This one is about other people. Which feeling is it?'][i]);
+      box.classList.add('three');
+      const pick = await x.choose([[DO('fear', 'Fear'), 'Fear', 'warm'], [DO('dream', 'Desire'), 'Desire', 'warm'], [DO('group', 'Identity'), 'Identity', 'warm']]);
+      shelf.innerHTML = SHELF(i + 1, true); x.mood('kind'); if (pick === r.feeling) x.blip(); else x.pop();
+      log[r.key] = `${r.name}: ${pick === r.feeling ? 'you found it, ' + r.feeling.toLowerCase() : 'you said ' + pick.toLowerCase() + '. It is closer to ' + r.feeling.toLowerCase()}.`;
+      x.trick(pick === r.feeling ? `Yes, ${r.feeling.toLowerCase()}` : `Closer to ${r.feeling.toLowerCase()}`, r.why);
+      await next(['Next bottle', 'Next bottle', 'Haircut done'][i]);
+    }
+    p.told('“Shall I pack all three, sir?”'); x.mood('unsure');
+    x.trick('At the counter', 'Together they cost ' + RS(3900) + '. Your haircut is Rs. 150.');
+    box.classList.add('three');
+    const n = await x.choose([[DO('buy', 'All three'), 3, 'warm'], [DO('one', 'Just one'), 1, 'warm'], [DO('yes', 'Haircut only'), 0, 'cool']]);
+    bill([0, 1250, 0, 3900][n]); x.mood('kind'); x.blip();
+    log.end = ['You paid for the haircut, Rs. 150.', 'You chose one product and paid ' + RS(1400) + '.', '', 'You took all three and paid ' + RS(4050) + '.'][n];
+    p.told(n === 3 ? '“Very smart, sir!”' : n ? '“Good choice, sir.”' : '“No problem, sir. You look good.”');
+    x.trick(['The same face', 'Your own choice', '', 'Three notes, three bottles'][n], ['Nothing was wrong with it when you walked in.', 'Buying something you like is fine. You saw what came with it.', '', 'It is easy to do, with a wedding close and a friendly person talking.'][n]);
+    await next('See what was going on');
+    return ['none', 'some', '', 'all'][n];
+  },
+  reveal(how) {
+    const heads = {
+      none: ['You kept to the haircut, <em>and the face is the same.</em>', 'The notes can stay on your mind even when you buy nothing. Here they come off.'],
+      some: ['The notes came off. <em>The face is the same.</em>', 'A product you like is a fair thing to buy. It helps to know what made you want it.'],
+      all: ['Three worries, <em>and three creams to match.</em>', 'This is easy to do with a wedding close and a friendly person talking. Your face is just as it was.'],
+      skip: ['Three worries, <em>and three products to match.</em>', 'A Rs. 150 haircut can grow when each remark brings a new worry.'],
+    };
+    const acts = {
+      none: 'Next time too, you can say “only the haircut, please”. If a worry stays with you, look again tomorrow.',
+      some: 'Keep the bill and the packs. If a product causes a reaction, stop using it and see a doctor or pharmacist.',
+      all: 'Keep the bill. Ask politely if unopened packs can be returned. If a product causes a reaction, stop using it and see a doctor or pharmacist.',
+      skip: 'Before you pay for a new worry, ask: was this a problem before I heard about it? Then give it a day.',
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '22% 44%', zoom: 1.9,
+      spots: [
+        [372, 40, 'Fear', 'The advert said “Tired eyes? People notice.” So did the barber. You are shown a problem you may not have noticed.'],
+        [372, 188, 'Desire', 'The glow cream came with wedding photos where you shine. You are shown the life that seems to come with the product.'],
+        [372, 336, 'Identity', '“Smart men here all use it.” It says that people like you buy this.'],
+        [62, 528, 'The sales card', 'Salim is friendly, and he is following a company’s card. Some creams do help, and wanting to look good is fine.'],
+      ],
+      close: ['Ask one thing before you pay', 'Was this a problem before I heard about it? You can take the haircut and decide the rest tomorrow.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['Tired eyes', '', 'r1'], ['The photos', '', 'r2'], ['Smart men', '', 'r3'], ['At the counter', '', 'end']],
+      gentle: true, stop: 9,
+      act: {title: 'At the counter', text: acts[how], call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

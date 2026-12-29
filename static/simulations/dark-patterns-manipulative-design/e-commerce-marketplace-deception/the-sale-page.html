@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Sale Page</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { display: flex; justify-content: space-between; gap: 8px; padding: 7px 11px; border-radius: 10px; background: #eaf0fe; font-weight: 600; } .card small { color: #475569; font-weight: 500; } .den svg svg { overflow: visible; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+const PILLAI = {hair: 'older', colour: '#8d93a6', grey: true, glasses: true, skin: '#b9784c', shirt: '#7c3f98', bg: '#ffd65c', dots: '#f5b92e'};
+const OLD_INK = 'stroke="#14203f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const COOLER = `<g ${OLD_INK}><rect x="12" y="10" width="106" height="162" rx="14" fill="#eef2fa"/><rect x="24" y="24" width="82" height="22" rx="5" fill="#2563eb"/><rect x="24" y="56" width="82" height="70" rx="6" fill="#bfd0f2"/><path d="M28 68h74M28 80h74M28 92h74M28 104h74M28 116h74" fill="none"/><rect x="24" y="136" width="82" height="26" rx="5" fill="#d5def0"/><circle cx="32" cy="177" r="8" fill="#475467"/><circle cx="98" cy="177" r="8" fill="#475467"/></g>`;
+const T = (x, y, t, fill = '#111827', size = 26) => TEXT(x, y, size, t, fill, MID + ' ' + SEMI);
+const PICTURE = BOX(0, 0, 800, 600, '#cfe6fb', 0)
+  /* The land: flat, one peak, flat, three steps, the till's ground. */
+  + `<path d="M0 420H300L385 130L470 420H515V370H585V320H655V270H800V600H0Z" fill="#74b56b" ${OLD_INK}/>`
+  + `<path d="M515 420V370H585V320H655V270H800V420Z" fill="#f3b54a" ${OLD_INK}/>`
+  + `<path d="M357 226l28-96 28 96-14-10-14 14-14-14z" fill="#fff" ${OLD_INK}/>`
+  /* The shopper's page */
+  + BOX(24, 22, 216, 190, '#fff', 14) + `<g transform="translate(40 56) scale(.62)">${COOLER}</g>`
+  + BOX(128, 44, 96, 38, '#b42318', 8) + T(176, 72, '46% off', '#fff', 24) + T(176, 124, 'Rs. 6,499', '#111827', 24) + T(132, 196, 'The app page')
+  /* Labels */
+  + BOX(440, 108, 160, 44, '#fff', 10) + T(520, 139, 'Rs. 11,999')
+  + BOX(40, 462, 280, 80, '#fff', 12) + T(180, 495, 'Since January') + T(180, 528, 'Rs. 6,499')
+  + T(550, 405, '+799', '#111827', 24) + T(620, 355, '+250', '#111827', 24) + T(690, 305, '+200', '#111827', 24)
+  /* The till */
+  + `<g ${OLD_INK}><rect x="704" y="222" width="82" height="48" rx="6" fill="#475467"/><rect x="716" y="190" width="58" height="32" rx="5" fill="#bfe3f7"/><path d="M714 238h62M714 254h62" stroke="#fff" fill="none"/></g>`
+  + BOX(616, 46, 164, 84, '#0b1433', 12) + T(698, 80, 'At the till', '#fff', 24) + T(698, 114, 'Rs. 7,748', '#fff');
+
+const BALAJI = {hair: 'neat', colour: '#1d1819', skin: '#b97a52', shirt: '#ea580c'}, YOU = {hair: 'side', colour: '#2a1d18', skin: '#d09468', shirt: '#0ea5e9'};
+const COOL = (x, y, w) => '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + w * 1.46 + '" viewBox="0 0 130 190">' + COOLER + '</svg>';
+const APP = old => SCREEN('Summer sale', COOL(494, 196, 80) + (old ? '<g id="was">' + WORDS(534, 340, 18, 'Rs. 11,999', '#64748b') + '<path d="M484 334h100" stroke="#dc2626" stroke-width="4"/></g>' : '') + WORDS(534, 370, 25, 'Rs. 6,499') + '<rect x="476" y="384" width="116" height="30" rx="8" fill="#dc2626"/>' + WORDS(534, 405, 17, old ? '46% off' : 'Since January', '#fff'));
+const LOUNGE = WALLS('#fde68a') + PANE(290, 40, 110, 90) + '<path d="M80 100h120v260H80z" fill="#c2703d" ' + INK + '/>';
+const SHOP = '<path d="M-300-500h1500v1000H-300z" fill="#3b4675"/><path d="M-300 118h1500" stroke="#8a5a33" stroke-width="12"/>' + COOL(296, 20, 62) + COOL(552, 20, 62) + COOL(180, 20, 62) + COOL(680, 20, 62) + '<g class="plaque"><path d="M384 34h148v48H384z" fill="#dc2626" ' + INK + '/>' + WORDS(458, 66, 20, 'Sale tomorrow', '#fff') + '</g>';
+const TAG = lines => TABLETOP('#8a5a33', 392) + '<g transform="rotate(-3 440 376)"><rect x="366" y="330" width="150" height="' + (lines.length * 26 + 20) + '" rx="8" fill="#fff" ' + INK + '/>' + lines.map((l, i) => WORDS(441, 356 + i * 26, 18, l)).join('') + '</g>';
+const DEN = () => STAGE({sky: '#fde68a', back: LOUNGE, me: BALAJI, front: TABLETOP('#a9714b', 404) + APP(true)});
+const NIGHTSHOP = () => STAGE({sky: '#3b4675', back: SHOP, me: YOU, them: PILLAI, front: TAG(['Price: ?', 'Fees: Rs. 1,249'])});
+const CARD = html => '<div class="card">' + html + '</div>';
+experience({
+  voices: '/simulations/dark-patterns-manipulative-design/e-commerce-marketplace-deception/voice/',
+  clips: ['cut-1', 'cut-2', 'cut-3', 'open', 'spot1', 'spot2', 'spot3', 'spot4', 'close'],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: 'Is it really a bargain?', art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()); x.controls();
+    x.mood('wish'); p.think('Rs. 5,500 off!');
+    await x.tell("Balaji needs an air cooler. This one looks like a bargain, with the old price crossed out.", 'cut-1');
+    PUT('front', TABLETOP('#a9714b', 404) + APP(false)); x.low(); x.mood('unsure'); p.clear();
+    await x.tell("But it has cost the same since January.", 'cut-2');
+    PUT('back', SHOP); PUT('me', ME(YOU)); PUT('them', THEM(PILLAI)); PUT('front', TAG(['Price: ?', 'Fees: Rs. 1,249'])); x.mood('kind'); p.told('“Make it look like a big sale!”');
+    await x.tell("Now step behind the page. You are the new shop assistant, the night before a sale. What would you do?", 'cut-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, NIGHTSHOP()), next = t => x.choose([[t, 1, 'main']]);
+    const two = (a, b) => x.choose([[DO(...a), 1, 'warm'], [DO(...b), 0, 'cool']]), message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    p.told('“Cross out Rs. 11,999. It will look cheap!”'); x.mood('unsure');
+    x.trick('You build the page now', 'This is online shop trickery: a real product, shown in a way that hides the true price.');
+    const cut = await two(['pen', 'Cross it out'], ['talk', 'Write only Rs. 6,499']);
+    log.price = cut ? 'You crossed out a price that nobody had paid this year.' : 'You wrote only the real price.';
+    PUT('front', TAG([cut ? 'Was Rs. 11,999' : 'Price', 'Rs. 6,499', 'Fees: ?'])); x.pop(); p.other(cut ? 'sly' : 'unsure'); p.told('“Now the Rs. 1,249 in fees. Where?”');
+    x.trick(cut ? 'A big cut from nowhere' : 'An honest tag', cut ? 'The eye compares two numbers. The higher one was only printed on the box.' : 'The shopper sees what the cooler has cost since January.');
+    const late = await two(['wait', 'On the last page'], ['sum', 'Beside the price']);
+    log.fees = late ? 'You showed the fees only at payment.' : 'You put the full total beside the price.';
+    PUT('front', TAG(late ? ['Rs. 6,499', 'Fees at the end'] : ['Rs. 6,499', '+ fees Rs. 1,249', '= Rs. 7,748'])); x.pop(); p.other(late ? 'sly' : 'kind'); x.mood(late ? 'unsure' : 'sure'); p.told(late ? '“By then, they will just pay.”' : '“Hm. At least nobody will complain.”');
+    x.trick(late ? 'Too late to turn back' : 'Easy to compare', late ? 'After choosing and typing an address, starting again feels like more work.' : 'The shopper knows the full price before choosing.');
+    await next('Now look as a shopper');
+    PUT('back', LOUNGE); PUT('me', ME(BALAJI)); PUT('them', ''); PUT('front', TABLETOP('#a9714b', 404)); x.mood('unsure');
+    p.hold(CARD('<div>Air cooler <small>was Rs. 11,999</small></div><div>Our top pick <small>paid place</small></div><div>You pay in all <small>Rs. 7,748</small></div>')); x.say('Air cooler, was eleven thousand nine hundred and ninety nine. Our top pick, paid place. You pay in all, seven thousand seven hundred and forty eight.');
+    x.trick('Another shop’s page', 'One line here helps you compare with other shops. Which one?');
+    x.$('choices').classList.add('three');
+    const right = await x.choose([[DO('pen', 'The old price'), 0, 'cool'], [DO('heart', 'Our top pick'), 0, 'cool'], [DO('sum', 'You pay in all'), 1, 'cool']]);
+    x.$('choices').classList.remove('three');
+    log.read = right ? 'You picked the line that matters, the full total.' : 'You picked another line. The full total is the one to compare.';
+    p.up(); x.mood(right ? 'sure' : 'kind'); p.think('Rs. 7,748. Now I can compare.');
+    x.trick(right ? 'That is the one' : 'The total is the one', 'An old price may never have been charged, and a “top pick” may be a paid place.');
+    await next('See what was going on');
+    return cut && late ? 'sale' : cut || late ? 'mixed' : 'clear';
+  },
+  reveal(how) {
+    const heads = {
+      clear: ['You showed <em>the real price.</em>', 'An honest page was possible at each step, even on a busy night.'],
+      mixed: ['Some of the page <em>stayed clear.</em>', 'Each part of a page can be honest or hazy on its own. A shopper sees them all at once.'],
+      sale: ['The sale looked <em>bigger than it was.</em>', 'Each request sounded like ordinary shop work, with a manager waiting.'],
+      skip: ['A big cut, <em>at the same price as before.</em>', 'The page looks simple. The prices behind it have a shape.'],
+    };
+    return {
+      head: heads[how][0], lead: heads[how][1],
+      picture: PICTURE, from: '14% 16%', zoom: 2.4,
+      spots: [
+        [165, 380, 'The flat plain', 'The cooler has cost Rs. 6,499 since January.'],
+        [385, 270, 'The sudden peak', 'Rs. 11,999 is the printed maximum price. On the app page it looks like the old price.'],
+        [620, 470, 'The three steps', 'Delivery Rs. 799, installation Rs. 250 and handling Rs. 200 add Rs. 1,249.'],
+        [752, 374, 'The till', 'Balaji pays Rs. 7,748. That is more than the Rs. 6,499 on the page.'],
+      ],
+      close: ['Compare the final amount', 'A large cut says little on its own. Look at what you will pay in all.'],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [['The crossed-out price', '', 'price'], ['The fees', '', 'fees'], ['The finished page', '', 'read']],
+      gentle: true, stop: 9,
+      act: {title: "The next time you see a big cut", text: "Go as far as the payment page without paying. Compare that total with another shop’s total, then decide.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

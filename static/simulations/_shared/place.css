@@ -1,0 +1,47 @@
+/* A place with a person in it, used with experience.css. The drawing is 900 by 440, and a phone shows its middle (x 270 to 630).
+   <div class="den" id="den"><svg …>…</svg><div class="night"></div></div>. The person's head is a <g class="bubble" id="face"> inside the drawing. */
+.den { flex: 1; min-height: 0; position: relative; overflow: hidden; background: var(--sky, #2c4596); container-type: size; }
+.den > svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: min(100%, 122cqw); display: block; overflow: visible; }
+.open-art .den { position: absolute; inset: 0; }
+.den > svg text { font-family: Poppins, system-ui, sans-serif; font-weight: 700; }
+
+/* Small labels on top of the scene */
+.chips { position: absolute; z-index: 3; left: 10px; right: 10px; top: 10px; display: flex; justify-content: space-between; gap: 8px; }
+.chips span { display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: #fff; color: #14203f; font-size: .84rem; font-weight: 600; box-shadow: 0 2px 8px rgba(8,14,38,.3); }
+/* What the person thinks */
+.cloud { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(min(100cqh, 122cqw) * var(--at, .78)); margin: 0 auto; width: max-content; max-width: min(420px, calc(100% - 24px)); padding: 9px 18px; border-radius: 22px; background: #fff; color: #14203f; font-size: 1.05rem; font-weight: 600; line-height: 1.35; text-align: center; box-shadow: 0 4px 14px rgba(8,14,38,.3); animation: pop .35s both; }
+.cloud::before, .cloud::after { content: ''; position: absolute; border-radius: 50%; background: #fff; }
+.cloud::before { left: 30%; bottom: -13px; width: 16px; height: 16px; } .cloud::after { left: 27%; bottom: -25px; width: 9px; height: 9px; }
+.cloud.told { background: #ffd65c; } .cloud.told::before, .cloud.told::after { content: none; }
+/* The last screen of the scene */
+.tally { position: absolute; z-index: 3; left: 10px; right: 10px; top: 10px; margin: 0 auto; width: max-content; max-width: min(340px, calc(100% - 20px)); padding: 10px 16px; border-radius: 16px; background: #fff; color: #14203f; font-size: .95rem; font-weight: 600; line-height: 1.45; text-align: center; box-shadow: 0 2px 8px rgba(8,14,38,.3); animation: pop .35s both; }
+
+/* The face. "wish" looks at the thing on the right, "flat" is let down. */
+.den g.bubble { animation: none; } :where(.den) g.bubble * { transform-box: fill-box; transform-origin: center; }
+.den g[data-mood=wish]:not(.talk) .m-push, .den g[data-mood=flat]:not(.talk) .m-sad, .den g[data-mood=calm]:not(.talk) .m-kind { opacity: 1; }
+.den [data-mood=wish] .pupils { transform: translate(6px, 2px); } .den [data-mood=wish] :is(.bl, .br) { transform: translateY(-6px); }
+.den [data-mood=flat] .pupils { transform: translateY(5px); } .den [data-mood=flat] .bl { transform: rotate(-14deg); } .den [data-mood=flat] .br { transform: rotate(14deg); }
+
+/* A phone lying in the scene: <g class="ph"> with .lit and .waves inside. "buzz" on the den rings it. */
+.ph { transform-box: fill-box; transform-origin: 50% 100%; } .ph .lit, .ph .waves { opacity: 0; }
+.buzz .ph { animation: buzz .09s linear 14 alternate; } .buzz .ph .lit, .dot .ph .lit { opacity: 1; } .buzz .waves { opacity: 1; animation: waves .5s ease-in-out 3 alternate; }
+@keyframes buzz { from { transform: translateX(-3px) rotate(-3deg) } to { transform: translateX(3px) rotate(3deg) } } @keyframes waves { from { opacity: .2 } to { opacity: 1 } }
+/* The phone in the hand, close to us */
+.held { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; margin: 0 auto; width: min(300px, 94%); min-height: 158px; padding: 26px 14px 12px; border: 8px solid #0b1220; border-bottom: 0; border-radius: 26px 26px 0 0; background: #fff; color: #111827; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: .95rem; line-height: 1.4; animation: lift .35s cubic-bezier(.2,.8,.2,1) both; box-shadow: 0 0 60px 20px rgba(190,215,255,.4); }
+.held::before { content: ''; position: absolute; top: 9px; left: 50%; translate: -50%; width: 54px; height: 7px; border-radius: 9px; background: #0b1220; }
+.held b { display: block; font-weight: 600; }
+@keyframes lift { from { transform: translateY(100%) } }
+.night { position: absolute; z-index: 1; inset: 0; background: rgba(11,20,51,.5); opacity: 0; transition: opacity .35s; pointer-events: none; } .looking .night { opacity: 1; } .looking .ph { opacity: 0; }
+
+/* Two buttons side by side, each with a small picture */
+.duo { grid-template-columns: 1fr 1fr; } .duo button:only-child { grid-column: 1 / -1; } .duo button { text-align: center; font-weight: 600; }
+.duo span { display: flex; align-items: center; justify-content: center; gap: 8px; } .duo svg { flex: none; width: 28px; height: 28px; } @media (max-width: 350px) { .duo button { padding: 9px 6px; } .duo svg { width: 22px; } }
+.duo .warm { background: #ffd65c; border-color: #14203f; color: #14203f; } .duo .warm:hover { background: #ffe28a; }
+.duo .cool { background: #dcfce7; border-color: #15803d; color: #14532d; } .duo .cool:hover { background: #c4f5d5; }
+
+/* Used with STAGE and TEXTED */
+.duet { --at: .8; } .duet #back > *, .duet #front > * { animation: fade .4s both; } .duet.looking > svg { bottom: 96px; } .duet.looking .night { opacity: .35; }
+.held:has(.texted) { display: block; min-height: 0; padding: 24px 12px 10px; } .texted .from { display: flex; align-items: center; gap: 9px; } .texted .bubble, .texted i { flex: none; width: 42px; height: 42px; border-width: 2px; border-radius: 50%; }
+.texted i { display: grid; place-content: center; background: #cbd5e1; font-style: normal; font-weight: 700; } .texted p { margin-top: 6px; padding: 8px 12px; border-radius: 4px 14px 14px 14px; background: #eaf0fe; font-weight: 500; }
+.duo.three { grid-template-columns: repeat(3, 1fr); } .duo.three span { flex-direction: column; gap: 2px; } .duo.three button { padding: 6px 4px; } .duo.three svg { width: 24px; height: 24px; }
+.duet:has(.cloud) .plaque { opacity: 0; }
