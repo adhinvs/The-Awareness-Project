@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Stall That Agrees</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const ABDUL = {hair: 'neat', colour: '#1f1816', skin: '#b5764a', shirt: '#16a34a'};
+const AMINA = {hair: 'long', colour: '#2a1d18', skin: '#c98d60', shirt: '#7c3aed'};
+/* The papers on the stall: red ones say fire, blue ones say happy */
+const RACK = (...papers) => WALLS('#ffe3c2') + '<path d="M270-20h360v50q-18 18-36 0t-36 0-36 0-36 0-36 0-36 0-36 0-36 0-36 0-36 0z" fill="#38bdf8" ' + INK + '/><g class="plaque">' + papers.map((t, i) => '<g transform="translate(' + (298 + i * 82) + ' 56)"><path d="M0 0h70v62H0z" fill="' + (t === 'Fire!' ? '#fecaca' : t === 'Happy' ? '#bfdbfe' : '#fef3c7') + '" ' + THIN + '/>' + WORDS(35, 27, 17, t) + '<path d="M12 40h46M12 50h32" stroke="#64748b" stroke-width="4"/></g>').join('') + '</g>';
+const COUNTER = TABLETOP('#9a6638', 396);
+const DEN = () => STAGE({sky: '#ffe3c2', back: RACK('Fire!', 'Happy', 'Sport', 'Rain'), me: ABDUL, front: COUNTER}).replace('<g id="them"></g>', '<g id="them">' + ROBOT + '</g>');
+const PICTURE = BOX(0, 0, 800, 600, '#5b4636', 0) + '<path d="M0 470h800v130H0z" fill="#3f2f23"/>' + [0, 1, 2, 3].map(i => BOX(40 + i * 118, 330, 104, 140, '#bfdbfe', 6, 'stroke="#14203f" stroke-width="4"') + TEXT(92 + i * 118, 380, 23, ['Happy', 'Rules', 'Tests', 'Repairs'][i], '#14203f', MID + ' ' + SEMI) + LINE('M' + (58 + i * 118) + ' 410h68m-68 24h48', '#64748b', 6)).join('') + [0, 1, 2].map(i => BOX(98 + i * 118, 180, 104, 140, '#fef3c7', 6, 'stroke="#14203f" stroke-width="4"') + TEXT(150 + i * 118, 230, 23, ['Safety', 'Prices', 'Owners'][i], '#14203f', MID + ' ' + SEMI) + LINE('M' + (116 + i * 118) + ' 260h68m-68 24h48', '#64748b', 6)).join('') + LAB(262, 110, 360, 'He walked past this', '#fde68a', '#78350f') + BOX(560, 60, 210, 410, '#bfe3f7', 6, 'stroke="#14203f" stroke-width="6"') + [0, 1, 2].map(i => BOX(596, 96 + i * 100, 138, 82, '#fecaca', 6, 'stroke="#14203f" stroke-width="4"') + TEXT(665, 146 + i * 100, 30, 'Fire!', '#8f1d1d', MID + ' ' + BOLD)).join('') + LAB(665, 436, 180, 'His window') + LAB(262, 530, 420, 'More of what he looked at', '#fff');
+experience({
+  voices: '/simulations/ai-bias-algorithmic-influence/confirmation-bias-filter-bubbles-ai-amplified/voice/',
+  clips: ["stall-1","stall-2","stall-3","stall-open","stall-s1","stall-s2","stall-s3","stall-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Who chooses your news?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h); x.controls();
+    me('kind');
+    await x.tell("Abdul stops at a news stall. One paper says that an electric scooter caught fire. He looks at it.", 'stall-1');
+    room(RACK('Fire!', 'Fire!', 'Sport', 'Fire!')); x.pop();
+    await x.tell("The next morning, there are more papers about fires. He did not ask for them.", 'stall-2');
+    room(RACK('Fire!', 'Fire!', 'Fire!', 'Fire!')); me('unsure'); think('They are all on fire!');
+    await x.tell("After three weeks, every paper agrees with him. What would you do?", 'stall-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); room(RACK('Fire!', 'Fire!', 'Sport', 'Fire!'));
+    T('You are Abdul now', 'The seller watches what you look at, and brings more of it.');
+    const first = await pick(['look', 'Read about the fire', 0], ['link', 'Take the sport page', 1]);
+    log.first = first ? 'You chose the sport page, and the stall changed again.' : 'You read about one more fire.';
+    room(first ? RACK('Sport', 'Fire!', 'Sport', 'Sport') : RACK('Fire!', 'Fire!', 'Fire!', 'Fire!'));
+    T(first ? 'Now it is all sport' : 'Now it is all fire', 'You looked at one page. The stall took the others away.');
+    await next('Your wife comes along');
+    PUT('them', THEM(AMINA, 'unsure')); told('“My stall says that they are very safe.”');
+    T('Amina reads another stall', 'She is as sure as you are. How can both of you be right?');
+    const how = await pick(['point', '“You are wrong!”', 'insist'], ['ask', '“Can I see yours?”', 'swap'], ['door', 'Try a new stall', 'new']);
+    log.amina = {insist: 'You told Amina that she was wrong.', swap: 'You asked to see what Amina was reading.', new: 'You went to a stall that did not know you.'}[how];
+    if (how === 'insist') { him('sad'); me('unsure'); told('“All my papers say the same thing.”'); T('So do all of yours', 'Neither of you is foolish. Each stall showed only one side.'); }
+    else { room(RACK('Fire!', 'Happy', 'Fire!', 'Happy')); him('kind'); me('sure'); think('There are two sides to this.'); T('Now you can compare', how === 'swap' ? 'Her papers were real too. Yours had never been about anything but fires.' : 'A stall that does not know you shows you more than one side.'); }
+    await next('Look behind the stall');
+    return how;
+  },
+  reveal(how) {
+    const heads = {
+      "swap": [
+            "You asked to see <em>the other side.</em>",
+            "That is the one thing the stall never offers."
+      ],
+      "new": [
+            "You tried a stall <em>that did not know you.</em>",
+            "There was much more news than you had seen."
+      ],
+      "insist": [
+            "You were both sure. <em>You had both seen half.</em>",
+            "It happens to everyone, because the missing half is never shown."
+      ],
+      "skip": [
+            "You see what it brings. <em>You do not see what it hides.</em>",
+            "Here is the room behind the stall."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'stall-open',
+      picture: PICTURE, from: '83% 45%', zoom: 1.8,
+      spots: [[752,96,"The part you see","He looked at one fire, so the stall brought more fires. It looked as if the whole world was burning.","stall-s1"],[470,190,"The part you do not see","Safety tests, repairs and happy owners were there all the time. Nobody told him that they had been left out.","stall-s2"],[470,505,"It learns from every look","You do not have to agree with a story. Stopping to look at it is enough to bring more.","stall-s3"]],
+      close: ["Go and look for the other side","When everything agrees with you, something is missing. Search for the other view yourself, or ask someone who sees different news.","stall-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The stall","","first"],["Amina’s question","","amina"]],
+      gentle: true, stop: 9,
+      act: {title: "When everything agrees with you", text: "Search for the best argument on the other side. Or swap phones for five minutes with someone you trust.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

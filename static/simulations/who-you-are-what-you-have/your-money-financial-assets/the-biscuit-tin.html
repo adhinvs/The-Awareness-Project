@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Biscuit Tin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const GIRIJA = {hair: 'long', colour: '#8b8792', skin: '#a9693f', shirt: '#7c3aed'};
+const ANU = {hair: 'long', colour: '#231916', skin: '#b5764a', shirt: '#f59e0b'};
+const TIN = '<g ' + INK + '><path d="M344 352h120v66H344z" fill="#dc2626"/><path d="M338 336h132v20H338z" fill="#fbbf24"/><path d="M358 336l8-30h44l4 30M404 336l10-40 40 10-6 30" fill="#fff"/></g>' + WORDS(404, 392, 17, 'BISCUITS', '#fff');
+const RAINY = extra => WALLS('#dbe7f3') + PANE(290, 40, 110, 90) + '<path d="M306 52l-6 18M330 60l-6 18M364 52l-6 18M386 62l-6 18M312 98l-6 18M372 98l-6 18" stroke="#1d4ed8" stroke-width="4"/>' + (extra || '');
+const KTABLE = TABLETOP('#8a5a33', 396);
+const DEN = () => STAGE({sky: '#dbe7f3', back: RAINY(), me: GIRIJA, them: ANU, front: KTABLE + TIN});
+const PICTURE = BOX(0, 0, 800, 600, '#bcd3e8', 0) + '<path d="M0 420h560v180H0z" fill="#b45309" stroke="#14203f" stroke-width="6"/>' + BOX(620, 250, 160, 350, '#94a3b8', 0, 'stroke="#14203f" stroke-width="6"') + BOX(660, 300, 80, 80, '#fde68a', 4, 'stroke="#14203f" stroke-width="5"') + '<path d="M686 344q0-26 14-26t14 26l8 10h-44z" fill="#fbbf24" stroke="#14203f" stroke-width="4"/>' + LINE('M672 322l-8-8M728 322l8-8', '#dc2626', 5) + [['Pension', .75], ['Old savings', .06], ['?', .5]].map(([t, full], i) => { const X = 30 + i * 180; return BOX(X, 190, 150, 200, '#e2e8f0', 16, 'stroke="#14203f" stroke-width="6"') + BOX(X + 8, 382 - 180 * full, 134, 180 * full, '#38bdf8', 8) + LINE('M' + (X + 24) + ' 394v26m102-26v26', '#14203f', 10) + (i === 2 ? TEXT(X + 75, 300, 60, '?', '#14203f', MID + ' ' + BOLD) : LAB(X + 75, 164, 174, t, '#fff', '#14203f', 24)); }).join('') + [0, 1, 2].map(i => '<path d="M' + (292 + i * 14) + ' ' + (430 + i * 34) + 'q-12 18 0 24 12-6 0-24z" fill="#38bdf8" stroke="#14203f" stroke-width="3"/>').join('') + LINE('M285 138V80h415v170', '#14203f', 5, 'stroke-dasharray="14 12"') + LAB(500, 60, 220, 'Alert wire') + LAB(700, 440, 156, 'Not hers', '#fde2e2', '#8f1d1d') + PAPER(40, 446, 190, 136, 'My list', ['One page', 'Look monthly'], '#fff7d6');
+experience({
+  voices: '/simulations/who-you-are-what-you-have/your-money-financial-assets/voice/',
+  clips: ["tank-1","tank-2","tank-3","tank-open","tank-s1","tank-s2","tank-s3","tank-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Who hears the bell?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    me('kind');
+    await x.tell("It is a rainy Sunday. Girija and her daughter Anu are sorting the old papers in a biscuit tin.", 'tank-1');
+    me('unsure'); think('I had forgotten this one!'); x.pop();
+    await x.tell("At the bottom, there is a bank book from years ago. There should be 64,000 rupees in it.", 'tank-2');
+    clear(); him('unsure'); told('“Who checks this one, Mum?”');
+    await x.tell("Nobody has looked at it for three years. What would you do?", 'tank-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); card('Old savings account', 'Last looked at: 3 years ago', 'Alerts go to: a number ending 41');
+    T('You are Girija now', 'You gave up the number ending 41 a long time ago.');
+    const old = await pick(['door', 'Put it back', 0], ['ask', 'Who gets the alerts?', 1], ['look', 'Check the balance', 2]);
+    log.old = ['You put the bank book back in the tin.', 'You asked who gets the alerts.', 'You checked the balance.'][old];
+    up(); him('unsure'); me(old ? 'sad' : 'calm'); told(old ? '“It is empty. And nobody told us.”' : '“Wait, Mum. Let us look together.”');
+    T(old ? 'The bank did send alerts' : 'Anu looks, and it is empty', 'They went to a number that belongs to someone else now.');
+    await next('What now?');
+    me('unsure'); told('“What shall we do first?”');
+    T('Money has gone', 'The bank can still look into it, and it needs to know quickly.');
+    const act = await pick(['wait', 'Go next week', 0], ['talk', 'Tell the bank today', 1]);
+    log.act = act ? 'You told the bank on the same day.' : 'You waited until the next week.';
+    me(act ? 'sure' : 'unsure'); him(act ? 'kind' : 'unsure'); told(act ? '“They wrote it down. We have a number.”' : '“Let us call now. I will sit with you.”');
+    T(act ? 'Now it is on record' : 'Sooner is better', act ? 'Ask for the complaint number, and keep it with the papers.' : 'Each day makes it harder to find the money. The call can be made today.');
+    await next('And the other papers?');
+    him('kind'); me('unsure'); card('Pension: alerts on my phone', 'Insurance: ?', 'Gold loan: ?');
+    T('One last thing', 'How will you know if something else goes wrong?');
+    const list = await pick(['heart', 'I will remember', 0], ['pen', 'Make one list', 1]);
+    log.list = list ? 'You made one list, with Anu.' : 'You decided to remember it yourself.';
+    up(); him('kind'); me(list ? 'kind' : 'calm'); told(list ? '“I will keep a copy too, Mum.”' : '“I will ask you next month!”');
+    T(list ? 'Two people know now' : 'It is a lot to remember', list ? 'The list says what there is, and whose phone gets the alert.' : 'It is easy to forget one, and that is how this one was lost.');
+    await next('Go up to the roof');
+    return old && act && list ? 'all' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "all": [
+            "You looked, you told, <em>and you wrote it down.</em>",
+            "Now nothing can run dry without a sound."
+      ],
+      "some": [
+            "The bell did ring. <em>It rang in another house.</em>",
+            "You did not do anything foolish. Phone numbers change, and nobody reminds us."
+      ],
+      "skip": [
+            "An alert only helps <em>if it reaches you.</em>",
+            "Here is everything she owns, up on the roof."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'tank-open',
+      picture: PICTURE, from: '38% 48%', zoom: 1.6,
+      spots: [[376,214,"The tank nobody looked at","It dripped a little each month. Small amounts are taken from accounts that nobody opens.","tank-s1"],[752,286,"The bell in another house","The bank rang the bell each time. But the old phone number had been given to someone else.","tank-s2"],[232,452,"One simple list","What you have, where it is, and which phone gets the alert. Never write a PIN or a password on it.","tank-s3"]],
+      close: ["Whose phone gets the alert?","Ask this for each account, card, loan and policy. When you change your number, tell the bank first.","tank-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The old bank book","","old"],["The bank","","act"],["The other papers","","list"]],
+      gentle: true, stop: 9,
+      act: {title: "This Sunday", text: "Write down what you have on one page. For each one, check the balance, and check the phone number for alerts.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

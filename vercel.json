@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/simulations/(.*)",
+      "headers": [{"key": "X-Robots-Tag", "value": "noindex, indexifembedded"}]
+    }
+  ],
   "redirects": [
     {
       "source": "/",

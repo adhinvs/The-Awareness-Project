@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Folded Banner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const YOU = {hair: 'older', colour: '#4b4a55', skin: '#b5764a', shirt: '#2563eb'};
+const DINESH = {hair: 'neat', colour: '#1f1816', skin: '#c98d61', glasses: true, shirt: '#84cc16'};
+const MYTHILI = {hair: 'long', colour: '#231916', skin: '#a9693f', shirt: '#f8fafc'};
+const BOOTH = sign => WALLS('#fde8d7') + '<path d="M-300 214h1500v300H-300z" fill="#c9b79c"/>' + (sign ? '' : '<g ' + INK + '><path d="M276 56h120v150H276z" fill="#bae6fd"/><path d="M266 56l16-32h108l16 32z" fill="#dc2626"/><path d="M294 88h84v52h-84z" fill="#fff"/></g>') + SIGN(sign || 'Milk booth');
+const CRATE = TABLETOP('#64748b', 398) + '<g ' + THIN + '><path d="M344 364h48v44h-48zM400 364h48v44h-48z" fill="#fff"/><path d="M344 378h48M400 378h48" stroke="#2563eb" stroke-width="8"/></g>';
+const DEN = () => STAGE({sky: '#fde8d7', back: BOOTH(), me: YOU, them: DINESH, front: CRATE});
+const PICTURE = BOX(0, 0, 800, 600, '#cfe6f2', 0) + '<path d="M0 480h800v120H0z" fill="#c9b79c" stroke="#14203f" stroke-width="5"/><path d="M0 60h70v430H0zM730 60h70v430h-70z" fill="#b08968" stroke="#14203f" stroke-width="5"/>' + '<path d="M70 120q165 34 330 10t330-10v170q-165-24-330 0t-330 0z" fill="#fff7d6" stroke="#14203f" stroke-width="6"/><path d="M530 112q100 6 200 8v170q-100-14-200-8z" fill="#fde68a" stroke="#14203f" stroke-width="6"/>' + TEXT(300, 204, 42, 'I will not treat', '#14203f', MID + ' ' + BOLD) + TEXT(300, 254, 42, 'strays', '#14203f', MID + ' ' + BOLD) + TEXT(630, 218, 42, 'for a fee.', '#15803d', MID + ' ' + BOLD) + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => '<g stroke="#14203f" stroke-width="4"><circle cx="' + (60 + (i % 6) * 58 + (i > 5 ? 26 : 0)) + '" cy="' + (i > 5 ? 446 : 404) + '" r="18" fill="' + ['#b97f52', '#d39a6c', '#a9693f'][i % 3] + '"/><path d="M' + (36 + (i % 6) * 58 + (i > 5 ? 26 : 0)) + ' ' + (i > 5 ? 494 : 452) + 'q0-30 24-30t24 30z" fill="' + ['#2563eb', '#84cc16', '#f59e0b', '#dc2626'][i % 4] + '"/></g>').join('') + BUST(YOU, 600, 430, 46) + BUST(DINESH, 704, 430, 46) + LAB(210, 540, 330, 'Came for the first part') + LAB(640, 540, 250, 'Read it all', '#dcfce7', '#14532d');
+experience({
+  voices: '/simulations/harassment-abuse-harm/reputational-damage-social-destruction/voice/',
+  clips: ["banner-1","banner-2","banner-3","banner-open","banner-s1","banner-s2","banner-s3","banner-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Is this the whole sentence?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    them(MYTHILI, 'kind'); room(BOOTH('Vet clinic')); me('kind');
+    await x.tell("Mythili is a vet. She helps street dogs, and she takes no money for it.", 'banner-1');
+    them(DINESH, 'push'); room(BOOTH()); message('Neighbours', 'The vet wrote: “I will not treat strays”!!', DINESH); x.pop();
+    await x.tell("At six in the morning, at the milk booth, your neighbour shows you a picture of something that she wrote.", 'banner-2');
+    me('unsure');
+    await x.tell("He is furious. It is already in forty groups. What would you do?", 'banner-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    them(DINESH, 'push'); me('unsure'); told('“Share it! Everyone must know.”');
+    T('You are in the milk queue now', 'You know Mythili a little. You are surprised.');
+    const first = await pick(['link', 'Pass it on', 0], ['wait', 'Say nothing', 1], ['look', '“Where is the rest?”', 2]);
+    log.first = ['You passed the picture on.', 'You said nothing, and did not share it.', 'You asked for the whole message.'][first];
+    him(first === 2 ? 'unsure' : 'push'); me(first === 2 ? 'sure' : 'unsure'); told(['“Good! My cousin shares it too.”', '“How can you be so calm?”', '“The rest? I only have this.”'][first]);
+    T(['You wanted to help the dogs', 'You did not add to it', 'Nobody has the whole of it'][first], ['Most people who share this love animals. That is why it travels so well.', 'That was good. But he does not know yet that something is missing.', 'It is a picture of a sentence. It has no date, and no link.'][first]);
+    await next('Look for the whole message');
+    me('sure'); him('unsure'); card('Dr Mythili, on Monday', '“I will not treat strays', 'for a fee.”');
+    T('Three more words', 'She meant that she treats them free of charge. The words were cut off.');
+    await next('Tell Dinesh');
+    up(); p.clear(); him('sad'); me('unsure'); told('“Oh no. I sent it to forty groups.”');
+    T(first ? 'He is ashamed' : 'You both shared it', 'It can be put right, although not completely. What do you suggest?');
+    const fix = await pick(['hang', 'Just delete it', 0], ['link', 'Send the whole message', 1]);
+    log.fix = fix ? 'You suggested sending the whole message to the same people.' : 'You suggested only deleting it.';
+    him(fix ? 'calm' : 'unsure'); me(fix ? 'sure' : 'calm'); told(fix ? '“To the same groups. Yes, now.”' : '“But they have already read it.”');
+    T(fix ? 'The same people, the same day' : 'Then they still believe it', fix ? '“I was wrong. Here is all of it.” It is a short and brave message.' : 'Delete it, and also send the whole message to the same groups.');
+    await next('Go to Mythili');
+    p.clear(); them(MYTHILI, 'sad'); room(BOOTH('Vet clinic')); me('unsure'); told('“The phone rang all night.”');
+    T('She has not slept', 'What do you say?');
+    const ask = await pick(['talk', '“Just ignore it”', 0], ['ask', '“What would help you?”', 1]);
+    log.ask = ask ? 'You asked her what would help.' : 'You told her to ignore it.';
+    him(ask ? 'kind' : 'calm'); me('kind'); told(ask ? '“Will you sit here while I open?”' : '“I can’t. They have my number.”');
+    T(ask ? 'She does not want to be alone' : 'It is hard to ignore', ask ? 'She did nothing wrong. A neighbour in the front room says so.' : 'You meant it kindly. Stay a little, and ask her what would help.');
+    await next('Look at the banner');
+    return first === 2 ? 'asked' : first ? 'quiet' : 'shared';
+  },
+  reveal(how) {
+    const heads = {
+      "asked": [
+            "You asked <em>for the rest of it.</em>",
+            "Here is what the wind had folded."
+      ],
+      "quiet": [
+            "You did not pass it on, <em>and you helped to put it right.</em>",
+            "Here is what the wind had folded."
+      ],
+      "shared": [
+            "You shared it, <em>and you put it right.</em>",
+            "Many kind people do the first part. Fewer do the second."
+      ],
+      "skip": [
+            "It was a true picture <em>of half a sentence.</em>",
+            "Here is what the wind had folded."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'banner-open',
+      picture: PICTURE, from: '78% 34%', zoom: 1.6,
+      spots: [[530,96,"The fold","Three words were missing. With them, she is generous. Without them, she is cruel.","banner-s1"],[92,108,"No date, and no link","A picture of a message shows only what somebody chose to cut out. So look for the message itself.","banner-s2"],[500,480,"Two crowds","Many people come for the anger. Few come back for the correction. That is why it must go to the same groups.","banner-s3"]],
+      close: ["Ask for the whole message","If you cannot find it, do not pass it on. If you already have, send the whole message to the same people. And someone who really was harmed also deserves to be heard in full.","banner-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The picture","","first"],["Putting it right","","fix"],["Mythili","","ask"]],
+      gentle: true, stop: 9,
+      act: {title: "Before you share something angry", text: "Look for the date, the link and the rest of it. If this is happening to you, keep a record, report it, and ask one person to stay with you.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

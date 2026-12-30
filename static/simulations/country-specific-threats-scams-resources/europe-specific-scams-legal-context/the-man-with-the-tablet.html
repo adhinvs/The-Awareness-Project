@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Man With the Tablet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const ELENA = {hair: 'long', colour: '#a9652f', skin: '#eec1a0', shirt: '#db2777'};
+const LUC = {hair: 'side', colour: '#6b4a2b', skin: '#e8b48f', shirt: '#0f766e', tie: '#f59e0b'};
+const DOORWAY = WALLS('#fbe3d4') + '<path d="M430-300h800v800H430z" fill="#cfe6f7"/><path d="M430-300v800" ' + INK + '/><g ' + THIN + '><path d="M452 60h50v56h-50zM520 60h50v56h-50zM588 60h50v56h-50z" fill="#fbbf24"/></g>' + PANE(290, 40, 110, 90) + '<g ' + THIN + '><circle cx="312" cy="120" r="9" fill="#f472b6"/><circle cx="334" cy="116" r="9" fill="#a78bfa"/><circle cx="356" cy="120" r="9" fill="#facc15"/><circle cx="378" cy="116" r="9" fill="#f472b6"/></g>';
+const TABLET = '<g ' + INK + '><path d="M424 336l64-10 8 74-64 10z" fill="#0b1833"/></g><path d="M434 346l44-7 6 52-44 7z" fill="#e0f2fe"/><path d="M442 380q10-16 16-4t18-8" fill="none" stroke="#1d4ed8" stroke-width="4"/>';
+const MAT = TABLETOP('#9a6638', 412);
+const DEN = () => STAGE({sky: '#fbe3d4', back: DOORWAY, me: ELENA, them: LUC, front: MAT + TABLET});
+const PICTURE = BOX(0, 0, 800, 600, '#fbe3d4', 0) + '<path d="M40 560' + Array.from({length: 14}, () => 'v-30h42').join('') + 'v420H40z" fill="#c08552" stroke="#14203f" stroke-width="5"/>' + Array.from({length: 14}, (_, i) => TEXT(61 + i * 42, 556 - i * 30, 22, i + 1, '#fff', MID + ' ' + BOLD)).join('') + BUST(ELENA, 128, 418, 52) + '<g stroke="#14203f" stroke-width="5"><path d="M650 40h120v98H650z" fill="#16a34a"/></g>' + TEXT(710, 98, 30, 'Help', '#fff', MID + ' ' + BOLD) + PAPER(40, 40, 260, 176, 'Only a check', ['!New contract', 'Signed: Elena'], '#fff7d6') + LAB(400, 560, 250, 'Day 14', '#fde68a', '#78350f') + LINE('M524 556q90-40 96-300m-14 22l14-22 16 20', '#1d4ed8') + LAB(456, 90, 240, 'Your number') + LAB(456, 142, 240, '5414 88… 02', '#e2e8f0');
+experience({
+  voices: '/simulations/country-specific-threats-scams-resources/europe-specific-scams-legal-context/voice/',
+  clips: ["bill-1","bill-2","bill-3","bill-open","bill-s1","bill-s2","bill-s3","bill-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "What is he asking you to sign?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    me('kind'); told('“Good morning! About your energy.”');
+    await x.tell("Elena sells flowers in Ghent. A friendly man with a tablet rings at her door.", 'bill-1');
+    clear(); him('sure'); x.pop();
+    await x.tell("He wants to see her energy bill, to check if she can get money back.", 'bill-2');
+    me('unsure'); told('“Just sign here. It is only a check.”');
+    await x.tell("It sounds helpful, and she is busy. What would you do?", 'bill-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('kind'); told('“May I see your energy bill?”');
+    T('You are Elena now', 'There is a customer number at the top of your bill.');
+    const bill = await pick(['yes', 'Show him the bill', 0], ['ask', '“Who sent you?”', 1]);
+    log.bill = bill ? 'You asked who had sent him.' : 'You showed him your energy bill.';
+    him(bill ? 'unsure' : 'kind'); me(bill ? 'sure' : 'calm'); told(bill ? '“We work with... all the companies.”' : '“Thank you. I have a photo of it.”');
+    T(bill ? 'That is not an answer' : 'He has your customer number', bill ? 'Your own company does not need to see a bill that it sent to you.' : 'With that number, someone can begin to change your contract.');
+    await next('Now the tablet');
+    him('sure'); me('unsure'); told('“Sign here. It is only a check.”');
+    T('What are you signing?', 'The screen is small, and he holds his thumb on the words.');
+    const sign = await pick(['pen', 'Sign it', 0], ['talk', '“On paper, please”', 1], ['door', 'Close the door', 2]);
+    log.sign = ['You signed on his tablet.', 'You asked for the offer on paper.', 'You closed the door politely.'][sign];
+    if (sign === 2) { them(); front(MAT); } else him(sign ? 'push' : 'kind'); me(sign ? 'sure' : 'calm'); if (sign === 2) { p.clear(); think('I will ring my own company.'); } else told(sign ? '“Paper? The offer ends today!”' : '“Perfect. Have a lovely day!”');
+    T(['It was a contract', 'A good offer can wait', 'You do not have to explain'][sign], ['She has a new energy company now, and she pays 230 euros more.', 'If he cannot leave it on paper, you do not need it.', 'The number on your own bill is the safe one to call.'][sign]);
+    await next('Two days later');
+    them(); front(MAT); p.clear(); me('unsure'); card('Welcome to your new contract!', sign ? 'Sent to: your neighbour' : 'Signed: Tuesday');
+    T(sign ? 'Your neighbour signed it' : 'Is it too late?', sign ? 'He is upset, and thinks that nothing can be done. What do you tell him?' : 'It is Thursday. In the EU, you usually have 14 days to change your mind.');
+    const out = await pick(['heart', 'It is too late', 0], ['pen', 'Cancel it in writing', 1]);
+    log.out = out ? 'You cancelled the contract in writing, within 14 days.' : 'You thought that it was too late.';
+    up(); me(out ? 'kind' : 'sad'); think(out ? 'Sent today, and I kept a copy.' : 'I signed it. What can I do?');
+    T(out ? 'No reason is needed' : 'You still have time', out ? 'For a contract signed at your door, you do not have to say why.' : 'You can cancel it in writing. A consumer centre can help you for free.');
+    await next('Look at the stairs');
+    return sign && out ? 'all' : out ? 'back' : 'late';
+  },
+  reveal(how) {
+    const heads = {
+      "all": [
+            "You did not sign, <em>and you know the way back.</em>",
+            "Both of them are worth telling a neighbour."
+      ],
+      "back": [
+            "You signed. <em>And you still got out.</em>",
+            "The law gives you time, because a doorstep is a bad place to decide."
+      ],
+      "late": [
+            "A signature at the door <em>is not the end.</em>",
+            "Many people pay for years, because nobody told them this."
+      ],
+      "skip": [
+            "You can <em>change your mind.</em>",
+            "Here is how much time you have."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'bill-open',
+      picture: PICTURE, from: '22% 28%', zoom: 1.6,
+      spots: [[302,190,"It was never a check","The word contract was on the next screen. A signature on a tablet counts, just like one on paper.","bill-s1"],[596,66,"The number at the top of the bill","This is the number that lets a company move your contract. Keep it private, like a card number.","bill-s2"],[606,206,"Fourteen steps","In the EU, you can usually leave a contract signed at your door within 14 days. Write to them, and keep a copy.","bill-s3"]],
+      close: ["Never sign at the door","Ask for paper, close the door, and call the number on your own bill. If you did sign, cancel it in writing within 14 days.","bill-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The bill","","bill"],["The tablet","","sign"],["The way out","","out"]],
+      gentle: true, stop: 9,
+      act: {title: "If you have signed something", text: "Look at the date. Write that you withdraw from the contract, send it, and keep a copy. Your consumer centre helps for free. Rules differ a little in each country.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -3,183 +3,107 @@ sidebar_position: 3
 title: "Your Apps & Permissions"
 sidebar_label: "Your Apps & Permissions"
 seo_title: "App Permissions on Android and iPhone: What to Turn Off"
-description: "What app permissions actually give access to, how to audit them on Android and iPhone, and what over-permission signals about intent."
+description: "A torch app, used once in a power cut, could still see her contacts and location eight minutes later. What a permission really gives away, and how to check."
+seo_description: "Which app permissions to turn off on Android and iPhone: contacts, location, camera and microphone, and how to check them."
 tags: [app-permissions, mobile-security, location-access, microphone-access, privacy, android, iphone]
+hide_title: true
 ---
 
+<ModuleHero
+  title="Your Apps &"
+  highlight="Permissions"
+  image="/img/your-digital-protection-habits/your-apps-permissions/your-apps-permissions-hero.webp"
+  focus="50% 30%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-# Your Apps & Permissions
+Something you allowed once can still be allowed, long after you forgot you asked.
 
-Every permission you grant is a door. Most people open dozens of doors they never intended to open, on apps they no longer use, for data they do not realise is being collected.
+</ModuleHero>
 
-## Myth Busters
+During a power cut, Elsa downloaded a torch app and granted it whatever it asked for, without reading it closely. The power came back an hour later.
 
-**An app needs every permission it requests.**
+She never opened the app again. **A year on, it could still see her contacts and her location, any time it liked, not only while it was open.**
 
-Grant only the access needed for the feature you use, and review permissions later.
-
-**Revoking a permission means deleting the app.**
-
-Most mobile systems let you change access to location, camera, microphone, and contacts separately.
-
-## The Story
-
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/your-digital-protection-habits/your-apps-permissions/your-apps-permissions-hero.webp"
-    alt="What app permissions actually give access to, how to audit them on Android and iPhone, and what over-permission signals about intent."
-  />
-</figure>
-
-A 2023 investigation found a popular flashlight app on the Google Play Store had been quietly accessing users' microphones in the background.
-
-**The app had over 10 million installs.** It worked fine as a flashlight. It also held microphone permission that users had granted during installation without reading why a flashlight would need to listen.
-
-The collected audio data was sent to a server in a jurisdiction with no data protection laws. The developer generated revenue by selling the recordings to a third party that analysed them for consumer research.
-
-**The permission was granted in 2021. It was collecting data until the app was delisted in 2024.** Most users never knew.
-
-## Statistical Evidence
-
-**What Is Actually Happening: The Permission Economy**  
-
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>89%</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>of Android apps request at least one dangerous permission they do not need for their stated function.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>Over-permissioning is standard practice in the app economy, not an edge case.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: ENISA Threat Landscape for Mobile, 2024</span>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Location</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>"Always On" Means 24/7 Tracking</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>"Always on" location permission means the app tracks your position <b>even when it is closed</b>. Most apps only need location "while using" - never always on.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Princeton IoT Privacy Study, 2024</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Contacts</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Contacts Access Exports Your Entire Network</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Granting contacts permission sends <b>every name, number, and email in your address book</b> to the app's servers. This is used to build social graphs and target your contacts with ads.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: AppCensus Mobile Privacy Research, 2024</span>
-    </div>
-  </div>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Data Persistence</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Deleting an App Does Not Delete Its Data</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Removing an app from your phone removes the app. Data <b>already sent to the developer's servers can remain there</b>, governed by the privacy policy you agreed to on install.</p>
-      </div>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #10B981', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#10B981', fontWeight: 'bold' }}>Third-Party Stores</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Sideloaded Apps Skip Security Review</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Apps installed outside the App Store or Google Play bypass the security review process. <b>Malware is routinely distributed</b> through unofficial app download links in messages and emails.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Zimperium Mobile Threat Report, 2025</span>
-    </div>
-  </div>
-</div>
-**What Each Permission Actually Gives**  
-
-Understanding each permission makes the decision simple.
-
-**Location** reveals where you are and have been. "While using" is appropriate for maps and delivery. "Always on" is almost never appropriate.
-
-**Microphone** gives access to audio from your surroundings, not just calls you initiate. A game, shopping app, or keyboard has no legitimate reason to access your microphone.
-
-**Camera** allows the app to activate your camera. Legitimate uses include video calling and document scanning. An app with no camera feature requesting this permission is a red flag.
-
-**Contacts** exports your entire address book. Messaging apps need it. Fitness apps, games, and most other categories do not.
-
-**Storage** allows reading and writing files on your device. File managers and document editors legitimately need this. Most other app categories should not have broad storage access.
-
-**Call logs** exposes who you call, how often, and for how long. Only your phone dialler has a legitimate reason to access this.
-**The Over-Permission Signal**  
-
-When an app asks for more than it needs to function, that request is telling you something about its business model.
-
-A flashlight asking for microphone access. A weather app asking for contacts. A game asking for call logs. These permissions are not required for the app to work. They are required for the app to profile and monetise you.
-
-Over-permission is not always malicious intent. It is sometimes lazy development. But the practical consequence - your data being collected and sold - is the same either way.
-**How to Audit Right Now**  
-
-**On Android:**
-Settings > Privacy > Permission manager. This shows every permission category and which apps hold each one.
-
-Or: long-press any app icon, tap App info, then Permissions.
-
-**On iPhone:**
-Settings > Privacy & Security. Each permission category is listed. Tap any to see all apps holding it.
-
-Or: Settings > [App Name] to see all permissions for a specific app in one view.
+Eight minutes with her phone's settings, and it could not see either any more. Nothing else about her phone changed.
 
 ## Experience It
 
-Select your OS. Work through each permission category - who legitimately needs it, who never should, and the exact path to revoke it.
+Four apps ask for access before a trip. Decide what each one gets: any time, only while using it, or no. It is only practice, on a phone that is not your own.
 
-<iframe
-  id="permission-audit-iframe"
-  src="/simulations/your-digital-protection-habits/your-apps-permissions/permission-audit-guide.html"
-  width="100%"
-  style={{ height: '600px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="Permission Audit Guide"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('permission-audit-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._permissionAuditHandler);
-    window._permissionAuditHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="your-digital-protection-habits/your-apps-permissions/who-is-still-on-the-boat.html" title="Who Is Still on the Boat?" />
 
-## What the Experience Shows
+**A torch only needs to turn a light on and off.** Everything else it asked for was simply never taken back. Giving an app only what its actual work needs, and checking back later, closes the gap.
 
-**1. Location, microphone, camera, and contacts are high-sensitivity permissions.**
-These four grant access to your physical world. Apply extra scrutiny before granting any of them.
+## The Science Behind It
 
-**2. "While using" is almost always sufficient for location access.**
-If an app requests "always on" location, the question is why. For nearly all apps, there is no legitimate reason.
+<Chain steps={[
+  ['A permission outlives its reason', 'The power cut ended in an hour. The permission it was granted for did not end with it.'],
+  ['"Any time" is rarely needed', 'Very few apps need to see your location or microphone when you are not even using them.'],
+  ['Forgotten apps keep what they were given', 'An app opened once, a year ago, usually still holds every permission it asked for then.'],
+]} />
 
-**3. Unused apps retain active permissions.**
-An app you have not opened in six months still holds everything you granted it. Delete unused apps or revoke their permissions individually.
+<Myths title="Myth Busters">
+<Myth claim="A messaging app needs your whole address book to work.">
 
-**4. Data already collected does not disappear when you delete the app.**
-To request deletion, use the "delete my account and data" option in the app's settings, or contact the developer under your data rights.
+Most can work with only a few contacts shared, or none, letting you add people yourself. Check your phone's settings for a "limited" or "selected contacts" option before granting full access.
+
+</Myth>
+<Myth claim="Only the phone's dialler has a reason to see your call log.">
+
+Caller-ID apps and some assistants have a real reason to ask too. The rule is not "nobody but the dialler", it is "only the apps that truly need it, and only while they need it".
+
+</Myth>
+<Myth claim="Deleting an app undoes what it already saw.">
+
+Deleting an app stops new access. It does not recall anything the app already collected or sent on while it was installed.
+
+</Myth>
+</Myths>
+
+## Statistical Evidence
+
+<Stats>
+<Stat value="A few months">
+
+How long an unused app can keep its sensitive permissions before Android resets them automatically, on phones running Android 11 or later. Older phones can switch this on too, through Play Store settings.
+
+Source: [Android Developers documentation, Google](https://developer.android.com/about/versions/11/privacy/permissions)
+
+</Stat>
+</Stats>
 
 ## Take Control: What Can You Do?
 
-:::tip[Grant access only when needed]
+<Vulnerability
+  who="her"
+  answers={[
+    'A torch app, given full access in a hurry during a power cut.',
+    '"Any time" access to contacts and location, granted without a second thought.',
+    'A year passing with the app never opened again, and never checked.',
+    'Not knowing that an old permission simply stays granted until someone takes it back.',
+  ]}
+>
 
-An app can often work without constant access to your location, contacts, microphone, or photos. Revisit permissions after installation.
+Checking permissions is not a one-time task. A yearly look at what still has access, especially from apps you have not opened in a while, closes gaps like this one.
 
-:::
+</Vulnerability>
 
+### Action Items
 
-**1. Open your permission manager now and check microphone and camera.**
-Look for any app that has microphone or camera access but has no obvious reason to need it. Revoke immediately.
+<Steps panel>
 
-**2. Change location access for all apps to "while using."**
-Go through Location Services and downgrade any "always on" settings. Few apps legitimately need continuous location tracking.
+1. **Open your phone's app permission settings** and look at three in particular: location, contacts and microphone.
+2. **Change "any time" to "only while using the app"** wherever the app does not have a clear reason to run in the background.
+3. **Say no when there is no good reason.** A torch app has no reason to see your contacts; you can refuse without breaking it.
+4. **Delete apps you have not opened in months.** If you cannot delete one, at least remove its permissions.
+5. **If someone else may be watching your phone**, get advice before changing a shared account or app's settings; see [the surveillance pages](/docs/surveillance-privacy-theft) for more.
 
-**3. Delete apps you have not opened in 3 months.**
-They are still holding permissions and potentially still collecting data. Remove them.
+</Steps>
+
+<OneRule
+  rule="Give each app only what its work needs."
+  subtitle="And check back, because old permissions do not expire by themselves."
+  message="An app you granted access to once can keep that access long after you forgot about it. Give only what the work needs, choose 'only while using' over 'any time', and check back now and then."
+/>

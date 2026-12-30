@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who Took This?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const JYOTI = {hair: 'long', colour: '#231916', skin: '#b97f52', glasses: true, shirt: '#0f766e'};
+const GIRISH = {hair: 'wavy', colour: '#1f1816', skin: '#d39a6c', shirt: '#c2410c'};
+const STREET = '<path d="M0 0h140v92H0z" fill="#7c9cc9"/><path d="M0 56l34-40v76H0zM140 48l-36-38v82h36z" fill="#51658c"/><path d="M34 92l20-40h30l20 40z" fill="#c7d7ef"/><path d="M16 6l-6 18M44 4l-6 18M70 4l-6 18M98 4l-6 18M126 6l-6 18" stroke="#fff" stroke-width="3"/><path d="M56 60q14-20 28 0z" fill="#dc2626"/><path d="M70 58v22" stroke="#14203f" stroke-width="3"/>';
+const PRINT = '<g class="plaque" transform="rotate(3 530 90)"><path d="M450 34h160v112H450z" fill="#fff" ' + INK + '/><g transform="translate(460 44)">' + STREET + '</g></g>';
+const WALL = extra => HOMEWALL('#ffe9c7', extra);
+const DEN = () => STAGE({sky: '#ffe9c7', back: WALL(PRINT), me: JYOTI, them: GIRISH, mood: 'sure', front: TABLETOP('#8a5a33', 396)});
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0) + [60, 340].map((y, r) => BOX(20, y, 760, 200, '#0b1220', 8) + Array.from({length: 13}, (_, i) => BOX(36 + i * 58, y + 10, 26, 16, '#e2e8f0', 3) + BOX(36 + i * 58, y + 174, 26, 16, '#e2e8f0', 3)).join('') + [0, 1, 2].map(i => r && i !== 1 ? BOX(40 + i * 246, y + 36, 228, 128, '#33415f', 4) + TEXT(154 + i * 246, y + 112, 30, 'nothing', '#aebbd8', MID) : '<svg x="' + (40 + i * 246) + '" y="' + (y + 36) + '" width="228" height="128" viewBox="' + (r ? '0 0 140 92' : ['30 0 110 92', '0 0 140 92', '0 20 110 72'][i]) + '" preserveAspectRatio="xMidYMid slice">' + (r ? STREET : STREET.replace('#dc2626', '#facc15').replace('#7c9cc9', '#8fa9bd')) + '</svg>').join('')).join('') + LAB(170, 38, 260, 'A real photo') + LAB(170, 318, 260, 'A made picture');
+experience({
+  voices: '/simulations/ai-bias-algorithmic-influence/ai-generated-content-synthetic-media/voice/',
+  clips: ["photo-1","photo-2","photo-3","photo-open","photo-s1","photo-s2","photo-s3","photo-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Was somebody really there?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h); x.controls();
+    them(); room(WALL('')); me('kind');
+    await x.tell("Jyoti is the judge of her town’s photo contest. This year, the subject is rain.", 'photo-1');
+    room(WALL(PRINT)); x.pop();
+    await x.tell("One picture is better than all the others. The street, the light, the red umbrella. It is perfect.", 'photo-2');
+    them(GIRISH, 'sure'); me('unsure');
+    await x.tell("I took it myself, says Girish. The prize is ten thousand rupees. What would you do?", 'photo-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); told('“I took it myself.”');
+    T('You are the judge now', 'A picture can look real, although no camera was ever there.');
+    const first = await pick(['heart', 'Give the prize', 0], ['look', 'Search for mistakes', 1], ['ask', 'Ask about that day', 2]);
+    log.first = ['You were ready to give him the prize.', 'You searched the picture for mistakes.', 'You asked him about that day.'][first];
+    if (first === 0) { think('Lovely. But which street is it?'); T('Nobody knows this street', 'Before you decide, ask him one simple thing.'); await next('Ask him'); }
+    if (first === 1) { card('Hands: they look right', 'Shadows: they look right', '!Mistakes found: none'); T('No mistakes proves nothing', 'New tools make fewer mistakes each year. Your eyes alone cannot settle it.'); await next('Ask him'); }
+    him('unsure'); told('“It was, um, near the station.”');
+    T('His answer is vague', 'Someone who was there can tell you more. What will you ask for?');
+    const proof = await pick(['yes', 'Accept his word', 0], ['look', 'The photos before and after', 1]);
+    log.proof = proof ? 'You asked for the photos before and after. He had none.' : 'You accepted his word.';
+    him(proof ? 'sad' : 'kind'); me(proof ? 'sure' : 'sad');
+    if (proof) told('“I only have this one. A tool made it.”'); else think('Nobody in town can find that street.');
+    T(proof ? 'That one question settled it' : 'It was easy to believe', proof ? 'A real photo has a story around it. A made one stands alone.' : 'Anyone could be fooled by this. Next time, ask for the photos around it.');
+    await next('Compare the two pictures');
+    return proof ? 'asked' : 'prize';
+  },
+  reveal(how) {
+    const heads = {
+      "asked": [
+            "You asked for more. <em>He had nothing to show.</em>",
+            "You did not need sharp eyes. You needed one good question."
+      ],
+      "prize": [
+            "The picture was perfect. <em>The street was not there.</em>",
+            "There is no shame in this. The picture was made to be believed."
+      ],
+      "skip": [
+            "A real photo <em>has a story around it.</em>",
+            "Here are two pictures from the same contest."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'photo-open',
+      picture: PICTURE, from: '50% 70%', zoom: 1.6,
+      spots: [[126,160,"Before and after","A person with a camera takes many photos. The ones around it show the same street and the same rain.","photo-s1"],[400,500,"One picture, alone","A made picture has nothing around it. Nobody was there, so there is no before, and no after.","photo-s2"],[752,516,"A question is better than a sharp eye","Ask who took it, where, and when. Searching for mistakes works less and less.","photo-s3"]],
+      close: ["Ask where it came from","A picture that looks real is not proof. Ask for its source before you believe it, share it, or pay for it.","photo-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The picture","","first"],["The proof","","proof"]],
+      gentle: true, stop: 9,
+      act: {title: "Before you believe a picture", text: "Ask who took it, where and when. If nobody can say, wait before you share it.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

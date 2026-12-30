@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Quick Guide to This Section</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<style>
+  .show { position: relative; height: 492px; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #1d4ed8, #172a63 60%, #0b1433); color: #fff; }
+  .show :focus-visible { outline-color: #fff !important; }
+  .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 16px 14px; animation: fade .5s both; }
+  .slide h3 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
+  .slide > p { text-align: center; color: #e3ebff; font-size: .95rem; text-wrap: balance; }
+  .slide .btn { width: 100%; max-width: 320px; margin: 0 auto; }
+  .show .go { background: #fff; color: #1d4ed8; } .show .go:hover { background: #dbe7ff; }
+  .show .ghost { border-color: #93b4fb; color: #fff; } .show .ghost:hover { background: rgba(255,255,255,.12); }
+
+  /* Indira and the four questions she asked on her ward. */
+  .me { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 auto -4px; font-size: .84rem; font-weight: 600; }
+  .me .bubble { width: 76px; height: 76px; }
+  .paper { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; max-width: 400px; margin: 0 auto; padding: 8px 10px 10px; border: 3px solid #14203f; border-radius: 10px; background: #bae6fd; color: #14203f; box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+  .paper > b { grid-column: 1 / -1; font-size: .84rem; }
+  .line { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 4px 6px; border-radius: 8px; background: #f3f4f8; color: #14203f; font-size: .84rem; font-weight: 600; line-height: 1.25; opacity: .45; transition: background .4s, opacity .4s, transform .4s; }
+  .line svg { flex: none; width: 40px; height: 38px; }
+  .line.on { opacity: 1; background: #fff; }
+  .line.now { background: #fde68a; transform: scale(1.03); }
+  .paper.one { grid-template-columns: 1fr; max-width: 250px; } .paper.one .line { opacity: 1; background: #fde68a; }
+  .props { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 8px; width: 100%; max-width: 400px; margin: 0 auto; }
+  .prop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 3px; border: 1.5px solid rgba(255,255,255,.3); border-radius: 14px; background: rgba(255,255,255,.07); font-size: .84rem; font-weight: 600; line-height: 1.3; text-align: center; opacity: .5; transition: opacity .4s, background .4s, color .4s, transform .4s; }
+  .prop svg { width: 56px; height: 52px; }
+  .prop.on { opacity: 1; background: #fff; color: #14285f; border-color: #fff; }
+  .prop.now { background: #fde68a; border-color: #fde68a; color: #5b2f06; transform: translateY(-4px); }
+  .show .tile { display: flex; align-items: center; justify-content: center; min-height: 48px; width: 100%; max-width: 400px; margin: 0 auto; padding: 8px 14px; border: 1.5px solid #93b4fb; border-radius: 999px; color: #fff; font-weight: 600; font-size: .92rem; line-height: 1.3; text-align: center; text-decoration: none; }
+  .show .tile:hover { background: rgba(255,255,255,.12); }
+
+  .show a.ghost { border: 1.5px solid #93b4fb; }
+  .tiles { display: grid; gap: 8px; width: 100%; }
+  .words { min-height: 5.8em; padding: 14px 2px 4px; font-size: 1.05rem; font-weight: 500; line-height: 1.5; text-wrap: pretty; }
+  .player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .player button { min-height: 44px; }
+  .player .main { min-width: 104px; padding: 0 18px; border: 0; border-radius: 999px; background: #2563eb; color: #fff; font-weight: 600; font-size: .92rem; }
+  .player .main:hover { background: #1d4ed8; }
+  .player .side { padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--raise); font-weight: 500; font-size: .84rem; }
+  .player .next { border: 1.5px solid var(--blue); color: var(--link); font-weight: 600; }
+  .step { flex-basis: 100%; font-size: .84rem; color: var(--soft); }
+  .player .side:hover { border-color: var(--blue); }
+  .parts { display: flex; flex: 1 1 210px; margin-left: 4px; }
+  .parts button { flex: 1; min-width: 24px; padding: 0 2px; border: 0; background: none; }
+  .parts span { display: block; height: 7px; border-radius: 9px; background: var(--line); overflow: hidden; }
+  .parts b { display: block; width: 0; height: 100%; background: var(--blue); }
+  .parts button:hover span { box-shadow: 0 0 0 2px var(--link); }
+  .groups { display: grid; gap: 10px; margin-top: 22px; }
+  .group { padding: 14px 16px 8px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--raise); transition: border-color .4s; }
+  .group.now { border-color: var(--link); }
+  .group h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
+  .group p { color: var(--soft); font-size: .92rem; line-height: 1.5; }
+  .group ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  .group a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-top: 1px solid var(--line); color: var(--link); font-size: .94rem; font-weight: 500; line-height: 1.35; text-decoration: none; }
+  .group a::after { content: '\203A'; padding-left: 10px; font-size: 1.3rem; }
+  .group a:hover { text-decoration: underline; }
+  @media (min-width: 620px) {
+    .groups { grid-template-columns: 1fr 1fr; }
+    .slide { gap: 18px; } .slide h3 { font-size: 1.6rem; }
+    .words { min-height: 4.6em; }
+  }
+  @media (max-width: 345px) { .prop { font-size: .82rem; } .line, .paper > b { font-size: .82rem; } .slide { padding: 12px 10px; gap: 10px; } .show h3 { font-size: 1.15rem; } }
+  @media (prefers-reduced-motion: reduce) { .show *, .group { animation: none !important; transition: none !important; } }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<div class="frame">
+  <div class="show" id="show"></div>
+  <p class="words" id="words" hidden></p>
+  <div class="player" id="player" hidden>
+    <button class="main" id="play">Pause</button>
+    <button class="side next" id="next">Skip this part</button>
+    <button class="side" id="again">Restart</button>
+    <button class="side" id="sound">Sound: on</button>
+    <div class="parts" id="parts"></div>
+    <p class="step" id="step"></p>
+  </div>
+  <div class="groups" id="groups"></div>
+</div>
+<script>
+const PAGE = '/docs/when-it-happens-to-you/', VOICE = '/simulations/when-it-happens-to-you/section/voice/', HELP = '/docs/get-help-in-your-country';
+const WHO = {"bg":"#ffd65c","dots":"#f5b92e","hair":"long","colour":"#c9ccd6","grey":true,"skin":"#a9693f","shirt":"#0369a1","glasses":true};
+/* One group for each part: its thing in the opening picture, its topics as [page, name], and its pictures as [words, drawing]. */
+const GROUPS = [
+ {
+  "title": "It is happening now",
+  "short": "Now",
+  "text": "An account, money or your name.",
+  "part": 2,
+  "item": [
+   "Is it still going on?",
+   "<path d=\"M14 38V25a14 14 0 0 1 28 0v13z\" fill=\"#f87171\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"8\" y=\"38\" width=\"40\" height=\"9\" rx=\"3\" fill=\"#14203f\"/><path d=\"M28 3v5M7 11l5 4M49 11l-5 4\" stroke=\"#f59e0b\" stroke-width=\"4\"/>"
+  ],
+  "pages": [
+   [
+    "account-compromised-or-hacked",
+    "Account Compromised or Hacked"
+   ],
+   [
+    "money-stolen-or-lost-to-scam",
+    "Money Stolen or Lost to a Scam"
+   ],
+   [
+    "identity-stolen-or-impersonated",
+    "Identity Stolen or Impersonated"
+   ]
+  ],
+  "props": [
+   [
+    "An account",
+    "<rect x=\"11\" y=\"23\" width=\"34\" height=\"25\" rx=\"4\" fill=\"#fde047\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M18 23v-7a10 10 0 0 1 20 0v7\" fill=\"none\" stroke=\"#14203f\" stroke-width=\"5\"/><circle cx=\"28\" cy=\"35\" r=\"4\" fill=\"#14203f\"/>"
+   ],
+   [
+    "Money",
+    "<g fill=\"#f8c24e\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"28\" cy=\"40\" rx=\"17\" ry=\"7\"/><ellipse cx=\"28\" cy=\"31\" rx=\"17\" ry=\"7\"/><ellipse cx=\"28\" cy=\"22\" rx=\"17\" ry=\"7\"/></g>"
+   ],
+   [
+    "Your name",
+    "<rect x=\"5\" y=\"10\" width=\"46\" height=\"33\" rx=\"4\" fill=\"#bfdbfe\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"18\" cy=\"23\" r=\"6\" fill=\"#d39a6c\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M9 38q0-8 9-8t9 8z\" fill=\"#2563eb\"/><path d=\"M32 21h14M32 29h14M32 37h14\" stroke=\"#9aa5b8\" stroke-width=\"3\" fill=\"none\"/>"
+   ]
+  ]
+ },
+ {
+  "title": "Someone is hurting you, or a child",
+  "short": "Someone is hurting you",
+  "text": "Threats, private pictures, or harm to a child.",
+  "part": 3,
+  "item": [
+   "Is someone hurting you?",
+   "<path d=\"M6 7h44v28H30L18 46V35H6z\" fill=\"#bbf7d0\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M28 29q-11-7-11-13 3-5 11 1 8-6 11-1 0 6-11 13z\" fill=\"#dc2626\"/>"
+  ],
+  "pages": [
+   [
+    "harassed-stalked-or-threatened",
+    "Harassed, Stalked or Threatened"
+   ],
+   [
+    "intimate-images-shared-or-deepfake-created",
+    "Intimate Images Shared or Deepfaked"
+   ],
+   [
+    "child-groomed-exploited-or-victimised",
+    "Child Groomed, Exploited or Victimised"
+   ]
+  ],
+  "props": [
+   [
+    "Threats",
+    "<path d=\"M4 16q24 30 48 0\" fill=\"none\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><g stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"9\" cy=\"21\" r=\"6\" fill=\"#dc2626\"/><circle cx=\"21\" cy=\"29\" r=\"6\" fill=\"#f59e0b\"/><circle cx=\"35\" cy=\"29\" r=\"6\" fill=\"#16a34a\"/><circle cx=\"47\" cy=\"21\" r=\"6\" fill=\"#2563eb\"/></g>"
+   ],
+   [
+    "A picture",
+    "<rect x=\"5\" y=\"9\" width=\"46\" height=\"36\" rx=\"3\" fill=\"#cbd5e1\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M10 14l36 26M46 14L10 40\" stroke=\"#64748b\" stroke-width=\"4\"/>"
+   ],
+   [
+    "A child",
+    "<path d=\"M30 3l16 16-20 18L12 17z\" fill=\"#f87171\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 3l-4 34M12 17l34 2\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M26 37q-12 3-6 8t-8 6\" fill=\"none\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+   ]
+  ]
+ },
+ {
+  "title": "Afterwards",
+  "short": "Later",
+  "text": "Slowly forward, or when somebody has died.",
+  "part": 4,
+  "item": [
+   "Is it over?",
+   "<path d=\"M12 48q30-6 16-18T44 6\" fill=\"none\" stroke=\"#d08a4e\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"44\" cy=\"8\" r=\"6\" fill=\"#fde047\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+  ],
+  "pages": [
+   [
+    "living-with-digital-aftermath",
+    "Living With Digital Aftermath"
+   ],
+   [
+    "digital-estate-post-mortem-exploitation",
+    "Digital Estate & Post-Mortem Exploitation"
+   ]
+  ],
+  "props": [
+   [
+    "Small steps",
+    "<path d=\"M12 48q30-6 16-18T44 6\" fill=\"none\" stroke=\"#d08a4e\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"44\" cy=\"8\" r=\"6\" fill=\"#fde047\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+   ],
+   [
+    "Not alone",
+    "<circle cx=\"17\" cy=\"17\" r=\"7\" fill=\"#d39a6c\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M6 37q0-11 11-11t11 11z\" fill=\"#be185d\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"39\" cy=\"17\" r=\"7\" fill=\"#d39a6c\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M28 37q0-11 11-11t11 11z\" fill=\"#0f766e\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+   ],
+   [
+    "What is left",
+    "<circle cx=\"28\" cy=\"26\" r=\"21\" fill=\"#fff\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M28 13v13l10 6\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>"
+   ]
+  ]
+ },
+ {
+  "title": "Your rights",
+  "short": "Your rights",
+  "text": "What you may ask for, and how.",
+  "part": 5,
+  "item": [
+   "What can you ask for?",
+   "<rect x=\"10\" y=\"4\" width=\"36\" height=\"44\" rx=\"3\" fill=\"#fff\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16 13h24M16 21h24\" stroke=\"#9aa5b8\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"34\" cy=\"38\" r=\"7\" fill=\"#dc2626\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+  ],
+  "pages": [
+   [
+    "digital-rights-legal-literacy",
+    "Digital Rights & Legal Literacy"
+   ]
+  ],
+  "props": [
+   [
+    "Write it down",
+    "<rect x=\"10\" y=\"4\" width=\"36\" height=\"44\" rx=\"3\" fill=\"#fff\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16 13h24M16 21h24M16 29h24\" stroke=\"#9aa5b8\" stroke-width=\"3\" fill=\"none\"/><path d=\"M16 41q5-8 8 0t8-2\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"3\"/><path d=\"M35 39L50 20l4 4-15 18z\" fill=\"#fde047\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+   ],
+   [
+    "Add a date",
+    "<circle cx=\"28\" cy=\"26\" r=\"21\" fill=\"#fff\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M28 13v13l10 6\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>"
+   ],
+   [
+    "Ask again",
+    "<path d=\"M28 6v38M14 47h28M8 15h40\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M2 32l8-16 8 16zM38 26l8-16 8 16z\" fill=\"#fde68a\" stroke=\"#14203f\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+   ]
+  ]
+ }
+];
+/* What the narrator says. */
+const PARTS = [
+ {
+  "name": "Welcome",
+  "say": [
+   "Welcome. This is for you, if something has already happened.",
+   "If you are in danger, call your local emergency number now. If money has gone, call your bank.",
+   "If there is time, I will show you where to go next."
+  ]
+ },
+ {
+  "name": "Four questions",
+  "say": [
+   "This is Indira. For many years, she looked after a hospital ward.",
+   "She never asked people how this could happen to them. She asked what needs help first.",
+   "Is it still going on? Is someone hurting you? Is it over? Or what can you ask for?",
+   "This section works in the same way."
+  ]
+ },
+ {
+  "name": "It is happening now",
+  "say": [
+   "The first is for things that are happening now.",
+   "Somebody is in your account, your money has gone, or someone is using your name.",
+   "Each of these three pages begins with what to do first."
+  ]
+ },
+ {
+  "name": "Someone is hurting you, or a child",
+  "say": [
+   "The second is for when someone is hurting you, or a child.",
+   "It is not your fault, and it is not the child’s fault.",
+   "These three pages help you to find the words, and the people who can help."
+  ]
+ },
+ {
+  "name": "Afterwards",
+  "say": [
+   "The third is for the time afterwards. It has two pages.",
+   "One is for you, when it is over, and it still hurts.",
+   "The other is for the accounts of somebody who has died."
+  ]
+ },
+ {
+  "name": "Your rights",
+  "say": [
+   "The fourth is about your rights.",
+   "A short letter with a date can do more than ten calls.",
+   "This page shows you what to write, and where to go if nobody answers."
+  ]
+ },
+ {
+  "name": "Where to go next",
+  "say": [
+   "You do not have to do all of it today.",
+   "Choose one page, and do only the first step.",
+   "And if you would like to talk to somebody, you can find help in your country here."
+  ]
+ }
+];
+/* The second at which each sentence starts, then the length. */
+const TIMES = [[0,5,12.5,16.41],[0,5.84,12.83,22.89,25.41],[0,3.79,9.44,13.38],[0,4.86,9.69,14.6],[0,5.06,9.96,13.6],[0,2.61,7.23,12.22],[0,3.35,6.89,12.96]];
+
+const $ = id => document.getElementById(id), show = $('show');
+const line = (i, attrs = '') => `<div class="line" ${attrs}><svg viewBox="0 0 56 52" aria-hidden="true">${GROUPS[i].item[1]}</svg><span>${GROUPS[i].item[0]}</span></div>`;
+const paper = (rows, cls = '') => `<div class="paper ${cls}"><b>What needs help first?</b>${rows}</div>`;
+const me = () => `<div class="me">${FACE(WHO, 'kind', 'who', '')}Indira</div>`;
+const tiles = pages => `<div class="tiles">${pages.map(([page, name]) => `<a class="tile" href="${PAGE}${page}" target="_top">${name}</a>`).join('')}</div>`;
+/* [picture, words] that light up one after another as they are said. */
+const props = (list, at = i => [1, i / list.length]) => `<div class="props">${list.map(([name, art], i) => `<div class="prop" data-at="${at(i)[0]}" data-far="${at(i)[1]}"><svg viewBox="0 0 56 52" aria-hidden="true">${art}</svg>${name}</div>`).join('')}</div>`;
+function slide(n) {
+  if (n === 0) return `<h3>What needs help first?</h3>${props(GROUPS.map(g => [g.short, g.item[1]]))}<p>You do not have to do it all at once.</p><a class="tile" href="${HELP}" target="_top">Get help in your country</a>`;
+  if (n === 1) return `<h3>Indira asks one thing first</h3>${me()}${paper(GROUPS.map((_, i) => line(i, `data-at="2" data-far="${i / GROUPS.length}"`)).join(''))}`;
+  if (n === PARTS.length - 1) return `<h3>One step is enough for now</h3>${me()}<button class="btn go" id="tolist">See the 9 topics</button><a class="btn ghost" href="${HELP}" target="_top">Get help in your country</a>`;
+  const g = GROUPS[n - 2];
+  return `<h3>${g.title}</h3>${paper(line(n - 2), 'one')}${props(g.props, i => [i ? 1 : 0, i === 2 ? .5 : i ? 0 : .3])}${tiles(g.pages)}`;
+}
+
+const row = (href, name, extra = 'target="_top"') => `<li><a href="${href}" ${extra}>${name}</a></li>`;
+$('groups').innerHTML = GROUPS.map(g => `<section class="group" data-part="${g.part}"><h3>${g.title}</h3><p>${g.text}</p><ul>${g.pages.map(([page, name]) => row(PAGE + page, name)).join('')}</ul></section>`).join('')
+  + `<section class="group" data-part="${GROUPS.length + 2}"><h3>Talk to someone</h3><p>In danger now? Call your local emergency number. For other help, look here.</p><ul>${row(HELP, 'Get help in your country')}</ul></section>`;
+$('parts').innerHTML = PARTS.map((p, i) => `<button aria-label="Part ${i + 1}: ${p.name}" title="${p.name}"><span><b></b></span></button>`).join('');
+
+/* ---------- Playing ---------- */
+/* Each part is one recording. If it cannot load, a clock takes its place, so the captions and pictures still run. */
+const audio = PARTS.map((_, i) => { const a = new Audio(); a.preload = 'none'; a.src = `${VOICE}happens-g${i + 1}.mp3`; return a; });
+const length = i => TIMES[i][TIMES[i].length - 1];
+let now = -1, playing = false, muted = false, clock = 0, last = 0, silent = [], shown = -1, beat;
+/* Seconds into the part, on the same scale as TIMES even if a recording is a little longer or shorter. */
+const time = () => silent[now] ? clock : audio[now].currentTime * (audio[now].duration > 0 && isFinite(audio[now].duration) ? length(now) / audio[now].duration : 1);
+function setPlaying(on) {
+  playing = on;
+  $('play').textContent = on ? 'Pause' : now === PARTS.length - 1 && time() >= length(now) - .1 ? 'Play again' : 'Play';
+  clearInterval(beat);
+  if (on) { last = performance.now(); beat = setInterval(tick, 100); }
+}
+function run() {
+  const i = now, a = audio[i];
+  setPlaying(true);
+  if (silent[i]) return;
+  a.muted = muted;
+  const p = a.play();
+  if (p) p.catch(e => { if (i !== now || e.name === 'AbortError') return; e.name === 'NotAllowedError' ? setPlaying(false) : (silent[i] = true); });
+  if (audio[i + 1]) audio[i + 1].preload = 'auto';
+}
+function go(n, start = true) {
+  if (now >= 0) audio[now].pause();
+  now = n; shown = -1; clock = 0;
+  try { audio[n].currentTime = 0; } catch (e) { /* not loaded yet */ }
+  $('words').hidden = $('player').hidden = false;
+  show.innerHTML = `<div class="slide">${slide(n)}</div>`;
+  if ($('tolist')) $('tolist').onclick = () => { $('groups').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); document.querySelector('.group a').focus({preventScroll: true}); };
+  document.querySelectorAll('.group').forEach(g => g.classList.toggle('now', +g.dataset.part === n));
+  [...$('parts').children].forEach((b, i) => { b.firstChild.firstChild.style.width = i < n ? '100%' : 0; i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+  $('step').textContent = `Part ${n + 1} of ${PARTS.length}: ${PARTS[n].name}`;
+  $('next').disabled = n === PARTS.length - 1; $('next').style.visibility = $('next').disabled ? 'hidden' : '';
+  draw();
+  if (start) run();
+}
+/* Shows the sentence being said, and lights up what it is about. */
+function draw() {
+  const t = time(), at = TIMES[now], say = PARTS[now].say;
+  let s = 0; while (s + 1 < say.length && t >= at[s + 1] - .05) s++;
+  if (s !== shown) { shown = s; $('words').textContent = say[s]; }
+  const far = (t - at[s]) / Math.max(.5, at[s + 1] - at[s]);
+  let current;
+  show.querySelectorAll('[data-at]').forEach(e => {
+    const on = +e.dataset.at < s || (+e.dataset.at === s && far >= +e.dataset.far);
+    e.classList.toggle('on', on); e.classList.remove('now');
+    if (on && +e.dataset.at === s) current = e;
+  });
+  if (current) current.classList.add('now');
+  if (now === 1) $('who').dataset.mood = ["kind","calm","kind","kind"][s];
+  $('parts').children[now].firstChild.firstChild.style.width = Math.min(100, t / length(now) * 100) + '%';
+}
+function tick() {
+  const p = performance.now();
+  if (silent[now]) clock += (p - last) / 1000;
+  last = p;
+  draw();
+  if (silent[now] ? clock >= length(now) : audio[now].ended) {
+    if (now + 1 < PARTS.length) go(now + 1);
+    else setPlaying(false);
+  }
+}
+audio.forEach((a, i) => a.addEventListener('error', () => { silent[i] = true; }));
+function sound(on) { muted = !on; audio.forEach(a => { a.muted = muted; }); $('sound').textContent = `Sound: ${on ? 'on' : 'off'}`; }
+function first() {
+  if (now >= 0) audio[now].pause();
+  now = -1; clearInterval(beat); playing = false;
+  $('words').hidden = $('player').hidden = true;
+  document.querySelectorAll('.group').forEach(g => g.classList.remove('now'));
+  show.innerHTML = `<div class="slide"><h3>A quick guide, in under two minutes</h3>${me()}<p>Meet Indira, then see the nine topics.</p><button class="btn go" id="start">Play the guide</button><button class="btn ghost" id="quiet">Play without sound</button><a class="btn ghost" href="${HELP}" target="_top">Get help now</a></div>`;
+  $('start').onclick = () => begin(true);
+  $('quiet').onclick = () => begin(false);
+}
+function begin(on) {
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  sound(on); go(0); $('play').focus({preventScroll: true});
+}
+$('play').onclick = () => {
+  if (playing) { audio[now].pause(); setPlaying(false); }
+  else if ($('play').textContent === 'Play again') go(0);
+  else run();
+};
+/* Leaves out the rest of this part only, and carries on from the next one. */
+$('next').onclick = () => { if (now + 1 < PARTS.length) go(now + 1); if ($('next').disabled) $('play').focus({preventScroll: true}); };
+$('again').onclick = () => { first(); $('start').focus({preventScroll: true}); };
+$('sound').onclick = () => sound(muted);
+[...$('parts').children].forEach((b, i) => { b.onclick = () => go(i, true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { audio[now].pause(); setPlaying(false); } });
+first();
+</script>
+</body>
+</html>

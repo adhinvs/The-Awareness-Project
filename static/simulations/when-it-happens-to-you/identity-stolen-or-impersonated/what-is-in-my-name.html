@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What Is in My Name?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const WAHID = {hair: 'neat', colour: '#4b4a55', skin: '#b5764a', shirt: '#a16207'};
+const NAFISA = {hair: 'long', colour: '#17120f', skin: '#c98d60', glasses: true, shirt: '#0ea5e9'};
+const KITCHEN = HOMEWALL('#f2ede2', SIGN('Kitchen table'));
+const LETTERS = (n = 1) => TABLETOP('#8a5a33', 396) + Array.from({length: n}, (_, i) => '<g transform="translate(' + (i * 9) + ' ' + (-i * 6) + ')" ' + THIN + '><path d="M340 366h84v44h-84z" fill="#fff"/><path d="M340 366l42 24 42-24" fill="none"/></g>').join('');
+const DEN = () => STAGE({sky: '#f2ede2', back: KITCHEN, me: WAHID, them: NAFISA, front: LETTERS()});
+const PICTURE = BOX(0, 0, 800, 600, '#d5ecfb', 0) + '<path d="M0 520h800v80H0z" fill="#7fb560" stroke="#14203f" stroke-width="5"/><path d="M370 530q14-160 0-330h60q-14 170 0 330z" fill="#8a5a33" stroke="#14203f" stroke-width="6"/><g stroke="#14203f" stroke-width="5"><circle cx="400" cy="130" r="88" fill="#4d9a5a"/><circle cx="310" cy="190" r="56" fill="#4d9a5a"/><circle cx="490" cy="190" r="56" fill="#4d9a5a"/></g>' + BUST(WAHID, 400, 134, 58) + LINE('M380 330L236 296M420 370l150-40M380 440l-150-30', '#94a3b8', 18) + LINE('M362 314l26 34M374 312l20 34M412 354l26 32M424 350l22 34M362 424l26 32M374 422l20 34', '#dc2626', 6) + LAB(140, 288, 200, 'Cement firm', '#fde2e2', '#8f1d1d') + LAB(660, 322, 180, 'A loan', '#fde2e2', '#8f1d1d') + LAB(140, 404, 190, 'A SIM card', '#fde2e2', '#8f1d1d') + '<path d="M426 470q40-6 60-34" stroke="#8a5a33" stroke-width="8" fill="none"/><circle cx="488" cy="432" r="13" fill="#facc15" stroke="#14203f" stroke-width="4"/>' + LAB(606, 440, 190, 'A new bud?', '#fef3c7', '#78350f') + LAB(400, 562, 330, 'Wahid’s own tree');
+experience({
+  voices: '/simulations/when-it-happens-to-you/identity-stolen-or-impersonated/voice/',
+  clips: ["cement-1","cement-2","cement-3","cement-open","cement-s1","cement-s2","cement-s3","cement-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Do you own a cement firm?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    them(); me('unsure'); card('Tax office', 'Your cement firm', 'Tax to pay: Rs. 3,40,000');
+    await x.tell("Wahid drives a bus. Today, he gets a letter from the tax office, about his cement firm.", 'cement-1');
+    up(); them(NAFISA, 'unsure'); told('“Papa, since when do we have a firm?”'); x.pop();
+    await x.tell("He has never had a firm. Somebody has used a copy of his ID.", 'cement-2');
+    clear(); me('unsure'); him('calm');
+    await x.tell("His daughter Nafisa sits down with him. What would you do?", 'cement-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('unsure'); told('“Is the letter real?”');
+    T('You are Wahid now', 'It has your name and your address. There is a phone number at the bottom.');
+    const first = await pick(['hang', 'Throw it away', 0], ['talk', 'Ring that number', 1], ['look', 'Find the office myself', 2]);
+    log.first = ['You wanted to throw the letter away.', 'You wanted to ring the number on the letter.', 'You looked for the office’s own number.'][first];
+    him(first === 2 ? 'sure' : 'unsure'); me(first === 2 ? 'sure' : 'unsure'); told(['“Papa, it will not go away.”', '“And if the letter is false?”', '“It is real. They have a file.”'][first]);
+    T(['A letter like this comes back', 'Check it another way', 'Now you know that it is real'][first], ['Keep it, with the envelope. The date can be important later.', 'Take the number from the official website. Then you know whom you are talking to.', 'You used the number from the official website, and not the one on the letter.'][first]);
+    await next('Is that all?');
+    p.clear(); him('unsure'); me('unsure');
+    T('Whoever has your ID...', '...may have used it more than once. What do you check?');
+    const check = await pick(['one', 'Only the firm', 0], ['sum', 'Everything in my name', 1]);
+    log.check = check ? 'You checked everything that was in your name.' : 'You wanted to check only the firm.';
+    card('In my name', 'Bank account: mine', '!Loan: not mine', '!SIM card: not mine'); me('sad'); him('sad');
+    T(check ? 'There are two more' : 'Nafisa looks further', 'The credit report shows the loan. “Not sure” is a good answer too. Mark it, and ask.');
+    await next('Put it right');
+    up(); me('unsure'); him('calm'); told('“Three things. Whom do we tell?”');
+    T('How do you tell them?', 'The tax office, the lender and the phone company.');
+    const how = await pick(['talk', 'One angry call', 0], ['pen', 'A letter to each', 1]);
+    log.how = how ? 'You wrote to each of them, and kept the copies.' : 'You wanted to make one angry call.';
+    front(LETTERS(3)); me(how ? 'sure' : 'calm'); him('kind'); told(how ? '“And I keep copies of all of them.”' : '“They will ask for it in writing.”');
+    T(how ? 'Three letters, three numbers' : 'So you write three letters', '“This is not mine. Please close it.” Add a copy of the police report.');
+    await next('Look at the tree');
+    return first === 2 && check && how ? 'all' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "all": [
+            "You looked for all of them, <em>and you untied each one.</em>",
+            "Here is how it looks as a tree."
+      ],
+      "some": [
+            "You found them, <em>one after the other.</em>",
+            "It took Wahid five letters and four months. It was slow, and it worked."
+      ],
+      "skip": [
+            "Someone can tie a branch <em>onto your tree.</em>",
+            "Here is how it looks."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'cement-open',
+      picture: PICTURE, from: '24% 56%', zoom: 1.6,
+      spots: [[250,250,"Untie it where it was tied","The tax office cannot close the loan, and the lender cannot close the firm. So each one gets its own letter.","cement-s1"],[760,284,"The credit report","It is a drawing of your tree. It shows the loans in your name, also those that nobody has told you about.","cement-s2"],[712,402,"Look again in spring","A copy of an ID does not disappear. Look at the report again after some months, for new buds.","cement-s3"]],
+      close: ["Mine, not mine, not sure","Make a list of what is in your name. Write to each place, keep the copies, and note down every number and date.","cement-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The letter","","first"],["The list","","check"],["Putting it right","","how"]],
+      gentle: true, stop: 9,
+      act: {title: "Start with one sheet of paper", text: "Write three columns: mine, not mine, not sure. If a profile is using your name or face, report it to the platform. If money has moved, call your bank first.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

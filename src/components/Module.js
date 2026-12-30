@@ -267,3 +267,31 @@ export function OneRule({rule, subtitle, message, help, work = true}) {
     </div>
   );
 }
+
+// Ready words that a reader can copy or show to someone. items: [[who it is for, the words]]. Nothing is sent or saved.
+export function BorrowWords({items}) {
+  const [done, setDone] = useState({});
+  const copy = async (who, words, text) => {
+    try {
+      await navigator.clipboard.writeText(words);
+      setDone({who, label: 'Copied'});
+    } catch {
+      // Some browsers block that. Select the words, and copy them the older way.
+      window.getSelection().selectAllChildren(text);
+      setDone({who, label: document.execCommand('copy') ? 'Copied' : 'Selected. Now copy them.'});
+    }
+  };
+  return (
+    <ul className={`${s.chain} ${s.borrow}`}>
+      {items.map(([who, words]) => (
+        <li key={who}>
+          <strong>{who}</strong>
+          <span>
+            <span>{words}</span>
+            <button type="button" onClick={event => copy(who, words, event.currentTarget.previousSibling)}>{done.who === who ? done.label : 'Copy these words'}</button>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}

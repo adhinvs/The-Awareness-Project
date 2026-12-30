@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five Pairs of Slippers</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const TRUPTI = {hair: 'long', colour: '#231916', skin: '#c98d60', shirt: '#7c3aed'};
+const JOEL = {hair: 'wavy', colour: '#1f1816', skin: '#a9693f', shirt: '#0ea5e9'};
+const LANDLORD = {hair: 'older', colour: '#c9ccd6', grey: true, skin: '#c98d61', shirt: '#475569'};
+const FLAT = '<g class="plaque"><g ' + INK + '><path d="M466 26h110v240H466z" fill="#b45309"/><path d="M546 128h22v44h-22z" fill="#111827"/></g><circle cx="557" cy="140" r="5" fill="#22c55e"/><rect x="588" y="104" width="24" height="46" rx="8" fill="#fff" ' + THIN + '/><circle cx="600" cy="120" r="6" fill="#1d4ed8"/></g>';
+const NEWFLAT = HOMEWALL('#efe7fb', FLAT);
+const BOXES = TABLETOP('#8a5a33', 396) + '<g ' + INK + '><path d="M344 356h70v56h-70z" fill="#d9a066"/><path d="M430 366h34v46h-34z" fill="#334155"/></g><circle cx="447" cy="380" r="7" fill="#38bdf8"/>';
+const DEN = () => STAGE({sky: '#efe7fb', back: NEWFLAT, me: TRUPTI, front: BOXES});
+const PICTURE = BOX(0, 0, 800, 600, '#e9d8b8', 0) + BOX(250, 0, 300, 268, '#b45309', 0, 'stroke="#14203f" stroke-width="7"') + '<path d="M476 110h48v90h-48z" fill="#111827" stroke="#14203f" stroke-width="5"/><circle cx="500" cy="134" r="9" fill="#22c55e"/>' + BOX(584, 80, 52, 100, '#fff', 16, 'stroke="#14203f" stroke-width="5"') + '<circle cx="610" cy="114" r="14" fill="#1d4ed8"/>' + BOX(20, 290, 760, 280, '#7c9a5e', 14, 'stroke="#14203f" stroke-width="6"') + [['Trupti', '#7c3aed'], ['Joel', '#0ea5e9'], ['Cousin', '#f59e0b'], ['Electrician', '#dc2626'], ['Landlord', '#475569']].map(([t, f], i) => { const X = 100 + i * 150; return '<g stroke="#14203f" stroke-width="5"><rect x="' + (X - 46) + '" y="330" width="40" height="110" rx="20" fill="' + f + '"/><rect x="' + (X + 6) + '" y="330" width="40" height="110" rx="20" fill="' + f + '"/><path d="M' + (X - 46) + ' 372q20-22 40 0M' + (X + 6) + ' 372q20-22 40 0" stroke="#fff" fill="none"/></g>' + LAB(X, 490, 144, t, '#fff', '#14203f', 24); }).join('') + LAB(120, 60, 200, 'Lives alone');
+experience({
+  voices: '/simulations/specialised-threats-vulnerable-groups/smart-home-iot-domestic-surveillance/voice/',
+  clips: ["mat-1","mat-2","mat-3","mat-open","mat-s1","mat-s2","mat-s3","mat-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Who else can come in?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    me('kind');
+    await x.tell("It is Trupti’s first evening in a new flat. It has a smart lock, a smart doorbell and a speaker.", 'mat-1');
+    PUT('them', THEM(JOEL, 'unsure')); message('Joel', 'Please remove me! I get an alert when you come home.', JOEL); x.pop();
+    await x.tell("Then a stranger writes to her. He lived here before, and his phone still rings when she opens the door.", 'mat-2');
+    me('unsure'); him('unsure');
+    await x.tell("He is embarrassed, and he wants to help. What would you do?", 'mat-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    them(JOEL, 'unsure'); me('unsure'); message('Joel', 'Sorry! I can see your lock. I think others can too.', JOEL);
+    T('You are Trupti now', 'He is honest. But how many people have a key that you cannot see?');
+    const first = await pick(['heart', 'Remove only Joel', 0], ['look', 'Look at the whole list', 1]);
+    log.first = first ? 'You looked at the whole list of users.' : 'You removed only Joel.';
+    him('kind'); me(first ? 'sure' : 'calm'); card(...(first ? ['Joel'] : []), 'Joel’s cousin', 'Electrician', 'Landlord');
+    T(first ? 'Four other people' : 'Joel is gone, but look', first ? 'Each of them was given a key once, and nobody ever took it back.' : 'He was the one who told you. Three more are still on the list.');
+    await next('Who has the main key?');
+    me('unsure'); message('Joel', 'The landlord has the main account. Only he can reset it.', JOEL);
+    T('The owner of the lock', 'Whoever has the main account can add people again.');
+    const boss = await pick(['wait', 'Trust that it is fine', 0], ['talk', 'Ask the landlord', 1]);
+    log.boss = boss ? 'You asked the landlord to hand over the lock.' : 'You trusted that it was fine.';
+    up(); them(LANDLORD, boss ? 'kind' : 'calm'); me(boss ? 'sure' : 'calm'); told(boss ? '“Of course. It is your home now.”' : '“I came to check the pipes. Hello!”');
+    T(boss ? 'He gives it to you' : 'He opened the door himself', boss ? 'He keeps a normal key for emergencies, and asks before he comes in.' : 'He meant no harm. But you should be asked first. Talk to him about it.');
+    await next('And the speaker?');
+    p.clear(); me('unsure'); him('kind'); card('Speaker', 'Voice history: 14 months', 'Signed in: Joel’s cousin');
+    T('It still has an old account', 'What do you do with a speaker that is not yours?');
+    const speaker = await pick(['play', 'Use it as it is', 0], ['hang', 'Reset it', 1]);
+    log.speaker = speaker ? 'You reset the speaker.' : 'You used the speaker as it was.';
+    up(); them(); me(speaker ? 'kind' : 'calm'); think(speaker ? 'Now it is really my home.' : 'It plays somebody else’s songs.');
+    T(speaker ? 'It starts again, with you' : 'It still answers to them', speaker ? 'Hold the reset button, and set it up with your own account.' : 'What you ask it can appear in their account. You can reset it tomorrow.');
+    await next('Look at the doormat');
+    return first && boss && speaker ? 'all' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "all": [
+            "Now there is one pair, <em>and it is yours.</em>",
+            "This is what the doormat looked like before."
+      ],
+      "some": [
+            "She lives alone. <em>The doormat says something else.</em>",
+            "Old keys are easy to forget, because nobody can see them."
+      ],
+      "skip": [
+            "A smart lock <em>can have many keys.</em>",
+            "Here is the doormat outside."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'mat-open',
+      picture: PICTURE, from: '14% 66%', zoom: 1.6,
+      spots: [[326,316,"Joel moved out","He took his bags, and his account stayed. He told her. Many people never notice.","mat-s1"],[626,316,"The electrician","He needed the door for one afternoon. Nobody gave the key an end date, so it still works.","mat-s2"],[752,316,"The landlord","The main account decides who gets in. Ask for it on the first day, and put it in writing.","mat-s3"]],
+      close: ["Ask each device: who else can use you?","On the first evening, look at the list of users. Remove the old ones, change the codes, and reset what is not yours.","mat-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The list","","first"],["The main account","","boss"],["The speaker","","speaker"]],
+      gentle: true, stop: 9,
+      act: {title: "Do this today", text: "Open the app of one lock, camera or speaker, and read the list of people. If someone at home may be watching you with it, get advice from a helpline before you change anything.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

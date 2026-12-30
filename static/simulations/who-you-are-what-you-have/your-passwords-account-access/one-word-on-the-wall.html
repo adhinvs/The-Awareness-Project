@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Word on the Wall</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const THANKAM = {hair: 'long', colour: '#8b8792', skin: '#a9693f', glasses: true, shirt: '#b45309'};
+const FATHER = {hair: 'neat', colour: '#1f1816', skin: '#c98d61', shirt: '#16a34a'};
+const BOARD = (word = '') => WALLS('#fde2d6') + '<g class="plaque"><rect x="430" y="30" width="190" height="104" rx="8" fill="#1f4d3a" stroke="#8a5a33" stroke-width="9"/>' + WORDS(525, 66, 19, 'Wi-Fi password', '#d1fae5') + WORDS(525, 104, 22, word || '?', '#fff') + '</g>' + PANE(290, 40, 100, 90);
+const BENCH = TABLETOP('#9a6638', 396);
+const DEN = () => STAGE({sky: '#fde2d6', back: BOARD('dance99'), me: THANKAM, them: FATHER, front: BENCH});
+const PICTURE = BOX(0, 0, 800, 600, '#1f4d3a', 0) + BOX(8, 8, 784, 584, 'none', 10, 'stroke="#8a5a33" stroke-width="16"') + TEXT(190, 104, 30, 'Wi-Fi password', '#d1fae5', MID + ' ' + SEMI) + TEXT(190, 160, 48, 'dance99', '#fff', MID + ' ' + BOLD) + LINE('M80 182q110 16 220 0', '#fde68a', 5) + LINE('M190 206v64m-16-18l16 18 16-18', '#fde68a') + '<g fill="#17392b" stroke="#fff" stroke-width="6"><path d="M95 290h190v250H95z"/><path d="M95 290l130 30v240l-130-20z" fill="#2f6b52"/></g><circle cx="206" cy="440" r="8" fill="#fde68a"/>' + TEXT(160, 420, 32, 'Email', '#fff', MID + ' ' + BOLD) + [['Bank', 400, 90], ['Photos', 580, 90], ['Shopping', 400, 330], ['Parents', 580, 330]].map(([t, x, y]) => '<path d="M' + x + ' ' + y + 'h144v200h-144z" fill="#17392b" stroke="#fff" stroke-width="5"/><circle cx="' + (x + 122) + '" cy="' + (y + 110) + '" r="7" fill="#fde68a"/>' + TEXT(x + 72, y + 60, 27, t, '#fff', MID + ' ' + SEMI)).join('') + LINE('M296 400q50-40 90-190m-22 14l22-14 10 24M300 440h86m-20-16l20 16-20 16', '#fde68a', 5);
+experience({
+  voices: '/simulations/who-you-are-what-you-have/your-passwords-account-access/voice/',
+  clips: ["chalk-1","chalk-2","chalk-3","chalk-open","chalk-s1","chalk-s2","chalk-s3","chalk-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "What else does it open?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    them(); room(BOARD('')); me('kind');
+    await x.tell("Thankam teaches dance. The parents wait in this room, and they always ask for the Wi-Fi.", 'chalk-1');
+    them(FATHER, 'kind'); told('“What is the password today?”'); x.pop();
+    await x.tell("She has one password that she never forgets. She uses it for almost everything.", 'chalk-2');
+    clear(); me('unsure');
+    await x.tell("She picks up the chalk. What would you do?", 'chalk-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    room(BOARD('')); me('unsure'); told('“What is the password, please?”');
+    T('You are Thankam now', 'Everyone who waits here will read this wall. What do you write?');
+    const word = await pick(['pen', 'Your usual one', 0], ['sum', 'The usual, plus 1', 1], ['link', 'A new one', 2]);
+    log.word = ['You wrote your usual password on the wall.', 'You wrote your usual password with a 1 after it.', 'You wrote a new one, only for the Wi-Fi.'][word];
+    room(BOARD(['dance99', 'dance991', 'mango-bus-7'][word])); p.clear(); him('kind'); me(word === 2 ? 'sure' : 'calm');
+    T(word === 2 ? 'It opens only the Wi-Fi' : 'He is honest', word === 2 ? 'Everyone can read it, and it does not matter. It opens nothing else.' : word ? 'But a small change is the first thing that a thief will try.' : 'But the wall is there all day, and people take photos.');
+    await next('Two weeks later');
+    me('sad'); him('unsure'); told('“I paid the fees to your new account.”');
+    T(word === 2 ? 'It happened to a friend' : 'She has no new account', word === 2 ? 'The dance teacher next door used one word for everything. Help her now.' : 'Someone wrote to the parents from her email. Rs. 42,000 went to a stranger.');
+    const first = await pick(['pay', 'Bank first', 0], ['talk', 'Email first', 1], ['heart', 'Photos first', 2]);
+    log.first = first === 1 ? 'You saved the email first.' : 'You began with the ' + (first ? 'photos' : 'bank') + ', and then did the email.';
+    me(first === 1 ? 'sure' : 'unsure'); told(first === 1 ? '“I will tell all the parents.”' : '“Another message came from your email!”');
+    T(first === 1 ? 'Email opens the rest' : 'They are still in the email', first === 1 ? 'Change it, sign out other devices, and then warn everyone.' : 'With it, they can reset the others again. Save the email, and call the bank.');
+    await next('Look at the whole wall');
+    return word === 2 ? 'new' : first === 1 ? 'saved' : 'late';
+  },
+  reveal(how) {
+    const heads = {
+      "new": [
+            "One word on the wall, <em>and one door.</em>",
+            "Yours opens nothing else. Here is the wall of the teacher next door."
+      ],
+      "saved": [
+            "You closed <em>the right door first.</em>",
+            "With the email safe, the others can be saved one by one."
+      ],
+      "late": [
+            "The wall had <em>more doors on it.</em>",
+            "It is natural to run to the bank first. The email has to follow at once."
+      ],
+      "skip": [
+            "One word can open <em>more than one door.</em>",
+            "Here is the whole wall."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'chalk-open',
+      picture: PICTURE, from: '24% 26%', zoom: 1.8,
+      spots: [[334,146,"The word on the wall","It was only for the Wi-Fi. But it was also the password of her email, so the wall showed that as well.","chalk-s1"],[292,306,"The email door","It comes first. Whoever opens it can ask every other account for a new password.","chalk-s2"],[752,320,"The parents trusted it","The message came from her real address. That is why they paid, and none of them was foolish.","chalk-s3"]],
+      close: ["Never use one word twice","What you share with guests must open nothing else. And give your email its own password, with a second step.","chalk-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The word on the wall","","word"],["The first door","","first"]],
+      gentle: true, stop: 9,
+      act: {title: "If the same thing happens to you", text: "Change your email password first, and sign out all other devices. Call the bank, and tell people that the message was false.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

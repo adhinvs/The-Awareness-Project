@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who Is Still in the Car?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const ZUBIN = {hair: 'side', colour: '#1f1816', skin: '#d39a6c', shirt: '#2563eb'};
+const ALKA = {hair: 'long', colour: '#231916', skin: '#b97f52', glasses: true, shirt: '#f59e0b'};
+const YARDWALL = WALLS('#d5ecfb') + '<path d="M-300 132h1500v400H-300z" fill="#94a3b8"/>' + SIGN('Used cars', 540, 44, 170) + '<g transform="translate(0 -78)" ' + THIN + '><path d="M276 206v-34h34l18-28h60l20 28h26v34z" fill="#ef4444"/><circle cx="306" cy="208" r="15" fill="#14203f"/><circle cx="404" cy="208" r="15" fill="#14203f"/></g>';
+/* The car's own screen, standing on the bonnet between them */
+const DASH = (text, fill = '#1e3a8a') => TABLETOP('#dc2626', 400) + '<g ' + INK + '><path d="M340 330h132v76H340z" fill="#111827"/></g><path d="M350 340h112v56H350z" fill="' + fill + '"/>' + WORDS(406, 375, 19, text, '#fff');
+const DEN = () => STAGE({sky: '#d5ecfb', back: YARDWALL, me: ZUBIN, them: ALKA, front: DASH('Home')});
+const PICTURE = BOX(0, 0, 800, 600, '#d5ecfb', 0) + '<path d="M0 470h800v130H0z" fill="#94a3b8"/><g stroke="#14203f" stroke-width="6"><path d="M40 440v-120q0-40 44-46l66-10 80-144q12-20 40-20h270q30 0 44 24l66 140 60 14q50 10 50 50v112z" fill="#ef4444"/><path d="M178 262l66-116q8-14 26-14h110v130zM404 132h118q18 0 26 16l52 114H404z" fill="#e0f2fe"/><circle cx="190" cy="446" r="58" fill="#14203f"/><circle cx="620" cy="446" r="58" fill="#14203f"/><circle cx="190" cy="446" r="22" fill="#cbd5e1"/><circle cx="620" cy="446" r="22" fill="#cbd5e1"/></g>' + [[262, 206], [342, 206], [446, 206], [526, 206]].map(([x, y]) => '<g fill="#d9a066" stroke="#7c4a1e" stroke-width="4"><circle cx="' + x + '" cy="' + (y - 28) + '" r="23"/><path d="M' + (x - 34) + ' ' + (y + 54) + 'q0-48 34-48t34 48z"/></g>').join('') + [['Home', 110, 60, 'M130 86l112 92'], ['142 names', 300, 40, 'M318 66l22 88'], ['Last trips', 504, 40, 'M492 66l-42 88'], ['Old owner', 690, 60, 'M650 86l-106 86']].map(([t, x, y, d]) => LINE(d, '#1d4ed8', 5) + LAB(x, y, 176, t)).join('') + LAB(400, 340, 330, 'Cardboard passengers', '#fde68a', '#78350f') + LAB(400, 556, 300, 'Seats: empty');
+experience({
+  voices: '/simulations/specialised-threats-vulnerable-groups/connected-vehicles-evs-transportation-hacking/voice/',
+  clips: ["car-1","car-2","car-3","car-open","car-s1","car-s2","car-s3","car-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Is the car really empty?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    me('kind'); told('“I love it. When can I have it?”');
+    await x.tell("Zubin is selling his car to Alka. She is friendly, and she is ready to drive away.", 'car-1');
+    clear(); front(DASH('Ready', '#15803d')); x.pop();
+    await x.tell("He takes his sunglasses and his papers out of the car. It looks empty now.", 'car-2');
+    front(DASH('Home')); me('unsure');
+    await x.tell("But there is one more thing that remembers him: the screen. What would you do?", 'car-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('kind'); front(DASH('Home')); told('“Shall I take the keys now?”');
+    T('You are Zubin now', 'The seats are empty, and so is the glovebox. She is waiting.');
+    const first = await pick(['yes', 'Give her the keys', 0], ['wait', '“Ten more minutes?”', 1]);
+    log.first = first ? 'You asked for ten more minutes.' : 'You gave her the keys at once.';
+    if (!first) { me('sad'); him('unsure'); told('“It says Home. Is this your house?”'); T('She rings a week later', 'She is honest, and she found it by accident. She also sees your contacts.'); await next('Meet her again'); }
+    him('kind'); me('unsure'); front(DASH('142 names')); told('“Please, take your time.”');
+    T('The car’s memory', 'Home, your phone book, your trips, and a button for your garage. What do you do?');
+    const wipe = await pick(['link', 'Unplug my phone', 0], ['hang', 'Reset the car', 1]);
+    log.wipe = wipe ? 'You reset the car to its factory settings.' : 'You only disconnected your phone.';
+    front(DASH(wipe ? 'Hello!' : '142 names', wipe ? '#15803d' : '#1e3a8a')); me(wipe ? 'sure' : 'unsure'); him(wipe ? 'kind' : 'unsure'); told(wipe ? '“It is like a new car!”' : '“Your aunt’s number is still here.”');
+    T(wipe ? 'The car has forgotten you' : 'The car made its own copy', wipe ? 'Look in the settings for “factory reset”. The manual shows where.' : 'Your phone has gone, and the names have stayed. The reset clears them.');
+    await next('One last thing');
+    p.clear(); me('unsure'); him('unsure'); card('Car app on your phone', 'Where is my car? ✓', 'Unlock the doors ✓');
+    T('It works the other way too', 'From your phone, you could still see her, and open her doors.');
+    const app = await pick(['door', 'Leave the app', 0], ['yes', 'Remove the car', 1]);
+    log.app = app ? 'You removed the car from your app.' : 'You left the car in your app.';
+    up(); me(app ? 'kind' : 'calm'); him(app ? 'kind' : 'unsure'); told(app ? '“Thank you. Now it is really mine.”' : '“So... you can see where I drive?”');
+    T(app ? 'You let her go as well' : 'She needs you to do it', app ? 'A buyer should ask for this too: who else has the app?' : 'She cannot remove you herself in every car. Do it today, in the app.');
+    await next('Open all the doors');
+    return wipe && app ? 'empty' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "empty": [
+            "You took out your things, <em>and your memories.</em>",
+            "This is how a used car often looks."
+      ],
+      "some": [
+            "The seats were empty. <em>The car was not.</em>",
+            "It is easy to forget. Nothing on the seat reminds you."
+      ],
+      "skip": [
+            "A car can remember <em>the people who have left.</em>",
+            "Here is one, with all its doors open."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'car-open',
+      picture: PICTURE, from: '50% 34%', zoom: 1.6,
+      spots: [[110,112,"Home, and the garage button","One touch shows the way to your house. In some cars, another one opens the gate.","car-s1"],[402,92,"The names and the trips","When you connect a phone, many cars make their own copy. It stays there, although the phone has gone.","car-s2"],[710,112,"The old owner","The app on his phone may still find the car, and unlock it. So the buyer needs this reset as much as the seller.","car-s3"]],
+      close: ["Empty the screen, and not only the seats","Reset the car, remove it from your app, and take your phone off the list. Do the same when you return a rental car.","car-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The keys","","first"],["The screen","","wipe"],["The app","","app"]],
+      gentle: true, stop: 9,
+      act: {title: "If you have bought a used car", text: "Reset the screen, and ask the maker’s service who still has access. If you have sold one, open its app today, and remove it.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

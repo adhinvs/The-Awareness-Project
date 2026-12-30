@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Wrong Shadow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const CHITRA = {hair: 'long', colour: '#231916', skin: '#b97f52', glasses: true, shirt: '#2563eb'};
+const CASHIER = {hair: 'neat', colour: '#1f1816', skin: '#c98d61', shirt: '#16a34a', tie: '#14532d'};
+const SHOP = SIGNTEXT => WALLS('#fff3d6') + '<g ' + THIN + '><path d="M276 40h140v10H276zM276 96h140v10H276z" fill="#9a6638"/><path d="M286 14h22v26h-22zM316 8h26v32h-26zM352 18h22v22h-22zM384 10h20v30h-20z" fill="#f87171"/><path d="M288 66h30v30h-30zM328 60h22v36h-22zM362 70h40v26h-40z" fill="#60a5fa"/></g>' + SIGN(SIGNTEXT || 'Till 3');
+const GOODS = '<g ' + INK + '><path d="M330 350h70v62h-70z" fill="#fbcfe8"/><path d="M406 366h72v46h-72z" fill="#fde68a"/></g>' + WORDS(365, 386, 13, 'NAPPIES') + WORDS(442, 394, 13, 'BISCUITS');
+const TILL = TABLETOP('#64748b', 396);
+const DEN = () => STAGE({sky: '#fff3d6', back: SHOP(), me: CHITRA, them: CASHIER, front: TILL + GOODS});
+const PICTURE = BOX(0, 0, 800, 600, '#3b1f2b', 0) + '<path d="M40 60h460v330H40z" fill="#fde9b0" stroke="#8a5a33" stroke-width="14"/><path d="M0 0h800v34q-20 22-40 0t-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0-40 0z" fill="#b42318" stroke="#14203f" stroke-width="4"/>' + '<g fill="#1f2937"><circle cx="230" cy="172" r="50"/><path d="M184 180q-14 90 6 110h80q22-20 6-110z"/><path d="M140 384q6-124 90-124t90 124z"/><circle cx="322" cy="290" r="28"/><path d="M286 352q0-50 40-50t38 50z"/><path d="M396 236h60v100h-60zM408 214h36v22h-36z"/></g>' + TEXT(426, 298, 25, 'pills', '#fde9b0', MID + ' ' + SEMI) + LAB(150, 100, 190, 'New mother') + LAB(402, 100, 170, 'Diabetes') + BUST(CHITRA, 660, 190, 72) + LAB(660, 292, 230, 'The real one') + '<path d="M0 420h800v180H0z" fill="#8a5a33" stroke="#14203f" stroke-width="5"/>' + BOX(80, 444, 120, 100, '#fbcfe8', 8, 'stroke="#14203f" stroke-width="5"') + TEXT(140, 502, 25, 'Nappies', '#14203f', MID + ' ' + SEMI) + BOX(300, 444, 120, 100, '#fde68a', 8, 'stroke="#14203f" stroke-width="5"') + TEXT(360, 502, 25, 'Biscuits', '#14203f', MID + ' ' + SEMI) + TEXT(140, 578, 26, 'for my sister', '#fff', MID + ' ' + SEMI) + TEXT(360, 578, 26, 'for my father', '#fff', MID + ' ' + SEMI) + '<path d="M600 452h120l-16 96h-88z" fill="#fbbf24" stroke="#14203f" stroke-width="5"/>' + TEXT(660, 508, 26, 'Lists', '#14203f', MID + ' ' + BOLD);
+experience({
+  voices: '/simulations/surveillance-privacy-theft/behavioural-profiling-advertising-manipulation/voice/',
+  clips: ["shadow-1","shadow-2","shadow-3","shadow-open","shadow-s1","shadow-s2","shadow-s3","shadow-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Who do they think you are?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    me('kind');
+    await x.tell("Chitra is shopping for others. The nappies are for her sister. The sugar-free biscuits are for her father.", 'shadow-1');
+    told('“Your phone number, for points?”'); x.pop();
+    await x.tell("The cashier is friendly, and he reads the question from a card.", 'shadow-2');
+    clear(); me('unsure');
+    await x.tell("It is only a number. But what will it be joined to? What would you do?", 'shadow-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); told('“Your phone number, for points?”');
+    T('You are Chitra now', 'The points are worth about Rs. 4 today. The number is the same in every shop.');
+    const phone = await pick(['yes', 'Give the number', 0], ['ask', '“What is it for?”', 1], ['pay', 'Just pay', 2]);
+    log.phone = ['You gave your phone number for points.', 'You asked what the number was for.', 'You paid without giving your number.'][phone];
+    him(phone === 1 ? 'unsure' : 'kind'); me(phone ? 'sure' : 'calm'); told(['“Thank you! You have 4 points.”', '“I am not sure. It is on my card.”', '“No problem. Here is your bill.”'][phone]);
+    T(['Now the list has a name', 'He does not know either', 'You did not need it'][phone], ['Nappies and sugar-free biscuits are now written beside your number.', 'He is honest. The reason is decided by people whom you never meet.', 'The shop sold you the same things, for the same price.'][phone]);
+    await next('One more question');
+    me('unsure'); him('kind'); card('WIN A SCOOTER!', 'Name, birthday, income, children?');
+    T('A prize form at the door', 'The prize may be real. The answers are worth something too.');
+    const form = await pick(['pen', 'Fill it in', 0], ['hang', 'Leave it blank', 1]);
+    log.form = form ? 'You left the prize form blank.' : 'You filled in the prize form.';
+    up(); him('kind'); me(form ? 'sure' : 'calm'); told(form ? '“No? That is fine, madam.”' : '“Thank you! And good luck!”');
+    T(form ? 'You can say no kindly' : 'Now it is a longer list', form ? 'Nobody minded. A form is a question, and you do not have to answer it.' : 'Your birthday and your income are now written beside your name.');
+    await next('Two weeks later');
+     PUT('them', ''); room(HOMEWALL('#fff3d6')); front(TABLETOP('#8a5a33', 396)); me('unsure'); card('“Congratulations, new mother!”', '“Living with diabetes?”');
+    T(phone && form ? 'It happens to her sister' : 'They have the wrong person', phone && form ? 'You gave nothing, so nothing came to you. This is what your sister gets.' : 'She has no baby, and she has no diabetes. The list has guessed.');
+    await next('Look behind the screen');
+    return phone && form ? 'little' : phone || form ? 'some' : 'all';
+  },
+  reveal(how) {
+    const heads = {
+      "little": [
+            "You gave little, <em>so there was little to guess from.</em>",
+            "Here is the shadow that others get."
+      ],
+      "some": [
+            "A few pieces <em>are enough for a guess.</em>",
+            "Here is the shadow that they made."
+      ],
+      "all": [
+            "It is not you. <em>It is only your shadow.</em>",
+            "You did nothing wrong. You were shopping for your family."
+      ],
+      "skip": [
+            "A profile is a shadow <em>made from pieces.</em>",
+            "Here is how one is made."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'shadow-open',
+      picture: PICTURE, from: '32% 36%', zoom: 1.8,
+      spots: [[222,440,"What she bought","The things were true. But nobody asked who they were for, so the reasons were left out.","shadow-s1"],[486,380,"What they guessed","A mother with diabetes. A guess like this can decide which adverts, prices or offers you see.","shadow-s2"],[738,456,"Where the lists meet","Some companies buy lists from many places, and join them. A phone number is what makes them fit together.","shadow-s3"]],
+      close: ["Ask what it is for","You can say no to a phone number, a birthday or a prize form. If they cannot say why they need it, you do not have to give it.","shadow-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The phone number","","phone"],["The prize form","","form"]],
+      gentle: true, stop: 9,
+      act: {title: "This week", text: "Leave out one thing that a form does not need. In your main account, open the page called ad settings, and look at what it has guessed about you.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Guest Book</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const PUSHPA = {hair: 'long', colour: '#6d6873', skin: '#b5764a', shirt: '#be185d'};
+const OFFICER = {hair: 'neat', colour: '#1f1816', skin: '#a9693f', shirt: '#a16207', tie: '#422006'};
+const SALES = {hair: 'wavy', colour: '#3b2a20', skin: '#d39a6c', shirt: '#2563eb', tie: '#f59e0b'};
+const COUSIN = {hair: 'side', colour: '#1f1816', skin: '#c98d61', shirt: '#475569'};
+const RECEPTION = HOMEWALL('#e8e4f3', '<g ' + THIN + '><path d="M452 38h160v64H452z" fill="#9a6638"/><path d="M470 52v28M498 52v28M526 52v28M554 52v28M582 52v28" stroke="#fde047" stroke-width="7"/></g>');
+/* The guest book: closed, open, or covered so that one line shows */
+const BOOK = (how = 'closed') => how === 'closed' ? '<g ' + INK + '><path d="M344 356h120v56H344z" fill="#9f1239"/></g>' + WORDS(404, 391, 20, 'GUESTS', '#fff') : '<g ' + INK + '><path d="M330 356l74 8 74-8v54l-74 8-74-8z" fill="#fff"/><path d="M404 364v54" fill="none"/></g>' + (how === 'open' ? '<path d="M342 372l52 5M342 384l52 5M342 396l52 5M414 377l52-5M414 389l52-5M414 401l52-5" stroke="#64748b" stroke-width="4"/>' : '<path d="M330 356l74 8 74-8v54l-74 8-74-8z" fill="#475569" ' + INK + '/><path d="M414 384l54-5v14l-54 5z" fill="#fff" ' + THIN + '/>');
+const DESKTOP = TABLETOP('#8a5a33', 396);
+const DEN = () => STAGE({sky: '#e8e4f3', back: RECEPTION, me: PUSHPA, them: OFFICER, mood: 'calm', front: DESKTOP + BOOK()});
+const PICTURE = BOX(0, 0, 800, 600, '#8a5a33', 0) + BOX(40, 40, 720, 520, '#9f1239', 14, 'stroke="#14203f" stroke-width="7"') + BOX(62, 60, 330, 480, '#fff', 6, 'stroke="#14203f" stroke-width="4"') + BOX(408, 60, 330, 480, '#fff', 6, 'stroke="#14203f" stroke-width="4"') + ['Asha, 98…', 'Imran, 97…', 'Room 4: Lily', 'Joseph, 94…', 'Two children'].map((t, i) => TEXT(84, 126 + i * 90, 30, t, '#14203f', SEMI) + LINE('M80 ' + (144 + i * 90) + 'h292', '#cbd5e1', 4)).join('') + '<path d="M396 48h354v504H396zM430 250v90h286v-90z" fill="#475569" stroke="#14203f" stroke-width="5" fill-rule="evenodd"/>' + TEXT(573, 290, 30, 'Friday, room 2', '#14203f', MID + ' ' + BOLD) + TEXT(573, 326, 28, 'one guest', '#14203f', MID + ' ' + SEMI) + LAB(573, 128, 280, 'Written request', '#fde68a', '#78350f') + LAB(573, 466, 270, 'The rest: closed');
+experience({
+  voices: '/simulations/surveillance-privacy-theft/government-corporate-surveillance/voice/',
+  clips: ["guest-1","guest-2","guest-3","guest-open","guest-s1","guest-s2","guest-s3","guest-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Who may read it?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    them(); me('kind');
+    await x.tell("Pushpa has a small guesthouse with six rooms. Every guest writes a name and a phone number in her book.", 'guest-1');
+    them(OFFICER, 'calm'); told('“May I see your guest book?”'); x.pop();
+    await x.tell("This week, three people ask to see it. Each one has a reason, and each one is polite.", 'guest-2');
+    clear(); me('unsure');
+    await x.tell("The names belong to her guests, and they trusted her. What would you do?", 'guest-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('calm'); told('“We are looking for one man. Friday.”');
+    T('You are Pushpa now', 'He is a police officer, and he may have a good reason. What do you say?');
+    const law = await pick(['yes', 'Give him the book', 0], ['pen', 'Ask for it in writing', 1]);
+    log.law = law ? 'You asked the officer for a written request.' : 'You gave the officer the whole book.';
+    front(DESKTOP + BOOK(law ? 'window' : 'open')); me(law ? 'sure' : 'calm'); him('kind'); told(law ? '“Of course. One name, one night.”' : '“Thank you. I will read it all.”');
+    T(law ? 'He gets what he needs' : 'He sees everyone', law ? 'He does his work, and the other guests stay private. Both matter.' : 'He came for one man on one night. Now he has the names of all your guests.');
+    await next('Tuesday: the next one');
+    front(DESKTOP + BOOK()); them(SALES, 'kind'); me('unsure'); told('“Rs. 5,000 for all the phone numbers?”');
+    T('A travel company', 'They want to send offers to your guests.');
+    const firm = await pick(['pay', 'Take the money', 0], ['hang', 'Say no', 1]);
+    log.firm = firm ? 'You did not sell the phone numbers.' : 'You sold the phone numbers to the company.';
+    him(firm ? 'unsure' : 'kind'); me(firm ? 'sure' : 'calm'); told(firm ? '“Then may I leave my leaflet?”' : '“Wonderful. We share them with friends.”');
+    T(firm ? 'A leaflet is fine' : 'You cannot take them back', firm ? 'Your guests can choose to call him. That is asking them, and not selling them.' : 'They gave it for a room. In many countries, selling it also breaks the law.');
+    await next('Friday: the last one');
+    them(COUSIN, 'sad'); me('unsure'); told('“Is my cousin here? She must come home.”');
+    T('He looks worried', 'He may be. Or she may not want him to find her. You cannot know.');
+    const who = await pick(['door', 'Tell him the room', 0], ['talk', 'Offer to pass a note', 1]);
+    log.who = who ? 'You offered to pass on a message.' : 'You told him where she was.';
+    up(); him(who ? 'unsure' : 'flat'); me(who ? 'sure' : 'unsure'); told(who ? '“You will not even say if she is here?”' : '“Room 4. Good.”');
+    T(who ? 'You say that to everyone' : 'Now it is not her choice', who ? 'If she is here, she can decide. If she is not, nothing was lost.' : 'Warn her at once, and stay near. Next time, take a message.');
+    await next('Open the book');
+    return law && firm && who ? 'all' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "all": [
+            "You gave what was needed, <em>and no more.</em>",
+            "That is a good rule for a guesthouse, a company and a country."
+      ],
+      "some": [
+            "They were all polite. <em>They did not all need it.</em>",
+            "It is hard to say no at a desk. A simple rule makes it easier."
+      ],
+      "skip": [
+            "One question matters: <em>how much do they need?</em>",
+            "Here is the guest book."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'guest-open',
+      picture: PICTURE, from: '70% 50%', zoom: 1.6,
+      spots: [[724,238,"One window","The request said one guest and one night. It was in writing, so anyone can check later what was asked, and why.","guest-s1"],[378,296,"The guest in room 4","She did not say why she came. A name in a list can put someone in danger, and you cannot see that from the desk.","guest-s2"],[378,476,"Everybody else","If the whole book is open, families, children and strangers are in it. They did nothing, and nobody asked them.","guest-s3"]],
+      close: ["How much, why, and who checks?","Ask these three things about every camera, form and database. Safety and privacy can both be right, if only what is needed is taken.","guest-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The officer","","law"],["The company","","firm"],["The worried man","","who"]],
+      gentle: true, stop: 9,
+      act: {title: "Next time someone asks for your data", text: "Ask why it is needed, how long it is kept, and who else sees it. In many countries, a company must tell you what it holds about you.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

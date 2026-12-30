@@ -96,6 +96,10 @@
 .shareKey span { flex: 1; }
 .shareKey strong { font-weight: 600 !important; color: var(--ink); }
 
+/* Ready words to copy */
+.borrow button { display: block; min-height: 44px; margin-top: .75rem; padding: .5rem 1.1rem; border: 1px solid var(--blue); border-radius: 24px; background: transparent; color: var(--blue); font: 600 .9375rem/1.35 var(--ifm-font-family-base); cursor: pointer; }
+.borrow button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
 /* A chain of steps, read downwards */
 .chain { margin: 1.5rem 0 2.5rem; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 .chain li { margin: 0; padding: 1rem 1.25rem; font-size: 1rem; line-height: 1.55; }

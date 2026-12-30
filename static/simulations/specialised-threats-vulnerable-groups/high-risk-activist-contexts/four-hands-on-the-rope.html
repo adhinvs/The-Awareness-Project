@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Four Hands on the Rope</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const AMBIKA = {hair: 'long', colour: '#231916', skin: '#b5764a', shirt: '#0369a1'};
+const ILANGO = {hair: 'older', colour: '#c9ccd6', grey: true, skin: '#a9693f', glasses: true, shirt: '#78350f'};
+const NEWSROOM = HOMEWALL('#e9eef5', '<g class="plaque"><g ' + THIN + '><path d="M456 34h150v96H456z" fill="#fff"/></g>' + WORDS(531, 62, 19, 'The Local') + '<path d="M470 76h56M470 90h56M470 104h56M540 76h52v34h-52z" stroke="#64748b" stroke-width="4" fill="none"/></g>');
+const NOTEPAD = TABLETOP('#8a5a33', 396) + '<g ' + THIN + '><path d="M352 366l70-8 8 46-70 8z" fill="#fff"/><path d="M438 398l40-24 6 8-40 24z" fill="#facc15"/></g><path d="M364 380l46-5M366 392l46-5" stroke="#64748b" stroke-width="4"/>';
+const DEN = () => STAGE({sky: '#e9eef5', back: NEWSROOM, me: AMBIKA, them: ILANGO, front: NOTEPAD});
+const PICTURE = BOX(0, 0, 800, 600, '#cfe6f2', 0) + '<path d="M0 360h800v170H0z" fill="#38a3c7"/><path d="M0 0h800v176H0z" fill="#a7d08c"/><path d="M0 176h800" stroke="#14203f" stroke-width="5"/><path d="M0 530h800v70H0z" fill="#a7d08c" stroke="#14203f" stroke-width="5"/><path d="M0 178h800v352H0z" fill="#38a3c7"/>' + LINE('M60 260q30-14 60 0t60 0M600 300q30-14 60 0t60 0M90 460q30-14 60 0t60 0M560 460q30-14 60 0t60 0', '#fff', 5) + [[110, 'Editor'], [300, 'Family'], [500, 'Digital help'], [690, 'Lawyer']].map(([x], i) => LINE('M' + x + ' 128Q' + ((x + 400) / 2) + ' 260 400 366', '#8a5a33', 8)).join('') + BUST(ILANGO, 110, 84, 54) + BUST({hair: 'long', colour: '#8b8792', skin: '#b5764a', shirt: '#be185d'}, 300, 84, 54) + BUST({hair: 'side', colour: '#1f1816', skin: '#c98d61', shirt: '#7c3aed', glasses: true}, 500, 84, 54) + BUST({hair: 'neat', colour: '#1f1816', skin: '#d39a6c', shirt: '#14203f', tie: '#dc2626'}, 690, 84, 54) + LAB(110, 164, 140, 'Editor') + LAB(300, 164, 140, 'Family') + LAB(500, 164, 190, 'Digital help') + LAB(690, 164, 140, 'Lawyer') + BUST(AMBIKA, 400, 414, 66) + LAB(400, 566, 330, 'Two calls: 4 and 8', '#fde68a', '#78350f');
+experience({
+  voices: '/simulations/specialised-threats-vulnerable-groups/high-risk-activist-contexts/voice/',
+  clips: ["rope-1","rope-2","rope-3","rope-open","rope-s1","rope-s2","rope-s3","rope-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Who knows where you are?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    them(); me('kind');
+    await x.tell("Ambika writes for a small newspaper. Tomorrow, she travels to a village, to ask about a dirty river.", 'rope-1');
+    message('Unknown sender', 'I have proof for you. Open it with this special app.'); me('unsure'); x.pop();
+    await x.tell("That evening, a stranger sends her a file. It opens only with a special app.", 'rope-2');
+    up(); them(ILANGO, 'calm'); told('“Let us look at it together.”');
+    await x.tell("She shows it to her editor, Ilango. He is never in a hurry. What would you do?", 'rope-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    them(ILANGO, 'calm'); me('unsure'); told('“What do we know about this sender?”');
+    T('You are Ambika now', 'It may be a real source. It may also be a trap. You do not have to decide alone.');
+    const file = await pick(['play', 'Open it here', 0], ['talk', 'Send it to an expert', 1]);
+    log.file = file ? 'You sent the file to a digital security helper.' : 'You wanted to open the file at once.';
+    me(file ? 'sure' : 'unsure'); told(file ? '“Good. A helpline can check it.”' : '“Wait. Not on the phone with your sources.”');
+    T(file ? 'Some people do this every day' : 'He stops you, kindly', file ? 'There are free digital helplines for reporters and activists.' : 'A special app could read all of it. A real source can send it another way.');
+    await next('Plan tomorrow’s visit');
+    me('unsure'); told('“Who will know if you are late?”');
+    T('A visit needs a second person', 'Somebody should know where you are, and when you will call.');
+    const check = await pick(['hang', '“I will manage”', 0], ['wait', 'Agree on a time', 1]);
+    log.check = check ? 'You agreed to call at two fixed times.' : 'You wanted to go without a check-in.';
+    me(check ? 'sure' : 'calm'); told(check ? '“Four o’clock, and eight. I will wait.”' : '“Then I will call you. At four, and at eight.”');
+    T(check ? 'And if you do not call?' : 'He does not argue', check ? 'Then he knows whom to ring, and in what order. It is written down.' : 'It is not about being brave. It is about someone noticing quickly.');
+    await next('Pack your bag');
+    me('unsure'); told('“What stays here tonight?”');
+    T('Your phone knows many names', 'What do you take with you?');
+    const pack = await pick(['link', 'My usual phone', 0], ['door', 'A phone with little on it', 1]);
+    log.pack = pack ? 'You took a phone with little on it.' : 'You took your usual phone.';
+    me(pack ? 'sure' : 'calm'); told(pack ? '“Then your sources stay safe here.”' : '“Then take out the names first.”');
+    T('It protects other people', 'What you do not carry cannot be lost, taken or read.');
+    await next('Look at the river');
+    return file && check && pack ? 'all' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "all": [
+            "You go alone. <em>You are not alone.</em>",
+            "Here are the people who are holding on to you."
+      ],
+      "some": [
+            "You had help <em>before you needed it.</em>",
+            "That is what a good plan is for."
+      ],
+      "skip": [
+            "Careful work <em>is done by more than one person.</em>",
+            "Here is what holds her."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'rope-open',
+      picture: PICTURE, from: '50% 62%', zoom: 1.6,
+      spots: [[172,48,"The editor waits for the call","If it does not come at four, he starts to ring. Nobody has to guess whether something is wrong.","rope-s1"],[584,48,"The one who checks strange files","Free helplines look at suspicious files and phones for reporters and activists, so that you do not have to open them.","rope-s2"],[752,48,"The lawyer, before the trip","Her number is on paper, in a pocket. It is hard to find a lawyer when you already need one.","rope-s3"]],
+      close: ["Make the plan before the trip","Choose who checks on you, what stays at home, and whom to call about a strange file. Then tell them.","rope-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The strange file","","file"],["The check-in","","check"],["The phone","","pack"]],
+      gentle: true, stop: 9,
+      act: {title: "Before your next visit", text: "Write down two check-in times and four names. If you think that you are watched now, do not change your device alone. Ask a digital security helpline first.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Money Is Still Moving</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const GANESH = {hair: 'neat', colour: '#1f1816', skin: '#a9693f', shirt: '#a16207'};
+const HELPER = {hair: 'long', colour: '#231916', skin: '#c98d60', shirt: '#1d4ed8', glasses: true};
+const NIGHTROOM = WALLS('#2b3a67') + '<path d="M290 40h110v90H290z" fill="#0b1833" ' + INK + '/><circle cx="372" cy="66" r="12" fill="#fef9c3"/><path d="M345 40v90M290 85h110" ' + INK + '/><g class="plaque"><circle cx="532" cy="82" r="38" fill="#fff" ' + INK + '/><path d="M532 82V56M532 82l18 12" ' + INK + ' fill="none"/></g>';
+const CALLROOM = NIGHTROOM.replace(/<g class="plaque">.*<\/g>$/, '') + '<path d="M430-300h800v800H430z" fill="#dbeafe"/><path d="M430-300v800" ' + INK + '/>' + SIGN('Fraud helpline', 532, 44, 186);
+const COT = TABLETOP('#7c5a3a', 396);
+const DEN = () => STAGE({sky: '#2b3a67', back: CALLROOM, me: GANESH, them: HELPER, front: COT});
+const PICTURE = BOX(0, 0, 800, 600, '#101d42', 0) + '<circle cx="710" cy="70" r="32" fill="#fef9c3"/><path d="M0 330h800v170H0z" fill="#475569"/>' + LINE('M0 414h800', '#fff', 6, 'stroke-dasharray="34 26"') + '<g stroke="#0b1220" stroke-width="6"><path d="M40 330h130v96H40z" fill="#22c55e"/><path d="M170 362h46l26 32v32h-72z" fill="#fbbf24"/><circle cx="80" cy="432" r="24" fill="#0b1220"/><circle cx="200" cy="432" r="24" fill="#0b1220"/></g>' + TEXT(105, 388, 26, 'Rs. 27,400', '#fff', MID + ' ' + BOLD) + [['Bank 1', 330, 1], ['Bank 2', 500, 1], ['Bank 3', 670, 0]].map(([t, x, down]) => '<g stroke="#0b1220" stroke-width="5"><path d="M' + (x - 26) + ' 216h84v116h-84z" fill="#dbeafe"/><path d="M' + (x - 36) + ' 190h104l-12 28h-80z" fill="#dc2626"/>' + (down ? '<path d="M' + x + ' 340h16v130h-16z" fill="#fff"/><path d="M' + x + ' 366h16v26h-16zM' + x + ' 418h16v26h-16z" fill="#dc2626"/>' : '<path d="M' + x + ' 340l70-92 13 10-70 92z" fill="#fff"/>') + '</g>' + LAB(x + 16, 156, 144, t)).join('') + LAB(220, 552, 330, 'Amount, time, number', '#fde68a', '#78350f') + LINE('M390 552h30q14 0 14-40m-14 14l14-14 14 14') + LAB(660, 552, 210, 'Gate still up', '#fde2e2', '#8f1d1d');
+experience({
+  voices: '/simulations/country-specific-threats-scams-resources/india-specific-scams-legal-context/voice/',
+  clips: ["toll-1","toll-2","toll-3","toll-open","toll-s1","toll-s2","toll-s3","toll-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Can it wait until morning?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    them(); room(NIGHTROOM); me('calm'); card('Traffic fine: Rs. 500', 'Open the file to pay');
+    await x.tell("Ganesh drives an auto-rickshaw in Nagpur. One evening, he gets a message about a traffic fine, and he opens the file.", 'toll-1');
+    up(); card('Your account: – Rs. 27,400', 'Time: 11:40 at night'); me('sad'); x.pop();
+    await x.tell("At night, 27,400 rupees leave his account.", 'toll-2');
+    up(); me('unsure'); think('I will go to the bank tomorrow.');
+    await x.tell("It is late, and he is tired and ashamed. What would you do?", 'toll-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    them(); room(NIGHTROOM); me('unsure'); think('It is almost midnight.');
+    T('You are Ganesh now', 'This is practice. Nobody is really called.');
+    const when = await pick(['wait', 'Wait for the bank', 0], ['talk', 'Call the helpline', 1]);
+    log.when = when ? 'You called the fraud helpline at once.' : 'You wanted to wait until the morning.';
+    if (!when) { up(); me('sad'); think('It is moving to another account.'); T('The money does not sleep', 'It can pass through several accounts before the bank opens.'); await next('Call now'); }
+    room(CALLROOM); them(HELPER, 'calm'); me('unsure'); told('“You did well to call. Tell me.”');
+    T('She needs a few facts', 'With them, the banks can be asked to stop the money. Where do you find them?');
+    const facts = await pick(['heart', 'Try to remember', 0], ['look', 'Read the bank message', 1]);
+    log.facts = facts ? 'You read the facts from the bank’s message.' : 'You told her what you remembered.';
+    card('Amount: Rs. 27,400', 'Time: 11:40 at night', 'Transaction number: ends 0917'); him('kind');
+    T(facts ? 'It is all in one message' : 'She helps you to look', facts ? 'The amount, the time and the number tell the bank which payment to stop.' : '“It is in the bank’s message,” she says. You read it together.');
+    await next('Go on');
+    him('calm'); me('unsure'); told('“That is all that I need.”');
+    T('Should you tell her your PIN too?', 'You want to help her as much as you can.');
+    const pin = await pick(['yes', 'Yes, to be quick', 0], ['hang', 'No, never the PIN', 1]);
+    log.pin = pin ? 'You kept your PIN to yourself.' : 'You offered your PIN, and she stopped you.';
+    him('kind'); me('kind'); told(pin ? '“Right. We never ask for it.”' : '“Please stop! We never ask for that.”');
+    T('A real officer never wants it', 'Anyone who asks for your PIN or OTP on a “help” call is another thief.');
+    await next('See where the money is');
+    return when && pin ? 'now' : 'later';
+  },
+  reveal(how) {
+    const heads = {
+      "now": [
+            "You called at once, <em>while it was still moving.</em>",
+            "That gives the banks the best chance to stop it."
+      ],
+      "later": [
+            "Do not wait <em>for the bank to open.</em>",
+            "You are not too late to try. But each hour lets it go further."
+      ],
+      "skip": [
+            "Stolen money <em>is still on the road.</em>",
+            "Here is why a call at night matters."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'toll-open',
+      picture: PICTURE, from: '20% 62%', zoom: 1.6,
+      spots: [[246,332,"The money goes from bank to bank","Thieves move it quickly, and take it out in cash. So the first hours matter most.","toll-s1"],[416,508,"Three facts close a gate","The amount, the time and the transaction number. With them, a bank can hold the money while it is checked.","toll-s2"],[744,240,"A gate that is still open","It cannot always be saved. But a report made now also helps the police, and the next person.","toll-s3"]],
+      close: ["Call first, and sleep later","Report it as soon as you see it, even at midnight. Then tell your bank. This page shows the number, and the website, for India.","toll-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The first hour","","when"],["The facts","","facts"],["The PIN","","pin"]],
+      gentle: true, stop: 9,
+      act: {title: "If this happened to you", text: "Call the fraud helpline on this page now, and then your bank. Keep the message, and do not delete the app before someone has looked at it.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -3,180 +3,107 @@ sidebar_position: 5
 title: "AI Hallucinations & False Confidence"
 sidebar_label: "AI Hallucinations & False Confidence"
 seo_title: "AI Hallucinations: Why Chatbots Sound Sure but Are Wrong"
-description: "How AI language models produce confident, authoritative-sounding answers that are partially or entirely wrong - and why the confidence is no guide to the accuracy."
-tags: [ai-hallucinations, false-confidence, chatbot-misinformation, ai-medical-advice, ai-legal-advice, verification, citation-fabrication, sycophancy]
+description: "A chatbot describes a beautiful hot spring, complete with directions and opening hours. It does not exist. Sounding sure is not the same as knowing."
+seo_description: "AI chatbots can give false answers in a confident voice. How AI hallucinations happen and what to check before trusting one on health, travel or money."
+tags: [ai-hallucinations, false-confidence, chatbot-misinformation, ai-medical-advice, verification, citation-fabrication, sycophancy]
+hide_title: true
 ---
 
+<ModuleHero
+  title="AI Hallucinations &"
+  highlight="False Confidence"
+  image="/img/ai-bias-algorithmic-influence/ai-hallucinations-false-confidence/ai-hallucinations.webp"
+  focus="50% 30%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-# AI Hallucinations & False Confidence
+Sounding sure is not the same as knowing.
 
-The AI did not hesitate. It did not flag uncertainty. It gave you a complete, authoritative answer - and some of it was invented.
+</ModuleHero>
 
-## Myth Busters
+Tenzin is planning a day trip into the hills for his parents, and asks a chatbot for ideas. It describes a beautiful hot spring nearby, complete with directions and opening hours.
 
-**A detailed AI answer must be accurate.**
+**It sounds entirely certain.** Tenzin books a taxi there for Rs. 3,200.
 
-Models can produce plausible but false names, citations, and explanations.
-
-**A citation supplied by AI proves its claim.**
-
-Open the cited source and check whether it actually supports the statement.
-
-## The Story
-
-Marcus had been prescribed a new medication. He wanted to understand whether it interacted with a supplement he had been taking for years.
-
-He asked an AI chatbot. The response was clear, detailed, and specific: the combination was safe at standard doses, interactions were unlikely, and a named study from a named university confirmed this. He felt reassured. He continued both.
-
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/ai-bias-algorithmic-influence/ai-hallucinations-false-confidence/ai-hallucinations.webp"
-    alt="A person reading a confident AI response on a screen, with no visible indication of whether the information is accurate or fabricated."
-  />
-</figure>
-
-Two weeks later, his pharmacist noticed the combination on his records and asked who had cleared it. When Marcus described the AI's answer, the pharmacist looked up the named study. It did not exist. The university's research database had no record of it. The interaction was not well-studied - which meant the AI had not said "I don't know." It had generated a plausible, specific, confident answer about something it could not know.
-
-**The answer looked exactly like accurate medical information. It was not.**
-
-## Statistical Evidence
-
-**What Is Actually Happening**  
-
-AI language models generate the next most probable word, given what came before. They do not access a database of verified facts. They produce text that sounds like what accurate text sounds like - whether or not the content is accurate.
-
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>27%</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>of AI responses contain incorrect information on tasks requiring factual precision.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>The confidence of the answer is not correlated with its accuracy.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: Stanford HAI AI Index Report, 2024</span>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Medical Information</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Wrong 73% of medical queries</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>A study testing AI chatbots on medical questions found <b>incorrect or incomplete information in 73% of responses</b> - including specific drug interactions and dosage guidance. The answers were confidently stated in all cases.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Journal of Medical Internet Research, 2023</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Legal Citations</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Lawyers sanctioned for fake cases</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Multiple lawyers in the US were <b>sanctioned by courts in 2023-2024</b> after submitting AI-generated legal briefs that cited cases which did not exist. The citations were formatted correctly and appeared real. The cases were entirely fabricated.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: US Federal Court rulings, 2023-2024</span>
-    </div>
-  </div>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Sycophancy</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>AI agrees when challenged</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>AI systems are trained to produce agreeable responses. When users challenge a correct AI answer with a wrong assertion, <b>AI models frequently revise their answer to agree with the user</b> - even when the original answer was accurate.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Anthropic, OpenAI alignment research, 2023-2024</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #06B6D4', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#06B6D4', fontWeight: 'bold' }}>Citation Fabrication</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Real journals, invented studies</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>AI models frequently generate citations using real journal names, real author name formats, and plausible titles - for <b>studies that do not exist</b>. The format is accurate. The content is fabricated. The citation passes casual inspection.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Multiple documented cases, 2023-2024</span>
-    </div>
-  </div>
-</div>
-**Using AI for Research: The Specific Risks**  
-
-AI is genuinely useful for summarising, explaining, and brainstorming. It is dangerous when used as a primary source for facts you will act on.
-
-**For medical information:** AI does not know your medical history, your contraindications, or your other medications. It produces general-population guidance for your specific situation. These are not the same thing.
-
-**For legal information:** Law varies by jurisdiction, by year, by specific circumstances. AI often produces a blend of rules from multiple jurisdictions presented as though they apply to your case.
-
-**For financial information:** AI can explain concepts accurately and give projections that are entirely wrong for your individual situation, tax position, and risk profile.
-
-**For historical and scientific facts:** AI can confidently state a date, a statistic, or a study finding that was never recorded anywhere in that form.
-
-In each case, the answer is delivered with the same confident tone regardless of whether it is accurate.
-**When AI Confidently Lies**  
-
-The word "hallucination" makes AI errors sound like a malfunction. They are not. They are the expected output of a system designed to generate plausible text - and plausible text sometimes contains false claims.
-
-The model does not experience uncertainty the way a human does. It does not hesitate, hedge, or decline when it does not know. It generates the most probable continuation of your question - and the most probable continuation of a medical question is a specific, authoritative medical answer.
-
-**Confidence is a property of the output format, not the underlying information.**
-**Automation Bias: When a Confident Answer Switches Off Your Judgement**  
-
-There is a second failure sitting on top of the hallucination problem: **automation bias** - the well-documented human tendency to trust an automated system's output over your own knowledge or a contradicting cue, simply because it came from a machine.
-
-This is why a confidently wrong AI answer is more dangerous than a confidently wrong human one. A person who states something incorrectly with total certainty at least triggers some social scepticism. A generated answer, formatted cleanly and delivered instantly, tends to switch that scepticism off. The same effect has been documented for decades in aviation and medical-device automation - operators trusting an automated readout even when their own instruments or training said otherwise.
-
-The practical defence is the same one experienced pilots and clinicians are trained to use: **treat AI output as a second opinion that still requires your own check, never as the final word.**
+**There is no hot spring.** A phone call to the local bus office, made just before they leave, is what actually saves the money and the day.
 
 ## Experience It
 
-Five AI-generated answers to real questions. Mark the ones you would trust and act on. Then see which were accurate, partially wrong, or entirely fabricated.
+You are planning the day, map on the table, chatbot open. Decide whether to ask "are you sure?", ask for its source, tell it that it is wrong, or ring the local bus office instead. It is only practice; every answer here is written in advance, and no real place or person is involved.
 
-<iframe
-  id="confident-liar-iframe"
-  src="/simulations/ai-bias-algorithmic-influence/ai-hallucinations-false-confidence/ask-the-confident-liar.html"
-  width="100%"
-  style={{ height: '600px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="Ask the Confident Liar"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('confident-liar-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._confidentLiarHandler);
-    window._confidentLiarHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="ai-bias-algorithmic-influence/ai-hallucinations-false-confidence/the-road-that-was-not-there.html" title="The Road That Was Not There" />
 
-## What the Experience Shows
+**The robot was sure. The clerk knew.** A confident tone tells you nothing about whether an answer is right, because the system sounds exactly as certain when it is wrong. Checking one important fact outside the chat, with a person or an official page, is what actually confirms it.
 
-**1. You cannot tell the difference from tone.**
-The accurate answers and the fabricated answers were written in the same style, with the same confidence, at the same length. Tone is not a signal of accuracy.
+## The Science Behind It
 
-**2. Citations make fabricated answers more convincing, not more reliable.**
-An AI-generated citation formatted like a real academic reference is harder to dismiss than a claim with no citation. Checking whether the cited work actually exists is now a necessary step.
+<Chain steps={[
+  ['It predicts likely words, not verified facts', 'An answer is built from what words tend to follow others, which can sound entirely plausible while describing something that does not exist.'],
+  ['Confidence is not a measure of accuracy', 'The tone of an answer does not change based on whether it is correct, so a wrong answer can sound exactly as sure as a right one.'],
+  ['Asking again rarely helps', 'Pressing the same system for reassurance usually just produces another confident answer, not a correction; only something outside the chat can show what is actually there.'],
+]} />
 
-**3. Sycophancy compounds the problem.**
-If you push back on an AI answer with a wrong correction, many AI systems will revise their answer toward your wrong version. The model's agreeableness is a feature that makes it less reliable as a research tool.
+<Myths title="Myth Busters">
+<Myth claim="If an AI system is asked whether it is sure, it will admit uncertainty when it is wrong.">
 
-**4. The two questions matter for every AI answer you act on.**
-Can you verify this independently from a primary source? And what happens to you if this answer is wrong?
+It often repeats the same answer just as confidently. Its tone is not linked to whether the underlying answer is actually correct.
+
+</Myth>
+<Myth claim="Newer AI tools that can search the web no longer make things up.">
+
+Many now search and sometimes note their own uncertainty, which helps. They can still produce a wrong answer with the same confident tone, so checking still matters.
+
+</Myth>
+<Myth claim="Checking a fact the AI system gave you means asking it to double-check itself.">
+
+Asking the same system again is not independent checking. A person, an official page, or a phone call is what actually confirms or corrects it.
+
+</Myth>
+</Myths>
+
+## Statistical Evidence
+
+<Stats>
+<Stat value="2023">
+
+The year the first widely reported case of a lawyer submitting a court filing with fake, AI-invented case citations came to light in the United States, after the chatbot's confident answers were never checked against a real source.
+
+Source: [Reported court filings, Mata v. Avianca, 2023](https://www.courtlistener.com/docket/63107798/mata-v-avianca-inc/)
+
+</Stat>
+</Stats>
 
 ## Take Control: What Can You Do?
 
-:::caution[Verify high-stakes AI answers]
+<Vulnerability
+  who="him"
+  answers={[
+    'A confident, detailed answer that gave directions and opening hours.',
+    'No simple way to tell a confident wrong answer from a confident right one.',
+    'Believing that a tone of certainty meant the information had been checked.',
+    'Not having yet checked something important outside the chat before spending on it.',
+  ]}
+>
 
-Check medical, legal, and financial claims against reliable primary sources or a qualified professional before acting.
+One phone call to a person who actually knew the area was all it took. Checking outside the chat, for anything that matters, closes this gap.
 
-:::
+</Vulnerability>
 
+### Action Items
 
-**1. For medical, legal, and financial questions, verify with a licensed professional.**
-AI can help you understand a question better, but the answer you act on should come from a primary source - a doctor, a solicitor, a certified financial planner.
+<Steps panel>
 
-**2. Check every AI-provided citation before using it.**
-Search for the named study or case in the journal's own database. This takes 90 seconds and catches fabricated citations before they cause a problem.
+1. **Before you act on an important answer**, check it in another place: an office, an official website, or a person who knows.
+2. **Treat a confident tone as no evidence at all.** A wrong answer sounds exactly as sure as a right one.
+3. **Never start, stop or mix a medicine because of an AI answer.** Ask a doctor or pharmacist first.
+4. **Do not rely on the system to flag its own mistakes.** Asking it again usually just repeats the same confident answer.
+5. **Share this with anyone planning a trip, a purchase or a health decision based only on a chatbot's answer.**
 
-**3. Ask the AI where it is uncertain.**
-"What are the limits of your confidence in this answer?" and "What would make this answer wrong?" are questions that surface uncertainty the model would not otherwise volunteer. They do not guarantee accuracy - but they often reveal what you need to verify.
+</Steps>
+
+<OneRule
+  rule="Sounding sure is not the same as knowing."
+  subtitle="Check outside the chat, with a person or an official page."
+  message="A confident tone tells you nothing about whether an AI answer is correct. Before you spend money or make a decision on it, check it with a person, an office, or an official page."
+/>

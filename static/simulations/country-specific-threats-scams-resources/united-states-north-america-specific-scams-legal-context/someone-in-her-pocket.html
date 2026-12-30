@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Someone in Her Pocket</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const YOU = {hair: 'side', colour: '#3b2a20', skin: '#c98d61', shirt: '#dc2626'};
+const DOROTHY = {hair: 'long', colour: '#d5d8e0', skin: '#eec1a0', glasses: true, shirt: '#7c3aed'};
+const DAUGHTER = {hair: 'long', colour: '#6b4a2b', skin: '#eec1a0', shirt: '#0f766e'};
+const GIFTRACK = WALLS('#e6f4ea') + '<g ' + THIN + '><path d="M276 26h150v116H276z" fill="#cbd5e1"/>' + ['#dc2626', '#2563eb', '#f59e0b', '#16a34a', '#7c3aed', '#db2777'].map((f, i) => '<path d="M' + (286 + (i % 3) * 46) + ' ' + (36 + (i / 3 | 0) * 52) + 'h38v42h-38z" fill="' + f + '"/>').join('') + '</g>' + SIGN('Gift cards', 532, 44, 160);
+const REGISTER = TABLETOP('#64748b', 396) + '<g ' + THIN + '><path d="M352 384l34-10 10 26-34 10zM390 378l34-6 6 28-34 6zM430 374l36 4-4 28-36-4z" fill="#fbbf24"/></g>';
+const DEN = () => STAGE({sky: '#e6f4ea', back: GIFTRACK, me: YOU, them: DOROTHY, mood: 'unsure', front: REGISTER});
+const PICTURE = BOX(0, 0, 800, 600, '#1b2a55', 0) + BOX(40, 60, 470, 330, '#cbd5e1', 12, 'stroke="#0b1220" stroke-width="6"') + [0, 1, 2, 3, 4, 5].map(i => { const X = 64 + (i % 3) * 148, Y = 84 + (i / 3 | 0) * 150, gone = i < 4; return BOX(X, Y, 128, 130, gone ? '#64748b' : ['#7c3aed', '#db2777'][i - 4], 10, 'stroke="#0b1220" stroke-width="4"') + TEXT(X + 64, Y + 58, 30, gone ? '$0' : '$250', '#fff', MID + ' ' + BOLD) + TEXT(X + 64, Y + 100, 25, gone ? 'read out' : '••••', '#fff', MID); }).join('') + '<path d="M800 200H640q-40 0-60 24l-70 40q-24 14-10 32t38 6l56-24v30l-62 14q-22 8-14 26t30 12l76-14h176z" fill="#d9a06e" stroke="#0b1220" stroke-width="6"/><path d="M700 186h100v192H700z" fill="#111827"/>' + BUST(DOROTHY, 110, 496, 62) + '<path d="M200 452h52v92h-52z" fill="#0b1220" stroke="#fff" stroke-width="4"/><circle cx="226" cy="496" r="10" fill="#dc2626"/>' + LINE('M266 476q12 20 0 40M284 464q22 32 0 64', '#fca5a5', 5) + LAB(400, 566, 200, 'Still on call') + PAPER(540, 430, 230, 146, 'Receipt', ['6 gift cards', 'Keep this'], '#fff7d6') + LAB(275, 34, 300, 'Behind the cards');
+experience({
+  voices: '/simulations/country-specific-threats-scams-resources/united-states-north-america-specific-scams-legal-context/voice/',
+  clips: ["cards-1","cards-2","cards-3","cards-open","cards-s1","cards-s2","cards-s3","cards-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Who told her to buy them?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    them(); front(TABLETOP('#64748b', 396)); me('kind');
+    await x.tell("You work in a small shop in Ohio. It is a quiet afternoon.", 'cards-1');
+    them(DOROTHY, 'unsure'); front(REGISTER); x.pop();
+    await x.tell("Dorothy wants to buy gift cards for 1,500 dollars. She is 72, and her hands are shaking.", 'cards-2');
+    me('unsure'); told('“Please be quick, dear.”');
+    await x.tell("There is a phone in her pocket, and the call is still on. What would you do?", 'cards-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('unsure'); told('“All of these, please. It is urgent.”');
+    T('You are at the till', 'She looks worried, and she keeps touching her pocket.');
+    const first = await pick(['buy', 'Sell her the cards', 0], ['ask', 'Ask her kindly', 1], ['wait', 'Offer her a chair', 2]);
+    log.first = ['You began to sell her the cards.', 'You asked kindly if someone had told her to buy them.', 'You offered her a chair and some water.'][first];
+    me('kind'); him(first ? 'sad' : 'unsure'); told(['“Will it take long? He is waiting.”', '“How did you know? It is the tax office.”', '“Thank you. I must not tell anyone.”'][first]);
+    T(['“He” is waiting?', 'You asked, and did not judge', 'A chair makes time'][first], ['There is still time. The cards are not paid for yet.', 'One friendly question opened the door.', 'The caller needs her to hurry. You are slowing it down.'][first]);
+    await next('Listen to her');
+    him('sad'); me('unsure'); told('“He says that I will be arrested.”');
+    T('The man is still on the line', 'No tax office takes gift cards. How do you tell her?');
+    const how = await pick(['point', '“You are being fooled”', 0], ['heart', '“You are not in trouble”', 1]);
+    log.how = how ? 'You told her that she was not in trouble.' : 'You told her that she was being fooled.';
+    him(how ? 'calm' : 'sad'); me('kind'); told(how ? '“Really? I was so frightened.”' : '“I am not stupid! I must pay him.”');
+    T(how ? 'Now she can listen' : 'It is true, but it hurts', how ? 'First the fear has to go. Then she can think again.' : 'She feels ashamed, and he sounds kinder than you. Try again, softly.');
+    await next('What comes next?');
+    me('unsure'); him('unsure'); told('“What do I do with him?”');
+    T('The call is still on', 'What would help her most?');
+    const end = await pick(['hang', 'Hang up together', 0], ['talk', 'And ring her daughter', 1]);
+    log.end = end ? 'You hung up with her, and called her daughter.' : 'You hung up with her.';
+    if (end) { them(DAUGHTER, 'kind'); told('“Mum, I am coming. You did well.”'); } else { him('kind'); told('“Thank you. It is so quiet now.”'); }
+    me('kind'); T(end ? 'She is not alone with it' : 'The voice is gone', end ? 'He will call again. Now somebody else knows, and can answer with her.' : 'He may call again tomorrow. It helps if someone at home knows.');
+    await next('Look behind the cards');
+    return first && how ? 'kind' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "kind": [
+            "A chair, a question, <em>and a kind word.</em>",
+            "You did what no alarm can do."
+      ],
+      "some": [
+            "She still has <em>her 1,500 dollars.</em>",
+            "You found the right words in the end, and that is what counts."
+      ],
+      "skip": [
+            "One question <em>at the till can stop it.</em>",
+            "Here is what is behind the cards."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'cards-open',
+      picture: PICTURE, from: '55% 46%', zoom: 1.6,
+      spots: [[490,170,"The number is the money","As soon as she reads the number aloud, he empties the card. It takes minutes, and it can be done from any country.","cards-s1"],[300,440,"The phone in her pocket","He stays on the call, so that nobody else can talk to her. He tells her to keep it a secret.","cards-s2"],[772,432,"Keep the cards and the receipt","If the numbers were already given, call the company on the back of the card at once. Sometimes, they can still stop it.","cards-s3"]],
+      close: ["No office is paid with gift cards","If someone on the phone asks for gift cards, it is always a scam. And if you see it happen, ask kindly. You may be the only one who does.","cards-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The first minute","","first"],["Your words","","how"],["The call","","end"]],
+      gentle: true, stop: 9,
+      act: {title: "If you have already read out the numbers", text: "Call the gift card company now, with the card and the receipt in your hand. Then report it. Take Control, below, shows where.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

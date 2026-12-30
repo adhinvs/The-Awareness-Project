@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Empty Stands</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const YOU = {hair: 'side', colour: '#231916', skin: '#c98d60', shirt: '#0ea5e9'};
+const BIJU = {hair: 'wavy', colour: '#17120f', skin: '#a9693f', shirt: '#f59e0b'};
+const WASIM = {hair: 'neat', colour: '#1f1816', skin: '#d39a6c', shirt: '#7c3aed'};
+const BANDROOM = HOMEWALL('#efe6f7', SIGN('Band room'));
+const MUSIC = TABLETOP('#5b4636', 400) + '<g ' + INK + '><path d="M358 340h90v62h-90z" fill="#fff"/></g><path d="M368 356h70M368 370h70M368 384h70" stroke="#94a3b8" stroke-width="3"/><circle cx="386" cy="370" r="6" fill="#14203f"/><circle cx="420" cy="357" r="6" fill="#14203f"/>';
+const DEN = () => STAGE({sky: '#efe6f7', back: BANDROOM, me: YOU, them: WASIM, front: MUSIC});
+const PICTURE = BOX(0, 0, 800, 600, '#efe6f7', 0) + '<path d="M0 470h800v130H0z" fill="#a78b6d" stroke="#14203f" stroke-width="5"/>' + [['Laughed', BIJU, 0], ['Said nothing', {hair: 'long', colour: '#231916', skin: '#c98d60', shirt: '#16a34a'}, 0], ['You', YOU, 1]].map(([t, l, kind], i) => { const X = 140 + i * 260; return BUST(l, X, 120, 62) + LINE('M' + X + ' 380v110M' + (X - 44) + ' 520l44-34 44 34', '#14203f', 9) + BOX(X - 108, 220, 216, 160, kind ? '#fff7d6' : '#fff', 6, 'stroke="#14203f" stroke-width="6"') + (kind ? TEXT(X, 288, 30, 'Want some', '#14203f', MID + ' ' + SEMI) + TEXT(X, 328, 30, 'tea?', '#14203f', MID + ' ' + SEMI) : LINE('M' + (X - 84) + ' 264h168M' + (X - 84) + ' 300h168M' + (X - 84) + ' 336h168', '#cbd5e1', 4)) + LAB(X, 430, 216, t); }).join('') + LAB(400, 566, 330, 'From Wasim’s chair', '#fde68a', '#78350f');
+experience({
+  voices: '/simulations/harassment-abuse-harm/cyberbullying-harassment-coordinated-attacks/voice/',
+  clips: ["stand-1","stand-2","stand-3","stand-open","stand-s1","stand-s2","stand-s3","stand-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "What do you do?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    them(WASIM, 'sad'); me('calm');
+    await x.tell("Wasim is twenty, and he plays in a college band. At a concert, he played one wrong note.", 'stand-1');
+    card('The concert clip', '3,000 comments'); x.pop();
+    await x.tell("Somebody put the clip online. Now there are 3,000 comments, and very few of them are kind.", 'stand-2');
+    up(); them(BIJU, 'kind'); me('unsure'); told('“Have you seen it? Look!”');
+    await x.tell("He has missed rehearsal today. And Biju is passing the clip round. What would you do?", 'stand-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    them(BIJU, 'kind'); me('unsure'); told('“Ha! Listen to this note!”');
+    T('You are in the band now', 'Everybody is looking at Biju’s phone. Then they look at you.');
+    const first = await pick(['play', 'Laugh along', 0], ['wait', 'Say nothing', 1], ['stop', '“Leave it out”', 2]);
+    log.first = ['You laughed with the others.', 'You said nothing.', 'You said: leave it out.'][first];
+    him(first === 2 ? 'unsure' : first ? 'calm' : 'kind'); me(first === 2 ? 'sure' : 'unsure'); told(['“I will send it to you too!”', '“What? It is only a joke.”', '“Oh. Yes... it is a bit mean.”'][first]);
+    T(['It is easy to join in', 'It is hard to speak up', 'He was not thinking of Wasim'][first], ['Nearly everybody has done it. You can still do something else now.', 'You did not feel safe to say it here. There is another way, and it is as good.', 'It took three words, and you were not angry. The clip stops here.'][first]);
+    await next('Go to Wasim');
+    p.clear(); them(WASIM, 'sad'); me('unsure');
+    T('He is sitting outside', 'He saw everything. What do you do?');
+    const go = await pick(['link', 'Send a message', 0], ['heart', 'Sit beside him', 1]);
+    log.go = go ? 'You sat down beside him.' : 'You sent him a kind message.';
+    him('calm'); me('kind'); told(go ? '“You didn’t laugh?”' : '“Thanks. Nobody else has written.”');
+    T(go ? 'You do not need a speech' : 'A small line is not small', go ? '“I am sorry this happened. Do you want some tea?” It is enough.' : 'Among 3,000 comments, he will remember yours.');
+    await next('Ask him');
+    me('unsure'); him('unsure'); told('“It just does not stop.”');
+    T('You want to help', 'What do you do?');
+    const help = await pick(['pen', 'Reply to them all', 0], ['ask', '“What would help you?”', 1]);
+    log.help = help ? 'You asked him what would help.' : 'You wanted to reply to everyone.';
+    him(help ? 'kind' : 'unsure'); me('kind'); told(help ? '“Report it with me? And stay a bit?”' : '“Please don’t. It gets louder.”');
+    T(help ? 'Now it is his plan' : 'He knows what he needs', help ? 'You keep the links, and report the posts. He puts his phone away.' : 'Answers can bring more people. Ask him, and report the posts together.');
+    await next('Sit in his chair');
+    return first === 2 ? 'spoke' : 'quiet';
+  },
+  reveal(how) {
+    const heads = {
+      "spoke": [
+            "You said three words, <em>and then you went to him.</em>",
+            "Here is how the room looks from his chair."
+      ],
+      "quiet": [
+            "You went to him. <em>That is just as good.</em>",
+            "Not everybody can speak up in a full room. Here is how it looks from his chair."
+      ],
+      "skip": [
+            "He could not hear <em>who was on his side.</em>",
+            "Here is how the room looks from his chair."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'stand-open',
+      picture: PICTURE, from: '82% 48%', zoom: 1.6,
+      spots: [[236,228,"A friend who laughed","He meant no harm. But on the stand, there is nothing for Wasim to read.","stand-s1"],[496,228,"A friend who said nothing","She was sorry for him, and she did not say so. From his chair, it looks just the same.","stand-s2"],[756,228,"One kind line","It does not stop the comments. It tells him that he is not alone with them.","stand-s3"]],
+      close: ["Say it to the person, and not to the crowd","You do not have to fight 3,000 people. One quiet word to the one who is hurt can change the day.","stand-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The clip","","first"],["Wasim","","go"],["Your help","","help"]],
+      gentle: true, stop: 9,
+      act: {title: "Is someone being mocked right now?", text: "Write one line to them today: “I saw it. I am sorry. Do you want company?” If they talk about hurting themselves, stay with them and call a helpline or the emergency number.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

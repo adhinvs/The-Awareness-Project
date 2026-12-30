@@ -112,9 +112,9 @@ const WALLS = {
   influencer: WALL('#ffd9d2', '“I love it!”', C(190, 94, 20, '#c98a5c', INK) + P('M172 92q0-24 20-22t18 22q-18-4-22-14-4 10-16 14z', '#2a1a12') + C(183, 96, 2.5, '#14203f') + C(197, 96, 2.5, '#14203f') + P('M182 104q8 8 16 0', 'none', LINE(2.5)) + P('M160 164q0-40 30-40t30 40z', '#7c3aed', INK) + R(246, 92, 46, 62, '#fff', 8, INK) + R(252, 80, 34, 12, '#2563eb', 3, INK) + C(269, 122, 12, '#fde047', INK) + ADD(2, R(296, 68, 48, 32, '#14203f', 7) + T(320, 91, 'Ad', 20, '#fff'))),
   fear: WALL('#e3d9ff', 'Shine!', C(190, 110, 40, '#c9e4ff', INK) + P('M190 150v16', 'none', LINE(8)) + C(177, 104, 3, '#14203f') + C(203, 104, 3, '#14203f') + P('M178 126q12-4 24 0', 'none', LINE(3)) + ADD(0, `<g transform="rotate(-5 290 92)">` + R(246, 72, 92, 38, '#fde68a', 4, INK) + T(292, 98, 'Dull?', 20) + '</g>') + ADD(1, `<g transform="rotate(4 290 140)">` + R(244, 120, 98, 38, '#bbf7d0', 4, INK) + T(293, 146, 'Be a star', 19) + '</g>')),
   children: WALL('#cdeedd', 'New friend!', R(154, 82, 166, 60, '#f97316', 14, INK) + R(154, 82, 166, 16, '#fbbf24', 8, INK) + C(237, 122, 17, '#fff', INK) + C(231, 119, 3, '#14203f') + C(243, 119, 3, '#14203f') + P('M228 128q9 8 18 0', 'none', LINE(2.5)) + ADD(1, P('M184 110l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1zM292 110l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z', '#fde047', INK)) + ADD(2, T(237, 165, 'Look together', 19))),
-  gambling: WALL('#d9dde6', 'Money games', R(150, 68, 174, 66, '#9aa3b8', 4, INK) + P('M150 81h174M150 94h174M150 107h174M150 120h174', 'none', 'stroke="#6b7390" stroke-width="3"') + ADD(1, R(182, 84, 110, 34, '#fff', 8, INK) + T(237, 108, 'Banned', 20, '#b42318')) + ADD(2, T(237, 161, 'Help: 14416', 20))),
+  gambling: WALL('#d9dde6', 'Money games', R(150, 68, 174, 66, '#9aa3b8', 4, INK) + P('M150 81h174M150 94h174M150 107h174M150 120h174', 'none', 'stroke="#6b7390" stroke-width="3"') + ADD(1, R(182, 84, 110, 34, '#fff', 8, INK) + T(237, 108, 'Banned', 20, '#b42318')) + ADD(2, T(237, 161, 'Help is there', 20))),
   attention: WALL('#ffdcae', 'Free!', R(140, 70, 108, 68, '#475a8c', 10, INK) + P('M183 88l28 16-28 16z', '#fff') + C(300, 102, 34, '#fff', INK) + P('M300 102v23M300 102l12-13', 'none', LINE(4)) + P('M300 73v5M329 102h-5M300 131v-5M271 102h5', 'none', LINE(2.5)) + ADD(2, T(237, 164, 'Advertisers pay', 19))),
-  end: WALL('#ffe3b0', 'Who is it for?', T(237, 100, 'Who paid?', 22, '#8a3b12') + P('M160 112q77 12 154 0', 'none', LINE(4, '#c2603a')) + ADD(2, R(182, 126, 110, 34, '#2563eb', 17) + T(237, 150, '1915', 21, '#fff'))),
+  end: WALL('#ffe3b0', 'Who is it for?', T(237, 100, 'Who paid?', 22, '#8a3b12') + P('M160 112q77 12 154 0', 'none', LINE(4, '#c2603a')) + ADD(2, R(182, 126, 110, 34, '#2563eb', 17) + T(237, 150, 'Help', 21, '#fff'))),
 };
 /* The sky at dusk and the pavement stay still. The walls pass behind her. */
 const SKY = R(0, 0, 360, 200, '#6d76b8') + R(0, 70, 360, 60, '#a983b0') + R(0, 118, 360, 82, '#f3ad78') + C(92, 30, 13, '#ffe9a8')
@@ -137,7 +137,7 @@ const DAY = [
   {wall: 'children', head: 'A pencil box', group: 2, page: 'predatory-marketing-children-vulnerable-audiences', topic: 'Children and Vulnerable People', named: 1, mood: ['kind', 'unsure', 'kind'],
     alt: 'A painted pencil box has a smiling cartoon face and says New friend.'},
   {wall: 'gambling', head: 'Stop here', group: 2, page: 'gambling-betting-fantasy-sports-manipulation', topic: 'Gambling and Betting', named: 0, mood: ['unsure', 'unsure', 'kind'],
-    alt: 'A wall about money games, with a closed shutter marked Banned, with the helpline number 14416.'},
+    alt: 'A wall about money games, with a closed shutter marked Banned, with the words Help is there.'},
   {wall: 'attention', head: 'A free page', group: 3, page: 'the-attention-economy-you-are-the-product', topic: 'The Attention Economy', named: 1, mood: ['kind', 'unsure', 'sure'],
     alt: 'A painted wall says Free, with a video, a clock and the words Advertisers pay.'},
 ];
@@ -157,12 +157,12 @@ const PARTS = [
   {"name":"Win you over: influencers","say":["Next, how adverts win you over.","Influencers are people you follow, and some are paid to praise things.","A clear label should tell you so."]},
   {"name":"Win you over: feelings","say":["Fear, Desire and Identity are about how an advert makes you feel.","It may point to a worry, or show the person you would like to be."]},
   {"name":"Most harm: children","say":["Then, when adverts do the most harm.","Children and Vulnerable People may find it harder to see what an advert wants.","Looking together can help."]},
-  {"name":"Most harm: betting","say":["Gambling and Betting adverts can cost people dearly.","Online money games are banned in India.","If an urge to play is hard to manage, call Tele-MANAS on 14416."]},
+  {"name":"Most harm: betting","say":["Gambling and Betting adverts can cost people dearly.","Online money games are banned in India.","If an urge to play is hard to manage, you can get help in your country."]},
   {"name":"Who pays for free","say":["Last, who pays for free.","The Attention Economy is the trade behind many free pages.","Advertisers pay, and a page can earn more when you stay longer."]},
-  {"name":"The walk home","say":["Many adverts are honest work, as Bharati’s walls were.","Before you act on one, ask who it is for and who paid.","If a seller will not put things right, call 1915.","You can tell the Advertising Standards Council about an advert.","If money has gone to a scam, call 1930.","Now choose a topic below."]},
+  {"name":"The walk home","say":["Many adverts are honest work, as Bharati’s walls were.","Before you act on one, ask who it is for and who paid.","If a seller will not put things right, ask the consumer service in your country.","You can also complain about an advert, to the people who check adverts there.","If money has gone to a scam, call your bank, and then report it.","Now choose a topic below."]},
 ];
 /* The second at which each sentence starts, then the length. Paste the recorder's timings here. */
-const TIMES = /*TIMES*/[[0,4.08,8.43,11.38,16.03],[0,2.63,9.07,13.49],[0,3.21,7.37,11.76],[0,2.85,7.64,10.13],[0,4.9,9.73],[0,2.87,8.06,9.5],[0,3.39,6.47,12.55],[0,2.33,6.55,10.84],[0,4.06,9.15,14.49,19.03,23.89,25.62]]/*END*/;
+const TIMES = /*TIMES*/[[0,4.08,8.43,11.38,16.03],[0,2.63,9.07,13.49],[0,3.21,7.37,11.76],[0,2.85,7.64,10.13],[0,4.9,9.73],[0,2.87,8.06,9.5],[0,3.39,6.47,12.03],[0,2.33,6.55,10.84],[0,4.06,9.15,15.2,20.87,26.46,28.19]]/*END*/;
 
 const $ = id => document.getElementById(id), show = $('show');
 const tile = d => `<a class="tile" href="${PAGE}${d.page}" target="_top" data-at="${d.named}"><span><small>${GROUPS[d.group][0]}</small>${d.topic}</span></a>`;
@@ -173,7 +173,7 @@ const wallOf = n => n === 0 ? 'start' : n === PARTS.length - 1 ? 'end' : DAY[n -
 function slide(n) {
   if (n === 0) return `<h3>Bharati’s evening walk</h3>${scene('start', 'Bharati stands before a wall she might have painted, with a cup of tea and the words Fresh tea.')}<p>One wall, the same for all.</p>`;
   const before = wallOf(n - 1);
-  if (n === PARTS.length - 1) return `<h3>The walk home</h3>${scene('end', 'Bharati stands before a wall that asks who an advert is for and who paid.', before)}<a class="btn go" href="tel:1915" target="_top">Seller not helping? Call 1915</a><button class="btn ghost" id="tolist">See the 7 topics</button>`;
+  if (n === PARTS.length - 1) return `<h3>The walk home</h3>${scene('end', 'Bharati stands before a wall that asks who an advert is for and who paid.', before)}<a class="btn go" href="/docs/get-help-in-your-country" target="_top">Get help in your country</a><button class="btn ghost" id="tolist">See the 7 topics</button>`;
   const d = DAY[n - 1];
   return `<h3>${d.head}</h3>${scene(d.wall, d.alt, before)}<div class="tiles">${tile(d)}</div>`;
 }

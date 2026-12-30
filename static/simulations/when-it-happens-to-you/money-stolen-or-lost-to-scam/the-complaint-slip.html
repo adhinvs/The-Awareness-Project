@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Complaint Slip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const ASHOK = {hair: 'side', colour: '#4b4a55', skin: '#a9693f', shirt: '#ca8a04'};
+const PETER = {hair: 'neat', colour: '#1f1816', skin: '#d39a6c', glasses: true, shirt: '#1e3a8a', tie: '#dc2626'};
+const DAUGHTER = {hair: 'long', colour: '#17120f', skin: '#b5764a', shirt: '#16a34a'};
+const BANKWALL = sign => HOMEWALL('#e6eef7', SIGN(sign || 'Help desk'));
+const SLIP = (done = 0) => TABLETOP('#64748b', 396) + '<g ' + THIN + '><path d="M340 338h122v70H340z" fill="#fff"/></g><path d="M352 354h36M352 370h36M352 386h36" stroke="#94a3b8" stroke-width="4"/>' + [0, 1, 2].slice(0, done).map(i => '<path d="M398 ' + (354 + i * 16) + 'q10-8 18 0t18 0 16-3" stroke="#1d4ed8" stroke-width="4" fill="none"/>').join('');
+const DEN = () => STAGE({sky: '#e6eef7', back: BANKWALL(), me: ASHOK, them: PETER, front: SLIP()});
+const PICTURE = BOX(0, 0, 800, 600, '#e6eef7', 0) + '<path d="M0 440h800v160H0z" fill="#c9b79c" stroke="#14203f" stroke-width="5"/>' + [[ASHOK, 'You', 72, '#fff'], [{hair: 'neat', colour: '#334155', skin: '#cbd5e1', shirt: '#475569', bg: '#94a3b8', dots: '#94a3b8'}, 'First', 72, '#fff'], [{hair: 'side', colour: '#334155', skin: '#cbd5e1', shirt: '#64748b', bg: '#94a3b8', dots: '#94a3b8'}, 'Second', 40, '#dcfce7'], [{hair: 'wavy', colour: '#334155', skin: '#cbd5e1', shirt: '#475569', bg: '#94a3b8', dots: '#94a3b8'}, 'Third', 32, '#fde2e2']].map(([l, t, n, f], i) => { const X = 104 + i * 198; return BUST(l, X, 210, 66) + (i ? BOX(X - 62, 304, 124, 60, i === 2 ? '#86efac' : i === 3 ? '#fca5a5' : '#e2e8f0', 6, 'stroke="#14203f" stroke-width="5"') + TEXT(X, 344, 28, n + ',000', '#14203f', MID + ' ' + BOLD) : BOX(X - 50, 292, 100, 84, '#fff', 4, 'stroke="#14203f" stroke-width="5"') + LINE('M' + (X - 34) + ' 314h68M' + (X - 34) + ' 334h68M' + (X - 34) + ' 354h44', '#1d4ed8', 6)) + LAB(X, 410, 150, t, f) + (i < 3 ? LINE('M' + (X + 74) + ' 210h46m-12-11l12 11-12 11', '#b42318', 6) : ''); }).join('') + LAB(400, 80, 340, 'The same afternoon') + LAB(500, 508, 290, 'Held by the bank', '#dcfce7', '#14532d') + LINE('M500 482v-44', '#15803d') + LAB(706, 556, 170, 'Gone', '#fde2e2', '#8f1d1d');
+experience({
+  voices: '/simulations/when-it-happens-to-you/money-stolen-or-lost-to-scam/voice/',
+  clips: ["fans-1","fans-2","fans-3","fans-open","fans-s1","fans-s2","fans-s3","fans-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "What do you tell the bank?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    them(); room(BANKWALL('At home')); front(TABLETOP('#8a5a33', 396)); me('sad');
+    await x.tell("Ashok repairs fans. Today, somebody tricked him, and Rs. 72,000 is gone. For an hour, he tells nobody.", 'fans-1');
+    them(DAUGHTER, 'kind'); me('unsure'); told('“Papa, give me the phone. We call now.”'); x.pop();
+    await x.tell("His daughter sits down beside him. They call the fraud helpline, and then the bank.", 'fans-2');
+    clear(); them(PETER, 'calm'); room(BANKWALL()); front(SLIP()); me('unsure');
+    await x.tell("Now he is at the bank, with a complaint slip in front of him. What would you write?", 'fans-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('calm'); told('“What happened, sir?”');
+    T('You are Ashok now', 'You are ashamed. The clerk is busy. What do you say?');
+    const first = await pick(['talk', '“Some money is missing”', 0], ['pen', '“I was tricked”', 1]);
+    log.first = first ? 'You said clearly that you had been tricked.' : 'You began with: some money is missing.';
+    him(first ? 'kind' : 'unsure'); me(first ? 'calm' : 'unsure'); told(first ? '“Thank you. That helps me.”' : '“Did you send it yourself, sir?”');
+    T(first ? 'He does not blame you' : 'You can still say it', first ? 'It happens to teachers, doctors and bank clerks too. Now he knows what to do.' : '“Yes. I was tricked into sending it.” It is the truth, and it is no crime.');
+    await next('Fill in the slip');
+    p.clear(); front(SLIP(1)); me('unsure'); him('calm');
+    T('What does he need most?', 'There are only a few lines on the slip.');
+    const facts = await pick(['heart', 'The whole long story', 0], ['sum', 'Time, amount, number', 1]);
+    log.facts = facts ? 'You wrote the time, the amount and the transaction number.' : 'You began with the whole story.';
+    front(SLIP(3)); him('sure'); me('sure'); told(facts ? '“Rs. 72,000, 11:40. I am sending it now.”' : '“First the time and the number, please.”');
+    T(facts ? 'Now he can follow the money' : 'The story can come later', facts ? 'The transaction number is in the message from your bank.' : 'With the time, the amount and the number, he can start at once.');
+    await next('Before you go');
+    p.clear(); him('calm'); me('unsure'); told('“We will call you, sir.”');
+    T('Are you finished?', 'He puts the slip on a pile of papers.');
+    const num = await pick(['door', 'Say thank you, and go', 0], ['ask', '“My complaint number?”', 1]);
+    log.num = num ? 'You asked for the complaint number.' : 'You were ready to leave without a number.';
+    him('kind'); me(num ? 'sure' : 'calm'); told(num ? '“Of course. Here it is, with a stamp.”' : '“Sir! You forgot your number.”');
+    T('Now there is a record', num ? 'With the number, you can ask again next week. And nobody can say that you were not there.' : 'He calls you back this time. Another day, you would have to ask for it.');
+    await next('Follow the money');
+    return first && facts && num ? 'clear' : 'done';
+  },
+  reveal(how) {
+    const heads = {
+      "clear": [
+            "You were honest, <em>short and clear.</em>",
+            "Here is what your slip can do."
+      ],
+      "done": [
+            "It was hard, <em>and you did it.</em>",
+            "Nobody needs a perfect sentence. Here is what the slip can do."
+      ],
+      "skip": [
+            "A report can stop <em>what is still moving.</em>",
+            "Here is how the money travels."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'fans-open',
+      picture: PICTURE, from: '14% 52%', zoom: 1.6,
+      spots: [[166,288,"Your slip","It has the time, the amount and the number. With these, the banks can look for the money along the row.","fans-s1"],[580,290,"The hands that hold it now","If the report is quick, a part of the money may be stopped here. Nobody can promise it, but every minute helps.","fans-s2"],[762,290,"The part that has gone","Some of it may never come back. It is not because you did something wrong at the bank.","fans-s3"]],
+      close: ["Report first, and feel ashamed later","Say that you were tricked, give the facts, and do not leave without a number. And if someone offers to get it back for a fee, it is another trick.","fans-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["What you said","","first"],["The slip","","facts"],["The number","","num"]],
+      gentle: true, stop: 9,
+      act: {title: "Has it just happened?", text: "Stop here, and call your bank and the fraud helpline now. The contacts are on this page. You can fill in the rest later.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

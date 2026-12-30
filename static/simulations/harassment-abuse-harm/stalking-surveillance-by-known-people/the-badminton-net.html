@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Badminton Net</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const REENA = {hair: 'long', colour: '#6b3f24', skin: '#b5764a', shirt: '#16a34a'};
+const SALMA = {hair: 'long', colour: '#1f1816', skin: '#d39a6c', shirt: '#7c3aed'};
+const COURT = extra => WALLS('#dff1ee') + '<path d="M-300 214h1500v300H-300z" fill="#4d9a7c"/><path d="M-300 236h1500M440 214v240" stroke="#fff" stroke-width="5"/><g transform="translate(0 -34)"><g ' + THIN + '><path d="M284 70h118v96H284z" fill="#fff"/></g><path d="M284 90h118M284 110h118M284 130h118M284 150h118M304 70v96M324 70v96M344 70v96M364 70v96M384 70v96" stroke="#64748b" stroke-width="2.5"/></g>' + SIGN(extra || 'Monday');
+const RACKET = TABLETOP('#8a5a33', 398) + '<g ' + THIN + '><ellipse cx="386" cy="386" rx="32" ry="20" fill="#fff"/><path d="M418 386h48" stroke-width="8"/><path d="M366 374v24M378 368v36M390 367v38M402 370v32M356 380h60M356 392h60" stroke-width="2"/></g>';
+const DEN = () => STAGE({sky: '#dff1ee', back: COURT('Badminton'), me: REENA, them: SALMA, front: RACKET});
+const PICTURE = BOX(0, 0, 800, 600, '#4d9a7c', 0) + LINE('M0 520h800', '#fff', 7) + '<path d="M50 90h18v440H50zM732 90h18v440h-18z" fill="#14203f"/>' + BOX(60, 110, 680, 300, '#e9f5f1', 0) + LINE(Array.from({length: 16}, (_, i) => 'M' + (92 + i * 41) + ' 124v286').join('') + Array.from({length: 7}, (_, i) => 'M68 ' + (160 + i * 40) + 'h664').join(''), '#475569', 3) + BOX(60, 104, 680, 26, '#fff', 0, 'stroke="#14203f" stroke-width="5"') + [[180, 'A joke'], [400, 'A note'], [620, 'Her time']].map(([x, t]) => '<path d="M' + (x - 60) + ' 240l30-46 34 16 40-14 18 48-16 44-44 10-46-8z" fill="#4d9a7c" stroke="#14203f" stroke-width="4"/>' + LINE('M' + (x - 52) + ' 226l108 40M' + (x - 44) + ' 280l96-70', '#facc15', 7) + '<circle cx="' + (x + 3) + '" cy="247" r="11" fill="#dc2626" stroke="#14203f" stroke-width="4"/>' + LAB(x, 346, 170, t)).join('') + LAB(400, 446, 370, 'His choice, not hers', '#fde68a', '#78350f') + BUST(REENA, 330, 540, 50) + BUST(SALMA, 460, 540, 50);
+experience({
+  voices: '/simulations/harassment-abuse-harm/stalking-surveillance-by-known-people/voice/',
+  clips: ["net-1","net-2","net-3","net-open","net-s1","net-s2","net-s3","net-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Does she want this?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    me('kind'); him('calm');
+    await x.tell("Reena and Salma play badminton at a club. An old classmate likes Salma. She has told him no.", 'net-1');
+    him('unsure'); me('kind'); x.pop();
+    await x.tell("But he keeps coming to the club, whenever she is there. Their friends say that it is sweet.", 'net-2');
+    him('wish'); me('unsure');
+    await x.tell("Salma smiles politely, and says nothing. What would you do?", 'net-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    room(COURT('Monday')); me('unsure'); him('wish');
+    T('You are Reena now', 'It is Monday. He has come again, and your friends are giggling.');
+    const first = await pick(['play', 'Tease her a little', 0], ['ask', '“Do you want him here?”', 1]);
+    log.first = first ? 'You asked her if she wanted him there.' : 'You teased her, like the others.';
+    him(first ? 'sad' : 'wish'); me(first ? 'unsure' : 'kind'); told(first ? '“No. I told him no in March.”' : '“Ha ha... yes. Very funny.”');
+    T(first ? 'Nobody had asked her' : 'She laughs, but only a little', first ? 'She was being polite because everybody else thought that it was nice.' : 'A joke makes it harder for her to say that she is afraid. You can ask on Wednesday.');
+    await next('Wednesday');
+    room(COURT('Wednesday')); p.clear(); me('unsure'); him('unsure');
+    T('He gives you a note for her', '“You are her friend. Please give it to her!” What do you do?');
+    const note = await pick(['link', 'Pass on the note', 0], ['stop', '“No. She said no”', 1]);
+    log.note = note ? 'You did not take the note.' : 'You passed on his note.';
+    him(note ? 'calm' : 'sad'); me(note ? 'sure' : 'unsure'); told(note ? '“Thank you for not bringing it.”' : '“Please don’t bring me these.”');
+    T(note ? 'Her no is enough' : 'You wanted to be nice', note ? 'You do not have to explain it, or argue with him.' : 'Say sorry, and take no more notes. She will feel the difference.');
+    await next('Friday');
+    room(COURT('Friday')); p.clear(); me('unsure'); him('unsure');
+    T('He asks when she plays next', 'It sounds like a small, friendly question.');
+    const time = await pick(['talk', '“On Monday, at six”', 0], ['hang', '“I won’t say”', 1]);
+    log.time = time ? 'You did not tell him when she played.' : 'You told him when she played.';
+    him(time ? 'calm' : 'sad'); me(time ? 'sure' : 'unsure'); told(time ? '“Then I can come on Monday.”' : '“How did he know the time?”');
+    T(time ? 'Her time belongs to her' : 'It can be put right', time ? 'You can ask the club to keep the timetable private as well.' : 'Tell her that it came from you. Then change the time together.');
+    await next('Next Monday');
+    room(COURT('Monday')); p.clear(); me('unsure'); him('calm');
+    T('What happens now?', 'You are worried about her. Who decides?');
+    const plan = await pick(['stop', '“I’ll call the police”', 0], ['heart', '“What do you want?”', 1]);
+    log.next = plan ? 'You asked her what she wanted to do.' : 'You wanted to decide for her.';
+    him('kind'); me('kind'); told(plan ? '“Walk out with me? I’ll tell the club.”' : '“Not yet. Will you walk out with me?”');
+    T(plan ? 'It is her plan' : 'Not yet, she says', plan ? 'You walk out together, and you write down the dates for her.' : 'Respect it, and stay close. If she is in danger now, call for help at once.');
+    await next('Look at the net');
+    return first && note && time && plan ? 'tied' : 'mended';
+  },
+  reveal(how) {
+    const heads = {
+      "tied": [
+            "You asked her, <em>and you believed her.</em>",
+            "Here is the net that her friends are holding."
+      ],
+      "mended": [
+            "A gap can be tied again, <em>on any evening.</em>",
+            "Most friends let him through without knowing it. Here is what you can do."
+      ],
+      "skip": [
+            "It is not sweet <em>if she has said no.</em>",
+            "Here is what her friends can do."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'net-open',
+      picture: PICTURE, from: '50% 42%', zoom: 1.6,
+      spots: [[258,186,"It was only a joke","When friends laugh, it is hard for her to say that she is afraid. So ask her, when you are alone with her.","net-s1"],[478,186,"It was only a note","She had already answered him. Each note asks her to say no again.","net-s2"],[610,446,"Whose fault is it?","He was told no, and he came back. That is his choice. It is not her smile, and it is not her timetable.","net-s3"]],
+      close: ["Ask her what she wants","Do not carry notes, do not tell him when she plays, and believe her the first time. Then walk out together.","net-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["Monday","","first"],["Wednesday","","note"],["Friday","","time"],["Next Monday","","next"]],
+      gentle: true, stop: 9,
+      act: {title: "If it is happening to you", text: "A no is enough, and you do not have to be polite. Tell one person whom you trust, and write down the dates. If you feel in danger, go where there are people and call the emergency number.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

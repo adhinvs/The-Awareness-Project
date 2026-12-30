@@ -135,9 +135,9 @@ const PARTS = [
   {name: 'Something you hope for', say: ['The second group is something you hope for.', 'A job, an investment, a scholarship, love, or better health.', 'They offer it to you, and then they ask you to pay.']},
   {name: 'Something you care about', say: ['The third group is something you care about.', 'Your family, a good cause, a holiday, or a big moment in your life.', 'They use your kindness, and they rush you.']},
   {name: 'What comes after', say: ['The last group is what comes after.', 'Someone offers to get your money back, for a fee.', 'And behind it all, there are whole teams at work.']},
-  {name: 'Where to go next', say: ['Now, choose the topic that is closest to you.', 'If you have just lost money, do not wait.', 'Call 1930 first.', 'And whatever happened, it was not your fault.']},
+  {name: 'Where to go next', say: ['Now, choose the topic that is closest to you.', 'If you have just lost money, do not wait.', 'Call your bank first, and then report it.', 'And whatever happened, it was not your fault.']},
 ];
-const TIMES = /*TIMES*/[[0,6.72,9.32,14.07,17.79],[0,4.26,6.48,9.04,11.25,14.13,17.71],[0,3.55,6.41,9.78,12.36],[0,3.43,7.97,11.45],[0,3.43,9.45,12.07],[0,2.95,7.09,10.66],[0,3.8,7.53,10.37,13.06]]/*END*/;
+const TIMES = /*TIMES*/[[0,6.72,9.32,14.07,17.79],[0,4.26,6.48,9.04,11.25,14.13,17.71],[0,3.55,6.41,9.78,12.36],[0,3.43,7.97,11.45],[0,3.43,9.45,12.07],[0,2.95,7.09,10.66],[0,3.8,7.53,10.88,13.57]]/*END*/;
 
 const $ = id => document.getElementById(id), show = $('show');
 const icon = n => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
@@ -146,7 +146,7 @@ const plain = (pic, name, at, far) => `<div class="tile" data-at="${at}" data-fa
 function slide(n) {
   if (n === 0) return `<h3>Scams come in many forms</h3><div class="tiles">${plain('call', 'A call', 2, 0)}${plain('chat', 'A message', 2, .2)}${plain('screen', 'A website', 2, .42)}${plain('voice', 'A kind voice', 2, .64)}</div>`;
   if (n === 1) return `<h3>Four moves that they share</h3><div class="tiles">${['Look real', 'Stir a feeling', 'Hurry you', 'Ask for something'].map((t, i) => plain(i + 1, t, i + 1, 0)).join('')}</div>`;
-  if (n === 6) return `<h3>Choose the topic closest to you</h3><p>They are listed below.</p><a class="btn go" href="tel:1930" target="_top">Lost money? Call 1930</a><button class="btn ghost" id="tolist">See the 14 topics</button>`;
+  if (n === 6) return `<h3>Choose the topic closest to you</h3><p>They are listed below.</p><a class="btn go" href="/docs/get-help-in-your-country" target="_top">Get help in your country</a><button class="btn ghost" id="tolist">See the 14 topics</button>`;
   const g = GROUPS[n - 2];
   return `<h3>${g.title}</h3><div class="tiles ${g.topics.length > 4 ? 'many' : ''}">${g.topics.map(tile).join('')}</div><p>${g.text}</p>`;
 }

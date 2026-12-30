@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Smudged Copy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const PALLAVI = {hair: 'long', colour: '#231916', skin: '#b97f52', shirt: '#db2777'};
+const SHOPMAN = {hair: 'wavy', colour: '#3b3a45', skin: '#c98d61', shirt: '#0ea5e9'};
+const COPIER = '<g ' + INK + '><path d="M340 340h128v86H340z" fill="#cbd5e1"/><path d="M332 318h144v24H332z" fill="#64748b"/><path d="M352 380h104" stroke-width="7"/></g><circle cx="452" cy="362" r="6" fill="#16a34a"/>';
+const CARDCOPY = (x, y, smudge) => '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 0h84v58H0z" fill="#fff" ' + THIN + '/><circle cx="20" cy="22" r="10" fill="#b97f52" ' + THIN + '/><path d="M38 16h36M38 28h30M12 44h60" stroke="#64748b" stroke-width="4"/>' + (smudge ? '<path d="M8 40q30-26 40-6t34-12" stroke="#334155" stroke-width="13" fill="none" opacity=".75"/>' : '') + '</g>';
+const SHOPWALL = WALLS('#fef3c7') + SIGN('Photocopies') ;
+const TOP = TABLETOP('#8a5a33', 396);
+const DEN = () => STAGE({sky: '#fef3c7', back: SHOPWALL, me: PALLAVI, them: SHOPMAN, front: TOP + COPIER});
+const PICTURE = BOX(0, 0, 800, 600, '#24386f', 0) + '<g stroke="#14203f" stroke-width="6"><path d="M70 140h330l-120 390H190z" fill="#fff"/></g><circle cx="150" cy="222" r="34" fill="#b97f52" stroke="#14203f" stroke-width="5"/><path d="M110 296q4-38 40-38t40 38z" fill="#db2777" stroke="#14203f" stroke-width="5"/>' + LINE('M212 206h140M212 236h110M208 268h126M178 336h140M196 376h100', '#64748b', 8) + '<path d="M130 330q70-60 100-14t96-30" stroke="#334155" stroke-width="26" fill="none" opacity=".6"/>' + [0, 1, 2, 3, 4, 5, 6].map(i => '<ellipse cx="' + (100 + i * 45) + '" cy="' + (128 - (i % 2) * 22) + '" rx="28" ry="18" fill="#d99a4e" stroke="#14203f" stroke-width="4" transform="rotate(' + (i % 2 ? 24 : -20) + ' ' + (100 + i * 45) + ' ' + (128 - (i % 2) * 22) + ')"/>').join('') + LAB(235, 556, 260, 'Peanuts, Rs. 10') + LINE('M400 240h70m-18-16l18 16-18 16') + PAPER(490, 60, 270, 240, 'Loan form', ['Name: Pallavi', '!Rs. 48,000', '!Approved'], '#fff7d6') + BOX(490, 356, 270, 170, '#fff', 12, 'stroke="#14203f" stroke-width="4"') + LINE('M520 400h210M520 434h170M520 468h200', '#cbd5e1', 9) + '<g transform="rotate(-18 625 440)">' + BOX(496, 408, 258, 60, '#1d4ed8', 6) + TEXT(625, 447, 26, 'Room rent only', '#fff', MID + ' ' + BOLD) + '</g>' + LAB(625, 556, 240, 'Hard to reuse');
+experience({
+  voices: '/simulations/who-you-are-what-you-have/your-identity-personal-information/voice/',
+  clips: ["copy-1","copy-2","copy-3","copy-open","copy-s1","copy-s2","copy-s3","copy-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "What happens to the bad copy?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    me('kind');
+    await x.tell("Pallavi has found a room to rent. The owner wants a copy of her identity card.", 'copy-1');
+    front(TOP + COPIER + CARDCOPY(362, 350, true)); him('unsure'); x.pop();
+    await x.tell("The first copy comes out badly, so the shopkeeper makes another. He is busy, and he is friendly.", 'copy-2');
+    him('kind'); me('unsure');
+    await x.tell("The bad copy stays on the table. What would you do?", 'copy-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    front(TOP + COPIER + CARDCOPY(362, 350, true)); me('unsure'); him('kind'); told('“Here is the good one. Next, please!”');
+    T('You are Pallavi now', 'Your name, number and photo can still be read on the bad copy.');
+    const bad = await pick(['door', 'Leave it, and go', 0], ['ask', '“Can I have that?”', 1]);
+    log.bad = bad ? 'You asked for the bad copy, and tore it up.' : 'You left the bad copy on the table.';
+    front(TOP + COPIER + (bad ? '' : CARDCOPY(362, 350, true))); me(bad ? 'sure' : 'calm'); told(bad ? '“Of course. Here you are.”' : '“Thank you! Goodbye!”');
+    T(bad ? 'It took five seconds' : 'It goes on the paper pile', bad ? 'He is not a thief. He is busy, and nobody usually asks.' : 'He is not a thief. But old paper gets sold, and it goes from hand to hand.');
+    await next('Now the good copy');
+    front(TOP + CARDCOPY(362, 374)); me('unsure'); up(); think('Is it ready to give to the owner?');
+    T('A clean copy fits any form', 'You can write across it: what it is for, and today’s date.');
+    const mark = await pick(['yes', 'Give it as it is', 0], ['pen', 'Write on it', 1]);
+    log.mark = mark ? 'You wrote the purpose and the date across the good copy.' : 'You gave the owner a clean copy.';
+    front(TOP + CARDCOPY(362, 374) + (mark ? '<path d="M364 424l78-44" stroke="#1d4ed8" stroke-width="22" opacity=".9"/><g transform="rotate(-29 403 402)">' + WORDS(403, 407, 13, 'ROOM RENT', '#fff') + '</g>' : '')); 
+    if (mark) { me('sure'); up(); think('“For room rent only, 12 June.”'); } else { me('calm'); up(); think('It looks very neat.'); }
+    T(mark ? 'Now it has one use' : 'It could be used again', mark ? 'It is much harder to use this copy for a loan or a SIM card.' : 'Nothing on it says what it is for, or when you gave it.');
+    await next('Three months later');
+    return bad && mark ? 'safe' : 'loose';
+  },
+  reveal(how) {
+    const heads = {
+      "safe": [
+            "Nothing was left behind, <em>and the copy had one use.</em>",
+            "Here is where the bad copy often goes."
+      ],
+      "loose": [
+            "A loan of Rs. 48,000, <em>in her name.</em>",
+            "She did nothing wrong. A copy was still out there."
+      ],
+      "skip": [
+            "A copy of your card <em>can travel without you.</em>",
+            "Here is where one of them went."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'copy-open',
+      picture: PICTURE, from: '28% 42%', zoom: 1.7,
+      spots: [[402,176,"The smudged copy","It was sold as old paper. A smudge does not hide a name, a photo and a number.","copy-s1"],[762,64,"A loan she never took","Some lenders ask for little more than a copy. She learned of it only when they asked for the money.","copy-s2"],[762,360,"The copy with writing on it","It says what it was for, and when. Anyone who tries to use it for a loan has to explain that.","copy-s3"]],
+      close: ["Take it back, and write on it","Ask for every bad copy. Ask for the file to be deleted. Write the purpose and the date across the copy that you give.","copy-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The bad copy","","bad"],["The good copy","","mark"]],
+      gentle: true, stop: 9,
+      act: {title: "If a loan appears in your name", text: "Write to the lender that you did not take it, and ask for proof. Then report it. Take Control, below, shows how.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

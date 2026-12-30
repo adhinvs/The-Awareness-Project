@@ -178,10 +178,10 @@ const PARTS = [
   {"name":"Relax: the flame","say":["At nine, she opens a puzzle game for ten minutes.","A flame shows thirty days in a row.","She is tired, but she does not want to lose it."]},
   {"name":"Relax: the next one","say":["Under the puzzle, short videos begin.","Before she has chosen, the next one is playing."]},
   {"name":"Relax: leaving so soon","say":["At last, she moves to close the app.","A sad little plant asks, “Leaving so soon?”","She stays a while longer. It is ten past ten."]},
-  {"name":"Her list","say":["Look at her list now. Every line grew.","Each screen made one path easy and another harder, and that is not her fault.","A second look can help, though it will not catch everything.","If a company will not put things right, call 1915.","If money has gone to a scam, call 1930.","Now pick the screen you have met."]},
+  {"name":"Her list","say":["Look at her list now. Every line grew.","Each screen made one path easy and another harder, and that is not her fault.","A second look can help, though it will not catch everything.","If a company will not put things right, ask the consumer service in your country.","If money has gone to a scam, call your bank, and then report it.","Now pick the screen you have met."]},
 ];
 /* The second at which each sentence starts, then the length. Paste the recorder's timings here. */
-const TIMES = /*TIMES*/[[0,4.98,9.39,11.13],[0,2.95,5.87,12.24,15.83],[0,3.42,8.11,10.6],[0,4,7.27,10.85],[0,2.82,7.01,13.08],[0,3.06,6,8.4],[0,4.11,6.47,11.71],[0,4.59,6.86],[0,5.32,7.64],[0,3.82,7.15,10.73],[0,2.92,5.89],[0,3.19,6.57,10.45],[0,4.39,10.44,14.8,20.12,24.97,27.43]]/*END*/;
+const TIMES = /*TIMES*/[[0,4.98,9.39,11.13],[0,2.95,5.87,12.24,15.83],[0,3.42,8.11,10.6],[0,4,7.27,10.85],[0,2.82,7.01,13.08],[0,3.06,6,8.4],[0,4.11,6.47,11.71],[0,4.59,6.86],[0,5.32,7.64],[0,3.82,7.15,10.73],[0,2.92,5.89],[0,3.19,6.57,10.45],[0,4.39,10.44,14.8,20.85,26.51,28.98]]/*END*/;
 
 const $ = id => document.getElementById(id), show = $('show');
 const tile = d => `<a class="tile" href="${PAGE}${d.page}" target="_top" data-at="${PARTS[DAY.indexOf(d) + 1].say.length - 1}"><span><small>${GROUPS[d.group][0]}</small>${d.topic}</span></a>`;
@@ -199,7 +199,7 @@ const MEANT = 'Her list: book, 400 rupees. Buy, 1,500 rupees. Cancel, 2 minutes.
 const TOOK = 'Every line grew. Book, 400 to 460 rupees. Buy, 1,500 to 1,899 rupees. Cancel, 2 to 20 minutes. Relax, 10 to 70 minutes.';
 function slide(n) {
   if (n === 0) return `<h3>Yamini’s Saturday list</h3>${list(false, MEANT)}<p>Four small jobs.</p>`;
-  if (n === PARTS.length - 1) return `<h3>Saturday night</h3>${list(true, TOOK)}<a class="btn go" href="tel:1915" target="_top">Company not helping? Call 1915</a><button class="btn ghost" id="tolist">See the 11 topics</button>`;
+  if (n === PARTS.length - 1) return `<h3>Saturday night</h3>${list(true, TOOK)}<a class="btn go" href="/docs/get-help-in-your-country" target="_top">Get help in your country</a><button class="btn ghost" id="tolist">See the 11 topics</button>`;
   const d = DAY[n - 1];
   return `<h3>${d.job} · ${d.head}</h3>${scene(d)}<div class="tiles">${tile(d)}</div>`;
 }

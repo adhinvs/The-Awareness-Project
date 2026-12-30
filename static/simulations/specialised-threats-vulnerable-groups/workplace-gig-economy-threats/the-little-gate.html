@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Little Gate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const EKNATH = {hair: 'older', colour: '#4b4a55', skin: '#b5764a', glasses: true, shirt: '#0f766e'};
+const FAKE = {hair: 'neat', colour: '#1f1816', skin: '#d39a6c', shirt: '#475569'};
+const BABLU = {hair: 'wavy', colour: '#17120f', skin: '#a9693f', shirt: '#dc2626'};
+const PAYDESK = extra => HOMEWALL('#e8f1e4', extra || SIGN('Pay day')) ;
+const LEDGER = TABLETOP('#8a5a33', 396) + '<g ' + THIN + '><path d="M342 362h120v48H342z" fill="#fff"/></g><path d="M402 362v48M352 376h40M352 388h40M352 400h40M412 376h40M412 388h40M412 400h40" stroke="#64748b" stroke-width="4"/>';
+const DEN = () => STAGE({sky: '#e8f1e4', back: PAYDESK(), me: EKNATH, them: BABLU, front: LEDGER});
+const PICTURE = BOX(0, 0, 800, 600, '#c8b28a', 0) + '<path d="M0 60h800v60H0z" fill="#38bdf8" stroke="#14203f" stroke-width="5"/>' + TEXT(400, 102, 32, 'Friday’s pay', '#0b1833', MID + ' ' + BOLD) + [0, 1, 2, 3].map(i => { const X = 40 + i * 190, dry = i === 2, bad = i === 3; return BOX(X + 62, 118, 26, 112, dry ? '#a98a5b' : '#38bdf8', 0, 'stroke="#14203f" stroke-width="4"') + BOX(X, 228, 150, 150, dry ? '#d9b981' : bad ? '#64748b' : '#7fb560', 10, 'stroke="#14203f" stroke-width="5"') + (dry ? LINE('M' + (X + 30) + ' 260l20 30-14 26M' + (X + 96) + ' 256l-10 34 24 30M' + (X + 60) + ' 330l24 20', '#8a5a33', 5) : bad ? '' : [0, 1, 2].map(j => LINE('M' + (X + 34 + j * 40) + ' 350v-60m0 20l-14-14m14 14l14-14', '#1f6f3a', 6)).join('')) + LAB(X + 75, 410, 160, ['Asha', 'Imran', 'Bablu', 'Stranger'][i], bad ? '#fde2e2' : '#fff', bad ? '#8f1d1d' : '#14203f'); }).join('') + '<path d="M470 150h50v18h-50z" fill="#dc2626" stroke="#14203f" stroke-width="4"/>' + BUST({...FAKE, bg: '#cbd5e1', dots: '#cbd5e1'}, 685, 302, 52) + LAB(400, 530, 480, 'One call to the old number', '#fde68a', '#78350f') + LINE('M495 504V440m-14 16l14-16 14 16', '#1d4ed8');
+experience({
+  voices: '/simulations/specialised-threats-vulnerable-groups/workplace-gig-economy-threats/voice/',
+  clips: ["pay-1","pay-2","pay-3","pay-open","pay-s1","pay-s2","pay-s3","pay-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Is it really Bablu?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    them(); me('kind');
+    await x.tell("It is Friday, and Eknath pays forty delivery riders. He is quick, and he is careful.", 'pay-1');
+    message('Bablu', 'New bank account, sir. Please send it there today.'); me('unsure'); x.pop();
+    await x.tell("A message arrives in the name of Bablu, one of the riders. He has a new bank account.", 'pay-2');
+    me('unsure');
+    await x.tell("The name is right, but the number is new. What would you do?", 'pay-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    them(); me('unsure'); message('Bablu', 'My old phone broke. Please pay Rs. 6,850 to the new account.');
+    T('You are Eknath now', 'Forty riders are waiting outside. Is this Bablu?');
+    const first = await pick(['yes', 'Change the account', 0], ['pen', 'Reply: “Is it you?”', 1], ['talk', 'Ring the old number', 2]);
+    log.first = ['You changed the account.', 'You replied to the message.', 'You rang the number that you already had.'][first];
+    let rang = first === 2;
+    if (first === 1) { message('Bablu', 'Yes sir, it is me! Please hurry, my child is ill.'); T('Of course he says yes', 'You asked the message about the message. It can only agree with itself.'); rang = !await pick(['pay', 'Pay the new account', 1], ['talk', 'Ring the old number', 0]); if (rang) log.first = 'You replied first, and then rang his old number.'; else log.first = 'You replied, and believed the answer.'; }
+    up(); them(BABLU, rang ? 'unsure' : 'sad'); me(rang ? 'sure' : 'sad'); told(rang ? '“Sir? I did not write to you.”' : '“Sir, my pay has not come.”');
+    T(rang ? 'His phone is not broken' : 'It went to a stranger', rang ? 'One call of twenty seconds has saved a week of his work.' : 'Call the bank now, and ask them to stop it. The company pays Bablu again.');
+    await next('How do you stop the next one?');
+    p.clear(); me('unsure'); him('kind');
+    T('A rule for every Friday', 'The next message may use another rider’s name, or the owner’s.');
+    const rule = await pick(['heart', 'I will be careful', 0], ['stop', 'Always ring first', 1]);
+    log.rule = rule ? 'You made a rule: ring the saved number before any change.' : 'You decided to be more careful.';
+    me(rule ? 'sure' : 'calm'); told(rule ? '“Good. Then I am safe too, sir.”' : '“But you are always so busy, sir.”');
+    T(rule ? 'A rule works on busy days' : 'He is right', rule ? 'It is not about trust. Everybody gets the same call, also the boss.' : 'You were careful today as well. On a busy day, a rule is stronger.');
+    await next('See where the money goes');
+    return rang ? (rule ? 'rule' : 'rang') : 'paid';
+  },
+  reveal(how) {
+    const heads = {
+      "rule": [
+            "One call, <em>and one rule.</em>",
+            "Forty families can count on it now."
+      ],
+      "rang": [
+            "You used the number <em>that you already had.</em>",
+            "That is the step which a false message cannot follow."
+      ],
+      "paid": [
+            "The name was right. <em>The account was not.</em>",
+            "Careful people make this mistake on busy days. That is why a rule helps."
+      ],
+      "skip": [
+            "A small change <em>can move a whole week’s pay.</em>",
+            "Here is how it flows."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'pay-open',
+      picture: PICTURE, from: '68% 40%', zoom: 1.6,
+      spots: [[552,150,"The gate was moved","Only one line in the list was changed. The amount was right, the name was right, and nobody noticed.","pay-s1"],[538,252,"The dry field","Bablu worked all week. He learned about it only when his money did not come.","pay-s2"],[662,530,"The call that closes it","Use the number that you saved before the message came. Do not use a number from the message itself.","pay-s3"]],
+      close: ["A new account always needs a call","Make it a rule for riders, suppliers and the boss. And if you are the one who is paid, tell your office to ring you before any change.","pay-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The message","","first"],["The rule","","rule"]],
+      gentle: true, stop: 9,
+      act: {title: "Before the next pay day", text: "Agree on one rule: no new bank account without a call to the saved number. If money has already gone, call your bank at once.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

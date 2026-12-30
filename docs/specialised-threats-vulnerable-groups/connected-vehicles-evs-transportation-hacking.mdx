@@ -2,162 +2,106 @@
 sidebar_position: 5
 title: "Connected Vehicles, EVs & Transportation Hacking"
 sidebar_label: "Connected Vehicles, EVs & Transportation Hacking"
-seo_title: "What Data Does Your Connected Car Collect?"
-description: "How connected cars collect and share GPS history, dashcam footage, Bluetooth logs, and charging data - and who has access."
-tags: [connected-vehicles, ev-charging, location-tracking, vehicle-data, dashcam, telematics, ride-sharing, transportation-privacy, gps-tracking]
+seo_title: "What Your Connected Car Remembers After You Sell It"
+description: "Zubin sells his car. A week later, the honest buyer rings: 'It says Home. Is this your house?' It still knows his contacts too."
+seo_description: "Selling or renting a car? How to reset the infotainment screen, unlink the phone app and remove saved addresses and contacts."
+tags: [connected-vehicles, location-tracking, vehicle-data, telematics]
+hide_title: true
 ---
 
+<ModuleHero
+  title="Connected Vehicles, EVs &"
+  highlight="Transportation Hacking"
+  image="/img/specialised-threats-vulnerable-groups/connected-vehicles-evs-transportation-hacking/connected-vehicles-evs-transportation-hacking-hero.webp"
+  focus="50% 30%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-# Connected Vehicles, EVs & Transportation Hacking
+Everybody got out, yet the car was still full of passengers.
 
-*Modern cars are data centres on wheels. They collect location, behaviour, identity, and audio, and share it with parties most drivers have never heard of.*
+</ModuleHero>
 
-## Myth Busters
+Zubin sells his car to Alka, who seems honest and glad to find a clean vehicle.
 
-**A car stops collecting data when the drive ends.**
-
-Connected vehicle services may retain trip, location, or device information.
-
-**Only the driver can access vehicle account data.**
-
-Review account users, paired devices, and data sharing controls.
-
-## The Story
-
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/specialised-threats-vulnerable-groups/connected-vehicles-evs-transportation-hacking/connected-vehicles-evs-transportation-hacking-hero.webp"
-    alt="How connected cars collect and share GPS history, dashcam footage, Bluetooth logs, and charging data - and who has access."
-  />
-</figure>
-
-Mariam sold her car after a separation. She wiped her phone and changed her social media passwords. She felt like she had covered her tracks.
-
-Three weeks later, her ex-partner knew she was visiting a friend in another city. She had told no one.
-
-A digital safety advocate helped her trace the leak. **Her old car's infotainment system still had her Google account logged in.** The new owner had not reset it, and her location history was still syncing.
-
-The car she no longer owned was reporting her movements.
-
-## Statistical Evidence
-
-**What Is Actually Happening**  
-
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>92%</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>of tested used vehicles retained personal data from the previous owner, including contacts, location history, and linked accounts.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>Selling or renting a car without a factory reset is equivalent to handing over a memory stick with your travel history on it.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: Mozilla Foundation "Privacy Not Included" Car Study, 2023</span>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Manufacturer Data Sharing</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>All Major Brands Collect Location Data</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Mozilla's 2023 study found that <b>every major car manufacturer collects more data than necessary</b> and most share or sell it. 76% have unclear data deletion policies. Tesla, Volkswagen, and GM each received failing privacy grades.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Mozilla Foundation Car Privacy Study, 2023</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Insurance Telematics</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Driving Data Used to Raise Premiums</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Multiple US insurers used telematics data from connected cars to <b>retroactively raise premiums</b> for customers who had not opted into monitoring programmes, the data was obtained via manufacturer data-sharing agreements the driver never directly consented to.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: The Markup / Consumer Reports Investigation, 2024</span>
-    </div>
-  </div>
-</div>
-**Five Vehicle Data Risks**  
-
-**GPS Location History and Surveillance**  
-
-Every journey is timestamped and stored. Manufacturers retain this data, often indefinitely. Law enforcement accesses it via warrant, and in documented cases, without one at the point of initial collection. **Charging station logs from EV networks have been separately sold to data brokers**, creating a movement history independent of the vehicle manufacturer.
-
-**Dashcam and In-Cabin Footage**  
-
-Dashcams and in-cabin cameras record driver and passengers. Some manufacturers store clips server-side. Tesla's Sentry Mode footage has been subpoenaed in criminal cases. A 2023 case documented a vehicle recording footage of nearby protests and uploading it without active user knowledge.
-
-**Bluetooth Pairing Logs**  
-
-Every device ever connected to a car's infotainment system is logged. Forensic extraction of Bluetooth logs from rental and sold cars has been used to place specific individuals in vehicles at specific times. **This data survives after the phone is disconnected and persists unless the system is reset.**
-
-**Ride-Sharing App Vulnerabilities**  
-
-Uber, Lyft, and similar platforms retain journey origin and destination, timestamps, account identity, and payment information. Both have complied with thousands of law enforcement data requests annually, in some cases without a warrant under emergency disclosure provisions.
-
-**Physical Danger from Vehicle Compromise**  
-
-Researchers have demonstrated remote access exploits on multiple connected vehicle platforms, including the ability to disable brakes, control steering, and remotely unlock doors. While mass exploitation remains rare, targeted attacks on high-profile individuals are documented. **Vehicle software patching is as important as phone patching** and is frequently neglected.
+A week later, she rings him, a little unsettled: "It says Home. Is this your house?" **The car's screen still knows his contacts too, and remembers his last month of trips.**
 
 ## Experience It
 
-Tap each data point to see who has access, whether you consented, and one documented real-world case.
+At a used-car yard, hand over the vehicle step by step: empty the glovebox, then the screen, then the car's own phone app. Decide whether to hand over the keys now, or ask for ten minutes first. It is only practice.
 
-<iframe
-  id="car-knows-iframe"
-  src="/simulations/specialised-threats-vulnerable-groups/connected-vehicles-evs-transportation-hacking/your-car-knows.html"
-  width="100%"
-  style={{ height: '600px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="Your Car Knows"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('car-knows-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._carKnowsHandler);
-    window._carKnowsHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="specialised-threats-vulnerable-groups/connected-vehicles-evs-transportation-hacking/who-is-still-in-the-car.html" title="Who Is Still in the Car" />
 
-## What the Experience Shows
+**Everybody got out, yet cardboard passengers still filled every seat: "Home," the phone book, last month's trips, the old owner's own app.** Emptying the glovebox is only the first of three steps; the screen and the linked phone app each need their own, separate reset.
 
-<div style={{ display: 'flex', flexDirection: 'column', gap: '12px', margin: '24px 0' }}>
-  <div className="glass-panel" style={{ padding: '20px 24px', borderRadius: '14px', borderLeft: '4px solid var(--ifm-color-primary)', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
-    <span style={{ fontSize: '1.5rem', lineHeight: '1', marginTop: '2px' }}>🗺️</span>
-    <div>
-      <p style={{ fontWeight: '700', margin: '0 0 6px 0', fontSize: '1rem' }}>Every data type has a different recipient.</p>
-      <p style={{ margin: '0', fontSize: '0.9rem', opacity: '0.85', lineHeight: '1.55' }}>GPS goes to the manufacturer and potentially law enforcement. Charging data goes to the network operator. Bluetooth logs stay on the device. Insurance telematics goes to the insurer via separate agreement. There is no single point of control.</p>
-    </div>
-  </div>
-  <div className="glass-panel" style={{ padding: '20px 24px', borderRadius: '14px', borderLeft: '4px solid #EF4444', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
-    <span style={{ fontSize: '1.5rem', lineHeight: '1', marginTop: '2px' }}>🤝</span>
-    <div>
-      <p style={{ fontWeight: '700', margin: '0 0 6px 0', fontSize: '1rem' }}>Most sharing happens without your direct consent.</p>
-      <p style={{ margin: '0', fontSize: '0.9rem', opacity: '0.85', lineHeight: '1.55' }}>Manufacturer-to-insurer data sharing is governed by contracts between those companies, not by a choice you made. Drivers who never opted into telematics programmes have had their premiums raised using data obtained this way.</p>
-    </div>
-  </div>
-  <div className="glass-panel" style={{ padding: '20px 24px', borderRadius: '14px', borderLeft: '4px solid #059669', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
-    <span style={{ fontSize: '1.5rem', lineHeight: '1', marginTop: '2px' }}>🔄</span>
-    <div>
-      <p style={{ fontWeight: '700', margin: '0 0 6px 0', fontSize: '1rem' }}>The factory reset gap is the most common oversight.</p>
-      <p style={{ margin: '0', fontSize: '0.9rem', opacity: '0.85', lineHeight: '1.55' }}>92% of tested second-hand vehicles retained the previous owner's personal data. It is not a rare edge case  -  it is the default outcome when a car changes hands without a deliberate reset step.</p>
-    </div>
-  </div>
-</div>
+## The Science Behind It
+
+<Chain steps={[
+  ['A car\'s screen remembers more than a glovebox does', 'Saved addresses, paired contacts and trip history live in the car\'s own systems, entirely separate from anything physical left behind.'],
+  ['An app on the previous owner\'s phone can outlast the sale', 'If the seller\'s phone app stays linked to the car after it is sold, it may keep some access even once the keys change hands.'],
+  ['A reset is three separate steps, not one', 'The glovebox, the in-car screen, and any linked phone app each need to be cleared on their own for a sale to be complete.'],
+]} />
+
+<Myths title="Myth Busters">
+<Myth claim="Clearing out the glovebox and personal items means a sold car is fully reset.">
+
+A car's screen can still hold saved addresses, contacts and trip history, and a linked phone app can retain access separately. Three distinct things need clearing, not one.
+
+</Myth>
+<Myth claim="Only expensive or very new cars collect and retain this kind of data.">
+
+This is common across ordinary car brands, not limited to premium or very new models, as the figures below show.
+
+</Myth>
+<Myth claim="A rented car or taxi carries no risk of leftover personal data.">
+
+The same principle applies: a phone paired with a rental car's system, or an app linked to a shared vehicle, can retain information after the trip ends, unless it is unlinked.
+
+</Myth>
+</Myths>
+
+## Statistical Evidence
+
+<Stats>
+<Stat value="92%">
+
+Of car brands reviewed gave owners little to no meaningful control over deleting their own data, and most said they could sell it.
+
+Source: [Mozilla Foundation, "Privacy Not Included," 2023](https://foundation.mozilla.org/en/privacynotincluded/)
+
+</Stat>
+</Stats>
 
 ## Take Control: What Can You Do?
 
-:::caution[Keep vehicle software and accounts protected]
+<Vulnerability
+  who="him"
+  answers={[
+    'A car with a screen that quietly saved "Home," contacts and trip history.',
+    'A sale process that, to him, felt complete once the glovebox was emptied.',
+    'No prompt reminding him that the screen and the linked app needed their own resets.',
+    'Not realising the phone app stayed connected even after the keys changed hands.',
+  ]}
+>
 
-Use official updates, secure the manufacturer account, and avoid changing safety-critical settings based on unsolicited instructions.
+A sale is only complete once all three are cleared: the glovebox, the car's own screen, and any phone app linked to it.
 
-:::
+</Vulnerability>
 
+### Action Items
 
-**1. Factory reset the infotainment system before selling, trading, or returning a rental.**
-This removes accounts, contacts, and location history. Check the owner's manual for your specific model.
+<Steps panel>
 
-**2. Review your manufacturer's connected services settings.**
-Most manufacturers offer a data sharing opt-out in vehicle settings or the companion app. It may reduce some features but significantly reduces your data exposure.
+1. **Before selling or returning a car, reset the in-car screen** to its factory settings, clearing saved addresses, contacts and trip history.
+2. **Unlink your phone app from the car specifically**, not just from your own phone.
+3. **Check for the same three steps with a rented car or taxi app**, since a paired phone or linked account can carry over between trips.
+4. **If you are the buyer and something seems off, like a saved "Home" address, ask the previous owner to confirm it was unlinked**, as Alka did.
+5. **Treat this the same way you would treat selling an old phone that is still signed in.**
 
-**3. Delete your ride-share trip history periodically.**
-Uber and Lyft allow manual trip history deletion from account settings. Do this regularly.
+</Steps>
+
+<OneRule
+  rule="Everybody got out, yet the car was still full of passengers."
+  subtitle="A reset is three steps, not one."
+  message="Clearing the glovebox is not the same as clearing the car. The screen and any linked phone app each need their own, separate reset."
+/>

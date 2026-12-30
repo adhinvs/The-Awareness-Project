@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tea After Sewing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const SULOCHANA = {hair: 'long', colour: '#8b8792', skin: '#b97f52', glasses: true, shirt: '#0f766e'};
+const RITU = {hair: 'long', colour: '#231916', skin: '#c98d60', shirt: '#be185d'};
+const SEWROOM = HOMEWALL('#fdf0e6', '<g class="plaque"><g ' + THIN + '>' + [0, 1, 2, 3, 4, 5].map(i => '<path d="M' + (458 + (i % 3) * 48) + ' ' + (36 + (i / 3 | 0) * 44) + 'h48v44h-48z" fill="' + ['#fca5a5', '#fde68a', '#a7f3d0', '#bfdbfe', '#ddd6fe', '#fbcfe8'][i] + '"/>').join('') + '</g></g>');
+const TEA = TABLETOP('#8a5a33', 396) + '<g ' + THIN + '><path d="M352 374h34v24q-17 10-34 0zM430 374h34v24q-17 10-34 0z" fill="#fff"/><path d="M386 380q12 0 0 14M464 380q12 0 0 14" fill="none"/></g>';
+const DEN = () => STAGE({sky: '#fdf0e6', back: SEWROOM, me: SULOCHANA, them: RITU, mood: 'calm', front: TEA});
+const PICTURE = BOX(0, 0, 800, 600, '#fdf0e6', 0) + BOX(50, 40, 700, 520, '#0f766e', 20, 'stroke="#14203f" stroke-width="7"') + [['A safe phone', '#bfdbfe', 80, 70], ['A trusted friend', '#fbcfe8', 410, 70], ['A trained helpline', '#fde68a', 80, 310], ['A plan, first', '#a7f3d0', 410, 310]].map(([t, f, x, y]) => BOX(x, y, 310, 220, f, 6, 'stroke="#14203f" stroke-width="5"') + BOX(x + 14, y + 14, 282, 192, 'none', 4, 'stroke="#fff" stroke-width="4" stroke-dasharray="14 10"') + TEXT(x + 155, y + 184, 30, t, '#14203f', MID + ' ' + BOLD)).join('') + '<g stroke="#14203f" stroke-width="5"><path d="M208 100h54v96h-54z" fill="#fff"/></g><circle cx="235" cy="182" r="6" fill="#14203f"/>' + BUST(SULOCHANA, 565, 154, 56) + '<path d="M235 450q-54-34-54-66a28 28 0 0 1 54-10 28 28 0 0 1 54 10q0 32-54 66z" fill="#dc2626" stroke="#14203f" stroke-width="5"/>' + '<path d="M516 346h98v100h-98z" fill="#fff" stroke="#14203f" stroke-width="5"/>' + LINE('M532 372h12M556 372h42M532 396h12M556 396h42M532 420h12M556 420h42', '#0f766e', 6);
+experience({
+  voices: '/simulations/surveillance-privacy-theft/intimate-surveillance-stalking-technology/voice/',
+  clips: ["quilt-1","quilt-2","quilt-3","quilt-open","quilt-s1","quilt-s2","quilt-s3","quilt-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "What do you say to a friend?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    me('kind');
+    await x.tell("Sulochana and Ritu sew together on Thursdays. After the others leave, they drink tea.", 'quilt-1');
+    him('sad'); told('“He always knows where I was.”'); x.pop();
+    await x.tell("Ritu speaks quietly about her partner. He knows whom she met, and what she wrote.", 'quilt-2');
+    clear(); him('unsure'); me('unsure');
+    await x.tell("She looks at her phone, and stops. What would you say?", 'quilt-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('sad'); told('“Maybe I am imagining it.”');
+    T('You are Sulochana now', 'There is no perfect answer. What do you say first?');
+    const first = await pick(['hang', '“Delete it now!”', 0], ['talk', '“I’ll talk to him”', 1], ['heart', '“I believe you”', 2]);
+    log.first = ['You told her to delete it at once.', 'You offered to talk to him.', 'You told her that you believed her.'][first];
+    him(first === 2 ? 'calm' : 'unsure'); me('kind'); told(['“If it stops, he will notice.”', '“No! Please don’t tell him.”', '“Thank you. Nobody else does.”'][first]);
+    T(['A sudden change can be dangerous', 'He must not know yet', 'Now she can breathe'][first], ['You meant well. She knows him best, so let her set the speed.', 'You meant well. But it could make things worse for her at home.', 'You did not ask for proof. That is often the hardest part.'][first]);
+    await next('Ask her');
+    me('kind'); him('unsure'); told('“I don’t know what to do.”');
+    T('It is her choice', 'What do you ask her?');
+    const ask = await pick(['ask', '“Why don’t you leave?”', 0], ['heart', '“What feels safe?”', 1]);
+    log.ask = ask ? 'You asked what felt safe to her.' : 'You asked why she did not leave.';
+    him(ask ? 'calm' : 'sad'); told(ask ? '“Talking here. Not on my phone.”' : '“It is not so simple.”');
+    T(ask ? 'She already has an answer' : 'It can sound like blame', ask ? 'She knows more about her safety than anyone else.' : 'You can say sorry, and ask what feels safe. She is still here.');
+    await next('What can you offer?');
+    me('unsure'); him('unsure');
+    T('A small, quiet offer', 'He may see her calls and her searches. What could help?');
+    const offer = await pick(['link', 'Send her a website', 0], ['talk', 'Lend her my phone', 1]);
+    log.offer = offer ? 'You offered her your own phone, for a call to a helpline.' : 'You offered to send her a website.';
+    him(offer ? 'kind' : 'unsure'); me('kind'); told(offer ? '“Next Thursday? After sewing?”' : '“He reads my messages.”');
+    T(offer ? 'She chooses the day' : 'Then not on her phone', offer ? 'A trained helpline can plan with her, before anything is changed.' : 'She can use yours, here, when she is ready. Next Thursday, perhaps.');
+    await next('Open the quilt');
+    return first === 2 && ask ? 'gentle' : 'found';
+  },
+  reveal(how) {
+    const heads = {
+      "gentle": [
+            "You listened, <em>and she chose.</em>",
+            "Here is the quilt that the group is making."
+      ],
+      "found": [
+            "You found the words <em>together.</em>",
+            "Most people do not know what to say at first. Staying is what counts."
+      ],
+      "skip": [
+            "You do not have to solve it. <em>You can stay beside her.</em>",
+            "Here is what helps."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'quilt-open',
+      picture: PICTURE, from: '70% 28%', zoom: 1.6,
+      spots: [[366,96,"A phone that he cannot reach","Yours, or one at work. She can call and search on it without leaving a trace on her own.","quilt-s1"],[366,336,"People who are trained for this","A helpline for women, or for violence at home, plans with her and does not push her. She can call only to talk.","quilt-s2"],[696,336,"A plan before any change","Removing something can warn him. So first there is a plan, and then, if she wants to, the phone is checked.","quilt-s3"]],
+      close: ["Believe her, and let her choose","You do not have to find out how he does it. Listen, offer a safe phone, and ask what feels safe today.","quilt-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["Your first words","","first"],["Your question","","ask"],["Your offer","","offer"]],
+      gentle: true, stop: 9,
+      act: {title: "If this is happening to you", text: "You are not imagining it, and it is not your fault. Do not remove anything yet. Use a phone that the other person cannot reach, and talk to a helpline. This page shows whom to call.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

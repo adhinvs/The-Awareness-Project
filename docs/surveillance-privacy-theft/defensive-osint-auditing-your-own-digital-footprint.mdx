@@ -3,168 +3,105 @@ sidebar_position: 6
 title: "Defensive OSINT: Auditing Your Own Digital Footprint"
 sidebar_label: "Defensive OSINT: Auditing Your Own Footprint"
 seo_title: "How to Check Your Own Digital Footprint"
-description: "How to see your publicly available information the way a stranger with bad intent would - and what to do about each exposure you find."
-tags: [osint, digital-footprint, data-brokers, haveibeenpwned, privacy, breach-check, public-records, personal-data-removal]
+description: "An old room-to-let advert still shows her number and address, and strangers still ring. How to check your digital footprint in ten minutes, twice a year."
+seo_description: "How to check your digital footprint: search your own name, delete old posts and adverts, and ask sites to remove your details."
+tags: [osint, digital-footprint, privacy, personal-data-removal, digital-hygiene]
+hide_title: true
 ---
 
+<ModuleHero
+  title="Defensive OSINT: Auditing"
+  highlight="Your Own Digital Footprint"
+  image="/img/surveillance-privacy-theft/defensive-osint-auditing-your-own-digital-footprint/osint-footprint.webp"
+  focus="50% 30%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-# Defensive OSINT: Auditing Your Own Digital Footprint
+You do not have to disappear. You only decide what the street may see.
 
-Before you can reduce your exposure, you need to know what is exposed.
+</ModuleHero>
 
-## Myth Busters
+Kusum advertised a room to let in her house, years ago. She let it, and moved on.
 
-**If I did not post my address, nobody can find it online.**
+**The advert is still online, with her phone number and address attached.** She had forgotten about it entirely.
 
-Public records, old profiles, and data brokers may expose details indirectly.
-
-**An old account is harmless if I no longer use it.**
-
-Review what it still displays and whether you can remove or restrict it.
-
-## The Story
-
-The call came at 9am. The caller knew Kevin's full name, his home address, the last four digits of his credit card, and the name of his bank.
-
-Kevin assumed a breach. But there was no breach. All of it was assembled from public sources in under 15 minutes: his address from a public electoral register lookup, his bank from a LinkedIn post mentioning a payment dispute, the card digits from a leaked prize draw database, and his phone number from an old forum post in 2018.
-
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/surveillance-privacy-theft/defensive-osint-auditing-your-own-digital-footprint/osint-footprint.webp"
-    alt="A person's public digital footprint assembled from multiple sources into a profile visible to anyone."
-  />
-</figure>
-
-The scammer did not need to hack anything. **They just knew where to look.**
-
-## Statistical Evidence
-
-**What Is Actually Happening**  
-
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>15 min</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>is all an experienced OSINT investigator needs to build a basic profile of most ordinary people.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>All from freely available public sources. No hacking required.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: SANS OSINT Summit; Trace Labs OSINT research, 2024</span>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Breach Data</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>14B+ Compromised Records</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>HaveIBeenPwned tracks **over 14 billion compromised accounts** from known data breaches. The average person's email appears in 4-5 breaches. Most people have never checked.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: HaveIBeenPwned.com, June 2025</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Data Brokers</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Your Address Is for Sale</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Sites like Spokeo, Whitepages, and BeenVerified **aggregate your address, phone, relatives, and financial estimates** from public records and purchased data. Anyone can pay a few dollars to access it.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: FTC Data Broker Report, 2024; Privacy Rights Clearinghouse</span>
-    </div>
-  </div>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Google Yourself</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Most People Never Do</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>In surveys, **fewer than 20% of adults** report having Googled themselves in the past year. Old forum accounts, comment histories, and archived profiles are often still indexed and publicly accessible.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Pew Research Center Digital Privacy Survey, 2024</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #06B6D4', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#06B6D4', fontWeight: 'bold' }}>Removal</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Possible but Must Be Repeated</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Data broker opt-outs are real but **data is re-collected periodically**. Removal requests need to be repeated every 6-12 months. Paid services (DeleteMe, Kanary) automate this process for a subscription fee.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Consumer Reports Privacy Guide, 2025</span>
-    </div>
-  </div>
-</div>
-**What OSINT Actually Reveals About You**  
-
-**Search engine results**  
-Your name + city in Google surfaces old profiles, forum comments, news mentions, and employer directories. Most people are surprised by how much is indexed from accounts they created years ago.
-
-**HaveIBeenPwned**  
-A breach check shows which services have exposed your email in a known data leak. Each breach entry tells you what was exposed: passwords, physical address, phone number, or payment data.
-
-**Reverse image search**  
-Uploading your profile photo to Google Images or TinEye reveals every site where your image appears - including ones you never posted to, where it was scraped without your knowledge.
-
-**Data broker listings**  
-Spokeo, Whitepages, BeenVerified, FastPeopleSearch, and Intelius aggregate your address, phone, relatives, estimated income, and public records. These are accessible without a login.
-
-**Public records and property databases**  
-UK Land Registry (search by name for property ownership), electoral register, Companies House (director listings), and court records are all publicly searchable. In many countries, property ownership records are available to anyone who pays a small fee. These are common starting points in targeted fraud research.
-
-**OSINT tools used against you**  
-The same tools used by security researchers are used by fraudsters: Google dorking ("site:linkedin.com [your name]"), Shodan (connected devices), PimEyes (facial search), and Maltego (relationship mapping). You do not need to use these tools yourself - but knowing they exist explains how quickly a stranger can build a picture of you.
-
-**Social media public view**  
-Log out of your accounts and search your name. What a stranger sees on your public profile is what a scammer or social engineer sees first.
+**Strangers still ring her, asking about a room that was never available again.** It took her ten minutes, once she sat down to look, to find and start removing it.
 
 ## Experience It
 
-Work through 5 checks and see where your information is exposed. Each finding comes with a specific action step.
+Look at your own washing line, seen from the street. For five items, decide: leave out, bring inside, or ask someone else to remove it. It is only practice. Nothing is typed, and no real search is run.
 
-<iframe
-  id="footprint-iframe"
-  src="/simulations/surveillance-privacy-theft/defensive-osint-auditing-your-own-digital-footprint/personal-footprint-audit.html"
-  width="100%"
-  style={{ height: '600px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="Personal Footprint Audit"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('footprint-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._footprintHandler);
-    window._footprintHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="surveillance-privacy-theft/defensive-osint-auditing-your-own-digital-footprint/the-washing-line.html" title="The Washing Line" />
 
-## What the Experience Shows
+**It is still your line. You can go back to it.** A tidy line does not have to be an empty one. Old posts and old adverts are usually the quickest to remove, because they are your own; a copy on another site takes a request, but is still usually possible to have taken down.
 
-**1. Exposure accumulates over years.**
-Old accounts, old emails, and old forum handles are still indexed. Most people's highest-exposure content was created when they were least aware of privacy.
+## The Science Behind It
 
-**2. Removal is possible - but requires repetition.**
-Every removal step is real and effective. But data brokers re-collect data from public records. Opt-outs need to be repeated annually.
+<Chain steps={[
+  ['Old posts outlive their purpose', 'Something posted for a moment, like a room-to-let advert, can stay visible and findable for years after it stopped being relevant.'],
+  ['Your own accounts are the easiest to fix', 'A post you made yourself can usually be edited or deleted directly, which is the quickest category to deal with first.'],
+  ['A regular check catches drift', 'What is visible about you online changes over time, even if you post nothing new, simply because other sites copy or re-share things.'],
+]} />
 
-**3. The most urgent risk is usually breach exposure.**
-A breached password from 2016 is still being used in credential stuffing attacks today. If your email has been in a breach, that specific password - wherever else you used it - is compromised.
+<Myths title="Myth Busters">
+<Myth claim="Once something is online, there is nothing you can do about it.">
+
+Your own old posts and adverts are usually the easiest to remove directly. Even a copy on another site can often be taken down with a request, though it takes more effort.
+
+</Myth>
+<Myth claim="Checking your own digital footprint means searching for other people too.">
+
+This is only about checking what is visible about yourself: your own name, number and address. Looking up other people is a different, and often invasive, use of the same idea, not something this page teaches.
+
+</Myth>
+<Myth claim="If I have nothing to hide, there is no reason to check what is visible about me.">
+
+Old contact details attached to an outdated advert or post can still bring unwanted calls or messages years later, as Kusum found. Checking is about reducing nuisance and risk, not hiding wrongdoing.
+
+</Myth>
+</Myths>
+
+## Statistical Evidence
+
+<Stats>
+<Stat value="10 minutes">
+
+Is roughly how long a first pass at checking your own name, phone number and address online tends to take, once or twice a year, according to this section's own experience: a short, manageable task rather than an overwhelming one.
+
+</Stat>
+</Stats>
 
 ## Take Control: What Can You Do?
 
-:::tip[Check what a stranger can see]
+<Vulnerability
+  who="her"
+  answers={[
+    'An old advert, posted for a genuine, short-term reason.',
+    'No habit yet of checking what old posts were still visible years later.',
+    'Assuming that once a room was let, the advert no longer mattered.',
+    'Not realising that her number and address were still attached and findable.',
+  ]}
+>
 
-Review public profiles while logged out or in a private browser window. That view often reveals information hidden from your own account.
+A short, regular check, not a one-time effort, is what catches this kind of thing before it causes real inconvenience.
 
-:::
+</Vulnerability>
 
+### Action Items
 
-**1. Check haveibeenpwned.com today.**
-Enter every email address you use. Change the password for every service that appears. Use a unique password for each one (password manager makes this practical).
+<Steps panel>
 
-**2. Google yourself in a private window.**
-Search your full name + city. Note everything on the first 3 pages. Request removal of personal details from search results using Google's Results About You tool.
+1. **Search for your own name in quotation marks**, then your phone number and address, and note what comes up.
+2. **Start with your own old posts and adverts.** These are usually the quickest to edit or delete directly.
+3. **Ask other sites to remove a copy**, where your own original post has been copied elsewhere. Most have a request process for this.
+4. **Check your search engine's own removal tools**, where available, for personal details that appear in search results.
+5. **Do this once or twice a year**, rather than only once. A ten-minute check, repeated, catches what builds up over time.
 
-**3. Submit opt-out requests to the four largest data brokers.**
-Acxiom, LexisNexis, Spokeo, and Whitepages all have free opt-out processes. The full opt-out guide at privacyrights.org covers 200+ brokers with direct links.
+</Steps>
+
+<OneRule
+  rule="Look at yourself from the street."
+  subtitle="Ten minutes, once or twice a year, is enough."
+  message="Old posts and adverts can stay visible and findable long after they mattered. A short, regular check of your own name, number and address catches this before it becomes a real inconvenience."
+/>

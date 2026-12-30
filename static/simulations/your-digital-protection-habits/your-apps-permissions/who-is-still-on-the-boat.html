@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who Is Still on the Boat?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const ELSA = {hair: 'long', colour: '#2a1d18', skin: '#c98d60', shirt: '#dc2626'};
+const GUIDE = {hair: 'side', colour: '#1f1816', skin: '#b5764a', shirt: '#2563eb'};
+const TORCH = {hair: 'neat', colour: '#17120f', skin: '#d39a6c', shirt: '#475569'};
+const RIVER = name => WALLS('#bfe8f7') + '<path d="M-300 210h1500v300H-300z" fill="#5fb3d4"/><path d="M-300 210q60-40 130 0t140-6 150 4 130-8 140 8 150-6 160 8 200 0v10H-300z" fill="#4c9a5b"/><path d="M270 40h360v26H270z" fill="#b45309" ' + INK + '/><path d="M286 66v340M614 66v340" stroke="#14203f" stroke-width="9"/>' + (name ? SIGN(name, 450, 84, 190) : '');
+const RAIL = TABLETOP('#9a6638', 396);
+const DEN = () => STAGE({sky: '#bfe8f7', back: RIVER('Torch app'), me: ELSA, them: TORCH, mood: 'sly', front: RAIL});
+const PICTURE = BOX(0, 0, 800, 600, '#0b1833', 0) + '<circle cx="700" cy="70" r="34" fill="#fef9c3"/><path d="M0 460h800v140H0z" fill="#12305c"/><path d="M40 400h720l-60 110H110z" fill="#7c4a24" stroke="#050b1c" stroke-width="6"/><path d="M90 130h620v26H90z" fill="#9a6638" stroke="#050b1c" stroke-width="5"/><path d="M120 156v244M680 156v244M400 156v244" stroke="#050b1c" stroke-width="9"/>' + '<g opacity=".55"><circle cx="230" cy="290" r="120" fill="#fde047" opacity=".35"/><circle cx="550" cy="290" r="120" fill="#fde047" opacity=".2"/></g>' + BUST(TORCH, 220, 270, 66) + BUST({...GUIDE, shirt: '#64748b'}, 540, 270, 66) + '<path d="M292 296h64v74h-64z" fill="#fff" stroke="#14203f" stroke-width="4"/><path d="M302 316h44M302 332h44M302 348h30" stroke="#64748b" stroke-width="4"/>' + LAB(236, 372, 210, 'Torch app') + LAB(540, 372, 220, 'Last year’s app') + LAB(400, 454, 280, 'Guests asleep', '#fde68a', '#78350f') + LAB(180, 60, 280, '“Allowed: always”');
+experience({
+  voices: '/simulations/your-digital-protection-habits/your-apps-permissions/voice/',
+  clips: ["boat-1","boat-2","boat-3","boat-open","boat-s1","boat-s2","boat-s3","boat-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Does a torch need your address book?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h); x.controls();
+    them(); room(RIVER('')); me('kind');
+    await x.tell("Elsa is taking a boat trip. Think of the boat as her phone, and of the crew as her apps.", 'boat-1');
+    them(GUIDE, 'kind'); room(RIVER('Map app')); x.pop();
+    await x.tell("Each one asks for something before the trip. Some of it, they need for their work.", 'boat-2');
+    them(TORCH, 'sly'); room(RIVER('Torch app')); me('unsure'); told('“May I hold your address book?”');
+    await x.tell("But this one only carries the torch. What would you do?", 'boat-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    them(GUIDE, 'kind'); room(RIVER('Map app')); me('unsure'); told('“May I know where you are?”');
+    T('You are Elsa now', 'This is the map guide. When does he need to know?');
+    const map = await pick(['yes', 'Any time', 0], ['wait', 'Only while he works', 1], ['hang', 'Never', 2]);
+    log.map = ['You let the map know where you are at any time.', 'You let the map know only while you use it.', 'You did not tell the map where you are.'][map];
+    told(['“Thanks! I will watch you at night too.”', '“That is all I need.”', '“Then please show me the way.”'][map]);
+    T(['More than he needs', 'A good fit', 'That works too'][map], ['He asked for a trip. You gave him every day of the year.', '“Only while using the app” is enough for most maps.', 'You can still type in a place yourself.'][map]);
+    await next('The next one');
+    them(TORCH, 'kind'); room(RIVER('Torch app')); me('unsure'); told('“May I hold your address book?”');
+    T('He only carries the torch', 'A light does not need the names and numbers of your friends.');
+    let book = await pick(['yes', 'All right', 0], ['ask', '“What for?”', 1], ['hang', 'No, thank you', 2]);
+    log.book = ['You gave the torch app your contacts.', 'You asked why, and he had no good answer.', 'You said no to the torch app.'][book];
+    if (book === 1) { him('sly'); told('“Oh... everybody says yes.”'); T('That is not a reason', 'If an app cannot say why, the answer can be no. The torch will still work.'); await next('Say no'); }
+    up(); room(RIVER('')); them(); me(book ? 'sure' : 'unsure'); think('The trip is over. Did everyone leave?');
+    T('When you stop using an app', 'Apps from last year may still be on board, with everything you gave them.');
+    const clean = await pick(['wait', 'Leave it for now', 0], ['look', 'Check who is here', 1]);
+    log.clean = clean ? 'You checked, and sent the old apps home.' : 'You left the old apps on board.';
+    up(); if (clean) { them(TORCH, 'unsure'); me('sure'); told('“Oh. You noticed me.”'); T('Some were still here', 'You can delete an app that you do not use, and take back what it was allowed.'); } else { me('calm'); T('Nobody sees them there', 'They are quiet, so it is easy to forget them. You can check on any day.'); }
+    await next('Look at the boat at night');
+    return map && book && clean ? 'clear' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "clear": [
+            "Each one had what it needed, <em>and no more.</em>",
+            "Here is the boat at midnight, as it often looks."
+      ],
+      "some": [
+            "Somebody is <em>still walking about.</em>",
+            "It is easy to say yes and forget. It is just as easy to change it."
+      ],
+      "skip": [
+            "Some apps stay <em>long after the trip.</em>",
+            "Here is the boat at midnight."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'boat-open',
+      picture: PICTURE, from: '34% 50%', zoom: 1.8,
+      spots: [[372,292,"He has your address book","It was said yes to once, in a power cut. The torch app can still read the names and numbers of your friends.","boat-s1"],[630,230,"Nobody remembers him","You used this app once, last year. What you allowed then may still be allowed now.","boat-s2"],[356,60,"“Always” means at night too","An app that may see your place at any time does not have to wait until you open it.","boat-s3"]],
+      close: ["Give each app only what its work needs","Choose only while using the app. Say no when there is no good reason. And delete the apps that you do not use any more.","boat-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The map","","map"],["The torch","","book"],["The old apps","","clean"]],
+      gentle: true, stop: 9,
+      act: {title: "Try it on your own phone", text: "Open the settings, look for app permissions, and check three things: location, contacts and microphone. If someone else may be watching your phone, get advice before you change it.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

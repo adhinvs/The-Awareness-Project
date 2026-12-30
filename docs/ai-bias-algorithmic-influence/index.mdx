@@ -3,151 +3,103 @@ title: "AI Bias & Algorithmic Influence"
 sidebar_label: "Section Overview"
 sidebar_position: 0
 seo_title: "AI Bias: How Algorithms Shape What You See and Believe"
-description: "How AI systems discriminate, manipulate, and shape what you see and believe - without your knowledge or consent."
+description: "Sumathi's new machine helper makes posters, sorts volunteers, chooses the news, and answers questions. Each job is useful, and each can go wrong in its own way."
+seo_description: "How AI bias and algorithms shape what you see and believe: deepfakes, AI hallucinations, unfair automated decisions, filter bubbles and AI persuasion."
 tags: [ai-bias, algorithmic-influence, filter-bubbles, ai-hallucinations, deepfakes, persuasion, discrimination]
+hide_title: true
 ---
 
 import DocCardList from '@theme/DocCardList';
 
-# AI Bias & Algorithmic Influence
+<ModuleHero
+  title="AI Bias &"
+  highlight="Algorithmic Influence"
+  image="/img/ai-bias-algorithmic-influence/section/section-hero-generated.webp"
+  focus="50% 30%"
+  action="Play the guide"
+  href="#a-quick-guide-to-this-section"
+>
 
-How AI systems discriminate, manipulate, and shape what you see and believe - without your knowledge or consent.
+It does each job quickly. But each job can go wrong in its own way.
 
-## Myth Busters
+</ModuleHero>
 
-**AI output is objective because a machine produced it.**
+Sumathi runs a community hall, and has just taken on a new machine helper. It makes posters, sorts volunteers, chooses which notices to show visitors, and answers their questions.
 
-Models reflect training data, design choices, and errors.
+**She is glad of it.** It takes a lot of work off her hands, and it does each task quickly.
 
-**A convincing AI answer needs no checking.**
+But each of those jobs can go wrong in its own way: what it makes, what it decides about people, what it chooses to show, and what it tells you with such confidence.
 
-Verify consequential claims against reliable independent sources.
+## A Quick Guide to This Section
 
-## The Story
+Listen to the guide, or go straight to the five topics below it.
 
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/ai-bias-algorithmic-influence/section/section-hero-generated.webp"
-    alt="How AI systems discriminate, manipulate, and shape what you see and believe - without your knowledge or consent."
-  />
-</figure>
+<Experience src="ai-bias-algorithmic-influence/section/guide.html" title="A Quick Guide to This Section" />
 
-Priya woke up and read the news on her phone. Scrolled through her social feed at lunch. Applied for a job. Saw an ad that felt oddly well-timed. Asked an AI chatbot about a health concern before bed.
+## The Science Behind It
 
-She did not notice anything unusual.
+<Chain steps={[
+  ['Four different jobs, four different risks', 'What it makes, what it decides, what it shows you, and what it tells you each fail in their own way, not in one single way.'],
+  ['It learns from the past', 'A system trained on old data can repeat whatever was unfair in it, without anyone intending that.'],
+  ['You do not need to be good with computers', 'Each topic here comes down to one question worth asking, not a technical skill to master.'],
+]} />
 
-But across those five moments, AI systems had ranked her job application before any human saw it, narrowed her news feed to sources that matched her previous behavior, identified her psychological profile and selected the emotional angle most likely to convert her on the ad, and given her medical information with confident authority - some of which was not accurate.
+<Myths title="Myth Busters">
+<Myth claim="AI systems are either reliable or they are useless.">
 
-**None of these systems told her what they were doing. None of them are required to.**
+They are genuinely useful for many things, and still capable of confidently wrong answers, quiet unfairness, or a narrowed view, often at the same time. Both are true, which is why a few simple questions matter more than avoiding the tools altogether.
+
+</Myth>
+<Myth claim="If something looks or sounds convincing, it is probably genuine.">
+
+Convincing is no longer rare or expensive to produce. Asking where something came from works better than judging it by how real it looks.
+
+</Myth>
+<Myth claim="Only people who are bad with technology get caught out by this.">
+
+Each story in this section happened to someone being reasonably careful. The useful habit is a short question, not technical skill.
+
+</Myth>
+</Myths>
 
 ## Statistical Evidence
 
-**What Is Actually Happening**  
+<Share
+  title="53% are not confident they could tell AI-made content from a person's"
+  parts={[
+    {label: 'Not confident they could tell', value: 53},
+    {label: 'Somewhat or very confident', value: 47},
+  ]}
+>
 
-AI systems are not neutral. They make decisions, shape information, and target behavior at a scale and speed that no human system could match.
+A 2025 survey of US adults found 76% said it was extremely or very important to be able to tell whether a picture, video or piece of text was made by AI or by a person. But only 12% felt extremely or very confident they actually could.
 
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>72%</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>of hiring managers now use AI screening tools that filter CVs before human review.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>Most candidates do not know they were screened by an algorithm - or rejected by one.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', display: 'block', marginTop: '12px' }}>Source: LinkedIn Future of Recruiting Report, 2024</span>
-</div>
+Source: [Pew Research Center, September 2025](https://www.pewresearch.org/wp-content/uploads/sites/20/2025/09/PS_2025.9.15_AI-and-its-impact_report.pdf)
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>AI Hallucinations</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Wrong up to 27% of the time</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>AI language models produce <b>incorrect information in up to 27% of responses</b> depending on the task. The confidence of the answer is not correlated with its accuracy.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Stanford HAI AI Index Report, 2024</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #8B5CF6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8B5CF6', fontWeight: 'bold' }}>Filter Bubbles</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>70% of watch time is algorithm-driven</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>On major video platforms, <b>over 70% of what people watch is recommended by the algorithm</b> - not searched for. The algorithm, not the user, decides what counts as relevant.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: YouTube, cited in MIT Technology Review, 2023</span>
-    </div>
-  </div>
-</div>
+</Share>
 
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>AI-Generated Content</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Deepfake fraud up 3,000% in 2024</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>AI-powered deepfake fraud attempts increased <b>3,000% in a single year</b>, including live video impersonation of executives. A worker in Hong Kong transferred $25 million after a deepfake CFO appeared on a video call.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Onfido Identity Fraud Report, 2024</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #10B981', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#10B981', fontWeight: 'bold' }}>Personalised Manipulation</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>88% personality accuracy from 68 likes</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>AI can predict your personality profile with <b>88% accuracy using just 68 Facebook likes</b>. Ad systems use profiles like this to select which emotional lever to use on you - without your knowledge.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic', marginTop: '12px' }}>Source: Kosinski et al., PNAS, 2013 - confirmed and extended in commercial targeting studies, 2022-2024</span>
-    </div>
-  </div>
-</div>
+## Modules in This Section
 
-## Experience It
-
-An ordinary day, mapped. Five AI decision points that operated on one person before 9 PM - none of them visible, none of them requiring consent.
-
-<iframe
-  id="invisible-hand-map-iframe"
-  src="/simulations/ai-bias-algorithmic-influence/section/invisible-hand-map.html"
-  width="100%"
-  style={{ height: '700px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="The Invisible Hand Map"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('invisible-hand-map-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._invisibleHandHandler);
-    window._invisibleHandHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
-
-## What the Experience Shows
-
-**1. AI decisions happen before any human is involved.**
-Most hiring, lending, and content filtering decisions are made algorithmically. A human review, if it happens at all, comes after the algorithm has already ranked or excluded you.
-
-**2. The algorithm optimises for its objective - not yours.**
-A recommendation algorithm optimises for engagement. An ad system optimises for conversion. These are not the same as informing you, helping you, or being accurate. Alignment between the algorithm's goal and your interest is coincidental.
-
-**3. Confidence is a feature of AI output, not a measure of accuracy.**
-AI language models generate text that sounds authoritative. The tone does not change when the content is wrong. You cannot distinguish a correct AI answer from a hallucinated one without independent verification.
-
-**4. The five failure modes in this section are connected.**
-They share a common structure: an AI system makes a decision about you, shapes what you see, or generates content you consume - and none of it is visible until the consequence arrives.
+<DocCardList />
 
 ## Take Control: What Can You Do?
 
-**1. Treat AI answers like a first draft, not a final source.**
-Before acting on medical, legal, or financial information from an AI, verify the specific claim with a primary source - a licensed professional, a government body, or a peer-reviewed publication.
+Pick one habit to start with, not all four at once.
 
-**2. Actively search for what your feed is not showing you.**
-If a topic matters to you, search for the strongest opposing viewpoint directly. Do not rely on the algorithm to surface it. It probably won't.
+**1. Ask where it came from**<br />
 
-**3. When an AI decision affects you, ask what variables were used.**
-If you are rejected for a job, loan, or insurance product, you are entitled in many jurisdictions to ask for an explanation. Knowing that a model was involved is the first step to contesting its output.
+For anything that looks or sounds convincing, ask who made it, and when, before you believe it.
 
-### Modules in This Section
+**2. Ask who it works for**<br />
 
-<DocCardList />
+Especially for anything that is trying to help you decide what to buy, or what to believe.
+
+**3. Check outside the system**<br />
+
+For anything that matters, confirm it with a person, an office, or an official page, not by asking the same system again.
+
+<OneRule
+  rule="You only need to know which question to ask."
+  subtitle="What it makes, what it decides, what it shows you, what it tells you."
+  message="A machine helper does useful work and can go wrong in four different ways. One honest question, asked at the right moment, is usually enough to catch it."
+/>

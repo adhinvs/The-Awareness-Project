@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ten Per Cent Off</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const LAVANYA = {hair: 'long', colour: '#231916', skin: '#b97f52', shirt: '#7c3aed'};
+const DEV = {hair: 'wavy', colour: '#1f1816', skin: '#c98d61', shirt: '#0ea5e9'};
+const MEERA = {hair: 'long', colour: '#2a1d18', skin: '#c98d60', shirt: '#f59e0b'};
+const HALLROOM = HOMEWALL('#e0e7ff', '<g class="plaque"><path d="M452 36h160v66H452z" fill="#fff" ' + THIN + '/>' + WORDS(532, 64, 18, 'Fees due') + WORDS(532, 90, 18, 'FRIDAY', '#b42318') + '</g>');
+const STUDYDESK = TABLETOP('#8a5a33', 396) + '<g ' + THIN + '><path d="M352 382h100v18H352z" fill="#dc2626"/><path d="M360 364h86v18h-86z" fill="#2563eb"/></g>';
+const DEN = () => STAGE({sky: '#e0e7ff', back: HALLROOM, me: LAVANYA, them: DEV, front: STUDYDESK});
+const PICTURE = BOX(0, 0, 800, 600, '#e0e7ff', 0) + '<g stroke="#14203f" stroke-width="6"><path d="M40 90h200v170H40z" fill="#fff"/><path d="M40 330h200v170H40z" fill="#fff"/></g><g fill="#14203f"><path d="M130 116h20v44h-20zM82 184h44v20H82zM154 184h44v20h-44z"/><path d="M92 366l14-8 24 42-14 8zM188 366l-14-8-24 42 14 8zM131 428h18v44h-18z"/></g>' + LAB(140, 56, 210, 'In the UK') + LAB(140, 534, 230, 'In Australia') + LINE('M424 176H262m18-16l-18 16 18 16M424 416H262m18-16l-18 16 18 16', '#1d4ed8') + '<g stroke="#14203f" stroke-width="5"><path d="M430 124h300v104H430z" fill="#bfdbfe"/><path d="M430 364h300v104H430z" fill="#bbf7d0"/></g>' + TEXT(580, 168, 28, 'Police fraud', '#14203f', MID + ' ' + SEMI) + TEXT(580, 204, 28, 'service', '#14203f', MID + ' ' + SEMI) + TEXT(580, 426, 32, 'Scamwatch', '#14203f', MID + ' ' + BOLD) + '<g transform="rotate(-6 590 300)">' + BOX(462, 262, 250, 76, '#fff', 6, 'stroke="#14203f" stroke-width="4"') + TEXT(587, 312, 34, 'PAID', '#94a3b8', MID + ' ' + BOLD) + LINE('M482 318l210-38', '#b42318', 8) + '</g>' + LAB(580, 536, 280, 'Your bank first', '#fde68a', '#78350f');
+experience({
+  voices: '/simulations/country-specific-threats-scams-resources/united-kingdom-australia-specific-scams-legal-context/voice/',
+  clips: ["fees-1","fees-2","fees-3","fees-open","fees-s1","fees-s2","fees-s3","fees-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Why is it cheaper?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    them(); me('unsure');
+    await x.tell("Lavanya studies in Leicester. She has to pay 7,000 pounds for her course by Friday.", 'fees-1');
+    them(DEV, 'kind'); card('Dev: Pay through me!', 'You save 10 per cent'); x.pop();
+    await x.tell("Dev, an older student, writes to her. He can pay it for her, and it will be cheaper.", 'fees-2');
+    him('sure'); me('unsure');
+    await x.tell("He even promises a receipt from the university. What would you do?", 'fees-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('kind'); message('Dev', 'I pay your fees. You send me 6,300 pounds. Easy!', DEV);
+    T('You are Lavanya now', 'That is 700 pounds less. Where does the 10 per cent come from?');
+    const first = await pick(['pay', 'Take the offer', 0], ['ask', '“How does it work?”', 1], ['talk', 'Ask the fees office', 2]);
+    log.first = ['You took the discount.', 'You asked Dev how it works.', 'You asked the university’s fees office.'][first];
+    him(first ? 'push' : 'kind'); me(first === 2 ? 'sure' : 'unsure'); message(['Dev', 'Dev', 'Fees office'][first], ['Great! See, the receipt says PAID.', 'A special link. Quick, it ends tonight!', 'We never give discounts through other people.'][first], first === 2 ? undefined : DEV);
+    T(['The receipt is real', 'He does not explain it', 'One message, and it is clear'][first], ['For now. He paid with a card that he had stolen from someone.', 'A good deal can be explained. This one can only be hurried.', 'He would pay with a stolen card, and the bank would take the money back.'][first]);
+    await next(first ? 'What do you do?' : 'Three weeks later');
+    if (!first) { them(); me('sad'); card('!Your payment was cancelled', 'You still owe 7,000 pounds'); T('She has lost 6,300 pounds', 'And the fees are still to be paid. The university can help her with time.'); await next('Tell someone'); }
+    them(MEERA, 'unsure'); up(); me('unsure'); told('“Dev wrote to me in Melbourne too!”');
+    T('Your cousin is in Australia', 'It is the same trick, in dollars. Where should she report it?');
+    const where = await pick(['link', 'The UK service', 0], ['yes', 'Scamwatch', 1]);
+    log.where = where ? 'You sent your cousin to Scamwatch, in Australia.' : 'You sent your cousin to the UK service first.';
+    him('kind'); me('kind'); told(where ? '“Found it. And I will call my bank.”' : '“They say that I need the Australian one.”');
+    T(where ? 'Each country has its own' : 'Help belongs to a country', 'In Australia, it is Scamwatch. In most of the UK, it is the police fraud service.');
+    await next('Look at the wall');
+    return first ? 'asked' : 'paid';
+  },
+  reveal(how) {
+    const heads = {
+      "asked": [
+            "You asked <em>where the discount came from.</em>",
+            "Nobody could tell you. That was the answer."
+      ],
+      "paid": [
+            "The receipt was real. <em>The money was not his.</em>",
+            "It looks true for weeks. That is why careful students are caught."
+      ],
+      "skip": [
+            "The help you need <em>depends on where you live.</em>",
+            "Here is one wall with two sockets."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'fees-open',
+      picture: PICTURE, from: '73% 50%', zoom: 1.8,
+      spots: [[728,282,"The receipt that was cancelled","He paid with a stolen card. When its owner complained, the bank took the money back, and the fees were unpaid again.","fees-s1"],[262,118,"Help fits one country","A report in the wrong country may go nowhere. Look for the service where you live, or where you bank.","fees-s2"],[752,536,"The bank comes first, everywhere","In both countries, call your bank at once. Do it before you fill in any form.","fees-s3"]],
+      close: ["Pay the university directly","Use only the payment page on its own website. A discount from another person is not a discount. It is somebody else’s stolen card.","fees-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The discount","","first"],["The report","","where"]],
+      gentle: true, stop: 9,
+      act: {title: "If you have paid someone like Dev", text: "Call your bank now. Then tell the university, and report it in the country where you live. They have seen this before, and it will not count against you to ask.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Painter Never Stops</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const LEELA = {hair: 'long', colour: '#6d6873', skin: '#b97f52', glasses: true, shirt: '#0f766e'};
+const PAINTER = {hair: 'wavy', colour: '#5a3b26', skin: '#d99a6c', shirt: '#7c3aed'};
+/* The canvas between them: how much of her he has painted */
+const CANVAS = (n = 2) => '<g ' + INK + '><path d="M356 430l22-120M452 430l-22-120" stroke-width="8"/><path d="M350 292h108v108H350z" fill="#fff"/></g>' + (n > 0 ? '<circle cx="404" cy="332" r="17" fill="#b97f52" ' + THIN + '/><path d="M374 392q4-38 30-38t30 38z" fill="#0f766e" ' + THIN + '/>' : '') + (n > 1 ? '<path d="M362 304h22v18h-22zM426 304h24v18h-24z" fill="#fde68a" ' + THIN + '/>' : '');
+const STUDIO = extra => HOMEWALL('#f3e8ff', extra);
+const FLOOR = TABLETOP('#9a6638', 416);
+const DEN = () => STAGE({sky: '#f3e8ff', back: STUDIO(SIGN('Free portraits')), me: LEELA, them: PAINTER, front: FLOOR + CANVAS()});
+const PICTURE = BOX(0, 0, 800, 600, '#4c3a63', 0) + '<path d="M0 470h800v130H0z" fill="#33264a"/>' + PAPER(30, 50, 230, 206, 'Your order', ['Everything ✓', 'For all ✓', 'No end ✓'], '#fff7d6') + BOX(300, 50, 220, 236, '#9fd3ee', 6, 'stroke="#14203f" stroke-width="7"') + '<path d="M340 84h140v158H340z" fill="#fff" stroke="#14203f" stroke-width="5"/>' + BUST(LEELA, 410, 164, 56) + LAB(410, 326, 240, 'Street window') + '<g stroke="#14203f" stroke-width="6"><path d="M584 560l40-300M756 560l-40-300" stroke-width="12"/><path d="M566 200h210v230H566z" fill="#fff"/></g><circle cx="670" cy="278" r="34" fill="none" stroke="#94a3b8" stroke-width="5" stroke-dasharray="10 9"/><path d="M606 410q6-78 64-78t64 78" fill="none" stroke="#94a3b8" stroke-width="5" stroke-dasharray="10 9"/>' + LINE('M720 350l44 60', '#8a5a33', 9) + LAB(670, 160, 200, 'New today') + '<g stroke="#14203f" stroke-width="5"><path d="M110 400h170v130H110z" fill="#fff"/><path d="M128 418h134v94H128z" fill="#e2e8f0"/></g><path d="M140 470q30-40 56-8t58-16" stroke="#b9c3d6" stroke-width="28" fill="none"/>' + LAB(195, 562, 260, 'Painted over');
+experience({
+  voices: '/simulations/your-digital-protection-habits/your-data-privacy-settings/voice/',
+  clips: ["paint-1","paint-2","paint-3","paint-open","paint-s1","paint-s2","paint-s3","paint-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Who told him to keep painting?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h); x.controls();
+    front(FLOOR + CANVAS(0)); me('kind');
+    await x.tell("Leelamma sits for a free portrait. The painter is quick, and he is very friendly.", 'paint-1');
+    front(FLOOR + CANVAS(1)); him('sure'); told('“And where do you go on Sundays?”'); x.pop();
+    await x.tell("He paints her face. Then he paints her street, her doctor, and her Sundays.", 'paint-2');
+    front(FLOOR + CANVAS(2)); clear(); me('unsure');
+    await x.tell("Nobody told him to stop. But nobody told him that he could not. What would you do?", 'paint-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    front(FLOOR + CANVAS(2)); me('unsure'); told('“I put in everything. All right?”');
+    T('You are Leelamma now', 'He is a website, and the picture is what it keeps about you.');
+    const what = await pick(['yes', 'Paint everything', 0], ['pen', 'Leave out my places', 1]);
+    log.what = what ? 'You told him to leave your places out.' : 'You let him paint everything.';
+    front(FLOOR + CANVAS(what ? 1 : 2)); him(what ? 'unsure' : 'kind'); told(what ? '“Oh! Nobody ever asks me that.”' : '“Wonderful. It is on by default.”');
+    T(what ? 'You may ask' : 'He starts with “everything”', what ? 'Look for location history and activity history. You can switch them off.' : 'Most settings are already on when you arrive. Nobody asks you twice.');
+    await next('Where will it hang?');
+    him('kind'); me('unsure'); told('“Shall I hang it in the street window?”');
+    T('Who can see it?', 'This is a different question. It is about people, not about what he keeps.');
+    const where = await pick(['look', 'In the window', 0], ['door', 'Inside, for friends', 1]);
+    log.where = where ? 'You asked for friends only.' : 'You let everybody see it.';
+    room(STUDIO(SIGN(where ? 'Friends only' : 'Open to all'))); up(); me(where ? 'sure' : 'unsure'); 
+    T(where ? 'Now friends can see it' : 'Now anyone can see it', where ? 'Strangers cannot. But the painter still has the picture.' : 'Your employer, a stranger or a thief can walk past the window too.');
+    await next('Go home');
+    them(PAINTER, 'sly'); front(FLOOR + CANVAS(0)); told('“Goodbye! I will just carry on.”');
+    T('A fresh canvas', 'Rubbing out the old picture does not stop the next one.');
+    const stop = await pick(['yes', 'Let him carry on', 0], ['hang', 'Ask him to stop', 1]);
+    log.stop = stop ? 'You told him to stop when you leave.' : 'You let him carry on after you left.';
+    him(stop ? 'kind' : 'sly'); me(stop ? 'sure' : 'calm'); told(stop ? '“All right. I will put my brushes away.”' : '“See you! Well, I will see you.”');
+    T(stop ? 'Now nothing new is painted' : 'He keeps painting', stop ? 'Turning a setting off stops new records. Clearing only removes the old ones.' : 'You can still turn it off later, in the same settings.');
+    await next('See the studio after closing');
+    return what && where && stop ? 'all' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "all": [
+            "You told him <em>what, who and when.</em>",
+            "Those are the three questions to ask any website."
+      ],
+      "some": [
+            "He did what <em>nobody told him not to do.</em>",
+            "You can go back and tell him at any time."
+      ],
+      "skip": [
+            "The picture grows <em>even when you are not there.</em>",
+            "Here is the studio after closing."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'paint-open',
+      picture: PICTURE, from: '18% 27%', zoom: 1.8,
+      spots: [[262,60,"Ticked before you came","The order card already said yes to everything. These are the default settings, and most people never look at them.","paint-s1"],[524,70,"Who can see it","Friends only keeps strangers away from the picture. It does not change what the painter keeps for himself.","paint-s2"],[566,214,"What he paints next","Clearing your history paints over the old picture. Turning the setting off is what stops the new one.","paint-s3"]],
+      close: ["Ask three things","What does it keep? Who can see it? And does it go on when I leave? Look for these three in your privacy settings.","paint-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["What he paints","","what"],["Who can see it","","where"],["When he stops","","stop"]],
+      gentle: true, stop: 9,
+      act: {title: "Ten minutes today", text: "Choose one account that you use every day. Turn off location history, check who sees your posts, and turn off what you do not need. If someone may be watching your account, get advice before you change it.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

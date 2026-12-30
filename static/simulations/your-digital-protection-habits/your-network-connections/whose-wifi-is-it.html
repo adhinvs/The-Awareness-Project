@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Whose Wi-Fi Is It?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const SUNIL = {hair: 'neat', colour: '#1f1816', skin: '#b5764a', shirt: '#2563eb'};
+const CLERK = {hair: 'long', colour: '#231916', skin: '#c98d60', glasses: true, shirt: '#0f766e'};
+const WAITING = extra => HOMEWALL('#e0f2f1', '<g class="plaque"><rect x="456" y="40" width="156" height="50" rx="10" fill="#fff" ' + THIN + '/><path d="M480 52v26M467 65h26" stroke="#dc2626" stroke-width="9"/>' + WORDS(556, 72, 19, 'Help desk') + '</g>') + (extra || '');
+const DEN = () => STAGE({sky: '#e0f2f1', back: WAITING(), me: SUNIL, them: CLERK, front: TABLETOP('#7f9aa5', 396)});
+const PICTURE = BOX(0, 0, 800, 600, '#bfe3f7', 0) + '<path d="M0 440h800v160H0z" fill="#64748b"/>' + LINE('M0 520h800', '#fff', 6, 'stroke-dasharray="34 26"') + '<g fill="none" stroke="#14203f" stroke-width="7"><circle cx="290" cy="430" r="62" fill="#fff"/><circle cx="540" cy="430" r="62" fill="#fff"/><path d="M290 430l70-110h130l50 110M360 320l56 110 74-110M416 430H290M490 320l-14-46h-40M360 320l-12-32M322 286h50" stroke="#dc2626"/></g>' + BOX(110, 262, 200, 18, '#7c5a3a', 4, 'stroke="#14203f" stroke-width="4"') + '<g stroke="#14203f" stroke-width="5"><ellipse cx="210" cy="244" rx="82" ry="16" fill="#fff"/><path d="M150 240q20-44 60-40t60 40z" fill="#fde68a"/><circle cx="190" cy="222" r="9" fill="#dc2626"/><circle cx="226" cy="218" r="9" fill="#16a34a"/></g>' + LAB(180, 156, 260, 'Open: “http”') + '<g stroke="#14203f" stroke-width="5"><path d="M500 206q0-30 40-30t40 30" fill="none"/><path d="M490 206h100v70H490z" fill="#cbd5e1"/><path d="M490 240h100"/></g>' + LAB(540, 142, 270, 'Closed: “https”') + BUST({hair: 'side', colour: '#1f1816', skin: '#d39a6c', shirt: '#475569'}, 712, 330, 56) + LINE('M600 250q40 10 56 40m-26-6l26 6 4-26', '#1d4ed8', 7) + LAB(690, 420, 210, 'Who is this?', '#fde2e2', '#8f1d1d');
+experience({
+  voices: '/simulations/your-digital-protection-habits/your-network-connections/voice/',
+  clips: ["lunch-1","lunch-2","lunch-3","lunch-open","lunch-s1","lunch-s2","lunch-s3","lunch-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Which free Wi-Fi is real?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    them(); me('calm');
+    await x.tell("Sunil is waiting at a hospital, while his mother sees the doctor. He looks for free Wi-Fi.", 'lunch-1');
+    me('unsure'); card('City Hospital Free', 'CityHospital Guest'); x.pop();
+    await x.tell("There are two names, and both look right. But only one belongs to the hospital.", 'lunch-2');
+    clear(); up(); them(CLERK, 'kind');
+    await x.tell("The other could be anybody’s. What would you do?", 'lunch-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); card('City Hospital Free', 'CityHospital Guest');
+    T('You are Sunil now', 'Anyone can give a Wi-Fi network any name. Which one do you use?');
+    const first = await pick(['link', 'The first one', 0], ['ask', 'Ask at the desk', 1], ['hang', 'Use mobile data', 2]);
+    log.first = ['You guessed, and joined the first one.', 'You asked at the help desk.', 'You used your own mobile data.'][first];
+    up(); him('kind'); me(first ? 'sure' : 'unsure'); told(first === 2 ? '“That works well too.”' : '“Ours is Guest. We have no other.”');
+    T(first === 2 ? 'Your own connection' : first ? 'Now you know' : 'The first one was not theirs', first === 2 ? 'Nobody can pretend to be the hospital on it. It is a good choice for a bill.' : first ? 'A quick question to a person tells you what a name cannot.' : 'Leave it, and tell your phone to forget it. Nothing has gone wrong yet.');
+    await next('Pay the hospital bill');
+    me('unsure'); card('Hospital bill: Rs. 650', '!This connection is not private', 'Go back · Continue anyway');
+    T('A warning appears', 'Your phone cannot tell who is at the other end. What now?');
+    const warn = await pick(['yes', 'Continue anyway', 0], ['door', 'Go back', 1]);
+    log.warn = warn ? 'You went back when the warning appeared.' : 'You went on after the warning.';
+    up(); him(warn ? 'kind' : 'unsure'); me(warn ? 'sure' : 'unsure'); told(warn ? '“You can pay here at the desk.”' : '“Oh! Please don’t. Pay here instead.”');
+    T(warn ? 'You listened to the warning' : 'Stop here', warn ? 'It is rare on a real payment page, so it is worth stopping for.' : 'After this warning, someone else could read your card number. Do not type it.');
+    await next('See what happens on the way');
+    return first && warn ? 'both' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "both": [
+            "You asked first, <em>and you listened.</em>",
+            "That is enough to use free Wi-Fi with an easy mind."
+      ],
+      "some": [
+            "A name on a list <em>proves nothing.</em>",
+            "It is easy to guess wrong. Asking takes less than a minute."
+      ],
+      "skip": [
+            "Free Wi-Fi is <em>a stranger who carries your lunch.</em>",
+            "Here is what they can see."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'lunch-open',
+      picture: PICTURE, from: '24% 36%', zoom: 1.8,
+      spots: [[318,210,"An open plate","A page that starts with http has no cover. Whoever runs the Wi-Fi can read what you send, and change it.","lunch-s1"],[612,190,"A closed box","Most pages today start with https. The person who carries it sees where it goes, but not what is inside.","lunch-s2"],[752,268,"The wrong door","A closed box can still go to the wrong person. A false website can have a lock sign too, so check the address.","lunch-s3"]],
+      close: ["Ask, and listen to the warning","Ask a person which Wi-Fi is theirs. If a warning says that the connection is not private, go back. For money, use your own mobile data.","lunch-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The two names","","first"],["The warning","","warn"]],
+      gentle: true, stop: 9,
+      act: {title: "Do this today", text: "Open the Wi-Fi list on your phone. Forget the free networks that you do not use, and turn off joining them automatically.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

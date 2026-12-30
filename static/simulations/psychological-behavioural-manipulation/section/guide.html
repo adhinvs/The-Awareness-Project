@@ -229,10 +229,10 @@ const PARTS = [
   {"name":"6:45, yes, fine","say":["At quarter to seven, she is wet, tired and at a shop counter.","“Shall I add the yearly member card?”","“Yes, fine,” she says, before she has heard the price."]},
   {"name":"8:30, on the way","say":["Over dinner, Amma phones about the sari Sneha ordered online.","The seller stopped replying last week.","“Coming soon,” says Sneha, and changes the subject."]},
   {"name":"10:45, one more look","say":["At quarter to eleven, she posts a photo of her soggy sandals.","She looks for a like. Then she looks again.","The alarm is set, the lamp is off, and she is still looking."]},
-  {"name":"Goodnight","say":["Ten small moments, and none of them makes Sneha foolish.","Quick minds help us through the day. Sometimes they rush.","Knowing this will not catch every one. A pause can help.","If money has gone to a scam, call 1930 and tell someone.","Now pick the moment that sounded most like you."]},
+  {"name":"Goodnight","say":["Ten small moments, and none of them makes Sneha foolish.","Quick minds help us through the day. Sometimes they rush.","Knowing this will not catch every one. A pause can help.","If money has gone to a scam, call your bank, and tell someone.","Now pick the moment that sounded most like you."]},
 ];
 /* The second at which each sentence starts, then the length. Paste the recorder's timings here. */
-const TIMES = /*TIMES*/[[0,4.58,8.76,11.34],[0,3.88,8.02,11.44,12.82],[0,3.59,8.08,11.41,13.15],[0,4.45,8.62,13.47,15.23],[0,4.66,8.74,11.55],[0,4.29,7.97,12.16,15.17],[0,4.28,7.61,11.81],[0,4.87,9.77,12.78],[0,5.38,7.82,11.3],[0,4.52,7.11,10.4],[0,4.99,9.27,13.91],[0,4.35,9.66,14.57,20.45,23.65]]/*END*/;
+const TIMES = /*TIMES*/[[0,4.58,8.76,11.34],[0,3.88,8.02,11.44,12.82],[0,3.59,8.08,11.41,13.15],[0,4.45,8.62,13.47,15.23],[0,4.66,8.74,11.55],[0,4.29,7.97,12.16,15.17],[0,4.28,7.61,11.81],[0,4.87,9.77,12.78],[0,5.38,7.82,11.3],[0,4.52,7.11,10.4],[0,4.99,9.27,13.91],[0,4.35,9.66,14.57,19.89,23.09]]/*END*/;
 
 const $ = id => document.getElementById(id), show = $('show');
 const tile = d => `<a class="tile" href="${PAGE}${d.page}" target="_top" data-at="${PARTS[DAY.indexOf(d) + 1].say.length - 1}"><span><small>${GROUPS[d.group][0]}</small>${d.topic}</span></a>`;
@@ -245,7 +245,7 @@ function arc(cls, label) {
 }
 function slide(n) {
   if (n === 0) return `<h3>One ordinary Tuesday</h3>${arc('#fff', 'The path of one day from sunrise to night, with ten dots for ten moments. Sneha stands under it.')}<p>Ten small moments.</p>`;
-  if (n === PARTS.length - 1) return `<h3>Goodnight, Sneha</h3>${arc('#fde68a', 'The day’s path with all ten moments lit.')}<a class="btn go" href="tel:1930" target="_top">Lost money? Call 1930</a><button class="btn ghost" id="tolist">See the 10 topics</button>`;
+  if (n === PARTS.length - 1) return `<h3>Goodnight, Sneha</h3>${arc('#fde68a', 'The day’s path with all ten moments lit.')}<a class="btn go" href="/docs/get-help-in-your-country" target="_top">Get help in your country</a><button class="btn ghost" id="tolist">See the 10 topics</button>`;
   const d = DAY[n - 1];
   return `<h3>${d.at} · ${d.head}</h3>${scene(d)}<div class="tiles">${tile(d)}</div>`;
 }

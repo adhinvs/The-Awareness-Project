@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stop First</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const AMMINI = {hair: 'long', colour: '#c9ccd6', skin: '#b5764a', glasses: true, shirt: '#0f766e'};
+const UNNI = {hair: 'wavy', colour: '#1f1816', skin: '#b97f52', shirt: '#f59e0b'};
+const KID = (mood = 'kind') => PERSON(UNNI, 476, 206, .64, 'other', mood);
+/* A message that comes along the road as a bus */
+const BUS = (text, colour = '#dc2626') => '<g ' + INK + '><path d="M424 84h200v104H424z" fill="' + colour + '"/><path d="M438 98h40v32h-40zM490 98h40v32h-40zM542 98h40v32h-40z" fill="#dbeafe"/><circle cx="464" cy="190" r="17" fill="#14203f"/><circle cx="584" cy="190" r="17" fill="#14203f"/></g><rect x="436" y="140" width="176" height="34" rx="6" fill="#fff" ' + THIN + '/>' + WORDS(524, 164, 20, text);
+const ROAD = (bus = '') => WALLS('#cfe9d4') + '<path d="M-300 96h1500v116H-300z" fill="#64748b"/><path d="M-300 158h1500" stroke="#fff" stroke-width="6" stroke-dasharray="40 30"/><path d="M-300 212h1500v300H-300z" fill="#e7e5e4"/><path d="M-300 212h1500" ' + INK + '/>' + bus;
+const DEN = () => STAGE({sky: '#cfe9d4', back: ROAD(BUS('HURRY!')), me: AMMINI}).replace('<g id="them"></g>', '<g id="them">' + KID() + '</g>');
+const PICTURE = BOX(0, 0, 800, 600, '#cfe9d4', 0) + '<path d="M0 170h800v230H0z" fill="#64748b"/>' + LINE('M0 285h340M520 285h280', '#fff', 7, 'stroke-dasharray="34 26"') + [0, 1, 2, 3, 4].map(i => BOX(590, 180 + i * 44, 130, 24, '#fff', 3)).join('') + BOX(150, 300, 270, 88, '#dc2626', 14, 'stroke="#14203f" stroke-width="6"') + TEXT(285, 356, 38, 'HURRY!', '#fff', MID + ' ' + BOLD) + BOX(170, 184, 250, 84, '#111827', 18, 'stroke="#fca5a5" stroke-width="6"') + TEXT(295, 236, 28, 'Wants your card', '#fecaca', MID + ' ' + SEMI) + BUST(AMMINI, 285, 478, 54) + LINE('M350 480q180 40 262-56m-30-2l32 0 0 32', '#1d4ed8', 8) + LAB(648, 128, 290, 'Check another way') + LAB(500, 552, 270, 'One pause', '#fde68a', '#78350f');
+experience({
+  voices: '/simulations/your-digital-protection-habits/your-digital-behaviour-habits/voice/',
+  clips: ["road-1","road-2","road-3","road-open","road-s1","road-s2","road-s3","road-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "What is behind the big bus?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h); x.controls();
+    room(ROAD()); me('kind');
+    await x.tell("Ammini teaches her grandson Unni how to cross the road. Stop first, she says. Then look.", 'road-1');
+    room(ROAD(BUS('HURRY!'))); x.pop();
+    await x.tell("That evening, a message arrives. Your parcel is waiting. Pay 25 rupees before nine o’clock.", 'road-2');
+    me('unsure'); him('unsure'); told('“Stop first, Grandma!”');
+    await x.tell("It is like a big bus. You cannot see what is behind it. What would you do?", 'road-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('unsure');
+    message('Parcel service', 'Pay Rs. 25 by 9 pm, or your parcel goes back.');
+    T('You are Ammini now', 'It is a small amount, and there is little time. That is what makes it easy to step out.');
+    const one = await pick(['pay', 'Pay it quickly', 0], ['wait', 'Stop and look', 1], ['door', 'Check another way', 2]);
+    log.one = ['You paid quickly.', 'You stopped, and looked again.', 'You checked in the shop’s own app.'][one];
+    room(ROAD(BUS(one ? 'NO PARCEL' : 'YOUR CARD?', one ? '#94a3b8' : '#dc2626'))); up(); me(one ? 'sure' : 'sad'); him(one ? 'kind' : 'unsure');
+    T(one ? 'You were not expecting a parcel' : 'It wanted your card, not Rs. 25', one ? 'A pause of ten seconds was enough to remember that.' : 'The small fee was the way in. Call your bank, and ask them to block the card.');
+    await next('Here comes another one');
+    me('unsure'); him('kind'); room(ROAD(BUS('TODAY!', '#facc15')));
+    message('Unni’s school', 'Picnic on Friday. Please send the form today.');
+    T('Another message with little time', 'Not every quick message is false. How can you know?');
+    const two = await pick(['yes', 'Answer at once', 0], ['wait', 'Ask Unni', 1], ['talk', 'Ring the school', 2]);
+    log.two = ['You answered at once. It was real this time.', 'You asked Unni. It was real.', 'You rang the school. It was real.'][two];
+    him('kind'); me('kind'); told(two === 1 ? '“Yes! I have the form in my bag.”' : '“Yes! We are going to the lake.”');
+    T(two ? 'A real one can wait for you' : 'Lucky this time', two ? 'Checking did not cost you anything. The picnic is still on Friday.' : 'It was real, but you could not know that. The habit is to stop every time.');
+    await next('See the street from above');
+    return one && two ? 'stop' : one ? 'half' : 'quick';
+  },
+  reveal(how) {
+    const heads = {
+      "stop": [
+            "You stopped <em>both times.</em>",
+            "You did not have to know which one was false."
+      ],
+      "half": [
+            "You stopped once. <em>Make it a habit.</em>",
+            "It works best when you do it every time, also when you feel sure."
+      ],
+      "quick": [
+            "The bus was in the way. <em>It was meant to be.</em>",
+            "This is not your fault. The hurry was there to hide the rest."
+      ],
+      "skip": [
+            "Hurry is a bus <em>that hides the road.</em>",
+            "Here is the same street, seen from above."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'road-open',
+      picture: PICTURE, from: '35% 57%', zoom: 1.8,
+      spots: [[130,300,"The hurry","A deadline, a prize or a fright fills your view. It is parked there so that you do not look past it.","road-s1"],[440,184,"What it was hiding","The message never cared about 25 rupees. It wanted your card number.","road-s2"],[752,400,"The proper crossing","Use the app, website or number that you already have. If the message is real, you will find it there too.","road-s3"]],
+      close: ["Stop first","When a message makes you hurry, put the phone down for ten seconds. Then check in a way that you choose.","road-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The parcel","","one"],["The school","","two"]],
+      gentle: true, stop: 9,
+      act: {title: "Make it a habit", text: "Say it aloud: stop first. Teach it to one more person today. If you have already paid, call your bank.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

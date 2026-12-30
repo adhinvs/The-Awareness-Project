@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Washing Line</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const KUSUM = {hair: 'long', colour: '#8b8792', skin: '#b97f52', glasses: true, shirt: '#0f766e'};
+const FAISAL = {hair: 'neat', colour: '#1f1816', skin: '#c98d61', shirt: '#f59e0b'};
+/* The clothes on the line are what a search shows about her */
+const SHIRT = (x, text, fill, y = 44) => '<g ' + THIN + '><path d="M' + (x - 26) + ' ' + y + 'l-22 16 12 20 10-6v46h52v-46l10 6 12-20-22-16q-26 12-52 0z" fill="' + fill + '"/><path d="M' + (x - 18) + ' ' + (y - 8) + 'v14M' + (x + 18) + ' ' + (y - 8) + 'v14" stroke="#8a5a33" stroke-width="6"/></g>' + WORDS(x, y + 56, 14, text, '#14203f');
+const YARD = (...s) => WALLS('#d3ecfa') + '<path d="M-300 220h1500v300H-300z" fill="#a7d08c"/><path d="M-300 220h1500M-300 40q650 16 1500 0" ' + INK + ' fill="none"/>' + s.join('');
+const ADVERT = SHIRT(316, 'ROOM', '#fca5a5'), PHONE = SHIRT(408, 'PHONE', '#fde68a'), CHOIR = SHIRT(500, 'CHOIR', '#a7f3d0'), BIRTH = SHIRT(590, 'BORN', '#ddd6fe');
+const FENCE = TABLETOP('#b45309', 396) + [280, 330, 380, 430, 480, 530, 580, 630].map(x => '<path d="M' + x + ' 384h28v80h-28z" fill="#d97706" ' + THIN + '/>').join('');
+const DEN = () => STAGE({sky: '#d3ecfa', back: YARD(ADVERT, PHONE, CHOIR, BIRTH), me: KUSUM, them: FAISAL, front: FENCE});
+const PICTURE = BOX(0, 0, 800, 600, '#d3ecfa', 0) + '<path d="M0 250h800v50H0zM0 548h800v52H0z" fill="#8fc46f"/>' + LINE('M0 62q400 26 800 0M0 360q250 20 500 6', '#14203f', 6) + '<g transform="translate(-582 -34) scale(2.1)">' + SHIRT(330, 'ROOM', '#fca5a5', 54) + SHIRT(422, 'PHONE', '#fde68a', 54) + SHIRT(514, 'CHOIR', '#a7f3d0', 54) + SHIRT(606, 'BORN', '#ddd6fe', 54) + '</g><g transform="translate(-560 262) scale(2.1)">' + SHIRT(400, 'CHOIR', '#a7f3d0', 54) + SHIRT(586, 'ROOM', '#fca5a5', 54) + '</g>' + BOX(530, 330, 16, 260, '#b45309', 3, 'stroke="#14203f" stroke-width="4"') + LINE('M546 366q120 8 254 0', '#14203f', 6) + LAB(108, 268, 170, 'Before') + LAB(108, 566, 170, 'After') + LAB(664, 566, 230, 'Next door');
+experience({
+  voices: '/simulations/surveillance-privacy-theft/defensive-osint-auditing-your-own-digital-footprint/voice/',
+  clips: ["line-1","line-2","line-3","line-open","line-s1","line-s2","line-s3","line-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "What can the street see?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    them(); me('kind');
+    await x.tell("Kusum’s washing is on the line. Think of it as what the internet shows about her.", 'line-1');
+    them(FAISAL, 'kind'); told('“Is the room still free?”'); x.pop();
+    await x.tell("A stranger has read her old advert. She let that room four years ago.", 'line-2');
+    clear(); me('unsure');
+    await x.tell("Her address and her phone number are still out there. What would you do?", 'line-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('kind'); told('“I searched for you, and I found it.”');
+    T('You are Kusum now', 'He is honest, and he was only looking for a room. How do you begin?');
+    const look = await pick(['wait', 'It is too late now', 0], ['look', 'Search for myself', 1]);
+    log.look = look ? 'You searched for your own name.' : 'You thought that it was too late.';
+    p.clear(); me(look ? 'sure' : 'unsure'); 
+    T(look ? 'Now you see what he saw' : 'It is not too late', look ? 'An old advert, a phone number, a choir photo and your birthday.' : 'Old pages can be changed. Walk to the street, and look at your own line.');
+    await next('Take the first one down');
+    p.clear();
+    T('The old advert', 'It is your own page. You can still sign in to it.');
+    const ad = await pick(['door', 'Leave it', 0], ['yes', 'Take it down', 1]);
+    log.ad = ad ? 'You took the old advert down.' : 'You left the old advert where it was.';
+    room(YARD(ad ? '' : ADVERT + PHONE, CHOIR, BIRTH)); me(ad ? 'kind' : 'calm');
+    T(ad ? 'Your number went with it' : 'It will keep bringing visitors', ad ? 'It was yours, so it took two minutes. Search results follow after some days.' : 'You can come back to it. Things that are yours are the easiest to remove.');
+    await next('The choir photo');
+    T('Someone else’s page', 'The choir put your photo there, with your full birthday beside it.');
+    const other = await pick(['heart', 'Keep it all', 0], ['talk', 'Ask them to change it', 1]);
+    log.other = other ? 'You asked the choir to remove your birthday.' : 'You kept the choir page as it was.';
+    room(YARD(ad ? '' : ADVERT + PHONE, CHOIR, other ? '' : BIRTH)); me('kind'); him('kind');
+    T(other ? 'You kept the nice part' : 'That is your choice', other ? 'The photo makes you happy, so it stays. Only the birthday comes down.' : 'Not all of it is a danger. But a birthday helps someone to pretend to be you.');
+    await next('Look from the street');
+    return look && ad && other ? 'all' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "all": [
+            "You chose <em>what hangs outside.</em>",
+            "You do not have to disappear. You only decide what the street may see."
+      ],
+      "some": [
+            "It is still your line. <em>You can go back to it.</em>",
+            "Ten minutes, once or twice a year, is enough."
+      ],
+      "skip": [
+            "Look at yourself <em>from the street.</em>",
+            "Here is the line before and after."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'line-open',
+      picture: PICTURE, from: '24% 28%', zoom: 1.8,
+      spots: [[206,82,"Yours to take down","The advert was her own page. Old accounts and old posts are the quickest to remove.","line-s1"],[374,390,"Yours to keep","She likes the choir photo, and it tells nothing private. A tidy line does not have to be an empty one.","line-s2"],[756,510,"A copy next door","Another website copied the advert. She cannot take it down herself, but she can ask that website, and the search engine too.","line-s3"]],
+      close: ["Look at your own line, twice a year","Search for your name, your phone number and your address. Take down what is yours, and ask for the rest.","line-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The first look","","look"],["The old advert","","ad"],["The choir page","","other"]],
+      gentle: true, stop: 9,
+      act: {title: "Ten minutes today", text: "Search for your name in quotation marks, and then for your phone number. Write down what you find, and begin with one. Only search for yourself, and not for others.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -3,213 +3,107 @@ sidebar_position: 4
 title: "Your Network & Connections"
 sidebar_label: "Your Network & Connections"
 seo_title: "Is Public Wi-Fi Safe? VPNs and Home Router Security"
-description: "Public Wi-Fi risks, what a VPN does and does not protect, home router security, and safe browsing fundamentals."
+description: "Two free Wi-Fi names look right at a hospital, but only one belongs to it. What a network can and cannot see, and the one question worth asking first."
+seo_description: "Is public Wi-Fi safe? How to pick the right network, when to use mobile data, VPN basics and keeping your home router secure."
 tags: [network-security, public-wifi, vpn, home-router, bluetooth, https, safe-browsing]
+hide_title: true
 ---
 
+<ModuleHero
+  title="Your Network &"
+  highlight="Connections"
+  image="/img/your-digital-protection-habits/your-network-connections/your-network-connections-hero.webp"
+  focus="50% 30%"
+  action="Try the experience"
+  href="#experience-it"
+>
 
-# Your Network & Connections
+A name on a list proves nothing about who is really carrying your signal.
 
-Every connection your device makes is a potential interception point. Most people think nothing of connecting to any available network. That habit is what attackers rely on.
+</ModuleHero>
 
-## Myth Busters
+Sunil is waiting at a hospital while his mother sees the doctor. He opens his phone's Wi-Fi list, looking for something free.
 
-**A VPN makes every activity on public Wi-Fi safe.**
+**Two network names look right. Only one of them actually belongs to the hospital.** He has no way to tell which from the name alone, so he asks the desk, and they point to the right one.
 
-A VPN protects part of the connection; it does not validate websites or prevent sharing credentials with a scammer.
-
-**A home router needs no attention after setup.**
-
-Review its admin password, updates, and connected devices periodically.
-
-## The Story
-
-<figure style={{ margin: '32px 0', textAlign: 'center' }}>
-  <img
-    src="/img/your-digital-protection-habits/your-network-connections/your-network-connections-hero.webp"
-    alt="Public Wi-Fi risks, what a VPN does and does not protect, home router security, and safe browsing fundamentals."
-  />
-</figure>
-
-Anita was staying at a business hotel in Bengaluru.
-
-She connected to "Hotel_GrandView_WiFi" in the lobby to check her corporate email before a morning meeting. The network was open, no password required.
-
-**She did not know that name had been set by another guest's mobile hotspot.** The actual hotel network was "GrandView_Guest" - a name she had not checked.
-
-The hotspot owner was running a man-in-the-middle proxy. Every request Anita's device sent was routed through it. **Her corporate email session token was captured.** So was her banking app session, which she opened briefly to check a payment.
-
-Three days later, her corporate email began forwarding copies of every email to an external address. It took IT two weeks to identify the source.
-
-**The attack took under four minutes in a hotel lobby.**
-
-## Statistical Evidence
-
-**What Is Actually Happening: Network Interception**  
-
-<div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', textAlign: 'center', marginBottom: '30px', borderTop: '4px solid var(--ifm-color-primary)' }}>
-  <h2 style={{ fontSize: '3rem', fontWeight: '800', margin: '0', color: 'var(--ifm-color-primary)', lineHeight: '1.1' }}>34%</h2>
-  <p style={{ fontSize: '1.2rem', fontWeight: '600', margin: '8px 0 4px 0' }}>of public Wi-Fi networks tested in major cities lacked adequate encryption or were configured for traffic interception.</p>
-  <p style={{ fontSize: '0.95rem', opacity: '0.8', margin: '0' }}>Open networks are unencrypted by design. Anyone on the same network can attempt to read traffic.</p>
-  <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Norton Cybersecurity Insights Report, 2024</span>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '20px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#EF4444', fontWeight: 'bold' }}>Home Routers</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>84% of Routers Use Weak or Default Passwords</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Most home routers ship with <b>default admin credentials</b> that are publicly documented. An attacker nearby who knows your router model can try the default password.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: ENISA Threat Landscape for Home Networks, 2024</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F59E0B', fontWeight: 'bold' }}>Bluetooth</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Bluetooth Attacks Require Proximity - Not Much Else</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Bluetooth-based attacks work within 10 metres. <b>Leaving Bluetooth on in public</b> makes your device discoverable without any action on your part.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: CERT-In Wireless Security Advisory, 2024</span>
-    </div>
-  </div>
-</div>
-
-<div className="row" style={{ gap: '20px 0', marginBottom: '30px' }}>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #3B82F6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#3B82F6', fontWeight: 'bold' }}>Free VPNs</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>Free VPNs Often Sell the Data They Claim to Protect</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>Several high-profile free VPN apps were found to <b>log and sell user browsing data</b>. A VPN shifts trust from your ISP to the VPN provider - choose carefully.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: Top10VPN Free VPN Risk Index, 2024</span>
-    </div>
-  </div>
-  <div className="col col--6">
-    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', height: '100%', borderLeft: '4px solid #10B981', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div>
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#10B981', fontWeight: 'bold' }}>HTTPS</span>
-        <h3 style={{ margin: '8px 0', fontSize: '1.25rem', fontWeight: '700' }}>HTTPS Encrypts Content - Not Your Identity</h3>
-        <p style={{ fontSize: '0.9rem', margin: '0 0 16px 0', opacity: '0.85', lineHeight: '1.5' }}>HTTPS encrypts data between you and a site. It does not hide <b>which sites you visit</b>, your IP address, or session metadata from network observers.</p>
-      </div>
-      <span style={{ fontSize: '0.75rem', opacity: '0.6', fontStyle: 'italic' }}>Source: EFF Surveillance Self-Defense Guide, 2024</span>
-    </div>
-  </div>
-</div>
-**What to Never Do on Public Wi-Fi**  
-
-Open networks transmit data unencrypted. Anyone on the same network can attempt to read it.
-
-**Never on public Wi-Fi:**
-- Log into banking, investment, or payment apps.
-- Enter card details for any purchase.
-- Access work systems or corporate email without a company VPN.
-- Access systems containing others' personal data.
-
-**Generally fine on public Wi-Fi:**
-- Reading news or public websites.
-- Streaming video or music.
-- Looking up directions or public information.
-
-When in doubt, use mobile data. Your carrier connection is encrypted end-to-end and cannot be intercepted by someone in the same coffee shop.
-**What a VPN Does - and What It Does Not**  
-
-A VPN encrypts traffic between your device and the VPN server and hides your IP address from the sites you visit.
-
-**What a VPN protects:**
-- Your ISP from seeing which sites you visit.
-- Local network observers on public Wi-Fi.
-
-**What a VPN does not protect:**
-- The VPN provider itself can see your traffic.
-- Session tokens already captured before connecting.
-- Malware already on your device.
-- Phishing - a VPN does not verify where a site goes.
-
-**Choosing a VPN:** Mullvad, ProtonVPN, and Windscribe have independently audited no-log policies. Treat free VPNs with significant scepticism.
-**Bluetooth and NFC Risks**  
-
-Both are short-range wireless protocols that should be off when not actively in use.
-
-**Bluetooth** connects headphones, keyboards, and speakers. In public, it also makes your device discoverable to nearby strangers. Bluejacking and KNOB attacks exploit open Bluetooth connections within 10 metres. Turn it off when not using headphones or a paired device.
-
-**NFC** (Near Field Communication) enables tap-to-pay and quick device pairing. It operates within a few centimetres, but malicious NFC tags placed on public surfaces can trigger unwanted actions - redirecting your browser, initiating a payment, or installing a configuration profile. Turn NFC off when you are not making payments.
-
-Simple rule: **both on when using, both off otherwise.**
-**Safe Browsing Habits**  
-
-Three habits that meaningfully reduce browsing risk:
-
-**Check for HTTPS.** Before entering any credentials or payment details, confirm the URL starts with `https://`. The padlock icon confirms the connection is encrypted. An HTTP site (no 's') transmits data in plain text.
-
-**Review browser privacy settings.** Most browsers default to accepting all cookies and tracking scripts. In Chrome: Settings > Privacy and security. In Firefox: Settings > Privacy & Security. Switch to "Strict" tracking protection. Clear cookies for sites you no longer use.
-
-**Avoid unvetted browser extensions.** Extensions run inside your browser with broad access to every page you visit - including banking pages. Remove extensions you no longer use. Before installing one, check the publisher, the permissions it requests, and the number of reviews. A malicious extension with camera or microphone access can capture everything you do in the browser.
-**Your Home Router**  
-
-Your router is the gateway for every device in your home. Three things to do:
-
-**1. Change the admin password.** Log into your router's admin panel (usually 192.168.1.1 in your browser). Change the default admin password to something unique.
-
-**2. Set up a guest network.** Use a separate "guest" Wi-Fi for visitors and smart home devices. This prevents a compromised IoT device from accessing your main devices.
-
-**3. Update the firmware.** Routers receive security updates that are not applied automatically. Check your router's admin panel for a firmware update option every 6 months.
+It took him under a minute to ask. Guessing wrong would have cost him nothing he could see at the time, and everything he could not.
 
 ## Experience It
 
-You are in a coffee shop on free open Wi-Fi. Five tasks to complete. Decide which are safe to do here.
+Pick a network, or ask the help desk first. Then try a few ordinary things and see what a "connection not private" warning means. It is only practice.
 
-<iframe
-  id="wifi-test-iframe"
-  src="/simulations/your-digital-protection-habits/your-network-connections/public-wifi-test.html"
-  width="100%"
-  style={{ height: '600px', border: 'none', borderRadius: '16px', display: 'block', marginTop: '16px' }}
-  title="The Public Wi-Fi Test"
-  loading="lazy"
-  onLoad={() => {
-    const handler = (e) => {
-      if (e.data && e.data.iframeHeight) {
-        const el = document.getElementById('wifi-test-iframe');
-        if (el) el.style.height = e.data.iframeHeight + 'px';
-      }
-    };
-    window.removeEventListener('message', window._wifiTestHandler);
-    window._wifiTestHandler = handler;
-    window.addEventListener('message', handler);
-  }}
-/>
+<Experience src="your-digital-protection-habits/your-network-connections/whose-wifi-is-it.html" title="Whose Wi-Fi Is It?" />
 
-## What the Experience Shows
+**Free Wi-Fi is a stranger who offers to carry your lunch.** Most of the time, nothing happens to it. The honest question is simply who is carrying it, which is why asking first, and listening to any warning your phone gives you, matters more than the network's name.
 
-**1. The task type determines the risk, not the network quality.**
-Streaming on public Wi-Fi is low risk. Banking on it is high risk. What you do matters more than how fast the network is.
+## The Science Behind It
 
-**2. A network name proves nothing.**
-Anyone can name a hotspot "Airport_Free_WiFi." Verify network names with a human at the location before connecting for sensitive tasks.
+<Chain steps={[
+  ['A name can be copied by anyone', 'Setting up a network with a convincing name costs nothing and proves no connection to the place it claims to be.'],
+  ['HTTPS protects the content, not the destination', 'A padlock or "secure" label means the page cannot be read in transit. It says nothing about whether the page itself is genuine.'],
+  ['A warning exists because something did not match', 'When a device says a connection "is not private", it has detected a real mismatch, not a routine technicality to click past.'],
+]} />
 
-**3. Mobile data is the simplest safe alternative.**
-When unsure about a network, use your carrier's data. It cannot be intercepted by someone in the same physical space.
+<Myths title="Myth Busters">
+<Myth claim="An open Wi-Fi network sends everything you do in plain view.">
 
-**4. VPNs add protection but are not a complete solution.**
-A corporate VPN is appropriate for work systems on public networks. Neither a VPN nor HTTPS fully protect an already-intercepted session.
+Most sites and apps protect their own content with HTTPS regardless of the network. The bigger risks on an open network are a fake sign-in page, an ignored warning, or an app that is not protected at all.
+
+</Myth>
+<Myth claim="A padlock icon in the browser confirms a site is genuine.">
+
+It confirms the connection to that address is encrypted. A fake, lookalike site can have a padlock too; the icon says nothing about who actually runs the page.
+
+</Myth>
+<Myth claim="A VPN makes any network, including a fake one, completely safe.">
+
+A VPN hides your traffic from whoever runs the network. It does nothing to make a fake sign-in page honest once you are already on it.
+
+</Myth>
+</Myths>
+
+## Statistical Evidence
+
+<Stats>
+<Stat value="95%+">
+
+Of page loads in Google Chrome today use HTTPS, which encrypts the page in transit. It is now the default expectation for an ordinary website, not a special feature.
+
+Source: [Google Transparency Report, HTTPS Encryption on the Web](https://transparencyreport.google.com/https/overview)
+
+</Stat>
+</Stats>
 
 ## Take Control: What Can You Do?
 
-:::caution[Use mobile data for sensitive tasks]
+<Vulnerability
+  who="him"
+  answers={[
+    'Two network names that both looked plausible for the same place.',
+    'No simple way to tell a genuine network from a copied one by name alone.',
+    'A free network being the easiest option, with nothing obviously wrong about it.',
+    'Assuming that a name was enough proof, until he thought to ask instead.',
+  ]}
+>
 
-On public Wi-Fi, use mobile data for banking or other sensitive logins when available. A familiar network name does not prove who operates it.
+Asking which network is genuine takes under a minute and removes the guesswork entirely. It is the one habit that actually answers the question a name cannot.
 
-:::
+</Vulnerability>
 
+### Action Items
 
-**1. Turn Bluetooth off when not in use.**
-Make it a habit: headphones on, Bluetooth on. Headphones away, Bluetooth off. Reduces your discoverable exposure in public.
+<Steps panel>
 
-**2. Log into your router admin panel and change the default password.**
-Search for your router model and "default admin password." If it is still the default, change it now.
+1. **Ask a person which network is theirs**, rather than guessing from the name on the list.
+2. **Never ignore a "connection is not private" warning.** Go back rather than continuing through it.
+3. **Use your own mobile data for anything involving money**, where that is an option, rather than a public network.
+4. **Forget networks you do not use any more**, and turn off automatic joining of open networks on your phone.
+5. **Consider a reputable VPN for public networks you use often**; look for one that is independently audited and does not log your activity, rather than trusting a brand name alone.
 
-**3. Never do banking or work logins on open Wi-Fi - use mobile data instead.**
-This single rule covers the highest-risk public network scenario.
+</Steps>
+
+<OneRule
+  rule="Ask, and listen to the warning."
+  subtitle="A name on a list proves nothing by itself."
+  message="A copied network name costs nothing to set up and proves nothing about who runs it. Ask a person which one is genuine, and never continue past a 'connection is not private' warning."
+/>

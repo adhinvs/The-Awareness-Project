@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Road That Was Not There</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const TENZIN = {hair: 'neat', colour: '#17120f', skin: '#d9a06e', shirt: '#7c3aed'};
+const CLERK = {hair: 'older', colour: '#5b5a63', grey: true, skin: '#a9693f', shirt: '#b45309'};
+const HILLS = '<g class="plaque"><path d="M440 130l50-70 34 44 34-56 62 82z" fill="#4c9a5b" ' + INK + '/><path d="M544 70l14-22 18 24-10 4-8-6-6 6z" fill="#fff"/></g>';
+const MAPTABLE = TABLETOP('#8a5a33', 396) + '<g ' + THIN + '><path d="M344 398l24-46h104l22 46z" fill="#fef9c3"/><path d="M372 390q20-34 44-14t42-18" fill="none" stroke="#dc2626" stroke-dasharray="7 7"/></g>';
+const DEN = () => STAGE({sky: '#dff1fb', back: HOMEWALL('#dff1fb', HILLS), me: TENZIN, front: MAPTABLE}).replace('<g id="them"></g>', '<g id="them">' + ROBOT + '</g>');
+const PICTURE = BOX(0, 0, 800, 600, '#bfe3f7', 0) + '<path d="M0 230h800v370H0z" fill="#8fc46f"/><path d="M0 250l120-120 90 100 110-140 160 160z" fill="#4c9a5b" stroke="#14203f" stroke-width="5"/>' + '<path d="M0 400h560v110H0z" fill="#64748b" stroke="#14203f" stroke-width="5"/><path d="M560 400l30 20-16 24 30 20-20 22 14 24H560z" fill="#64748b"/>' + ['There', 'is', 'a hot', 'spring'].map((t, i) => TEXT([100, 208, 326, 470][i], 466, 36, t, '#fff', MID + ' ' + BOLD)).join('') + '<g stroke="#14203f" stroke-width="5"><path d="M30 392v-50h36l18-34h70l20 34h30v50z" fill="#facc15"/><circle cx="72" cy="396" r="18" fill="#14203f"/><circle cx="166" cy="396" r="18" fill="#14203f"/></g><g transform="translate(318 186) scale(.62)">' + ROBOT + '</g>' + LINE('M600 370l44 60', '#8a5a33', 10) + '<path d="M632 424l30 6-6 30-22-8z" fill="#64748b" stroke="#14203f" stroke-width="4"/>' + LAB(660, 560, 220, 'Empty field');
+experience({
+  voices: '/simulations/ai-bias-algorithmic-influence/ai-hallucinations-false-confidence/voice/',
+  clips: ["spring-1","spring-2","spring-3","spring-open","spring-s1","spring-s2","spring-s3","spring-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Is the robot always right?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h); x.controls();
+    PUT('them', ''); me('kind');
+    await x.tell("Tenzin is planning a trip to the hills for his parents. He asks a chatbot for ideas.", 'spring-1');
+    PUT('them', ROBOT); told('“Visit the hot spring!”'); x.pop();
+    await x.tell("There is a beautiful hot spring, it says. It even gives the road and the opening hours.", 'spring-2');
+    me('unsure'); told('“I am sure.”');
+    await x.tell("A taxi there costs 3,200 rupees. What would you do?", 'spring-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); told('“Visit the hot spring. It opens at nine.”');
+    T('You are Tenzin now', 'It answers in a full, clear sentence. That is how it always sounds.');
+    const first = await pick(['pay', 'Book the taxi', 0], ['ask', '“Are you sure?”', 1], ['talk', 'Ring the bus office', 2]);
+    let call = first === 2;
+    log.first = ['You were ready to book the taxi.', 'You asked the robot if it was sure.', 'You asked a person who lives there.'][first];
+    if (!call) {
+      told(first ? '“Yes, I am completely sure!”' : '“Great choice! Bring a towel.”');
+      T(first ? 'It checks nothing' : 'The same smile, every time', first ? 'You asked the robot about the robot. It only makes another sentence.' : 'It writes what sounds right. It does not know if the place is there.');
+      call = !await pick(['pay', 'Pay Rs. 3,200', 1], ['talk', 'Ring the bus office', 0]);
+    }
+    log.taxi = call ? 'You called the bus office before paying.' : 'You paid for the taxi. The road ended in a field.';
+    if (call) { room(HOMEWALL('#dff1fb', SIGN('Bus office'))); them(CLERK, 'kind'); me('sure'); told('“There is no hot spring here.”'); T('One call to a real person', 'You are the third person to ask this week, the clerk says.'); }
+    else { PUT('them', ''); front(''); room(WALLS('#bfe3f7') + '<path d="M-300 260h1500v300H-300z" fill="#8fc46f"/><path d="M430 440l60-180" stroke="#cbd5e1" stroke-width="44"/><path d="M-300 260h1500" ' + INK + '/>'); me('sad'); think('There is nothing here.'); T('An empty field', 'It was not lying. It put likely words together, and nobody checked.'); }
+    await next('See how it happened');
+    return call ? 'checked' : 'paid';
+  },
+  reveal(how) {
+    const heads = {
+      "checked": [
+            "The robot was sure. <em>The clerk knew.</em>",
+            "One phone call saved the money and the day."
+      ],
+      "paid": [
+            "It sounded sure. <em>It was not true.</em>",
+            "This is not your fault. A confident answer is hard to doubt."
+      ],
+      "skip": [
+            "Sounding sure <em>is not the same as knowing.</em>",
+            "Here is how a road can appear out of nothing."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'spring-open',
+      picture: PICTURE, from: '78% 65%', zoom: 1.8,
+      spots: [[400,372,"One likely word after another","It chooses words that often go together. A hot spring sounds right for a trip to the hills.","spring-s1"],[716,226,"The smile never changes","It sounds just as sure when it is wrong. So its tone tells you nothing.","spring-s2"],[738,500,"The road ends","Asking it again does not help. Only something outside the chat can show you what is there.","spring-s3"]],
+      close: ["Check outside the chat","Before you spend money, or decide about your health, check with a person or an official page. Use the robot for ideas, and not as proof.","spring-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The answer","","first"],["The taxi","","taxi"]],
+      gentle: true, stop: 9,
+      act: {title: "Before you act on an answer", text: "Check one important fact in another place: an office, an official website, or someone who knows.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

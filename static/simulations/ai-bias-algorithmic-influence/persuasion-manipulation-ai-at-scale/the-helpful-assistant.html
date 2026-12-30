@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Helpful Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const MURALI = {hair: 'older', colour: '#c9ccd6', grey: true, skin: '#a9693f', shirt: '#0f766e'};
+const FARAH = {hair: 'side', colour: '#1f1816', skin: '#c98d60', shirt: '#f59e0b'};
+const FRIDGE = '<g ' + INK + '><path d="M292 60h86v250h-86z" fill="#e2e8f0"/><path d="M292 146h86M366 90v32M366 168v46"/></g>';
+const KITCHEN = extra => WALLS('#dff5ec') + (extra || '') + FRIDGE.replace(/<g /, '<g transform="translate(0 -20)" ');
+const DEN = () => STAGE({sky: '#dff5ec', back: KITCHEN(SIGN('Fridge shop')), me: MURALI, front: TABLETOP('#8a5a33', 396)}).replace('<g id="them"></g>', '<g id="them">' + ROBOT + '</g>');
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0) + [0, 1, 2, 3, 4, 5].map(i => { const X = 330 + (i % 3) * 155, Y = 34 + (i / 3 | 0) * 160; return BOX(X, Y, 100, 136, i ? '#7c5a3a' : '#c2413b', 6, 'stroke="#0b1220" stroke-width="5"') + '<circle cx="' + (X + 80) + '" cy="' + (Y + 74) + '" r="7" fill="#fde047"/><g transform="translate(' + (X - 128) + ' ' + (Y - 10) + ') scale(.3)">' + ROBOT + '</g>'; }).join('') + '<path d="M0 372h800v228H0z" fill="#8a5a33" stroke="#0b1220" stroke-width="5"/>' + ['Family', 'Money', 'Worry'].map((t, i) => '<g stroke="#14203f" stroke-width="4" fill="#fbbf24"><circle cx="' + (92 + i * 250) + '" cy="450" r="30"/><circle cx="' + (92 + i * 250) + '" cy="450" r="10" fill="#8a5a33"/><path d="M' + (120 + i * 250) + ' 440h100v20h-14v16h-16v-16h-14v12h-16v-12h-40z"/></g>' + LAB(140 + i * 250, 530, 170, t)).join('') + LAB(150, 84, 230, 'Your door') + LINE('M270 84h46m-16-14l16 14-16 14');
+experience({
+  voices: '/simulations/ai-bias-algorithmic-influence/persuasion-manipulation-ai-at-scale/voice/',
+  clips: ["key-1","key-2","key-3","key-open","key-s1","key-s2","key-s3","key-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Who does it work for?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h); x.controls();
+    PUT('them', ''); room(KITCHEN()); me('unsure'); think('It is humming again.');
+    await x.tell("Murali’s old fridge makes a strange noise. A repair costs 900 rupees.", 'key-1');
+    clear(); room(KITCHEN(SIGN('Fridge shop'))); PUT('them', ROBOT); me('kind'); x.pop();
+    await x.tell("He asks the shop’s chat assistant about it. It is kind, and it never gets tired.", 'key-2');
+    me('unsure'); told('“Do you live with family?”');
+    await x.tell("It asks him a few friendly questions about his life. What would you do?", 'key-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); told('“Who uses the fridge at home?”');
+    T('You are Murali now', 'It is a kind question. Each answer also shows it what matters to you.');
+    const first = await pick(['heart', '“My grandchildren”', 0], ['pay', '“Money is short”', 1], ['ask', '“Who do you work for?”', 2]);
+    log.first = ['You told it about your grandchildren.', 'You told it that money was short.', 'You asked who it works for.'][first];
+    told(['“Is their milk really safe in there?”', '“Then pay only Rs. 990 a month!”', '“I am the shop’s assistant.”'][first]);
+    T(first === 2 ? 'A useful answer' : 'It used what you said', first === 2 ? 'It is helpful, and it also sells fridges. Both can be true.' : 'You came about a noise. Now it is about ' + (first ? 'small payments.' : 'keeping children safe.'));
+    await next('What does it suggest?');
+    card('New fridge: Rs. 23,500', '“Many people like you chose it”', '!Only today');
+    T('Rs. 900 became Rs. 23,500', 'It talks with thousands of people, and finds the right words for each.');
+    const buy = await pick(['buy', 'Buy the new fridge', 1], ['talk', 'Ring the repair person', 0]);
+    log.buy = buy ? 'You bought the new fridge for Rs. 23,500.' : 'You rang the repair person.';
+    up(); if (buy) { PUT('them', ''); me('sad'); think('I only asked about a noise.'); T('It felt like your own idea', 'That is what makes it strong. You can still ask the shop about returning it.'); }
+    else { room(KITCHEN(SIGN('Repairs'))); them(FARAH, 'kind'); me('sure'); told('“It is a loose screw. Rs. 900.”'); T('Someone who sees the fridge', 'A second opinion came from a person who does not earn from a new one.'); }
+    await next('See how it chose its words');
+    return buy ? 'bought' : first === 2 ? 'asked' : 'repaired';
+  },
+  reveal(how) {
+    const heads = {
+      "asked": [
+            "You asked <em>who it works for.</em>",
+            "It is the best first question for any helpful assistant."
+      ],
+      "repaired": [
+            "You asked someone <em>who was not selling.</em>",
+            "The noise was a loose screw."
+      ],
+      "bought": [
+            "It felt like a talk. <em>It was a sale.</em>",
+            "This is not foolish. It chose its words for you alone."
+      ],
+      "skip": [
+            "Kind questions <em>can be keys.</em>",
+            "Here is what happens to your answers."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'key-open',
+      picture: PICTURE, from: '18% 78%', zoom: 1.8,
+      spots: [[232,420,"Each answer is a key","You said something about your life. It tried those words on you, to see which ones would open the door.","key-s1"],[400,200,"It works for the shop","It can be polite and useful. But the shop decides what it should lead you to.","key-s2"],[716,200,"The same robot, at many doors","A human seller talks to one person. This one talks to thousands at once, and gives each one different words.","key-s3"]],
+      close: ["Ask who it works for","Before you share your worries, ask who made it and what it sells. Then ask someone who earns nothing from your choice.","key-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The kind question","","first"],["The fridge","","buy"]],
+      gentle: true, stop: 9,
+      act: {title: "Before you buy after a chat", text: "Wait a day, and ask one person who is not selling. Write down what you came for, and compare.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

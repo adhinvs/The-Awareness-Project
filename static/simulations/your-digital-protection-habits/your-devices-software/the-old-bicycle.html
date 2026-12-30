@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Old Bicycle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const RAGHAV = {hair: 'side', colour: '#1f1816', skin: '#b97f52', shirt: '#2563eb'};
+const USTAD = {hair: 'older', colour: '#c9ccd6', grey: true, skin: '#a9693f', shirt: '#b45309'};
+const BIKE = (basket = true, lock = false) => '<g fill="none" ' + INK + '><circle cx="352" cy="386" r="34" fill="#fff"/><circle cx="478" cy="386" r="34" fill="#fff"/><path d="M352 386l34-60h64l28 60M386 326l30 60 34-60M416 386h-64M446 326l-8-26h-20M386 326l-6-16M368 308h26" stroke="#dc2626"/></g>' + (basket ? '<g ' + THIN + '><path d="M452 296h46l-6 32h-34z" fill="#fbbf24"/><path d="M462 296l6-16h20l4 16z" fill="#fff"/></g>' : '<path d="M452 296h46l-6 32h-34z" fill="#fbbf24" ' + THIN + '/>') + (lock ? '<g ' + THIN + '><path d="M340 372q0-18 12-18t12 18" fill="none"/><rect x="334" y="370" width="36" height="26" rx="5" fill="#16a34a"/></g>' : '');
+const SHED = WALLS('#e2ecd8') + SIGN('Cycle repairs', 520, 44, 190) + '<g fill="none" ' + INK + '><circle cx="330" cy="86" r="34"/><circle cx="330" cy="86" r="8"/></g>';
+const GROUND = TABLETOP('#a8a29e', 418);
+const DEN = () => STAGE({sky: '#e2ecd8', back: SHED, me: RAGHAV, them: USTAD, front: GROUND + BIKE()});
+const PICTURE = BOX(0, 0, 800, 600, '#dbeafe', 0) + BOX(214, 24, 372, 552, '#0b1220', 44) + BOX(234, 64, 332, 470, '#f8fafc', 18) + '<g transform="translate(-432 -324) scale(2)">' + BIKE(true, true) + '</g>' + LAB(400, 126, 270, 'The same three') + LINE('M196 470h70', '#1d4ed8') + LAB(108, 470, 180, 'Update') + LINE('M196 330h54l26 60', '#1d4ed8') + LAB(108, 330, 180, 'Lock') + LINE('M606 330h-46', '#1d4ed8') + LAB(698, 330, 184, 'Sign out');
+experience({
+  voices: '/simulations/your-digital-protection-habits/your-devices-software/voice/',
+  clips: ["cycle-1","cycle-2","cycle-3","cycle-open","cycle-s1","cycle-s2","cycle-s3","cycle-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Is it ready to give away?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h); x.controls();
+    them(); me('kind');
+    await x.tell("Raghav wants to give his old bicycle to his nephew. It is just like giving away an old phone.", 'cycle-1');
+    them(USTAD, 'kind'); x.pop();
+    await x.tell("Ustad, the repair man, looks at it carefully. He finds three things.", 'cycle-2');
+    him('unsure'); me('unsure'); told('“Is it really ready?”');
+    await x.tell("There is a slow puncture, there is no lock, and something is still in the basket. What would you do?", 'cycle-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); told('“The tyre has a small hole.”');
+    T('You are Raghav now', 'The hole is like an old, known fault in a phone. How will you mend it?');
+    const air = await pick(['wait', 'Just add air', 0], ['work', 'Mend the hole', 1]);
+    log.hole = air ? 'You mended the hole.' : 'You only added air.';
+    him(air ? 'kind' : 'unsure'); told(air ? '“That is what an update does.”' : '“It will be flat again tomorrow.”');
+    T(air ? 'An update closes the hole' : '“Remind me later”', air ? 'The maker knows about the fault, and so do thieves. An update mends it.' : 'Waiting feels fine today. But the hole is still there, and thieves know about it.');
+    await next('Now the lock');
+    front(GROUND + BIKE(true, true)); told('“I have put a lock on it.”');
+    T('The lock is the screen lock', 'If it is lost, nobody can ride away with your messages and photos.');
+    await next('And the basket?');
+    him('unsure'); me('unsure'); told('“You left your letters in here.”');
+    T('Something is still inside', 'On a phone, these are the accounts where you are still signed in.');
+    const empty = await pick(['door', 'Give it as it is', 0], ['look', 'Empty the basket', 1]);
+    log.basket = empty ? 'You emptied the basket first.' : 'You gave it away with your letters inside.';
+    front(GROUND + BIKE(!empty, true)); me(empty ? 'kind' : 'sad'); if (empty) { him('kind'); told('“Now it is truly his.”'); } else think('My new photos arrive on his phone!');
+    T(empty ? 'Sign out, then reset' : 'It is still your account', empty ? 'Save what you want to keep, sign out of everything, and then reset the phone.' : 'Deleting photos is not enough. You can still sign out from another device.');
+    await next('Look through the bicycle');
+    return air && empty ? 'ready' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "ready": [
+            "Mended, locked <em>and empty.</em>",
+            "Now it is safe to ride, and safe to give away."
+      ],
+      "some": [
+            "It looked ready. <em>Something was left.</em>",
+            "It is an easy thing to miss, and you can still put it right."
+      ],
+      "skip": [
+            "Every phone is a bit <em>like an old bicycle.</em>",
+            "Here is what to look at."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'cycle-open',
+      picture: PICTURE, from: '35% 72%', zoom: 1.7,
+      spots: [[108,524,"The hole: updates","An old fault is a hole that thieves already know. An update closes it, so let updates happen by themselves.","cycle-s1"],[108,276,"The lock: your screen lock","Use a long code or your finger. A lost phone is then only a lost phone.","cycle-s2"],[698,276,"The basket: your accounts","Before you give a phone away, sign out of everything and reset it. Deleting the photos does not sign you out.","cycle-s3"]],
+      close: ["Mend it, lock it, empty it","Let updates run. Keep a screen lock. And before a phone leaves you, save what you need, sign out, and reset it.","cycle-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The hole","","hole"],["The basket","","basket"]],
+      gentle: true, stop: 9,
+      act: {title: "If you have already given a phone away", text: "Open your main account on another device, look for the list of signed-in devices, and sign the old one out. Then change the password.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

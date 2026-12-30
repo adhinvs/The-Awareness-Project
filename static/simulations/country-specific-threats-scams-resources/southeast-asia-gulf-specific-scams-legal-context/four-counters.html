@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Four Counters</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const SHAJI = {hair: 'neat', colour: '#1f1816', skin: '#a9693f', shirt: '#0ea5e9'};
+const PREM = {hair: 'wavy', colour: '#2a1d18', skin: '#d39a6c', shirt: '#334155', tie: '#dc2626'};
+const AGENCY = HOMEWALL('#fdebd0', SIGN('Gulf jobs')) ;
+const PASSPORT = TABLETOP('#8a5a33', 396) + '<g ' + THIN + '><path d="M350 360l60-14 12 50-60 14z" fill="#1e3a8a"/><circle cx="386" cy="376" r="9" fill="#fbbf24"/><path d="M424 366h54v36h-54z" fill="#fff"/></g><path d="M432 378h36M432 390h28" stroke="#64748b" stroke-width="4"/>';
+const DEN = () => STAGE({sky: '#fdebd0', back: AGENCY, me: SHAJI, them: PREM, mood: 'kind', front: PASSPORT});
+const PICTURE = BOX(0, 0, 800, 600, '#dbeafe', 0) + '<path d="M0 470h800v130H0z" fill="#94a3b8"/>' + BOX(0, 0, 800, 62, '#14203f', 0) + TEXT(400, 43, 32, 'Arrivals', '#fde047', MID + ' ' + BOLD) + [['Licence', '#fca5a5', 'Not listed'], ['Contract', '#fca5a5', 'No name'], ['Visa', '#fde68a', 'Visit only'], ['Employer', '#e2e8f0', 'Nobody']].map(([t, f, s], i) => { const X = 20 + i * 194; return BOX(X, 100, 178, 52, '#1d4ed8', 8, 'stroke="#14203f" stroke-width="4"') + TEXT(X + 89, 135, 28, t, '#fff', MID + ' ' + SEMI) + BOX(X, 160, 178, 190, '#f8fafc', 4, 'stroke="#14203f" stroke-width="5"') + (i === 3 ? '<path d="M' + (X + 58) + ' 250h62v90h-62zM' + (X + 50) + ' 340h78" fill="#cbd5e1" stroke="#14203f" stroke-width="5"/>' : BUST({hair: ['side', 'long', 'neat'][i], colour: '#231916', skin: ['#c98d61', '#b97f52', '#d39a6c'][i], shirt: '#475569'}, X + 89, 250, 56)) + BOX(X - 4, 350, 186, 80, '#8a5a33', 6, 'stroke="#14203f" stroke-width="5"') + LAB(X + 89, 390, 164, s, f, '#14203f', 24); }).join('') + BUST(SHAJI, 400, 520, 56) + LAB(570, 540, 190, 'With his bag');
+experience({
+  voices: '/simulations/country-specific-threats-scams-resources/southeast-asia-gulf-specific-scams-legal-context/voice/',
+  clips: ["job-1","job-2","job-3","job-open","job-s1","job-s2","job-s3","job-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Is this job really there?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    me('kind'); told('“A very good company!”');
+    await x.tell("Shaji is an electrician. An agent offers him a good job in the Gulf.", 'job-1');
+    clear(); him('sly'); x.pop();
+    await x.tell("He must pay 1,40,000 rupees this week. And he will travel on a visit visa, but only for now.", 'job-2');
+    me('unsure'); told('“Trust me, brother.”');
+    await x.tell("His family is proud, and his bag is almost packed. What would you do?", 'job-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('kind'); told('“We have a licence. Of course!”');
+    T('You are Shaji now', 'Governments keep lists of agents who are allowed to send workers abroad.');
+    const licence = await pick(['yes', 'Take his word', 0], ['look', 'Check the official list', 1]);
+    log.licence = licence ? 'You looked for his licence on the official list.' : 'You believed that he had a licence.';
+    up(); him(licence ? 'unsure' : 'kind'); me(licence ? 'unsure' : 'calm'); told(licence ? '“The website is... very old.”' : '“Good man. Now, the contract.”');
+    T(licence ? 'His name is not there' : 'It is easy to say yes', licence ? 'A real agent can show you a number that you can check yourself.' : 'He showed you nothing. You can still look at the list tonight.');
+    await next('The visa');
+    him('sly'); me('unsure'); told('“Visit visa now. Work visa later.”');
+    T('What does the visa allow?', 'You are going there to work, and not to visit.');
+    const visa = await pick(['wait', 'Change it there', 0], ['stop', '“Work visa first”', 1]);
+    log.visa = visa ? 'You asked for a work visa before travelling.' : 'You agreed to go on a visit visa.';
+    him(visa ? 'push' : 'kind'); me(visa ? 'sure' : 'calm'); told(visa ? '“Then others will take your seat!”' : '“Smart. Everybody does it.”');
+    T(visa ? 'Now he is in a hurry' : 'Working on it can be a crime', visa ? 'A real job will still be there after you have checked.' : 'You could be arrested or sent home, and the boss could refuse to pay you.');
+    await next('The money');
+    him('push'); me('unsure'); told('“Rs. 1,40,000, in cash, today.”');
+    T('One last question', 'Who can tell you if the job is real?');
+    const last = await pick(['pay', 'Pay, and go', 0], ['talk', 'Ring the company', 1]);
+    log.last = last ? 'You called the company yourself.' : 'You paid the agent in cash.';
+    up(); him(last ? 'unsure' : 'kind'); me(last ? 'sure' : 'sad'); if (last) told('“Why did you call them?”'); else { them(); think('Now his phone is switched off.'); }
+    T(last ? 'They do not know him' : 'There was no receipt', last ? 'You found their number yourself, and not on his card. That is what counts.' : 'Report him to the police and to the emigration office. Others are waiting too.');
+    await next('See the airport hall');
+    return licence && visa && last ? 'all' : last ? 'saved' : 'paid';
+  },
+  reveal(how) {
+    const heads = {
+      "all": [
+            "You checked <em>before you packed.</em>",
+            "Here is the hall where you would have arrived."
+      ],
+      "saved": [
+            "One phone call <em>saved the journey.</em>",
+            "It was not too late to ask, even on the last day."
+      ],
+      "paid": [
+            "The job sounded real. <em>Nobody was waiting.</em>",
+            "Good, careful people are caught by this. The agent is to blame."
+      ],
+      "skip": [
+            "A real job <em>is there before you pay.</em>",
+            "Here is the hall where he would arrive."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'job-open',
+      picture: PICTURE, from: '84% 48%', zoom: 1.6,
+      spots: [[178,190,"The licence","His name was not on the official list of agents. You can check this at home, before you pay anything.","job-s1"],[566,190,"The stamp","It says visit only. A person who works on it has little protection, and can be sent home.","job-s2"],[766,190,"The empty counter","No company was waiting. One call to a number that he found himself would have told him that.","job-s3"]],
+      close: ["Check four papers before you pay","The licence, the contract, the visa and the employer. Check each one yourself, and not through the agent.","job-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The licence","","licence"],["The visa","","visa"],["The money","","last"]],
+      gentle: true, stop: 9,
+      act: {title: "Before anyone travels", text: "Leave a copy of every paper with your family. If you are already there and in trouble, contact your embassy. If they keep your passport, tell the embassy that first.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

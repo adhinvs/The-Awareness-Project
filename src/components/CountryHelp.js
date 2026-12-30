@@ -62,6 +62,7 @@ export default function CountryHelp() {
               <li>To report a crime, look up your national police website yourself. Do not use a number from a message or an advert.</li>
               <li>For someone to talk to, <a href="https://findahelpline.com/" {...out('https')}>Find A Helpline</a> lists emotional support lines by country.</li>
               <li>For a child, <a href="https://childhelplineinternational.org/members/helplines/" {...out('https')}>Child Helpline International</a> lists child helplines by country.</li>
+              <li>If a seller in another country has treated you unfairly, <a href="https://www.econsumer.gov/" {...out('https')}>econsumer.gov</a>, run by consumer protection agencies in more than 65 countries, can take your report.</li>
             </ul>
           </section>
         )}

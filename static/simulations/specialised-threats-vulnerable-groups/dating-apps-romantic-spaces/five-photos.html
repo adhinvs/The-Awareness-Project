@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five Photos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const SHREYA = {hair: 'long', colour: '#231916', skin: '#c98d60', shirt: '#dc2626'};
+const VIVAAN = {hair: 'neat', colour: '#1f1816', skin: '#c98d61', shirt: '#1e3a8a'};
+const SERVER = {hair: 'side', colour: '#3b2a20', skin: '#b5764a', shirt: '#16a34a'};
+const CAFE = WALLS('#fbe9d7') + SIGN('Café') + '<g ' + THIN + '><path d="M330 -20v50" fill="none"/><path d="M296 60q0-34 34-34t34 34z" fill="#f59e0b"/></g>';
+const CUPS = TABLETOP('#8a5a33', 396) + '<g ' + THIN + '><path d="M352 374h34v24q-17 10-34 0zM430 374h34v24q-17 10-34 0z" fill="#fff"/><path d="M386 380q12 0 0 14M464 380q12 0 0 14" fill="none"/></g>';
+const DEN = () => STAGE({sky: '#fbe9d7', back: CAFE, me: SHREYA, them: VIVAAN, front: CUPS});
+const PICTURE = BOX(0, 0, 800, 600, '#7cc6e6', 0) + '<path d="M0 0h800v70q-100 26-200 0t-200 0-200 0-200 0zM0 600v-70q100-26 200 0t200 0 200 0 200 0v70z" fill="#5aa457" stroke="#14203f" stroke-width="5"/>' + LINE('M40 250q30-14 60 0t60 0M560 480q30-14 60 0t60 0M330 150q30-14 60 0t60 0', '#fff', 5) + LAB(110, 40, 170, 'Café') + '<g stroke="#14203f" stroke-width="5"><path d="M650 480h110v96H650z" fill="#fff1d6"/><path d="M636 484l69-60 69 60z" fill="#dc2626"/><path d="M690 520h30v56h-30z" fill="#1d4ed8"/></g>' + LAB(564, 562, 130, 'Home') + [['Smile', 150, 170, '#fbcfe8'], ['Badge', 330, 260, '#fecaca'], ['Gym 7 am', 180, 390, '#fde68a'], ['Balcony', 420, 450, '#bae6fd'], ['Beach', 590, 230, '#e2e8f0']].map(([t, x, y, f], i) => '<g transform="rotate(' + [-5, 4, 6, -4, 5][i] + ' ' + x + ' ' + y + ')"><path d="M' + (x - 72) + ' ' + (y - 60) + 'h144v120h-144z" fill="#fff" stroke="#14203f" stroke-width="5"' + (i === 4 ? ' stroke-dasharray="12 8"' : '') + '/>' + BOX(x - 60, y - 50, 120, 68, f, 4) + TEXT(x, y + 48, 25, t, '#14203f', MID + ' ' + SEMI) + '</g>').join('') + [[150, 158, .5], [330, 248, .5], [180, 378, .5], [420, 438, .5], [590, 218, .5]].map(([x, y]) => '<circle cx="' + x + '" cy="' + (y - 16) + '" r="14" fill="#c98d60" stroke="#14203f" stroke-width="3"/><path d="M' + (x - 22) + ' ' + (y + 20) + 'q4-20 22-20t22 20z" fill="#dc2626" stroke="#14203f" stroke-width="3"/>').join('');
+experience({
+  voices: '/simulations/specialised-threats-vulnerable-groups/dating-apps-romantic-spaces/voice/',
+  clips: ["stones-1","stones-2","stones-3","stones-open","stones-s1","stones-s2","stones-s3","stones-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "How does he know that?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    me('kind'); told('“You look like your photos!”');
+    await x.tell("Shreya meets Vivaan from a dating app. It is their first coffee, and he is charming.", 'stones-1');
+    him('kind'); told('“How was the gym this morning?”'); x.pop();
+    await x.tell("He asks about her gym. Then he asks about the park in front of her house.", 'stones-2');
+    clear(); me('unsure');
+    await x.tell("She has never told him about either of them. What would you do?", 'stones-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('kind'); told('“You live by the park, don’t you?”');
+    T('You are Shreya now', 'You are sure that you never wrote that to him.');
+    const first = await pick(['heart', 'Smile, and say yes', 0], ['ask', '“How do you know?”', 1]);
+    log.first = first ? 'You asked how he knew.' : 'You smiled, and told him that he was right.';
+    him(first ? 'unsure' : 'kind'); me(first ? 'sure' : 'unsure'); told(first ? '“Your balcony photo. I looked it up.”' : '“I thought so. Number 12?”');
+    T(first ? 'He searched for it' : 'Now he is sure', first ? 'Looking at your profile is normal. Finding your street is not.' : 'It is natural to be polite. You can still stop answering.');
+    await next('It gets late');
+    him('kind'); me('unsure'); told('“Come, I will drive you home.”');
+    T('He offers a lift', 'It may be kind. But it is your first meeting.');
+    const lift = await pick(['yes', 'Accept the lift', 0], ['link', '“I will go by myself”', 1]);
+    log.lift = lift ? 'You said that you would go home by yourself.' : 'You were ready to accept the lift.';
+    him(lift ? 'push' : 'kind'); me(lift ? 'sure' : 'unsure'); told(lift ? '“Don’t you trust me? After all this?”' : '“First, let us go to my friend’s flat.”');
+    T(lift ? 'He is not happy with a no' : 'The plan has changed', lift ? 'How someone takes a small no tells you a lot about them.' : 'You said yes to a lift, and not to this. You may change your mind.');
+    await next('What do you say?');
+    p.clear(); T('You want to leave', 'You do not need a good reason, and you do not have to be nice.');
+    const leave = await pick(['talk', '“I am going now”', 0], ['stop', 'Ask the staff for help', 1]);
+    log.leave = leave ? 'You asked the staff for help.' : 'You said that you were going, and you left.';
+    p.clear(); them(SERVER, 'kind'); me('kind'); told(leave ? '“Of course. Wait here with me.”' : '“Your taxi is here. Good night!”');
+    T('You are on your way', leave ? 'Staff can call a taxi, or stay beside you until he has gone.' : 'A short sentence was enough. Tell a friend when you are home.');
+    await next('Look at the five photos');
+    return lift ? 'own' : 'changed';
+  },
+  reveal(how) {
+    const heads = {
+      "own": [
+            "You kept <em>your own way home.</em>",
+            "Here is how he found your street."
+      ],
+      "changed": [
+            "You changed your mind. <em>You always can.</em>",
+            "Here is how he found your street."
+      ],
+      "skip": [
+            "Five nice photos <em>can make a path.</em>",
+            "Here is where it leads."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'stones-open',
+      picture: PICTURE, from: '42% 50%', zoom: 1.6,
+      spots: [[404,206,"The badge","Her office badge was in the picture. A name and a workplace are often enough to find the rest.","stones-s1"],[252,334,"The gym, at seven","The clock on the wall gave the time. He could know where she was each morning.","stones-s2"],[496,392,"The view from her balcony","The park was easy to recognise, so he found the street. This is the stone to take away first.","stones-s3"]],
+      close: ["Look behind yourself in each photo","Take out the badge, the view and the clock. Meet in a public place, travel by yourself, and tell a friend where you are.","stones-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The question","","first"],["The lift","","lift"],["Leaving","","leave"]],
+      gentle: true, stop: 9,
+      act: {title: "Tonight", text: "Look at your profile as a stranger would. Remove one photo that shows where you live, work or train. If someone frightens you, it is not your fault. Get help at once.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

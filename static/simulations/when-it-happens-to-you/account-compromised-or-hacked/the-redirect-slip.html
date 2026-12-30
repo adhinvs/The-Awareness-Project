@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Redirect Slip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const RENUKA = {hair: 'long', colour: '#4b4a55', skin: '#b97f52', shirt: '#be185d'};
+const TOMY = {hair: 'older', colour: '#c9ccd6', grey: true, skin: '#a9693f', glasses: true, shirt: '#0369a1'};
+const CHOIRROOM = HOMEWALL('#fdf3e3', SIGN('Choir room'));
+const SONGS = TABLETOP('#8a5a33', 396) + '<g ' + THIN + '><path d="M344 368h56v40h-56zM400 368h56v40h-56z" fill="#fff"/></g><path d="M352 380h40M352 390h40M408 380h40M408 390h40" stroke="#94a3b8" stroke-width="3"/><circle cx="366" cy="386" r="4" fill="#14203f"/><circle cx="424" cy="380" r="4" fill="#14203f"/>';
+const DEN = () => STAGE({sky: '#fdf3e3', back: CHOIRROOM, me: RENUKA, them: TOMY, front: SONGS});
+const PICTURE = BOX(0, 0, 800, 600, '#8a5a33', 0) + LAB(400, 44, 360, 'Renuka’s post') + [['Your letters', 0], ['Copies to: x9', 1], ['Still signed in', 1], ['Codes go to: ?', 1], ['Choir friends', 0], ['All clear', 2]].map(([t, bad], i) => { const X = 36 + (i % 3) * 248, Y = 84 + (i / 3 | 0) * 250, c = X + 116; return BOX(X, Y, 232, 178, bad === 1 ? '#fecaca' : bad ? '#bbf7d0' : '#fff1d6', 6, 'stroke="#14203f" stroke-width="6"') + (i === 2 ? BUST({hair: 'neat', colour: '#334155', skin: '#cbd5e1', shirt: '#475569', bg: '#94a3b8', dots: '#94a3b8'}, c, Y + 90, 66) : i === 5 ? LINE('M' + (c - 40) + ' ' + (Y + 92) + 'l28 30 54-66', '#15803d', 14) : [0, 1].map(j => '<g transform="rotate(' + (j ? 6 : -5) + ' ' + c + ' ' + (Y + 90) + ')"><path d="M' + (c - 66) + ' ' + (Y + 46 + j * 14) + 'h132v80h-132z" fill="#fff" stroke="#14203f" stroke-width="4"/><path d="M' + (c - 66) + ' ' + (Y + 46 + j * 14) + 'l66 44 66-44" fill="none" stroke="#14203f" stroke-width="4"/></g>').join('')) + LAB(c, Y + 206, 232, t, bad === 1 ? '#fde2e2' : '#fff', bad === 1 ? '#8f1d1d' : '#14203f', 27); }).join('');
+experience({
+  voices: '/simulations/when-it-happens-to-you/account-compromised-or-hacked/voice/',
+  clips: ["choir-1","choir-2","choir-3","choir-open","choir-s1","choir-s2","choir-s3","choir-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Is the stranger really gone?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    them(); me('unsure'); message('Choir group', 'Renuka, why do you need Rs. 5,000?', TOMY);
+    await x.tell("It is six in the morning. Renuka’s friends ask her why she needs money. She has not asked for any.", 'choir-1');
+    up(); them(TOMY, 'unsure'); me('sad'); told('“It came from your account!”'); x.pop();
+    await x.tell("Somebody is in her account, and is writing to the whole choir in her name.", 'choir-2');
+    clear(); him('calm'); me('unsure');
+    await x.tell("Tomy, from the choir, has come to help her. What would you do first?", 'choir-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('unsure'); told('“Two people want to send the money!”');
+    T('You are Renuka now', 'Your password does not work any more. What comes first?');
+    const first = await pick(['talk', 'Warn my friends', 0], ['link', 'Use the official page', 1], ['yes', 'Pay a “hacker” to help', 2]);
+    log.first = ['You warned your friends first.', 'You went to the official recovery page first.', 'You looked for someone who could hack it back.'][first];
+    him(first === 2 ? 'unsure' : 'kind'); me(first === 2 ? 'unsure' : 'sure'); told(['“Good. I will ring all of them.”', '“You do that. I will warn the others.”', '“No! That is often another thief.”'][first]);
+    T(['Nobody sends any money now', 'You type the address yourself', 'Nobody can hack it back for you'][first], ['Call them, or write from another account. Then get back in.', 'Use the service’s own “account recovery” page, on a device that you trust.', 'The way back is free. It is on the service’s own recovery page.'][first]);
+    await next('An hour later');
+    p.clear(); card('Welcome back, Renuka', 'New password ✓'); me('kind'); him('kind');
+    T('You are in again!', 'It is seven o’clock, and you have a new password. Is it over?');
+    const look = await pick(['yes', 'Yes, it is over', 0], ['look', 'Look at the settings', 1]);
+    log.look = look ? 'You looked at the settings as well.' : 'You thought that the new password was enough.';
+    card('Settings', '!Copies go to: x9@mail', '!Signed in: 2 devices'); me('unsure'); him('unsure');
+    T(look ? 'He has left a side door open' : 'Tomy asks you to look once more', 'Your emails still go to a stranger, and he is still signed in.');
+    await next('Close the side doors');
+    T('What do you do with these?', 'With the copies, he can read the next password code too.');
+    const close = await pick(['hang', 'Only stop the copies', 0], ['door', 'Do all of it', 1]);
+    log.close = close ? 'You stopped the copies, signed out every device and turned on the second step.' : 'You stopped only the copies.';
+    up(); me(close ? 'sure' : 'calm'); him('kind'); told(close ? '“And the second step is on? Good.”' : '“And who is still signed in?”');
+    T(close ? 'Now he is out' : 'One door is still open', close ? 'Copies stopped, all devices signed out, the second step turned on.' : 'Sign out all devices too, and turn on the second step. It takes two minutes.');
+    await next('Go to the post office');
+    return look && close ? 'all' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "all": [
+            "You got back in, <em>and you closed the side doors.</em>",
+            "Here is what a new password alone does not change."
+      ],
+      "some": [
+            "You are back in. <em>There was one more door.</em>",
+            "Most people stop at the new password. Now you know where to look."
+      ],
+      "skip": [
+            "A new password <em>is only the front door.</em>",
+            "Here is what is behind it."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'choir-open',
+      picture: PICTURE, from: '50% 26%', zoom: 1.6,
+      spots: [[506,96,"A slip that sends copies","It is a small setting, called forwarding. It goes on working after you have changed the password.","choir-s1"],[754,96,"A stranger at the counter","He was signed in before. Until you sign out all devices, he can stay inside.","choir-s2"],[258,346,"Where do the codes go?","If he has added his own number or email, he can ask for a new password whenever he likes.","choir-s3"]],
+      close: ["Password, copies, devices, codes","Look at all four, first in your email account. With your email, he could open the others.","choir-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The first step","","first"],["Back inside","","look"],["The side doors","","close"]],
+      gentle: true, stop: 9,
+      act: {title: "Is it happening to you now?", text: "Go to “Take Control” on this page, and begin with step one. If money has moved, call your bank first.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

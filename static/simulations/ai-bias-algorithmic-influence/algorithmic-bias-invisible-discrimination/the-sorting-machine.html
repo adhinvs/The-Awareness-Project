@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Sorting Machine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const YOU = {hair: 'side', colour: '#1f1816', skin: '#c98d61', shirt: '#2563eb'};
+const THOMAS = {hair: 'older', colour: '#4b4a55', grey: true, skin: '#b5764a', shirt: '#475569', tie: '#b45309'};
+const VASUDHA = {hair: 'long', colour: '#2a1d18', skin: '#b97f52', shirt: '#c2456b', bg: '#ffe08a', dots: '#f7c948'};
+const MACHINE = '<g ' + INK + '><rect x="350" y="300" width="112" height="112" rx="14" fill="#94a3b8"/><path d="M368 326h76" stroke-width="10"/><circle cx="388" cy="362" r="8" fill="#fde047"/><circle cx="424" cy="362" r="8" fill="#fde047"/><path d="M384 388h44"/></g>';
+const CLINIC = HOMEWALL('#e3efe6', '<g class="plaque"><rect x="456" y="40" width="150" height="50" rx="10" fill="#fff" ' + THIN + '/><path d="M480 52v26M467 65h26" stroke="#16a34a" stroke-width="9"/>' + WORDS(552, 72, 20, 'Clinic') + '</g>');
+const DEN = () => STAGE({sky: '#e3efe6', back: CLINIC, me: YOU, them: THOMAS, front: TABLETOP('#8a5a33', 396) + MACHINE});
+const PICTURE = BOX(0, 0, 800, 600, '#24386f', 0) + BOX(30, 40, 330, 520, '#94a3b8', 20, 'stroke="#14203f" stroke-width="6"') + TEXT(195, 92, 30, 'Staff from before', '#14203f', MID + ' ' + BOLD) + [0, 1, 2].map(i => BUST({...THOMAS, shirt: ['#475569', '#334155', '#64748b'][i], hair: ['older', 'neat', 'side'][i], colour: '#33323c', bg: '#dbe6fd', dots: '#dbe6fd'}, 100 + i * 95, 160, 42)).join('') + LINE('M195 214v36m-14-14l14 14 14-14', '#14203f') + '<path d="M70 270h250v260H70z" fill="#fbbf24" stroke="#14203f" stroke-width="5"/><path d="M110 310h170v180H110z" fill="#24386f" stroke="#14203f" stroke-width="5"/>' + TEXT(195, 392, 28, 'No breaks', '#fff', MID + ' ' + BOLD) + TEXT(195, 428, 28, 'in work', '#fff', MID + ' ' + BOLD) + '<path d="M470 190h270v270H470z" fill="#fff" stroke="#14203f" stroke-width="5"/>' + BUST(VASUDHA, 605, 262, 54) + TEXT(605, 356, 27, '9 years’ work', '#14203f', MID + ' ' + SEMI) + '<path d="M470 376h118l14 20 14-20h124v60H616l-14 18-14-18H470z" fill="#fde68a" stroke="#14203f" stroke-width="4"/>' + TEXT(605, 416, 25, '2 years of care', '#78350f', MID + ' ' + SEMI) + LINE('M450 330h-60m18-18l-18 18 18 18', '#fca5a5', 8) + LAB(605, 510, 230, 'Does not fit', '#fde2e2', '#8f1d1d');
+experience({
+  voices: '/simulations/ai-bias-algorithmic-influence/algorithmic-bias-invisible-discrimination/voice/',
+  clips: ["sort-1","sort-2","sort-3","sort-open","sort-s1","sort-s2","sort-s3","sort-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Is the machine fair?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h); x.controls();
+    front(TABLETOP('#8a5a33', 396)); him('unsure');
+    await x.tell("A clinic needs someone to do its accounts. Two hundred people have asked for the job.", 'sort-1');
+    front(TABLETOP('#8a5a33', 396) + MACHINE); him('kind'); x.pop();
+    await x.tell("So the clinic buys a sorting machine. It learns from the people who worked there before.", 'sort-2');
+    him('sure'); me('unsure'); told('“Now it can choose for us.”');
+    await x.tell("In three minutes, it says no to 190 people. What would you do?", 'sort-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('sure'); told('“It is quick, and it is fair.”');
+    T('You help with the hiring', 'It learned from old staff files. What do you do with its list?');
+    const first = await pick(['yes', 'Use the list', 0], ['look', 'Read the “no” pile', 1]);
+    log.first = first ? 'You read the files that the machine had refused.' : 'You used the list as it was.';
+    if (!first) { him('unsure'); told('“They are all the same kind of person.”'); T('A strange list', 'Everyone on it looks like the staff from before. Let us read who was refused.'); await next('Read one file'); }
+    card('Vasudha: 9 years in accounts', 'Two years at home, caring for her father', '!Machine: no, in 3 minutes'); me('unsure');
+    T('A good file, refused', 'Nobody in the old files had a break. So the machine learned that a break is bad.');
+    const fix = await pick(['pen', 'Hide the break', 0], ['talk', 'Let a person read it', 1]);
+    log.fix = fix ? 'You asked a person to read the refused files.' : 'You hid the break, and the machine still said no.';
+    if (!fix) { card('Break in work: hidden', '“Last job: 4 months”', '!Machine: still no'); T('Another detail gives it away', 'The machine finds the same pattern in the next detail.'); await next('Read it yourselves'); }
+    him('kind'); me('sure'); told('“She is very good. Please call her.”');
+    T('A person looked again', 'The machine did not hate her. It copied the past, and nobody was asking it why.');
+    await next('Open the machine');
+    return first && fix ? 'read' : 'late';
+  },
+  reveal(how) {
+    const heads = {
+      "read": [
+            "You read the file. <em>The machine had not.</em>",
+            "It only compared her with the people from before."
+      ],
+      "late": [
+            "The machine said no. <em>The file said yes.</em>",
+            "It takes a person to notice what a pattern leaves out."
+      ],
+      "skip": [
+            "A machine can be unfair <em>without meaning to be.</em>",
+            "Here is what is inside it."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'sort-open',
+      picture: PICTURE, from: '24% 66%', zoom: 1.8,
+      spots: [[322,122,"It learned from the past","The machine was shown only the people who were chosen before. It took their pattern for the right answer.","sort-s1"],[322,290,"A hole of one shape","Nobody wrote a rule against her. But her two years of care were not in the old files.","sort-s2"],[740,214,"She never knew why","She got a short no, at two in the morning. She could not see the reason, so she could not answer it.","sort-s3"]],
+      close: ["Ask for a person","If a computer refuses you, ask for the reason, and ask for a person to look again. A machine that is quick is not always fair.","sort-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The list","","first"],["Vasudha’s file","","fix"]],
+      gentle: true, stop: 9,
+      act: {title: "If a computer says no to you", text: "Ask what was decided, why, and who can look at it again. Ask in writing, and keep the answer.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

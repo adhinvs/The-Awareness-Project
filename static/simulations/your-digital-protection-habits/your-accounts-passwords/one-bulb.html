@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Bulb</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const BASHIR = {hair: 'older', colour: '#c9ccd6', grey: true, glasses: true, skin: '#b5764a', shirt: '#7c5a3a'};
+const SHIRIN = {hair: 'long', colour: '#231916', skin: '#c98d60', shirt: '#0ea5e9'};
+const DIARY = '<g ' + INK + '><path d="M346 372l54-12 54 12v40l-54-10-54 10z" fill="#fff7d6"/><path d="M400 360v42" fill="none"/></g><path d="M356 382l34-7M356 393l34-7M410 375l34 7M410 386l34 7" stroke="#64748b" stroke-width="3"/><path d="M380 352q-7 10 0 13 7-3 0-13zM424 350q-7 10 0 13 7-3 0-13z" fill="#38bdf8" ' + THIN + '/>';
+const TABLE = TABLETOP('#8a5a33', 396);
+const DEN = () => STAGE({sky: '#fff0cf', back: HOMEWALL('#fff0cf'), me: BASHIR, them: SHIRIN, front: TABLE + DIARY});
+const PICTURE = BOX(0, 0, 800, 600, '#16264f', 0) + LAB(210, 46, 360, 'One password for all') + LINE('M20 130q95 46 190 0t190 0 190 0 190 0', '#475569', 8) + [0, 1, 2, 3, 4].map(i => { const X = [115, 258, 400, 542, 685][i], Y = [153, 118, 130, 142, 107][i]; return '<g stroke="#0b1220" stroke-width="5"><path d="M' + (X - 13) + ' ' + Y + 'h26v20h-26z" fill="#94a3b8"/><path d="M' + X + ' ' + (Y + 20) + 'q38 30 0 74-38-44 0-74z" fill="' + (i === 1 ? '#7f1d1d' : '#334155') + '"/></g>'; }).join('') + LINE('M246 158l24 32m0-32l-24 32', '#fca5a5') + '<path d="M0 290h800" stroke="#33456f" stroke-width="4"/>' + LAB(270, 338, 480, 'A different one for each') + BOX(60, 386, 680, 14, '#94a3b8', 6, 'stroke="#0b1220" stroke-width="4"') + [0, 1, 2, 3, 4].map(i => { const X = 115 + i * 142; return LINE('M' + X + ' 402v36', '#94a3b8', 6) + (i === 1 ? '' : '<circle cx="' + X + '" cy="492" r="58" fill="#fde047" opacity=".25"/>') + '<g stroke="#0b1220" stroke-width="5"><path d="M' + (X - 13) + ' 438h26v20h-26z" fill="#94a3b8"/><path d="M' + X + ' 458q38 30 0 74-38-44 0-74z" fill="' + (i === 1 ? '#7f1d1d' : '#fde047') + '"/></g>' + TEXT(X, 576, 25, ['Email', 'Shop', 'Bank', 'Photos', 'Phone'][i], '#fff', MID + ' ' + SEMI); }).join('') + LINE('M245 478l24 32m0-32l-24 32', '#fca5a5');
+experience({
+  voices: '/simulations/your-digital-protection-habits/your-accounts-passwords/voice/',
+  clips: ["bulb-1","bulb-2","bulb-3","bulb-open","bulb-s1","bulb-s2","bulb-s3","bulb-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "One password for everything?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h); x.controls();
+    them(); me('kind');
+    await x.tell("Bashir keeps all his passwords in one diary. There are 43 of them, and nearly all are the same.", 'bulb-1');
+    me('sad'); think('Oh no. It is wet!'); x.pop();
+    await x.tell("Today the diary fell into the washing water. Now he can read only a few.", 'bulb-2');
+    clear(); them(SHIRIN, 'kind'); me('unsure');
+    await x.tell("Let us start again, says his niece Shirin. One account at a time. What would you do?", 'bulb-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); told('“Which one shall we do first?”');
+    T('You are Bashir now', 'Think about which account can open the others.');
+    const first = await pick(['buy', 'Shopping', 0], ['talk', 'Email', 1], ['heart', 'Photos', 2]);
+    log.first = first === 1 ? 'You began with your email.' : 'You began with your ' + (first ? 'photos' : 'shopping') + ', and then did your email.';
+    him('kind'); told(first === 1 ? '“Yes! Email opens all the rest.”' : '“Good. And email straight after.”');
+    T('Email comes first', 'Forgotten passwords are reset by email. Whoever has your email can reach the rest.');
+    await next('Now a new password');
+    me('unsure'); told('“Who will invent it?”');
+    T('A password for one account only', 'If one website loses it, the others stay safe.');
+    const maker = await pick(['pen', 'The old one, with a 1', 0], ['work', 'A password manager', 1]);
+    log.maker = maker ? 'You let a password manager make it.' : 'You added a 1 to the old password.';
+    if (!maker) { him('unsure'); told('“People who steal passwords try that too.”'); T('Too close to the old one', 'Small changes are easy to guess. A manager makes a new one for you.'); await next('Use a password manager'); }
+    him('sure'); card('Email: new password ✓', 'Kept in the password manager', 'One more lock?');
+    T('Add a second step', 'With it, a stolen password alone is not enough. Your phone must agree too.');
+    const lock = await pick(['wait', 'Maybe later', 0], ['yes', 'Turn it on now', 1]);
+    log.lock = lock ? 'You turned on the second step.' : 'You left the second step for later.';
+    him('kind'); me(lock ? 'kind' : 'calm'); told(lock ? '“One done. Same time tomorrow?”' : '“Then tomorrow, over tea.”');
+    T('One account an evening', 'You do not have to do all 43 at once. Email, bank and phone company matter most.');
+    await next('See why this helps');
+    return first === 1 && maker && lock ? 'all' : 'some';
+  },
+  reveal(how) {
+    const heads = {
+      "all": [
+            "Email first, a new password, <em>and a second step.</em>",
+            "That is the whole habit. Now do the next one tomorrow."
+      ],
+      "some": [
+            "You have made <em>a good start.</em>",
+            "Each account you move is one that cannot bring down the others."
+      ],
+      "skip": [
+            "One password for all <em>is one wire for all.</em>",
+            "Here are two ways to hang the same lights."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'bulb-open',
+      picture: PICTURE, from: '32% 26%', zoom: 1.8,
+      spots: [[310,190,"One wire","A shop lost its passwords. Because the same one was used everywhere, every other account went dark too.","bulb-s1"],[310,450,"One bulb, and no more","Here the shop lost its password as well. Nothing else happened, because no other account used it.","bulb-s2"],[164,420,"Start with your email","Your email can reset the others. So it needs its own password, and a second step.","bulb-s3"]],
+      close: ["One account at a time","Start with your email. Give it a password that you use nowhere else, turn on the second step, and do the next one tomorrow.","bulb-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The first account","","first"],["The new password","","maker"],["The second step","","lock"]],
+      gentle: true, stop: 9,
+      act: {title: "Your first ten minutes", text: "Change your email password, and turn on the second step. Never type a real password into a practice like this one.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

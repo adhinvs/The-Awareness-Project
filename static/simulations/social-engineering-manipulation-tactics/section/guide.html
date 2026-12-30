@@ -124,10 +124,10 @@ const PARTS = [
   {name: "Made to feel you owe", say: ["The second is being made to feel that you owe.","You are blamed for something, or someone does you a favour."]},
   {name: "Drawn in", say: ["The third is being drawn in.","A hidden secret, a tempting prize, or a face that everyone seems to know."]},
   {name: "Kept in", say: ["The last is being kept in.","You have paid too much to stop, the task looks too big, or someone has won your heart."]},
-  {name: "Where to go next", say: ["One habit helps with all of them.","Pause, and check in a way that you choose yourself.","Now, pick the topic closest to you.","If money has just gone, call 1930.","And whatever happened, you can talk about it."]},
+  {name: "Where to go next", say: ["One habit helps with all of them.","Pause, and check in a way that you choose yourself.","Now, pick the topic closest to you.","If money has just gone, call your bank, and then report it.","And whatever happened, you can talk about it."]},
 ];
 /* The second at which each sentence starts, then the length. Paste the recorder's timings here. */
-const TIMES = /*TIMES*/[[0,4.63,11.29,13.27],[0,3.77,7.4,10.1,12.75,14.98,17.21],[0,3.29,5.6,9.51],[0,3.84,7.76],[0,2.71,7.72],[0,2.71,9.14],[0,3.3,7.33,10.49,14.74,17.59]]/*END*/;
+const TIMES = /*TIMES*/[[0,4.63,11.29,13.27],[0,3.77,7.4,10.1,12.75,14.98,17.21],[0,3.29,5.6,9.51],[0,3.84,7.76],[0,2.71,7.72],[0,2.71,9.14],[0,3.3,7.33,10.49,15.35,18.2]]/*END*/;
 
 const $ = id => document.getElementById(id), show = $('show');
 const icon = n => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${PICS[n]}"/></svg>`;
@@ -142,7 +142,7 @@ const PROPS = [
 function slide(n) {
   if (n === 0) return `<h3>Working on the person</h3>${desk()}<p>A door, a payment or something private.</p>`;
   if (n === 1) return `<h3>One visitor, three pulls</h3>${desk()}<div class="props">${PROPS.map(([name, art], i) => `<div class="prop" data-at="${i + 2}" data-far="0"><svg viewBox="0 0 56 44" aria-hidden="true">${art}</svg>${name}</div>`).join('')}</div>`;
-  if (n === 6) return `<h3>Pause, then check your own way</h3><p>All ten topics are listed below.</p><a class="btn go" href="tel:1930" target="_top">Lost money? Call 1930</a><button class="btn ghost" id="tolist">See the 10 topics</button>`;
+  if (n === 6) return `<h3>Pause, then check your own way</h3><p>All ten topics are listed below.</p><a class="btn go" href="/docs/get-help-in-your-country" target="_top">Get help in your country</a><button class="btn ghost" id="tolist">See the 10 topics</button>`;
   const g = GROUPS[n - 2];
   return `<h3>${g.title}</h3><div class="tiles">${g.topics.map(tile).join('')}</div><p>${g.text}</p>`;
 }

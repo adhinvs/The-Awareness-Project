@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What the Band Writes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const VINITA = {hair: 'long', colour: '#231916', skin: '#b97f52', shirt: '#0f766e'};
+const FARHAN = {hair: 'side', colour: '#1f1816', skin: '#c98d61', shirt: '#22c55e'};
+const FAIRWALL = HOMEWALL('#e6f7ec', SIGN('Wellness Day'));
+const STAND = TABLETOP('#64748b', 396) + '<g ' + INK + '><path d="M346 374h104v20H346z" fill="#111827"/><path d="M380 366h36v36h-36z" fill="#22c55e"/></g><path d="M386 385h7l5-9 6 16 4-7h5" fill="none" stroke="#fff" stroke-width="3"/>';
+const DEN = () => STAGE({sky: '#e6f7ec', back: FAIRWALL, me: VINITA, them: FARHAN, front: STAND});
+const PICTURE = BOX(0, 0, 800, 600, '#dcfce7', 0) + '<g stroke="#14203f" stroke-width="6"><path d="M0 226h150q36 0 60 26l44 20q14 12-2 24l-50-6-30 22H0z" fill="#b97f52"/><path d="M70 220h56v98H70z" fill="#111827"/><path d="M64 240h68v56H64z" fill="#22c55e"/></g>' + LINE('M132 268h20l12-40 20 84 16-60 12 16h40q30 0 40-90t60-90', '#dc2626', 7) + BOX(340, 30, 430, 440, '#fffbeb', 10, 'stroke="#14203f" stroke-width="6"') + LINE('M380 34v432', '#fca5a5', 4) + TEXT(575, 78, 32, 'Vinita, in March', '#1d4ed8', MID + ' ' + BOLD) + [['Tue: slept 3 hours', 144], ['Thu: at the clinic', 214], ['Fri, 11 pm:', 284], ['heart very fast', 322], ['Steps: 7,204', 420]].map(([t, y]) => TEXT(400, y, 31, t, '#14203f', SEMI) + LINE('M396 ' + (y + 14) + 'h340', '#e8dcb8', 3)).join('') + ['Office', 'The company', 'Partners?'].map((t, i) => LAB(140 + i * 250, 540, 220, t, i === 2 ? '#fde2e2' : '#fff', i === 2 ? '#8f1d1d' : '#14203f')).join('') + LINE('M540 472l-370 40M560 472l-160 40M590 472l50 40', '#1d4ed8', 5);
+experience({
+  voices: '/simulations/specialised-threats-vulnerable-groups/health-tech-medical-data-wearables/voice/',
+  clips: ["band-1","band-2","band-3","band-open","band-s1","band-s2","band-s3","band-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Is it only counting steps?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    me('kind'); told('“A free band for everyone!”');
+    await x.tell("It is Wellness Day at Vinita’s office. There is a step contest, with free fitness bands.", 'band-1');
+    clear(); card('Steps ✓', 'Sleep ✓', 'Heart rate ✓', 'Share with partners ✓'); x.pop();
+    await x.tell("There is a short form to sign. All the boxes are already ticked.", 'band-2');
+    up(); me('unsure'); him('kind');
+    await x.tell("She only wants to count her steps. What would you do?", 'band-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('kind'); card('Steps ✓', 'Sleep ✓', 'Heart rate ✓', 'Share with partners ✓');
+    T('You are Vinita now', 'The contest is about steps. What do you agree to?');
+    const form = await pick(['pen', 'Sign it as it is', 0], ['sum', 'Only the steps', 1], ['ask', '“Who sees this?”', 2]);
+    log.form = ['You signed the form as it was.', 'You shared only your steps.', 'You asked who would see it.'][form];
+    him(form === 2 ? 'unsure' : 'kind'); me(form ? 'sure' : 'calm'); told(['“Wonderful! It starts tonight.”', '“Oh! Yes, that works too.”', '“Us, and... our partners. I think.”'][form]);
+    T(['It begins with your sleep', 'The contest still works', 'He is not sure himself'][form], ['It says when you slept badly, and when your heart was fast.', 'You can win with steps alone. The rest was extra.', 'If he cannot say who they are, you can leave that box empty.'][form]);
+    await next('Three weeks later');
+    me('unsure'); him('kind'); told('“You sleep badly. Is it stress?”');
+    T(form === 1 ? 'He asks a colleague this' : 'He has read your nights', 'A fast heart at night can be fear, a fever, or a very good film.');
+    const reply = await pick(['heart', 'Explain it to him', 0], ['stop', '“That is private”', 1]);
+    log.reply = reply ? 'You said that it was private.' : 'You explained it to him.';
+    him(reply ? 'unsure' : 'kind'); me(reply ? 'sure' : 'calm'); told(reply ? '“You are right. I am sorry.”' : '“I will add that to your notes.”');
+    T(reply ? 'You owe nobody a reason' : 'Now there is a note as well', reply ? 'Your health is for you, and for the people whom you choose.' : 'It was kind of you to answer. But you did not have to.');
+    await next('After the contest');
+    p.clear(); him('kind'); me('unsure');
+    T('The contest is over', 'The band is still on your arm. And the account is still open.');
+    const end = await pick(['play', 'Keep wearing it', 0], ['hang', 'Close the account', 1]);
+    log.end = end ? 'You asked them to delete your data, and closed the account.' : 'You kept the band and the account.';
+    me(end ? 'sure' : 'kind'); told(end ? '“Done. You will get an email.”' : '“Great. See you next year!”');
+    T(end ? 'Ask them to delete it' : 'That is all right too', end ? 'Taking off the band does not remove what it has already sent.' : 'A band can be useful. Look at its settings, and share only what you want.');
+    await next('Read what the band wrote');
+    return form && reply ? 'few' : 'many';
+  },
+  reveal(how) {
+    const heads = {
+      "few": [
+            "You shared the steps, <em>and kept the rest.</em>",
+            "Here is what the band could have written."
+      ],
+      "many": [
+            "It counted steps. <em>It also kept a diary.</em>",
+            "Most people sign that form. You can change it today."
+      ],
+      "skip": [
+            "A band can write <em>more than your steps.</em>",
+            "Here is one of its pages."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'band-open',
+      picture: PICTURE, from: '72% 38%', zoom: 1.6,
+      spots: [[726,176,"A bad night, and a clinic","She told nobody about either. The band noted the hours, and the place.","band-s1"],[726,290,"One heartbeat, three stories","It could be fear, a fever or a film. The band knows how fast, and never why. Somebody else guesses the reason.","band-s2"],[740,500,"Who has a copy?","What you tell a doctor is protected. What a band collects is often protected much less, and can be passed on.","band-s3"]],
+      close: ["Share the steps, and not the diary","Before you sign, untick what is not needed. When you stop, ask them to delete your data, and close the account.","band-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The form","","form"],["The question","","reply"],["The end","","end"]],
+      gentle: true, stop: 9,
+      act: {title: "If you wear a band or a watch", text: "Open its app, find who your data is shared with, and turn off one thing that you do not need. Do not stop using a device that your doctor gave you.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

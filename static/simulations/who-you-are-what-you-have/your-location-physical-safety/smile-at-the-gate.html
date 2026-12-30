@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smile at the Gate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const HUSSAIN = {hair: 'neat', colour: '#1f1816', skin: '#b97f52', shirt: '#0ea5e9'};
+const NOOR = {hair: 'long', colour: '#2a1d18', skin: '#c98d60', shirt: '#db2777'};
+const HOUSE = (plate = true) => WALLS('#cfeafc') + '<path d="M-300 230h1500v300H-300z" fill="#a7d08c"/><g ' + INK + '><path d="M300 120h300v150H300z" fill="#fff1d6"/><path d="M280 124l170-84 170 84z" fill="#dc2626"/><path d="M330 150h50v44h-50z" fill="#bae6fd"/></g>' + (plate ? '<g class="plaque"><rect x="456" y="92" width="150" height="38" rx="6" fill="#fff" ' + THIN + '/>' + WORDS(531, 118, 18, 'Rose Villa 12') + '</g>' : '');
+const HEDGE = WALLS('#cfeafc') + '<path d="M-300 150q50-46 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v300H-300z" fill="#5a9e4b" ' + INK + '/>';
+const BAGS = '<path d="M-300 404h1500v300H-300z" fill="#a8a29e" ' + INK + '/><g ' + INK + '><path d="M352 352h60v70h-60z" fill="#7c3aed"/><path d="M368 352v-18h28v18" fill="none"/><path d="M416 372h50v50h-50z" fill="#f59e0b"/><path d="M430 372v-14h22v14" fill="none"/></g>';
+const DEN = () => STAGE({sky: '#cfeafc', back: HOUSE(), me: HUSSAIN, them: NOOR, front: BAGS});
+const PICTURE = BOX(0, 0, 800, 600, '#24386f', 0) + BOX(40, 70, 720, 460, '#fff7e6', 14, 'stroke="#14203f" stroke-width="6"') + LINE('M420 110v380', '#c9b48a', 5) + TEXT(228, 140, 32, 'To: anyone', '#8f1d1d', MID + ' ' + BOLD) + [['We are away.', 216], ['Back on the 14th.', 276], ['No milk, please.', 336]].map(([t, y]) => TEXT(76, y, 32, t, '#14203f', SEMI) + LINE('M76 ' + (y + 14) + 'h310', '#d9c9a3', 3)).join('') + BUST(HUSSAIN, 130, 450, 50) + LINE('M200 456q30-24 50 0t50-4', '#1d4ed8', 5) + TEXT(592, 330, 32, 'Rose Villa', '#14203f', MID + ' ' + BOLD) + TEXT(592, 376, 32, 'Number 12', '#14203f', MID + ' ' + BOLD) + LINE('M460 344h264M460 390h264', '#d9c9a3', 3) + '<path d="M610 100h120v136H610z" fill="#bae6fd" stroke="#14203f" stroke-width="5" stroke-dasharray="12 7"/><path d="M670 214q-36-44-36-66a36 36 0 0 1 72 0q0 22-36 66z" fill="#dc2626" stroke="#14203f" stroke-width="5"/><circle cx="670" cy="148" r="13" fill="#fff"/>' + LAB(592, 450, 260, 'From the gate');
+experience({
+  voices: '/simulations/who-you-are-what-you-have/your-location-physical-safety/voice/',
+  clips: ["gate-1","gate-2","gate-3","gate-open","gate-s1","gate-s2","gate-s3","gate-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "What does the photo say?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'); x.controls();
+    me('kind'); told('“Say cheese!”');
+    await x.tell("The bags are packed, and the taxi is here. Noor, the neighbour, takes a photo of the family.", 'gate-1');
+    clear(); me('kind'); x.pop();
+    await x.tell("Hussain wants to share it with everyone. Off for ten days, he writes.", 'gate-2');
+    him('unsure'); me('unsure');
+    await x.tell("It is a happy photo. But it says more than he thinks. What would you do?", 'gate-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('kind'); him('kind'); told('“Where do you want to stand?”');
+    T('You are Hussain now', 'Behind you, there is the house, with its name and number.');
+    const where = await pick(['heart', 'At the gate', 0], ['door', 'By the hedge', 1]);
+    log.where = where ? 'You stood by the hedge.' : 'You stood at the gate, with the house behind you.';
+    room(where ? HEDGE : HOUSE()); told('“Lovely! Look at it again.”'); him(where ? 'kind' : 'unsure');
+    T(where ? 'Just your faces' : 'The house is in it too', where ? 'The smiles are the same, and the photo does not show where you live.' : 'Its name, its number and its front door are all easy to read.');
+    await next('Share it');
+    me('unsure'); him('unsure'); card('“Off for ten days!”', 'Who can see it: everyone');
+    T('Everyone, or only a few?', 'The message also says how long the house will be empty.');
+    const when = await pick(['play', 'Post it now', 0], ['talk', 'Send it to family', 1], ['wait', 'Post it later', 2]);
+    log.when = ['You posted it at once, for everyone.', 'You sent it to your family only.', 'You kept it until you were home again.'][when];
+    up(); him(when ? 'kind' : 'unsure'); me(when ? 'kind' : 'calm'); told(when ? '“And I will watch the house.”' : '“Then I will watch the house well.”');
+    T(when === 2 ? 'It can wait ten days' : when ? 'Your family is happy too' : 'A stranger can read it', when === 2 ? 'When you post it, somebody will be at home again.' : when ? 'The people who matter have the photo. Nobody else knows that you are away.' : 'You can still take it down, or change who can see it. Do it from the taxi.');
+    await next('Turn the photo over');
+    return when ? (where ? 'both' : 'later') : 'now';
+  },
+  reveal(how) {
+    const heads = {
+      "both": [
+            "A happy photo, <em>and an empty postcard.</em>",
+            "Here is what it could have said."
+      ],
+      "later": [
+            "You kept <em>the dates to yourself.</em>",
+            "The house is in the photo, but nobody knows that it is empty."
+      ],
+      "now": [
+            "It was a photo for friends. <em>It was also a note for a thief.</em>",
+            "If something happens, the thief is to blame, and not the photo."
+      ],
+      "skip": [
+            "A photo can say <em>more than you wrote.</em>",
+            "Turn it over, and read the back."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'gate-open',
+      picture: PICTURE, from: '29% 42%', zoom: 1.6,
+      spots: [[398,232,"When the house is empty","Ten days was a happy little detail. For a thief, it is the most useful one.","gate-s1"],[462,316,"Which house it is","The sign on the gate was behind the family. You can zoom in on a photo, and so can other people.","gate-s2"],[734,96,"The hidden stamp","Some photos keep the place where they were taken. You can turn this off in the camera settings.","gate-s3"]],
+      close: ["Post it when you are home","Send it to your family today, and share it with everyone when you are back. Look behind the faces before you post.","gate-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The place","","where"],["The post","","when"]],
+      gentle: true, stop: 9,
+      act: {title: "Before your next trip", text: "Turn off location for your camera. Ask a neighbour to keep an eye on the house. If you do not feel safe because of someone you know, get advice before you change your settings.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

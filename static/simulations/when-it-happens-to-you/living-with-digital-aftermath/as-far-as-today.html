@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>As Far as Today</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const AJAY = {hair: 'neat', colour: '#4b4a55', skin: '#a9693f', shirt: '#475569'};
+const NASEEMA = {hair: 'long', colour: '#8b8792', skin: '#c98d60', shirt: '#db2777'};
+const RIVER = (sign, sky = '#fde7d3') => WALLS(sky) + '<circle cx="306" cy="62" r="26" fill="#fbbf24"/><path d="M-300 150q200-40 400-10t400 0 400-10 300 10v300H-300z" fill="#9cc48b"/><path d="M-300 226h1500v80H-300z" fill="#7cc6e6"/><path d="M290 250q20-10 40 0t40 0M480 262q20-10 40 0t40 0" stroke="#fff" stroke-width="4" fill="none"/>' + SIGN(sign);
+const PATH = TABLETOP('#d6b98a', 404) + '<g fill="#5aa457" stroke="#14203f" stroke-width="3"><path d="M360 408l8-24 8 24zM430 410l7-20 7 20z"/></g>';
+const DEN = () => STAGE({sky: '#fde7d3', back: RIVER('Early morning'), me: AJAY, them: NASEEMA, mood: 'kind', front: PATH});
+const PICTURE = BOX(0, 0, 800, 600, '#9cc48b', 0) + '<path d="M0 0h800v104q-200 40-400 6T0 100z" fill="#7cc6e6" stroke="#14203f" stroke-width="5"/>' + LINE('M90 520C200 520 220 420 130 410S60 300 200 300s150 130 270 110 60-130-40-120-60 -100 60 -100 130 90 200 40 -10 -90 10 -100', '#14203f', 34) + LINE('M90 520C200 520 220 420 130 410S60 300 200 300s150 130 270 110 60-130-40-120-60 -100 60 -100 130 90 200 40 -10 -90 10 -100', '#f3dfb5', 24) + '<g stroke="#14203f" stroke-width="5"><path d="M40 470h80v80H40z" fill="#fff1d6"/><path d="M30 474l50-40 50 40z" fill="#dc2626"/><path d="M600 330h100v84H600z" fill="#fde68a"/><path d="M588 334l62-46 62 46z" fill="#0d9488"/><path d="M640 366h26v48h-26z" fill="#fff"/><path d="M640 146h110M652 146v26M738 146v26M640 124h110" stroke-width="9"/></g>' + LAB(180, 566, 130, 'Home') + LAB(650, 446, 200, 'Helper’s hut') + LAB(600, 78, 150, 'The bench') + LAB(232, 246, 190, 'A bad week', '#e2e8f0', '#14203f') + BUST(AJAY, 420, 440, 40) + BUST(NASEEMA, 506, 440, 40) + LAB(463, 512, 210, 'In company');
+experience({
+  voices: '/simulations/when-it-happens-to-you/living-with-digital-aftermath/voice/',
+  clips: ["walk-1","walk-2","walk-3","walk-open","walk-s1","walk-s2","walk-s3","walk-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "How far shall we go today?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    them(); room(RIVER('At home', '#e2e8f0')); me('sad');
+    await x.tell("Six months ago, a trick cost Ajay a lot of money. He still does not answer the phone.", 'walk-1');
+    them(NASEEMA, 'kind'); room(RIVER('The gate')); me('unsure'); told('“I am going for a walk. Come?”'); x.pop();
+    await x.tell("Early one morning, his friend Naseema stands at the gate. She does not ask about the money.", 'walk-2');
+    clear(); him('kind'); me('calm');
+    await x.tell("The path goes to the river. You can turn back at any time. How far would you go?", 'walk-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    room(RIVER('Monday')); me('unsure'); him('kind'); told('“How far today?”');
+    T('You are Ajay now', 'Nothing here is scored. Each answer is a good one.');
+    const one = await pick(['door', 'Only to the gate', 0], ['link', 'To the tea stall', 1], ['heart', 'To the bench', 2]);
+    log.one = ['On Monday, you went to the gate.', 'On Monday, you went to the tea stall.', 'On Monday, you went to the bench.'][one];
+    me('calm'); him('kind'); told(['“The gate is good. I like this gate.”', '“Two teas, please. No sugar.”', '“Look, the river is high.”'][one]);
+    T(['You were outside', 'It was warm there', 'It was a long way'][one], ['Yesterday, you were not. She stays for a while, and goes home.', 'You drank it slowly. Nobody asked you anything.', 'You sat there for ten minutes, and you both said nothing.'][one]);
+    await next('A bad week');
+    p.clear(); room(RIVER('Thursday', '#cbd5e1')); me('sad'); him('calm');
+    T('An unknown number has rung all day', 'You feel as you did on the first day. She is at the gate again.');
+    const two = await pick(['stop', '“Not today”', 0], ['talk', 'Tell her about it', 1], ['wait', 'Walk, and say nothing', 2]);
+    log.two = ['On the bad day, you said: not today.', 'On the bad day, you told her about it.', 'On the bad day, you walked and said nothing.'][two];
+    him('kind'); me('calm'); told(['“All right. I will come on Saturday.”', '“I would be tired of it too.”', '“Listen. The birds are awake.”'][two]);
+    T(['That was honest', 'It is out now', 'You were not alone'][two], ['A rest is a part of the way. She will really come on Saturday.', 'She does not try to repair it. She only listens.', 'You heard the birds, and your own steps. That was enough.'][two]);
+    await next('Some weeks later');
+    p.clear(); room(RIVER('Sunday')); me('unsure'); him('unsure'); told('“Do you sleep, these days?”');
+    T('She has noticed something', 'There is a small hut on the path. A counsellor works there. Not today, perhaps.');
+    const three = await pick(['look', 'Read the sign on it', 0], ['ask', '“Would you come with me?”', 1], ['wait', '“Maybe later”', 2]);
+    log.three = ['You read the sign on the helper’s hut.', 'You asked her to come with you.', 'You said: maybe later.'][three];
+    me('calm'); him('kind'); told(['“Tuesdays, it says. No hurry.”', '“Of course. And then we have tea.”', '“Later is fine. It stays there.”'][three]);
+    T(['Now you know when it is open', 'You do not have to go in alone', 'The door is not going away'][three], 'It is for people who are tired of carrying it alone. You do not need a special reason.');
+    await next('See the path from above');
+    return 'done';
+  },
+  reveal(how) {
+    const heads = {
+      "done": [
+            "You went <em>as far as felt right.</em>",
+            "Here are all your walks, seen from above."
+      ],
+      "skip": [
+            "The way back <em>is not a straight line.</em>",
+            "Here it is, seen from above."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'walk-open',
+      picture: PICTURE, from: '24% 60%', zoom: 1.6,
+      spots: [[116,268,"A bad week","The path turns back here. It did not begin again from the start. It only took a longer way.","walk-s1"],[546,392,"Someone beside you","She never asked, “Are you over it?” She asked, “How far today?” You can ask a friend for just that.","walk-s2"],[712,296,"The helper’s hut","If you sleep badly, or are afraid each day, a counsellor can help. It is no sign that you have failed.","walk-s3"]],
+      close: ["Only as far as is good today","You do not have to be “over it”. One small walk, one person, one day. That is a way forward too.","walk-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["Monday","","one"],["Thursday","","two"],["Sunday","","three"]],
+      gentle: true, stop: 9,
+      act: {title: "If it feels too heavy", text: "Tell one person today: “I am not doing well.” If you think about ending your life, call the emergency number or a crisis line now. You deserve help, and this page shows where to find it.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

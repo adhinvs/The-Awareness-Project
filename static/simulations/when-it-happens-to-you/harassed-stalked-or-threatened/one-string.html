@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One String</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const SMITA = {hair: 'long', colour: '#231916', skin: '#c98d60', shirt: '#0891b2'};
+const VIMALA = {hair: 'long', colour: '#8b8792', skin: '#a9693f', shirt: '#7c3aed'};
+const FRIEND = {hair: 'side', colour: '#1f1816', skin: '#b5764a', glasses: true, shirt: '#16a34a'};
+const DESKROOM = HOMEWALL('#eef2fb', SIGN('Support desk'));
+/* One bead for each thing that has been written down */
+const BEADS = (n = 0) => TABLETOP('#8a5a33', 396) + '<path d="M336 392q60 16 128-4" stroke="#14203f" stroke-width="3" fill="none"/>' + ['#dc2626', '#f59e0b', '#16a34a', '#2563eb', '#7c3aed'].slice(0, n).map((f, i) => '<circle cx="' + (352 + i * 24) + '" cy="' + (396 - (i > 2 ? (i - 2) * 3 : 0)) + '" r="10" fill="' + f + '" ' + THIN + '/>').join('');
+const DEN = () => STAGE({sky: '#eef2fb', back: DESKROOM, me: SMITA, them: VIMALA, mood: 'kind', front: BEADS(2)});
+const PICTURE = BOX(0, 0, 800, 600, '#eef2fb', 0) + BUST(SMITA, 86, 200, 64) + BUST(VIMALA, 714, 200, 64) + LINE('M130 246Q400 470 670 246', '#14203f', 6) + [['2 Mar', 210, 304, '#dc2626'], ['9 Mar', 304, 342, '#f59e0b'], ['1 Apr', 400, 356, '#16a34a'], ['3 Apr', 496, 342, '#2563eb'], ['8 Apr', 590, 304, '#7c3aed']].map(([t, x, y, f]) => '<circle cx="' + x + '" cy="' + y + '" r="32" fill="' + f + '" stroke="#14203f" stroke-width="5"/>' + LAB(x, y + 66, 92, t, '#fff', '#14203f', 25)).join('') + LAB(400, 110, 420, 'Together, it is a pattern', '#fde68a', '#78350f') + LINE('M400 140v160', '#d97706', 4, 'stroke-dasharray="10 9"') + LAB(400, 530, 460, 'The date, and a few plain words');
+experience({
+  voices: '/simulations/when-it-happens-to-you/harassed-stalked-or-threatened/voice/',
+  clips: ["beads-1","beads-2","beads-3","beads-open","beads-s1","beads-s2","beads-s3","beads-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "Where would you begin?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    them(); front(BEADS()); me('sad');
+    await x.tell("Smita has told someone to stop. He has not stopped. It is many small things, on many different days.", 'beads-1');
+    them(VIMALA, 'kind'); told('“We have time. I will write.”'); x.pop();
+    await x.tell("A colleague tells her about a support desk. Vimala works there. She listens, and she writes.", 'beads-2');
+    clear(); him('calm'); me('unsure'); front(BEADS(1));
+    await x.tell("There is no wrong way to do this. How would you like to begin?", 'beads-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('unsure'); him('kind'); front(BEADS()); told('“You can start anywhere.”');
+    T('You are Smita now', 'Every choice here is right. You can stop at any time.');
+    const first = await pick(['heart', 'How I feel', 0], ['play', 'What happened last', 1], ['wait', 'The very first time', 2]);
+    log.first = ['You began with how you felt.', 'You began with the last thing that had happened.', 'You began with the first time.'][first];
+    front(BEADS(1)); him('calm'); me('calm'); told(['“Afraid, and tired. I will write that.”', '“Yesterday. Good, that is one date.”', '“In March, then. We go on from there.”'][first]);
+    T('One bead is on the string', 'She writes down a date, and a few plain words. It does not have to be in order.');
+    await next('It is hard to go on');
+    p.clear(); me('sad'); him('calm');
+    T('You feel your heart beating', 'What would help you now?');
+    const rest = await pick(['stop', 'Stop for a while', 0], ['ask', 'Ask for a friend', 1], ['talk', 'Go on talking', 2]);
+    log.rest = ['You asked for a pause.', 'You asked for a friend to sit with you.', 'You wanted to go on.'][rest];
+    front(BEADS(rest === 2 ? 4 : 3)); me('calm'); if (rest === 1) { them(FRIEND, 'kind'); told('“I am here. Take your time.”'); } else { him('kind'); told(rest ? '“I am listening. Go on.”' : '“Of course. Here is some water.”'); }
+    T(['The pause is yours', 'You do not have to come alone', 'You know what you can do today'][rest], ['Nobody loses patience. The string is still there afterwards.', 'Your colleague was waiting outside. Now you are three.', 'And you can still stop later, if you want to.'][rest]);
+    await next('Before you go');
+    p.clear(); them(VIMALA, 'kind'); front(BEADS(5)); me('unsure'); told('“Now it is written down.”');
+    T('What would you like?', 'You do not have to decide everything today.');
+    const after = await pick(['sum', 'A copy, with a number', 0], ['door', 'A safe way home', 1], ['wait', 'Time to think', 2]);
+    log.after = ['You asked for a copy with a number.', 'You asked for a safe way home.', 'You asked for time to think.'][after];
+    him('kind'); me('kind'); told(['“Here. Keep it where he cannot see it.”', '“We plan that first, then.”', '“Yes. I will be here next week too.”'][after]);
+    T(['You have a record', 'Being safe comes first', 'It is your decision'][after], ['Next time, you do not have to begin again from the start.', 'The way home, who is with you tonight, and whom to call.', 'Nothing is sent to anyone unless you want it, or a life is in danger.'][after]);
+    await next('Look at the string');
+    return 'done';
+  },
+  reveal(how) {
+    const heads = {
+      "done": [
+            "You told someone, <em>in your own way.</em>",
+            "Here is what you made together."
+      ],
+      "skip": [
+            "Small things, <em>on one string.</em>",
+            "Here is what writing them down can do."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'beads-open',
+      picture: PICTURE, from: '50% 58%', zoom: 1.8,
+      spots: [[176,262,"One small bead","“He came to the office.” Alone, somebody may say that it is nothing. You felt that it was not.","beads-s1"],[532,302,"The thread","With the dates in a row, everybody can see that it does not stop. You do not have to prove how it feels.","beads-s2"],[650,146,"Someone holds the other end","A trained person can plan with you: how to stay safe, what to keep, and whom to tell, and when.","beads-s3"]],
+      close: ["Tell one person, and write down one date","You can begin anywhere, stop at any time, and take somebody with you. If you are in danger, being safe comes before any notes.","beads-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["How you began","","first"],["The hard moment","","rest"],["Before you left","","after"]],
+      gentle: true, stop: 9,
+      act: {title: "If you are afraid right now", text: "Go to a place with other people, and call the emergency number. Do not change your phone or your accounts yet. First, plan it with a trained helper, on a phone that he cannot see.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

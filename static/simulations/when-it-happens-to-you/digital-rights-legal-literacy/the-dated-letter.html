@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Dated Letter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/simulations/_shared/experience.js"></script>
+<script src="/simulations/_shared/place.js"></script>
+<link rel="stylesheet" href="/simulations/_shared/experience.css">
+<link rel="stylesheet" href="/simulations/_shared/place.css">
+<style>
+  .held:has(.card) { display: block; min-height: 0; padding: 24px 12px 12px; } .card { display: grid; gap: 6px; } .card div { padding: 6px 12px; border-radius: 10px; background: #eaf0fe; font-weight: 600; overflow-wrap: anywhere; } .card div.stopit { background: #fde2e2; color: #8f1d1d; } .den .told #caption, .den .told #caption * { font-style: normal !important; }
+</style>
+<link rel="stylesheet" href="/simulations/_shared/sim.css">
+<script src="/simulations/_shared/sim.js" defer></script>
+</head>
+<body>
+<script>
+
+const LAB = (x, y, w, text, fill = '#fff', ink = '#14203f', size = 26) => BOX(x - w / 2, y - 24, w, 48, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x, y + 9, size, text, ink, MID + ' ' + SEMI);
+const PAPER = (x, y, w, h, title, lines, fill = '#fff') => BOX(x, y, w, h, fill, 12, 'stroke="#14203f" stroke-width="4"') + TEXT(x + w / 2, y + 40, 28, title, '#1d4ed8', MID + ' ' + BOLD) + lines.map((l, i) => TEXT(x + w / 2, y + 84 + i * 40, 25, l.replace(/^!/, ''), l[0] === '!' ? '#b42318' : '#14203f', MID + ' ' + SEMI)).join('');
+const BUST = (look, cx, cy, r) => '<g class="bubble-art"><clipPath id="b' + cx + '-' + cy + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath><g clip-path="url(#b' + cx + '-' + cy + ')">' + COMIC(look).replace('<svg ', '<svg x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" ') + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#14203f" stroke-width="5"/></g>';
+const LINE = (d, colour = '#fde68a', w = 6, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+const HOMEWALL = (wall, extra = '') => WALLS(wall) + PANE(290, 40, 110, 90) + extra;
+const SIGN = (text, x = 532, y = 44, w = 176) => '<g class="plaque"><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="46" rx="10" fill="#fff" ' + THIN + '/>' + WORDS(x, y + 30, 18, text) + '</g>';
+const HALF = (wall, far, name) => HOMEWALL(wall) + '<path d="M430-300h800v800H430z" fill="' + far + '"/><path d="M430-300v800" ' + INK + '/>' + (name ? SIGN(name) : '');
+/* The chat robot: its smile never changes. */
+const ROBOT = '<g ' + INK + '><path d="M538 156v-24" /><circle cx="538" cy="126" r="9" fill="#fde047"/><rect x="466" y="156" width="144" height="112" rx="26" fill="#e2e8f0"/><rect x="482" y="174" width="112" height="76" rx="16" fill="#0b1833"/><path d="M516 268h44v24h-44z" fill="#94a3b8"/><path d="M462 440v-108q0-40 40-40h72q40 0 40 40v108z" fill="#64748b"/></g><g fill="#7dd3fc"><circle cx="514" cy="204" r="8"/><circle cx="562" cy="204" r="8"/></g><path d="M520 224q18 13 36 0" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>';
+const CYRIL = {hair: 'wavy', colour: '#1f1816', skin: '#a9693f', shirt: '#0f766e'};
+const SAROJA = {hair: 'long', colour: '#8b8792', skin: '#c98d60', glasses: true, shirt: '#c2410c'};
+const STREET = WALLS('#fbe8c8') + '<path d="M-300 206h1500v300H-300z" fill="#d6c4a5"/><g ' + INK + '><path d="M274 60h130v146H274z" fill="#cbd5e1"/><path d="M262 60l77-40 77 40z" fill="#94a3b8"/><path d="M294 84v120M326 84v120M356 84v120M386 84v120" stroke-width="6"/></g>' + SIGN('Letters typed');
+const TYPER = TABLETOP('#8a5a33', 398) + '<g ' + INK + '><path d="M366 330h72v36h-72z" fill="#fff"/><path d="M350 364h104l12 46H338z" fill="#334155"/></g><path d="M376 342h52M376 352h40" stroke="#64748b" stroke-width="3"/><g fill="#e2e8f0">' + [0, 1, 2, 3, 4, 5].map(i => '<circle cx="' + (364 + i * 15) + '" cy="380" r="5"/><circle cx="' + (360 + i * 17) + '" cy="396" r="5"/>').join('') + '</g>';
+const DEN = () => STAGE({sky: '#fbe8c8', back: STREET, me: CYRIL, them: SAROJA, mood: 'sure', front: TYPER});
+const PICTURE = BOX(0, 0, 800, 600, '#1e293b', 0) + '<circle cx="400" cy="250" r="330" fill="#fde68a" opacity=".22"/><path d="M400 0v34" stroke="#0b1220" stroke-width="8"/><path d="M340 74q0-44 60-44t60 44z" fill="#f59e0b" stroke="#0b1220" stroke-width="5"/>' + '<g transform="rotate(5 620 330)">' + BOX(470, 180, 280, 300, '#94a3b8', 6, 'stroke="#0b1220" stroke-width="5"') + TEXT(668, 420, 28, 'Next office', '#0b1220', MID + ' ' + BOLD) + '</g>' + BOX(170, 96, 400, 440, '#fffbeb', 6, 'stroke="#0b1220" stroke-width="6"') + [['What happened', '4 June, poster'], ['What you want', 'Remove the photo'], ['By when', '30 June'], ['Proof', 'Picture, copy']].map(([a, b], i) => BOX(190, 116 + i * 102, 360, 90, '#fde047', 8) + TEXT(210, 152 + i * 102, 27, a, '#78350f', BOLD) + TEXT(210, 190 + i * 102, 29, b, '#14203f', SEMI)).join('');
+experience({
+  voices: '/simulations/when-it-happens-to-you/digital-rights-legal-literacy/voice/',
+  clips: ["lamp-1","lamp-2","lamp-3","lamp-open","lamp-s1","lamp-s2","lamp-s3","lamp-close"],
+  quietNote: '<b>Look around</b>Short notes will appear here as you go.',
+  hello: {title: "What makes a letter work?", art: DEN()},
+  ask: 'What would you do?',
+  async watch(x) {
+    const p = place(x, DEN()), {told, think, clear, up} = p, me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), card = (...l) => p.hold('<div class="card">' + l.map(t => '<div>' + t + '</div>').join('') + '</div>'), message = (from, text, look) => p.hold(TEXTED(from, text, look)); x.controls();
+    them(); me('unsure');
+    await x.tell("A coaching centre uses a photo of Cyril’s son in its adverts. The boy left two years ago.", 'lamp-1');
+    me('push'); x.pop();
+    await x.tell("Cyril has rung them three times, and he was very angry. Nothing has happened.", 'lamp-2');
+    them(SAROJA, 'sure'); me('unsure'); told('“Sit. We write one good letter.”');
+    await x.tell("Outside the office, Saroja types letters for people. What would you ask her to write?", 'lamp-3');
+  },
+  async play(x) {
+    const {log} = x, p = place(x, DEN()), me = x.mood, him = p.other, them = (look, mood = 'kind') => PUT('them', look ? THEM(look, mood) : ''), room = h => PUT('back', h), front = h => PUT('front', h), up = p.up;
+    const told = t => { p.up(); p.told(t); }, think = t => { p.up(); p.think(t); }, T = x.trick, next = t => x.choose([[t, 1, 'main']]);
+    const pick = async (...list) => { const many = list.length > 2, box = () => x.$('choices'); if (many) box().classList.add('three'); const a = await x.choose(list.map(([icon, text, v], i) => [DO(icon, text), v, many || i ? 'cool' : 'warm'])); if (many) box().classList.remove('three'); return a; };
+    const card = (...l) => { p.hold('<div class="card">' + l.map(t => t[0] === '!' ? '<div class="stopit">' + t.slice(1) + '</div>' : '<div>' + t + '</div>').join('') + '</div>'); x.say(l.map(t => t.replace(/^!/, '')).join('. ') + '.'); };
+    const message = (from, text, look) => { p.hold(TEXTED(from, text, look)); x.say(from + ': ' + text); };
+    me('push'); him('calm'); told('“So. What do we put first?”');
+    T('You are Cyril now', 'You are still angry. How does your letter begin?');
+    const first = await pick(['stop', 'How angry I am', 0], ['pen', 'What happened, and when', 1]);
+    log.first = first ? 'You began with what had happened, and when.' : 'You began with how angry you were.';
+    him(first ? 'kind' : 'sly'); me(first ? 'sure' : 'calm'); told(first ? '“Good. Dates do not shout.”' : '“Very nice. They will frame it.”');
+    T(first ? 'Facts are hard to put aside' : 'She has typed many angry letters', first ? 'The boy left in March. The photo was on the poster on 4 June. Here is a picture of it.' : 'You are right to be angry. But let the facts go first: what, where, and when.');
+    await next('What do you want?');
+    p.clear(); me('unsure'); him('calm'); told('“And what must they do?”');
+    T('One clear sentence', 'What do you ask for?');
+    const want = await pick(['talk', '“Do something about it!”', 0], ['wait', '“Remove it by 30 June”', 1]);
+    log.want = want ? 'You asked for one thing, with a date.' : 'You asked them to do something.';
+    him(want ? 'kind' : 'sly'); me(want ? 'sure' : 'calm'); told(want ? '“One thing, one date. Beautiful.”' : '“They will. They will drink tea.”');
+    T(want ? 'Now it can be answered' : 'Something can mean anything', want ? 'After 30 June, everybody can see that they have not answered.' : 'Say what you want, and by when: “Remove the photo by 30 June.”');
+    await next('30 June. No answer');
+    p.clear(); me('sad'); him('calm');
+    T('There is no reply', 'You kept a copy of the letter, and the receipt. What now?');
+    const then = await pick(['hang', 'Give up', 0], ['link', 'Go one step higher', 1]);
+    log.then = then ? 'You sent it to the next office.' : 'You were ready to give up.';
+    him('kind'); me(then ? 'sure' : 'calm'); told(then ? '“Same letter. A new address on top.”' : '“Now? The letter has only begun to work.”');
+    T(then ? 'The first letter helps the second' : 'Silence is an answer too', then ? 'The next office sees the date, the copy and the silence.' : 'With your copy, you can go to the next office: a regulator, or free legal help.');
+    await next('Hold it up to the lamp');
+    return first && want && then ? 'good' : 'better';
+  },
+  reveal(how) {
+    const heads = {
+      "good": [
+            "One page, <em>and one date.</em>",
+            "Here is what made it work."
+      ],
+      "better": [
+            "It got better <em>with each line.</em>",
+            "Anger is a good reason to write. Here is what does the work."
+      ],
+      "skip": [
+            "One clear letter can do more <em>than three angry calls.</em>",
+            "Here is why."
+      ]
+};
+    return {
+      head: heads[how][0], lead: heads[how][1], open: 'lamp-open',
+      picture: PICTURE, from: '42% 30%', zoom: 1.6,
+      spots: [[550,116,"What happened, and the proof","These are facts, with dates. Nobody can answer them with “please calm down”.","lamp-s1"],[550,320,"By when","Without a date, no letter is ever late. With one, their silence begins to count.","lamp-s2"],[742,224,"The next office","A letter cannot make anyone act. But it opens the next door: a regulator, a complaints body, or a free legal service.","lamp-s3"]],
+      close: ["What, what you want, by when, proof","Keep a copy, and send it so that you can show the date. If nobody answers, take the same letter one step higher.","lamp-close"],
+      beatsTitle: 'What you did',
+      beats: how === 'skip' ? null : [["The beginning","","first"],["The request","","want"],["The silence","","then"]],
+      gentle: true, stop: 9,
+      act: {title: "Write four lines today", text: "What happened. What I want. By when. My proof. If you are not sure of your rights, free legal help can read it with you.", call: false},
+    };
+  },
+});
+</script>
+</body>
+</html>

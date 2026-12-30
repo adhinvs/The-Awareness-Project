@@ -35,6 +35,7 @@ function entry(file, docsDir) {
     section: relative.includes('/') ? relative.split('/')[0] : '',
     isSection: relative.endsWith('/index'),
     description: value('description'),
+    seoDescription: value('seo_description'),
     tags,
     body: clean(body),
     url: `/docs${value('slug') || `/${route}`}`,
@@ -43,7 +44,7 @@ function entry(file, docsDir) {
 
 // A plain list of every guide, for AI tools that look for one: https://llmstxt.org
 function llmsTxt(guides, {url, title}) {
-  const line = guide => `- [${guide.seoTitle || guide.title}](${url}${guide.url}): ${guide.description}`;
+  const line = guide => `- [${guide.seoTitle || guide.title}](${url}${guide.url}): ${guide.seoDescription || guide.description}`;
   const sections = guides.filter(guide => guide.isSection).sort((a, b) => a.title.localeCompare(b.title));
   return [
     `# ${title}`,
